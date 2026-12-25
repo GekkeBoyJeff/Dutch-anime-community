@@ -5,8 +5,7 @@
 // them all through src/materials/contentBlocks/contentBlocks.ts and draws the fields from these types.
 // Use: export const faqListEditor: BlockEditor = { label: 'Vragen', group: 'lists', startProps: {…}, sections: […] };
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { Colorset } from '@/materials/basics/Section/Section';
+import type { Colorset, IconName } from '@/types/shapes';
 
 // The groups of "Blok toevoegen", in their order there, each with its name there. A block is in the group of its form: a
 // head, text beside something, cards, a list, pictures, events and posts from the database, or a form.

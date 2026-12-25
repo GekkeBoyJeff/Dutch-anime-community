@@ -1,31 +1,17 @@
-// What: a drawing of Anime Pictionary as data (the lines the player drew, in order) and drawing it onto a canvas of any
-// size.
+// What: drawing a drawing of Anime Pictionary (the lines the player drew, in order) onto a canvas of any size, and the
+// empty drawing. The drawing as data stands in todayRounds.ts.
 // Why: one drawing shows on the player's screen, live on the audience's screen in another window, on the last screen
 // and in the saved picture, each at its own size. As data it travels between the windows, and undo is dropping the
 // last step.
 // Use: renderDrawing(context, drawing.steps, widthInPixels); a step's points and width are fractions of the canvas width,
 // so a canvas keeps the drawing's shape when its height is its width times drawing.aspect (getDrawingSize).
 
-// One line the player drew, its points as [x, y, x, y, …].
-export type DrawingStroke = {
-	color: string;
-	width: number;
-	points: number[];
-};
+import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 
 // A drawing's size in pixels, as getDrawingSize gives it.
 export type DrawingSize = {
 	width: number;
 	height: number;
-};
-
-export type PictionaryDrawing = {
-	// The canvas's height divided by its width when it was drawn on.
-	aspect: number;
-	// The finished lines, in order.
-	steps: DrawingStroke[];
-	// The line being drawn right now, so the audience sees it appear; null between lines.
-	live: DrawingStroke | null;
 };
 
 // The paper: the background, and what the eraser draws with.

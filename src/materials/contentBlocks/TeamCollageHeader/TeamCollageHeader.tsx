@@ -1,9 +1,8 @@
-import type { Action } from '@/materials/basics/Actions/Actions';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import CollageHeader from '@/materials/contentBlocks/CollageHeader/CollageHeader';
 import type { CollageHeaderPhoto } from '@/materials/contentBlocks/CollageHeader/CollageHeader';
 import type { TeamPerson } from '@/modules/members/data/team';
+import type { Action, Colorset } from '@/types/shapes';
 
 export type TeamCollageHeaderProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').

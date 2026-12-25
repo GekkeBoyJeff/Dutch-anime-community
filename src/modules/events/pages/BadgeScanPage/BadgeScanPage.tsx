@@ -18,15 +18,12 @@ import Alert from '@/materials/basics/Alert/Alert';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import CameraScreen from '@/materials/dashboard/CameraScreen/CameraScreen';
 import Viewfinder from '@/materials/dashboard/Viewfinder/Viewfinder';
 import type { ViewfinderTone } from '@/materials/dashboard/Viewfinder/Viewfinder';
@@ -36,6 +33,7 @@ import type { BadgeScanEvent, EventScan, ScanResult, ScanVisitor } from '@/modul
 import { badgeScanQuery, isUnknownCard, useDropWaitingScan, useScanVisitor, useUndoVisit, useWaitingScans } from '@/modules/events/data/scan';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
 import { toCardRank } from '@/modules/members/lib/toCardRank';
+import type { IconName, KeyedListItem, TagProps } from '@/types/shapes';
 
 import ScanVisitorDialog from './ScanVisitorDialog/ScanVisitorDialog';
 

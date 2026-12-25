@@ -8,7 +8,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
@@ -17,6 +16,7 @@ import { toEventDraft } from '@/modules/events/data/eventDraft';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
+import type { Fact } from '@/types/shapes';
 
 export type ConOverviewProps = {
 	// The con with its roster, staff and packing list.

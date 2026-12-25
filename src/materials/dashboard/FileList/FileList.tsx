@@ -1,6 +1,5 @@
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { MenuItem, TagProps } from '@/types/shapes';
 
 // One file in the list.
 export type FileListItem = {

@@ -13,27 +13,266 @@ import { cache } from 'react';
 
 import { getBuildSupabase } from '@/data/supabase';
 import { buildEvent } from '@/lib/buildStructuredData';
-import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate, formatDateTitle, getDutchDay, getLastDay } from '@/lib/formatDates';
 import { buildEventPageUrl, buildEventSitePath } from '@/lib/urls/buildEventUrls';
-import type { MediaProps } from '@/materials/basics/Media/Media';
-import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { EventFacts, EventHost, EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
-import type { PhotoCardGridItem } from '@/materials/contentBlocks/PhotoCardGrid/PhotoCardGrid';
-import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
-import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
-import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
 import { getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
+import type { EventCardProps } from '@/modules/events/data/events';
 import { loadWhoGoes } from '@/modules/events/data/whoGoes';
-import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/lib/buildCalendarFile';
 import { buildEventSignUp } from '@/modules/events/lib/buildEventSignUp';
-import type { EventSignUpFacts } from '@/modules/events/lib/buildEventSignUp';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
 import { formatProgrammeTime, orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Database, Enums, Tables } from '@/types/database.types';
+import type { AvatarStackProps, Colorset, Fact, IconName, MediaProps, MenuFeaturedProps, PhotoPlaceholderName, StructuredDataNode } from '@/types/shapes';
+
+// What happens at the event, in a few sentences under a title.
+type EventAbout = {
+	// The title: 'Wat we doen'.
+	title: string;
+	// The sentences.
+	text: string;
+};
+
+// The link back above the event: '← Agenda'.
+type EventBackLink = {
+	// The text: 'Agenda'.
+	value: string;
+	// Where it goes.
+	url: string;
+};
+
+// What EventDetail shows on the page of one event; buildEventPage makes it.
+export type EventDetailProps = {
+	// The event as a block on a page: its address (/events/<slug>). The page editor stores only this; the site fills
+	// every other prop from that event in Evenementen when it is built.
+	slug?: string;
+	// The section's colour, one of the colorsets. Defaults to White ('white').
+	colorset?: Colorset;
+	// The link back above the event, on its own page: '← Agenda'.
+	back?: EventBackLink;
+	// The photo of the event.
+	media?: MediaProps;
+	// What shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour. Defaults to the grey frame.
+	placeholder?: PhotoPlaceholderName;
+	// What kind of event it is, as a tag above the title: 'Meetup', 'Online', 'Con'.
+	kind?: string;
+	// What it costs, as a tag beside the kind: 'Gratis'.
+	price?: string;
+	// The name of the event, the title of the page.
+	title: string;
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
+	level?: 1 | 2;
+	// The date, written out: 'Zaterdag 17 januari'.
+	dateLabel: string;
+	// The time under the date: '13:00 tot 18:00'.
+	timeLabel?: string;
+	// Where, without the address: 'Spellenhuis, Den Haag'.
+	placeLabel: string;
+	// A line under the place: 'Het adres zie je als je je hebt aangemeld', or the address itself for who goes.
+	placeNote?: string;
+	// The sign-up as it stands.
+	ticket: EventTicket;
+	// Who is going: a few faces and a sentence that names the first ones and counts the rest, under the card. A phone
+	// shows only the faces, before the ticket's line.
+	going?: AvatarStackProps;
+	// Who organises it.
+	host?: EventHost;
+	// What happens.
+	about?: EventAbout;
+	// The programme: a time and what happens.
+	programme?: EventFacts;
+	// What is good to know before you go.
+	goodToKnow?: EventFacts;
+	// What the button without a url does, such as signing in first when you are signed out, or downloading the
+	// calendar file. The page decides.
+	onAction?: () => void;
+	// Where the button without a url leads when no onAction is given, as on a page that shows the event as a block:
+	// signing in, and back to the event's own page.
+	signUpUrl?: string;
+};
+
+// A title over a list of short facts: the programme, or what is good to know.
+type EventFacts = {
+	// The title: 'Programma' or 'Goed om te weten'.
+	title: string;
+	// The rows: a time and what happens, or a label and what it says.
+	items: Fact[];
+};
+
+// Who organises the event.
+type EventHost = {
+	// The words above the name: 'Georganiseerd door'.
+	label: string;
+	// The name, with the role when it matters: 'Name Surname · eventmanager'.
+	name: string;
+	// The photo on the organiser's card. Without it Amelia shows.
+	avatarUrl?: string;
+};
+
+// The sign-up as it stands: places left and "Ik ga", going, full, over, or your own con ticket and "Ik ben er ook".
+export type EventTicket = {
+	// The first line of the card: 'Gratis · nog 8 plekken', 'Je gaat', 'Vol · 3 op de wachtlijst'.
+	title: string;
+	// The colour of the title and of the places on a phone: 'gold' when few places are left. Defaults to the text's.
+	tone?: 'gold';
+	// A mark in a yellow circle before the title: 'check' when you go. On a phone it stands before the line in place of
+	// the faces.
+	icon?: IconName;
+	// One or two sentences under the title: 'Je meldt je aan met je Discord-account.'.
+	note?: string;
+	// The button. Defaults to none, as for an event that took place and has no thank-you post yet.
+	action?: EventTicketAction;
+	// A link under the note, such as cancelling or where to buy a con's ticket.
+	link?: EventTicketLink;
+	// What a phone shows under the button. Defaults to none: only the button.
+	line?: EventTicketLine;
+};
+
+// The button of the sign-up. Without a url it does what the page says (onAction): signing up, or putting the event in
+// your calendar. With a url it goes there instead: a place on another site, such as Discord, opens in a new tab; a page
+// of this site, such as the thank-you post of an event that took place, opens in the same tab.
+export type EventTicketAction = {
+	// The text: 'Ik ga', 'Ik ben er ook', 'In je agenda', 'Op de wachtlijst', 'Lees de bedankpost'.
+	value: string;
+	// Where the button leads instead of doing what the page says.
+	url?: string;
+	// The look: 'primary' (yellow) to go, 'outline' for what is left to do once you go, wait or went. Defaults to
+	// 'primary'.
+	variant?: 'primary' | 'outline';
+	// The icon after the text: 'arrow-right', or 'calendar' for In je agenda.
+	icon?: IconName;
+};
+
+// What a phone shows under the wide button, after the faces: the places left in bold, then a short line.
+type EventTicketLine = {
+	// The places left, in bold: 'Nog 8 plekken'.
+	places?: string;
+	// The line: '16 gaan er al', 'Vol · 3 mensen op de wachtlijst', 'Je gaat'.
+	value: string;
+	// One sentence under the line: 'Je meldt je aan met je Discord-account.'.
+	note?: string;
+};
+
+// A link, maybe after a question: under the note on the card, and at the end of the line on a phone.
+type EventTicketLink = {
+	// The words before the link: 'Kan je toch niet?'.
+	lead?: string;
+	// The link text: 'Afmelden', 'Kaartjes bij Heroes Made in Asia'.
+	value: string;
+	// Where it goes: the event in the dashboard, or the con's ticket shop. Without one the link stands there disabled.
+	url?: string;
+};
+
+// One photo card, as the page editor stores it.
+export type PhotoCardGridItem = {
+	// What the photo is of: 'Spelletjesmiddag'.
+	title: string;
+	// The small line with the title: where or when ('Za 25 oktober · Den Haag'), or the scene ('Elke week op
+	// Discord.').
+	line?: string;
+	// The photo that fills the card.
+	media?: MediaProps;
+	// What fills the card when there is no photo (see PhotoPlaceholder): a TV for something online, or Amelia. Defaults
+	// to the grey frame.
+	placeholder?: PhotoPlaceholderName;
+	// Where the card leads. The whole card is the link.
+	url?: string;
+};
+
+// One evening that comes back every week. They come from the events marked "elke week" in Evenementen.
+export type WeeklyEvening = {
+	// The day of the week, from 1 (Monday) to 7 (Sunday).
+	weekday: number;
+	// When it starts, in hours and minutes: '20:30'.
+	time: string;
+	// The name: 'Gamenight'.
+	title: string;
+	// Where on Discord: 'Voicechat · gamenight', '#cinema'.
+	place: string;
+	// What you do there, in a sentence or two.
+	text?: string;
+};
+
+// One event as a day on the agenda's line (EventRows, in EventTimeline and in the agenda of Home): its day, time,
+// name, place and photo. buildListShapes makes it for every event of the site, and the blocks' loaders pass it on.
+export type EventRowsItem = {
+	// What kind of event it is, written before the time: 'Meetup · 19:30'.
+	kind: EventRowsKind;
+	// The day of the month, written big: '6'.
+	day: string;
+	// The day of the week, short, under the day: 'Za', or 'Vr–zo' for an event of more days.
+	weekday: string;
+	// The month and the year it falls in: 'December' and '2026'. The first event's month is the heading of the rows.
+	month: string;
+	year: string;
+	// The month in short: 'jan'. Written in gold above the day when the event falls in a later month than the one
+	// before it.
+	shortMonth: string;
+	// When it starts: '19:30', or 'hele dag'.
+	time: string;
+	// The name of the event: 'Samen naar de bios'.
+	title: string;
+	// Where it is: 'Kinepolis Leiden', or the channel on Discord: 'Discord, #cinema'.
+	place: string;
+	// What it costs: 'Gratis', 'Eigen kaartje'. Leave it out to show no cost.
+	cost?: string;
+	// How many places are left, when the host set a limit. Written after the cost in gold: 'Gratis · nog 4 plekken', or
+	// 'vol' when none are.
+	placesLeft?: number;
+	// Whether it is the next event: its card is larger, with "Eerstvolgende" and the countdown. Defaults to false.
+	isNext?: boolean;
+	// How long until it starts, beside "Eerstvolgende": 'over 7 dagen'.
+	countdown?: string;
+	// The photo, shown slightly tilted in the card (the "print").
+	media?: MediaProps;
+	// What the print shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for something
+	// online. Without a photo and without this there is no print.
+	placeholder?: PhotoPlaceholderName;
+	// The event's own page. The whole card is the link.
+	url?: string;
+};
+
+// The kinds of event, as the database knows them.
+export type EventRowsKind = Enums<'event_kind'>;
+
+// The event as the calendar file needs it: the dashboard's loaded event and the site's event both fit.
+export type CalendarEvent = {
+	// The fields of the event the file reads.
+	event: Pick<Tables<'events'>, 'id' | 'slug' | 'name' | 'place' | 'is_weekly' | 'contribution' | 'contribution_cents' | 'bring_along'>;
+	// When it starts; for a weekly event the next time.
+	startsAt: Date;
+	// When it ends. Defaults to two hours after the start.
+	endsAt?: Date;
+};
+
+// A part of an event's programme as its calendar file (.ics) writes it in the description: its day, when it starts
+// and its title, as programme_items stores them.
+export type CalendarProgrammeItem = Pick<Tables<'programme_items'>, 'day' | 'starts_at' | 'title'>;
+
+// What the sign-up is made from: the event as the build reads it.
+export type EventSignUpFacts = {
+	// Online, meetup or con.
+	kind: Enums<'event_kind'>;
+	// The name, in a con's note: 'Kaartjes koop je bij Heroes Made in Asia.'
+	name: string;
+	// Where an online evening is: '#cinema'. Defaults to Discord.
+	place?: string;
+	// When it starts: '20:00'.
+	startTime: string;
+	// What it costs: 'Gratis', '€ 3,00 · aan de deur'.
+	price: string;
+	// Whether a con needs its own ticket, bought from the con.
+	needsConTicket: boolean;
+	// Where a con's own ticket is bought: the con's ticket shop. Defaults to none: the link to it then stands there
+	// disabled.
+	ticketUrl?: string;
+	// The places the host set. Defaults to no limit.
+	signupLimit?: number;
+	// The event in the dashboard, where a member signs up, joins the waiting list, takes a place or cancels.
+	manageUrl: string;
+};
 
 // The columns the build may read (the grant for anon leaves out who made it), so a Pick of the generated row.
 type SiteEventRow = Pick<
@@ -115,7 +354,6 @@ const HOST_ROLES: Record<HostRow['rank'], string> = {
 	head_yakuza: 'hoofd yakuza',
 	oyabun: 'oyabun',
 };
-
 
 // A con is run by the stand team, shown with the DAC logo instead of one person.
 const STAND_TEAM = 'Het standteam';

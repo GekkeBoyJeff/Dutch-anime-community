@@ -5,16 +5,16 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
+import type { PageSettings } from '@/modules/content/data/sitePages';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 import { PAGE_DESCRIPTION_MAX, PAGE_TITLE_MAX } from '@/modules/content/lib/pageProblems';
-import type { PageSettings } from '@/modules/content/lib/pageVersion';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
 import BlockImageField from '@/modules/content/pages/PageEditorPage/BlockImageField/BlockImageField';
 import BlockTypedField from '@/modules/content/pages/PageEditorPage/BlockTypedField/BlockTypedField';
 import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
 import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
+import type { NavLink } from '@/types/shapes';
 
 export type PageSettingsPanelProps = {
 	// The settings of the page as they are in the editor now.

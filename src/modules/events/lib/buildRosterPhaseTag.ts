@@ -3,8 +3,8 @@
 // Why: the strip above the roster and the panel of "Mijn blokken" name the phase in the same word and colour.
 // Use: <Tag {...buildRosterPhaseTag(edition)} isPill />
 
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { TagProps } from '@/types/shapes';
 
 export const buildRosterPhaseTag = ({ phase, settings }: LoadedConEdition): TagProps => {
 	switch (phase) {

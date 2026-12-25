@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useDrawingCanvas } from '@/modules/pictionary/hooks/useDrawingCanvas';
 import { PAPER_COLOR } from '@/modules/pictionary/lib/renderDrawing';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { IconName } from '@/types/shapes';
 
 import { usePinchZoom } from './usePinchZoom';
 

@@ -10,8 +10,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { SAVE_FAILURE, useSave } from '@/data/useSave';
-import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ConventionContact, ConventionMember } from '@/modules/cons/data/conventions';
+import type { ConsEditor, ConventionContact, ConventionMember } from '@/modules/cons/data/conventions';
 
 // An organisation of the cons as Mail finds it: its name, and each of its addresses with the name of the contact behind
 // it ("Mark Peters").

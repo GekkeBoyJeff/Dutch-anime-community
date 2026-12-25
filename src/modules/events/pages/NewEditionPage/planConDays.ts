@@ -5,9 +5,8 @@
 // days, so that place has to follow.
 // Use: const days = pickConDays(first, last, before, latestDays); const programme = moveProgramme(parts, before, days);
 
-import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
+import type { ConDayTimes, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { getNextDay } from '@/modules/events/lib/calculateConDay';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 
 // The opening hours a day gets when there is no other day to take them from.
 const DEFAULT_HOURS = {

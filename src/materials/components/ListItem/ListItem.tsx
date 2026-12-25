@@ -1,70 +1,13 @@
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkProps } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
-
-// When the thing of a row is, at its start.
-export type ListItemTime = {
-	// When it starts: '13:00'.
-	from: string;
-	// When it ends, under the start.
-	until?: string;
-};
-
-export type ListItemProps = {
-	// What the row is about: 'Gamenight', 'Name Surname'.
-	title: string;
-	// How many the thing holds, light beside the title: 14 documents. What waits to be done is a tag at the end instead.
-	// Defaults to 0: no number.
-	count?: number;
-	// One line under the title: 'Elke woensdag · 20:30 · Discord'.
-	sub?: string;
-	// A face at the start (see Avatar), for a row about a person.
-	avatar?: AvatarProps;
-	// An icon on a coloured square at the start (see IconMark), for a row about a thing.
-	mark?: IconMarkProps;
-	// An icon on its own at the start, for a row of settings or at the foot of a card.
-	icon?: IconName;
-	// A time at the start, for a row of a programme.
-	time?: ListItemTime;
-	// A tag at the end that says where the thing stands ("Te betalen", "Live"), or how many wait in it (tone 'count').
-	tag?: TagProps;
-	// A short text at the end, such as how many have it or when it came: '24 mensen'.
-	value?: string;
-	// Buttons at the end ("Tellen", or an icon to mail and one to call).
-	actions?: ButtonProps[];
-	// The ⋯ menu at the end.
-	menuItems?: MenuItem[];
-	// An icon at the very end, such as 'chevron-right' for a row that leads on.
-	trailingIcon?: IconName;
-	// Where the row leads: its title is the link, and the whole row opens it.
-	url?: string;
-	// What pressing the row does, when it leads to no page or does something besides.
-	onClick?: () => void;
-	// Shows the row in red, for one that removes something for good ('Account verwijderen'). Defaults to false.
-	isDanger?: boolean;
-	// Shows the row in grey, for one that only stands there, such as when the doors open. Defaults to false.
-	isMuted?: boolean;
-	// Whether this is the row just added, such as the visitor counted last: it stands out in green. Defaults to false.
-	isNew?: boolean;
-};
-
-// A row as a loader or a helper makes it: with a key that stays the same for that row.
-export type KeyedListItem = ListItemProps & {
-	// The key React knows the row by.
-	key: string;
-};
+import type { ListItemProps } from '@/types/shapes';
 
 /**
  * ListItem is one row of a list: at the start a face, an icon or a time, then a title with a line under it, and at the

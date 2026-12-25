@@ -8,38 +8,15 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { LoadedPracticalPart } from '@/modules/cons/data/practicalParts';
-import type { Enums } from '@/types/database.types';
+import type { PracticalDraftPart } from '@/modules/cons/data/practicalParts';
+import type { Fact } from '@/types/shapes';
 
 import PracticalIconDialog from './PracticalIconDialog';
-
-// One part as it is changed.
-export type PracticalDraftPart = {
-	// Tells the parts apart, so the red of a part without a title moves along with it.
-	key: string;
-	// Its row. Defaults to none: a part added here.
-	id?: number;
-	// "Parkeren en ov".
-	title: string;
-	// The icon before its title: "car" for "Parkeren en ov".
-	icon: Enums<'practical_part_icon'>;
-	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
-	facts: Fact[];
-	// In an edition's form: the part of the convention this row stands for, as the convention has it, which "Terug naar
-	// die van de con" puts back. Defaults to none: a part of the convention's own form, or one of the edition's own.
-	conventionPart?: LoadedPracticalPart;
-	// For a part of the convention in an edition: hidden there ("Tonen" off). Defaults to false.
-	isHidden?: boolean;
-	// For a part of the convention in an edition: changed for the edition only. Defaults to false: it reads as the
-	// convention has it.
-	isChanged?: boolean;
-};
 
 export type PracticalPartFieldsProps = {
 	// The part as it is typed.

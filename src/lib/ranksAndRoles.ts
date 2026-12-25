@@ -3,12 +3,8 @@
 // Why: the menu, Beheer, the member card and Het team all write them, so they say the same thing everywhere.
 // Use: RANK_LABELS[member.rank]; getRoleName('head_yakuza') → "Hoofd yakuza"; ACCESS_LABELS[access] → "Bewerken"
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import type { Database } from '@/types/database.types';
-
-// A rank from Discord ('head_yakuza' for hoofd yakuza).
-export type Rank = Database['public']['Enums']['member_rank'];
+import type { Access, InternalRole, Rank, RoleKey, TeamGroup } from '@/data/viewer';
+import type { IconMarkTone, IconName } from '@/types/shapes';
 
 // The ranks as the dashboard writes them: under the member's name in the menu, on the member card, in the header of
 // Jij.
@@ -21,13 +17,6 @@ export const RANK_LABELS: Record<Rank, string> = {
 	head_yakuza: 'Hoofd yakuza',
 	oyabun: 'Oyabun',
 };
-
-// An internal role as the database names it ('treasurer' for "Penningmeester").
-export type InternalRole = Database['public']['Enums']['internal_role'];
-
-// A role of "Beheer › Rollen" as its page's ?id= names it: a rank from Discord ('yakuza') or an internal role
-// ('editor'). The two never share a name.
-export type RoleKey = Rank | InternalRole;
 
 // One internal role as Beheer shows it.
 type InternalRoleEntry = {
@@ -80,10 +69,6 @@ export const isRank = (key: string): key is Rank => Object.hasOwn(RANK_LABELS, k
 // The name of any role, a rank ("Hoofd yakuza") or an internal role ("Redacteur").
 export const getRoleName = (role: RoleKey): string => (isRank(role) ? RANK_LABELS[role] : getRoleLabel(role));
 
-// What the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes
-// from their rank and internal roles; the database enforces it, the menu only follows it.
-export type Access = 'edit' | 'read' | 'none';
-
 // The access levels from least to most, as the database orders them, to compare two: a lower index is less access.
 export const ACCESS_ORDER: Access[] = ['none', 'read', 'edit'];
 
@@ -93,10 +78,6 @@ export const ACCESS_LABELS: Record<Access, string> = {
 	read: 'Lezen',
 	none: 'Geen toegang',
 };
-
-// The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
-// (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).
-export type TeamGroup = 'leadership' | 'moderation' | 'events' | 'site';
 
 // The groups in the order they stand on Het team.
 export const TEAM_GROUPS: TeamGroup[] = ['leadership', 'moderation', 'events', 'site'];

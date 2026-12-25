@@ -18,14 +18,19 @@ import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { buildPageFrame, loadFramePages, type PageFrame } from '@/modules/content/data/pageFrame';
+import type { FillBlock, PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
-import type { FillBlock, PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
-import type { StoredPage } from '@/modules/content/lib/storedBlockSchema';
 import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
 import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
 import type { Database } from '@/types/database.types';
+
+// A page of the site as the build first reads it: its address and the blocks of its live version, as stored.
+export type StoredPage = {
+	path: string;
+	blocks: PageBlock[];
+};
 
 // A page as the site builds it: its settings and its blocks without the hidden ones.
 export type SitePage = {

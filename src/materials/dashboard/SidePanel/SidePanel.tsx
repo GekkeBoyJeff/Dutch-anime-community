@@ -2,12 +2,11 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
+import type { ButtonProps, TagProps } from '@/types/shapes';
 
 export type SidePanelProps = {
 	// What it is about ("Zondag 14:00 – 16:00", "€ 18,99").

@@ -1,8 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
+import type { Colorset } from '@/types/shapes';
 
 // The four steps of joining DAC, in order: the invite to the Discord server, the rules and the roles you pick, a
 // chat in #general, and logging in on the site for your member card.

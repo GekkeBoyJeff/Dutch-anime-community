@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import type { LetterMarkSize } from '@/types/shapes';
+
 import LetterMark, { LETTER_MARK_TONES } from './LetterMark';
-import type { LetterMarkSize } from './LetterMark';
 
 // Every size, smallest first, for the size control.
 const SIZES: LetterMarkSize[] = [32, 40, 48, 52, 56];

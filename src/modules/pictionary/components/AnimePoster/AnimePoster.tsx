@@ -1,12 +1,11 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+import type { MediaSize, TagProps } from '@/types/shapes';
 
 export type AnimePosterProps = {
 	// The anime the poster shows.

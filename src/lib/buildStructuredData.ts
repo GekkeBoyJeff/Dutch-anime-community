@@ -8,9 +8,7 @@
 
 import { buildSiteUrl, SITE_NAME, SITE_SHORT_NAME } from '@/lib/buildSiteUrl';
 import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
-
-// One schema.org object, as JSON-LD writes it.
-export type StructuredDataNode = Record<string, unknown>;
+import type { StructuredDataNode } from '@/types/shapes';
 
 // What an event is, as its page shows it.
 export type StructuredEvent = {

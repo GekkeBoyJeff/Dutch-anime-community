@@ -129,6 +129,7 @@ import { createLucideIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { classNames } from '@/lib/classNames';
+import type { IconName } from '@/types/shapes';
 
 // Discord's logo, which lucide does not carry. Filled like a brand mark, not drawn with a line.
 const DiscordLogo = createLucideIcon('Discord', [
@@ -236,7 +237,7 @@ const TikTokLogo = createLucideIcon('TikTok', [
 
 // Every icon the site can show, by name. Importing each glyph by name (instead of looking them up
 // dynamically) lets the bundler leave out the thousands of lucide icons we never use.
-const ICONS = {
+export const ICONS = {
 	// Puts something away out of a list, such as a mail out of the inbox.
 	archive: Archive,
 	'arrow-down': ArrowDown,
@@ -419,9 +420,6 @@ const ICONS = {
 	// A technique or a power, such as a spell or an attack: a hint in Anime Pictionary.
 	zap: Zap,
 } satisfies Record<string, LucideIcon>;
-
-// The name of one icon in ICONS, such as 'search' or 'chevron-down'. A typo is a type error.
-export type IconName = keyof typeof ICONS;
 
 // Every name in ICONS, for a story or a picker that shows them all.
 export const ICON_NAMES = Object.keys(ICONS) as IconName[];

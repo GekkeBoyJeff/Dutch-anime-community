@@ -8,22 +8,9 @@
 import { downloadFile } from '@/lib/downloadFile';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { buildEventSiteUrl } from '@/lib/urls/buildEventUrls';
+import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/data/siteEvents';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { formatProgrammeTime } from '@/modules/events/lib/orderProgramme';
-import type { Tables } from '@/types/database.types';
-
-// The event as the calendar file needs it: the dashboard's loaded event and the site's event both fit.
-export type CalendarEvent = {
-	// The fields of the event the file reads.
-	event: Pick<Tables<'events'>, 'id' | 'slug' | 'name' | 'place' | 'is_weekly' | 'contribution' | 'contribution_cents' | 'bring_along'>;
-	// When it starts; for a weekly event the next time.
-	startsAt: Date;
-	// When it ends. Defaults to two hours after the start.
-	endsAt?: Date;
-};
-
-// A part of the programme, as a line in the notes.
-export type CalendarProgrammeItem = Pick<Tables<'programme_items'>, 'day' | 'starts_at' | 'title'>;
 
 // How long an event without an end lasts in the calendar.
 const TWO_HOURS = 2 * MILLISECONDS_PER_HOUR;

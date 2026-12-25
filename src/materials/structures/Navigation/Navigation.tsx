@@ -13,46 +13,12 @@ import { useIsSignedIn } from '@/hooks/useIsSignedIn';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import MenuFeatured from '@/materials/components/MenuFeatured/MenuFeatured';
 import MenuPanel, { isCurrentPage } from '@/materials/components/MenuPanel/MenuPanel';
-import type { MenuPanelGroup, MenuPanelItem } from '@/materials/components/MenuPanel/MenuPanel';
-
-// A link: its text and where it goes.
-export type NavLink = {
-	// The link text, e.g. "Naar de agenda".
-	value: string;
-	// Where the link goes.
-	url: string;
-};
-
-// The logo and name on the left of the bar. Both link to the home page.
-export type NavBrand = {
-	// The name next to the logo, on two lines.
-	title: string;
-	// The address of the logo image.
-	src: string;
-};
-
-export type NavigationProps = {
-	// The logo and name on the left.
-	brand: NavBrand;
-	// The pages in the bar, in order: a page with a menu opens it from the bar on the desktop. On a phone and a tablet
-	// they are the rows of the menu.
-	items?: MenuPanelItem[];
-	// The sign-in link: on the desktop beside the buttons, in the phone and tablet menu at the foot.
-	login?: NavLink;
-	// The link in the place of the sign-in link for whoever is signed in, e.g. "Dashboard".
-	dashboard?: NavLink;
-	// The outline button beside the main one, e.g. "Steun DAC"; on a phone it moves to the foot of the menu. Defaults
-	// to none.
-	support?: NavLink;
-	// The main button, e.g. "Word lid".
-	action?: NavLink;
-};
+import type { ButtonProps, MenuPanelGroup, MenuPanelItem, NavigationProps } from '@/types/shapes';
 
 type NavigationLabelProps = {
 	// The page name, e.g. "Regels en veiligheid".

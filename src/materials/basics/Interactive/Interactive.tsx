@@ -9,48 +9,8 @@ import { useHaptics } from '@/hooks/useHaptics';
 import { usePageMove } from '@/hooks/usePageMove';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-
-// The props every clickable thing shares. Button, Link and Pill build on this type.
-export type InteractiveProps = {
-	// Where it goes. Without a url it is a <button>; a path on this site becomes a Next.js <Link>;
-	// an http(s) address or target="_blank" becomes a normal <a> that leaves the site.
-	url?: string;
-	// The <a> target, e.g. "_blank" to open a new tab.
-	target?: string;
-	// Asks the browser to download the file instead of opening it (links only). Defaults to false.
-	download?: boolean;
-	// A link someone paid for, such as a partner's in a paid partnership: search engines are told so (rel="sponsored").
-	// Links that leave the site only. Defaults to false.
-	isSponsored?: boolean;
-	// Keeps the scroll position when a link opens a page on this site, instead of jumping to the top. Defaults to false.
-	isScrollKept?: boolean;
-	// The <button> type when there is no url. Defaults to 'button', so it never submits a form by accident.
-	type?: 'button' | 'submit' | 'reset';
-	// Blocks the click and the navigation. Defaults to false.
-	disabled?: boolean;
-	// Blocks the click like `disabled` while what an earlier click started still runs (a save), but keeps the keyboard
-	// focus. Defaults to false.
-	isPending?: boolean;
-	// An icon. Interactive itself then shows only the icon, and `value` becomes the name a screen reader reads out;
-	// Button, Link and Pill show it beside their text.
-	icon?: IconName;
-	// The visible text; with an icon on Interactive itself, only a screen reader reads it.
-	value?: string;
-	// The accessible name, needed when an icon replaces the text.
-	ariaLabel?: string;
-	// For a trigger that opens a menu or panel: whether it is open now.
-	ariaExpanded?: boolean;
-	// Marks the current one: the link to the page you are on ('page'), or the open item of a list ('true').
-	ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true';
-	// For a toggle button: whether it is switched on. Not allowed on a link.
-	ariaPressed?: boolean;
-	// What happens on a click. It is not called while `disabled` or `isPending` is on.
-	onClick?: (event: MouseEvent<HTMLElement>) => void;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
-};
+import type { InteractiveProps } from '@/types/shapes';
 
 // Base UI (the library behind Menu and Modal) can render a trigger as this component through
 // its `render` prop and passes its own attributes along (id, role, keyboard handlers). That is why the

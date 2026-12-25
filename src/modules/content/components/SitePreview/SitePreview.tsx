@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { FramePage } from '@/modules/content/data/pageFrame';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import type { ClickedContent, EditorMessage, FrameMessage, PressedKey } from '@/modules/content/lib/previewMessages';
+import type { IconName } from '@/types/shapes';
 
 // The screen the preview lays the page out for.
 export type PreviewDevice = 'computer' | 'tablet' | 'phone';

@@ -12,24 +12,120 @@ import type { QueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import type { Rank } from '@/data/viewer';
 import { capitalize } from '@/lib/capitalize';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan } from '@/lib/formatDates';
-import type { Rank } from '@/lib/ranksAndRoles';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/urls/buildEventUrls';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
-import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
-import type { EventListItem, EventListStatus } from '@/modules/events/components/EventList/EventList';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import { loadProgramme } from '@/modules/events/data/programme';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import type { Enums, Tables } from '@/types/database.types';
+import type { IconName, MediaProps, MenuItem, PhotoPlaceholderName, ProgressProps, TagProps } from '@/types/shapes';
+
+// What EventCard shows of one event; toEventCard makes it for the dashboard, and buildListShapes in siteEvents.ts
+// for the site's lists.
+export type EventCardProps = {
+	// The look. Leave it out for the standard card: the photo in 16:10 inside the card, with a margin and its own round
+	// corners, and how soon it is and the cost as see-through tags on it; 'full-bleed' runs the photo in 16:9 to the
+	// card's top and sides, with how soon it is as a round pill in the tag colour of the surface around the card.
+	variant?: EventCardVariant;
+	// The name of the event.
+	title: string;
+	// The date, written out, e.g. "21 november".
+	dateLabel?: string;
+	// The day of the week after the date, e.g. "zaterdag".
+	weekdayLabel?: string;
+	// What happens, in a sentence or two.
+	text?: string;
+	// When, e.g. "Za en zo, hele dag" or "19:30".
+	timeLabel?: string;
+	// Where, e.g. "Jaarbeurs Utrecht" or "Discord, #cinema".
+	placeLabel?: string;
+	// What it costs, shown as a tag on the photo, e.g. "Gratis" or "Eigen conticket".
+	tag?: string;
+	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen".
+	countdown?: string;
+	// Who comes, as a round tag under the time and place: "Aangemeld" (good, with a check), "Wachtlijst · plek 3"
+	// (yellow, with a clock) or "23 aangemeld" with an icon.
+	status?: TagProps;
+	// The photo at the top.
+	media?: MediaProps;
+	// What shows at the top when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for
+	// something online. Defaults to the grey frame.
+	placeholder?: PhotoPlaceholderName;
+	// Who hosts it, e.g. "Het standteam" or "Name Surname organiseert".
+	hostLabel?: string;
+	// The host's photo beside that line, or the DAC logo for the team.
+	hostAvatarUrl?: string;
+	// Where the card leads. The whole card becomes the link.
+	url?: string;
+	// A link that adds the event to your calendar ("In je agenda").
+	calendarUrl?: string;
+};
+
+// The looks a card can have (see EventCardProps).
+type EventCardVariant = 'full-bleed';
+
+// One event as a row of EventList, the list of events of the dashboard ("Overzicht", "Mijn aanmeldingen", "Concepten",
+// "Geweest"). toEventListItem makes it from a loaded event, with how it stands for the viewer.
+export type EventListItem = {
+	// A unique key for the row, such as the event's id.
+	id: string;
+	// The name of the event.
+	title: string;
+	// The kind: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
+	kind: Enums<'event_kind'>;
+	// When it starts, as an ISO date and time. For a weekly event: the next time it happens. Leave it out for a draft
+	// whose days are not chosen yet: it stands under "Nog geen datum".
+	startsAt?: string;
+	// When it ends, as an ISO date and time; on another day for a con. Leave it out when unknown.
+	endsAt?: string;
+	// Whether it happens every week on this weekday ("Elke donderdag"). Defaults to false.
+	isWeekly?: boolean;
+	// Where it is, as everyone may see it ("Den Haag", "Discord #bioscoop").
+	place?: string;
+	// The photo. Without one the row has a cream tile with the icon of its kind.
+	photoUrl?: string;
+	// How it stands (see EventListStatus).
+	status?: EventListStatus;
+	// Where the row leads: the event's page.
+	url: string;
+	// The ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), for those who may change events; not on a phone. Defaults
+	// to none: the row then ends with an arrow.
+	actions?: MenuItem[];
+};
+
+// How an event stands, in two short lines; on a phone one line joined by a dot ("Vol · 3 op de wachtlijst").
+export type EventListStatus = {
+	// The first line: "23 aangemeld", "Je bent aangemeld".
+	value: string;
+	// The line under it: "Geen limiet", "Nog 6 plekken". Defaults to none: a weekly event then says "Elke donderdag"
+	// there, from a tablet up.
+	detail?: string;
+	// How it reads (see EventListTone). Defaults to 'default'.
+	tone?: EventListTone;
+	// An icon, so a colour never stands alone: before the second line, or without one before the first; not on a phone.
+	icon?: IconName;
+	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone.
+	progress?: ProgressProps;
+};
+
+// How a status reads: plain, good news (green, "Je bent aangemeld"), something to watch (warm yellow, "Vol"), or not
+// there yet (muted, "Concept").
+type EventListTone = 'default' | 'good' | 'warning' | 'muted';
+
+// A shift of the viewer at a con: a stretch of the roster's blocks in a row that they stand in, with its day.
+// findNextOwnShift (calculateRoster.ts) finds it for "Je volgende shift" and "Jouw shift" on Start.
+export type OwnShift = {
+	day: ConEditionDay;
+	startsAt: Date;
+	endsAt: Date;
+};
 
 // An event with its date, which only a draft can be without (undatedDrafts.ts).
 export type EventRow = Tables<'events'> & { starts_at: string };

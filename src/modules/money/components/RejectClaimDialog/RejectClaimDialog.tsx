@@ -9,15 +9,6 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { MoneyClaim } from '@/modules/money/data/claims';
 import { useRejectClaim } from '@/modules/money/data/claims';
 
-// A claim to reject: which one, who claimed it (for the toast), why, and the word to the member.
-export type ClaimRejection = {
-	claimId: number;
-	claimantName: string;
-	reason: string;
-	// What the member reads beside the reason, when there is one.
-	message?: string;
-};
-
 export type RejectClaimDialogProps = {
 	// The claim to reject.
 	claim: MoneyClaim;

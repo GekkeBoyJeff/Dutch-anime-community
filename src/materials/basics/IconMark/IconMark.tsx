@@ -1,10 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-
-// How large the mark is, in pixels: 24 beside one line of text, 32 beside a fact or a small row, 40 beside a title
-// with a line under it, 48 beside a heading, 64 above a large text in an empty space.
-export type IconMarkSize = 24 | 32 | 40 | 48 | 64;
+import type { IconMarkProps } from '@/types/shapes';
 
 // The tints a mark comes in, each with the colour of the icon on it:
 // default: the surface's tag colour, the icon in the colour of the text.
@@ -16,24 +12,6 @@ export type IconMarkSize = 24 | 32 | 40 | 48 | 64;
 // purple: the purple tint with its purple icon, for what belongs to the community: an event, a note, a role.
 // dark: the dark surface with a gold icon or a light number, for what is the viewer's or is open now.
 export const ICON_MARK_TONES = ['default', 'muted', 'yellow', 'green', 'orange', 'red', 'purple', 'dark'] as const;
-
-export type IconMarkTone = (typeof ICON_MARK_TONES)[number];
-
-// The outline of the tint: a circle, or a square with rounded corners.
-export type IconMarkShape = 'circle' | 'square';
-
-export type IconMarkProps = {
-	// The icon on the tint. Defaults to none: then the mark shows value.
-	icon?: IconName;
-	// A number instead of an icon: which hint or question this is.
-	value?: number;
-	// How large the mark is, in pixels (see IconMarkSize). Defaults to 40.
-	size?: IconMarkSize;
-	// The tint and the icon's colour (see ICON_MARK_TONES). Defaults to 'default'.
-	tone?: IconMarkTone;
-	// The outline (see IconMarkShape). Defaults to 'circle'.
-	shape?: IconMarkShape;
-};
 
 /**
  * IconMark is one icon or number on a tint of its own, in a circle or a rounded square, beside or above the words it

@@ -7,15 +7,12 @@ import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
 import { buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
 import Button from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Progress from '@/materials/basics/Progress/Progress';
 import Spinner from '@/materials/basics/Spinner/Spinner';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimePoster from '@/modules/pictionary/components/AnimePoster/AnimePoster';
@@ -31,6 +28,7 @@ import { getHintTag } from '@/modules/pictionary/lib/findAnimeHints';
 import { hasTooManyWords } from '@/modules/pictionary/lib/hintShape';
 import { getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import { SEARCH_TIP, searchAnime } from '@/modules/pictionary/lib/searchAnime';
+import type { IconName, SegmentedControlItem, TagProps } from '@/types/shapes';
 
 // The groups of the library: the anime without own hints, those with one or two, and those the stack deals.
 type AnimeLibraryGroup = 'none' | 'half' | 'done';

@@ -11,8 +11,8 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { QueryKey } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import type { Rank } from '@/data/viewer';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import type { Rank } from '@/lib/ranksAndRoles';
 import { selectLinkedMembers, toLinkedMember } from '@/modules/members/data/dossier';
 
 // The PostgREST filter that finds the members whose display name, Discord name or Discord handle holds a search: .or()

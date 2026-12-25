@@ -1,61 +1,11 @@
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
-
-// A text link in the footer.
-export type FooterLink = {
-	// The link text.
-	value: string;
-	// Where the link goes.
-	url: string;
-};
-
-// One group of links under a small heading, e.g. "Meedoen".
-export type FooterColumn = {
-	// The heading above the links.
-	title: string;
-	// The links in the group, in order.
-	links: FooterLink[];
-};
-
-// The logo and name at the top of the footer.
-export type FooterBrand = {
-	// The name beside the logo. It is also used in the copyright line.
-	title: string;
-	// The address of the logo image.
-	src: string;
-};
-
-// A round icon button to a social network.
-export type FooterSocial = {
-	// The name of the network, e.g. "Instagram". A screen reader reads it out instead of the icon.
-	value: string;
-	// Where the button goes. It opens in a new tab.
-	url: string;
-	// The icon on the button.
-	icon: IconName;
-};
-
-export type FooterProps = {
-	// The logo and name at the top.
-	brand: FooterBrand;
-	// Buttons beside the name, e.g. "Steun DAC".
-	actions?: Action[];
-	// One sentence about DAC above the social buttons.
-	about?: string;
-	// Round buttons to social networks.
-	socials?: FooterSocial[];
-	// Groups of links, e.g. "Meedoen" and "DAC": four in a row from the tablet width up, two by two on a phone.
-	navColumns?: FooterColumn[];
-	// Small links in the bottom line beside the copyright, e.g. "Cookies".
-	legalLinks?: FooterLink[];
-};
+import type { FooterProps } from '@/types/shapes';
 
 /**
  * Footer is the footer under every public page: a white card below the page, as wide as the white panel that holds

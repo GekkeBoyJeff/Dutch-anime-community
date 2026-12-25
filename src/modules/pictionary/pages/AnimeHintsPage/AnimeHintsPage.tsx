@@ -10,7 +10,6 @@ import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -31,6 +30,7 @@ import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { canDrawAnime } from '@/modules/pictionary/lib/findAnimeHints';
 import { areHintsSavable, MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
 import { getAnimeFacts, getCatalogFailedState, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+import type { MediaSize } from '@/types/shapes';
 
 import type { HintDraft } from './HintFields/HintFields';
 import HintFields, { EMPTY_HINT_DRAFT, isHintDraftEmpty } from './HintFields/HintFields';

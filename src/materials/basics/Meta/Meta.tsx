@@ -1,9 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { IconName, TagTone } from '@/types/shapes';
 
 // One fact: a small icon and a short text, such as a clock and '20:00'.
 export type MetaItem = {

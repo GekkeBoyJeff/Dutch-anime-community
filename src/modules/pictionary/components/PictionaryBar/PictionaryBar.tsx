@@ -1,11 +1,9 @@
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
 import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
 import { ADD_TIME_BUTTON } from '@/modules/pictionary/lib/savedRound';
+import type { ButtonProps, MenuItem, TagProps } from '@/types/shapes';
 
 // What the "Publieksscherm" does now: 'closed' while no screen answers; 'connected' while one waits between rounds;
 // 'chosen' while a round is chosen and the screen waits for its time to start; 'drawing' while it shows the drawing as

@@ -1,25 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
-
-// One row: a short label and what it says.
-export type Fact = {
-	// The short label in front: 'Leeftijd', '13:00', 'Gebouwd door'. In the 'two-column' list it may be empty: the value
-	// then stands across both columns as plain text.
-	label: string;
-	// What it says: 'Iedereen, onder de 16 met toestemming van je ouders.'.
-	value: string;
-	// Where the value leads, such as the site of a con.
-	url?: string;
-	// Marks the row as a total in the 'end-value' list: the label medium and as dark as the value. Defaults to false.
-	isTotal?: boolean;
-	// Colours the value in the 'end-value' list: green for a gain ('positive'), red for a loss ('negative'). Defaults to
-	// none.
-	tone?: 'positive' | 'negative';
-	// A button at the end of the row in the 'stacked' list, such as one that copies a phone number.
-	action?: ButtonProps;
-};
+import type { Fact } from '@/types/shapes';
 
 export type FactListProps = {
 	// The rows, in the order they are read.

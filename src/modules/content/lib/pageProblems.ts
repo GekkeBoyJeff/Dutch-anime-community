@@ -6,14 +6,14 @@
 // Use: const problems = findProblems(blocks, settings, takenPaths); const problem = findAddressProblem(address);
 
 import { capitalize } from '@/lib/capitalize';
-import type { Colorset } from '@/materials/basics/Section/Section';
+import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { COLORSET_NAMES } from '@/modules/content/lib/blockEditor';
 import type { BlockField, NumberField } from '@/modules/content/lib/blockEditor';
 import { filterVisibleSections, getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 import { findPathProblem } from '@/modules/content/lib/findPathProblem';
 import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
-import type { PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
+import type { Colorset } from '@/types/shapes';
 
 // The longest a page title and its description may be ("8 / 40", "90 / 160").
 export const PAGE_TITLE_MAX = 40;

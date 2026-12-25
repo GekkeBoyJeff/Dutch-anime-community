@@ -5,7 +5,7 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 
 import Icon from '@/materials/basics/Icon/Icon';
-import type { SelectOption } from '@/materials/forms/Select/Select';
+import type { SelectOption } from '@/types/shapes';
 
 export type ComboboxProps = {
 	// The options, in the order the list shows them. Base UI shows and searches each one's label, or its value when it

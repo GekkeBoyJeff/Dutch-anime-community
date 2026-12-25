@@ -17,7 +17,7 @@ import SurveyForm from '@/modules/surveys/components/SurveyForm/SurveyForm';
 import type { SurveyFormProgress } from '@/modules/surveys/components/SurveyForm/SurveyForm';
 import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
 import { surveyFillQuery, useRemoveOwnSurveyResponse, useSubmitSurveyResponse } from '@/modules/surveys/data/surveyFill';
-import type { SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 import type { Enums } from '@/types/database.types';
 

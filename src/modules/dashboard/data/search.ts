@@ -7,8 +7,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import type { ViewerMap } from '@/data/viewer';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import type { ViewerMap } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatWhen } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
@@ -16,17 +16,67 @@ import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
 import { buildDossierUrl, buildGiveWarnUrl } from '@/lib/urls/buildMemberUrls';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import type { ListedConvention } from '@/modules/cons/data/conventions';
 import { selectConventions, toListedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount, getEditionName } from '@/modules/cons/lib/describeConventionEditions';
-import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
 import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
 import { buildMemberNameFilter } from '@/modules/members/data/memberSearches';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';
 import type { Enums } from '@/types/database.types';
+import type { ButtonProps, IconName, LetterMarkProps, TagProps } from '@/types/shapes';
+
+// A fact in the preview of a result ("Laatst gezien · Vandaag").
+type SearchFact = {
+	// What the fact is about ("Laatst gezien").
+	label: string;
+	// The fact ("Vandaag").
+	value: string;
+};
+
+// What a result is: a member, an event, a convention, someone at a con, a document of a con, a page of the dashboard,
+// or something to do ("Warn geven aan …").
+export type SearchKind = 'member' | 'event' | 'convention' | 'contact' | 'document' | 'page' | 'action';
+
+// What the preview beside the results shows for the chosen result, on a tablet and a desktop.
+type SearchPreview = {
+	// The line under the name in the preview ("@namesurname · Lid").
+	subtitle?: string;
+	// A few facts.
+	facts?: SearchFact[];
+	// The buttons at the foot of the preview ("Dossier", "Warn geven").
+	actions?: ButtonProps[];
+};
+
+// One result of the dashboard's search: a member, an event, a convention, a page or something to do (see SearchKind),
+// with where choosing it goes. searchResultsQuery loads them for what was typed.
+export type SearchResult = {
+	// A unique id.
+	id: string;
+	// What it is (see SearchKind). It decides the group and the scope it is under.
+	kind: SearchKind;
+	// The name ("Name Surname", "Kerst-watchparty", "Warn geven aan Name Surname"). Someone at a con shows its letters.
+	title: string;
+	// One line under the name ("@namesurname · lid sinds maart 2023").
+	detail?: string;
+	// Where choosing it goes: the result is a link to it.
+	url: string;
+	// For a member: their photo. Without it Amelia shows.
+	avatarUrl?: string;
+	// For a convention: its logo, or its short name ('DCC') in a square of its colour, in place of an icon. The search
+	// sets its size.
+	letterMark?: LetterMarkProps;
+	// For anything but a member, someone at a con or a convention: the icon, shown in a small coloured square. Defaults
+	// to a page icon ('file').
+	icon?: IconName;
+	// A status at the end of the row, such as a warn or "Gekoppeld".
+	tag?: TagProps;
+	// The key that does it, for something to do ("W").
+	shortcut?: string;
+	// What the preview shows when this result is chosen. Without it there is no preview.
+	preview?: SearchPreview;
+};
 
 // The columns of a member in the results: name, handle, rank, when they joined and were last seen, and what their
 // standing needs (warns, and a ban that stands).

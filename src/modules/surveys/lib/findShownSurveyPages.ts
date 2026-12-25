@@ -8,15 +8,8 @@
 // Use: const shown = findShownSurveyPages(pages, answers); const isRequired = shown.some(…);
 //      const pageKeys = findShownSurveyPageKeys(pages, answers); const page = pageKeys[place];
 
+import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyAsked, SurveyCondition, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { trimSpaces } from '@/modules/surveys/lib/surveyPages';
-import type {
-	StoredSurveyPage,
-	SurveyAnswer,
-	SurveyAnswers,
-	SurveyAsked,
-	SurveyCondition,
-	SurveyShowWhen,
-} from '@/modules/surveys/lib/surveyPages';
 
 // One row of findShownSurveyPages(): a question or follow-up question that showed, with the key of its page.
 export type ShownSurveyQuestion = {

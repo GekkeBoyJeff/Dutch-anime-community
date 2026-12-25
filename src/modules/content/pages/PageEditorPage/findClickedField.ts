@@ -4,10 +4,10 @@
 // show words differently from the field (in capitals, with a line break), so words are compared without those.
 // Use: const path = findClickedField(block, clicked);
 
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
 import { getTextValue, getValueAt } from '@/modules/content/lib/blockValues';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import type { ClickedContent } from '@/modules/content/lib/previewMessages';
 
 // A text or photo field of a block with its full path ("moments.2.text", "includes.1" for a line) and its value.

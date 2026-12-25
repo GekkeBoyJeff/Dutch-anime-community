@@ -7,9 +7,9 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember } from '@/modules/members/data/dossier';
+import type { DossierMember, Standing } from '@/modules/members/data/dossier';
 import { useGiveWarn } from '@/modules/members/data/dossier';
-import { RED_WARNS_FOR_A_BAN, type Standing } from '@/modules/members/lib/getStanding';
+import { RED_WARNS_FOR_A_BAN } from '@/modules/members/lib/getStanding';
 import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 import type { Enums } from '@/types/database.types';
 

@@ -1,9 +1,9 @@
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
 import SitePreview, { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
+import type { ButtonProps } from '@/types/shapes';
 
 export type PreviewScreenProps = {
 	// The preview page of the site: /voorbeeld/?post=<id>.

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import type { IconMarkShape, IconMarkSize } from '@/types/shapes';
+
 import IconMark, { ICON_MARK_TONES } from './IconMark';
-import type { IconMarkShape, IconMarkSize } from './IconMark';
 
 // The five sizes, smallest first, for the size control.
 const SIZES: IconMarkSize[] = [24, 32, 40, 48, 64];

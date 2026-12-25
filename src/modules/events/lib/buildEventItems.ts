@@ -2,7 +2,7 @@
 // Why: a photo in the library and a news post can both belong to an event.
 // Use: <Select items={buildEventItems(events)} … />, where an empty value means none
 
-import type { SelectOption } from '@/materials/forms/Select/Select';
+import type { SelectOption } from '@/types/shapes';
 
 // An event with how the field names it: its name, or its name with its days.
 type EventChoice = {

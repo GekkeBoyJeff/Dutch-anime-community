@@ -6,13 +6,13 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import type { Access, InternalRole } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
 import { ACCESS_ORDER } from '@/lib/ranksAndRoles';
-import type { Access, InternalRole } from '@/lib/ranksAndRoles';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
 import type { Tables } from '@/types/database.types';
+import type { AvatarProps } from '@/types/shapes';
 
 // One cell of the access table: a rank's or an internal role's access to one module.
 export type AccessCell = Tables<'module_access'>;

@@ -5,7 +5,6 @@
 
 import { useState } from 'react';
 
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
@@ -13,7 +12,6 @@ import Content from '@/materials/basics/Content/Content';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import type { NoteProps } from '@/materials/components/Note/Note';
@@ -23,6 +21,7 @@ import RewardTile from '@/modules/money/components/RewardTile/RewardTile';
 import { getGivenCents, getGivenTier, START_CHOICE } from '@/modules/money/lib/readAmountChoice';
 import type { AmountChoice } from '@/modules/money/lib/readAmountChoice';
 import { SUPPORTER_REWARDS } from '@/modules/money/lib/supporterTiers';
+import type { Action, Colorset } from '@/types/shapes';
 
 // The tile of the example member card, as the page stores it. The card is always a plain member's ("Lid") with a made-up
 // code on its back, and it takes the edge and the name of the tier that is chosen.

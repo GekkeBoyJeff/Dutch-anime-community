@@ -15,7 +15,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
@@ -33,6 +32,7 @@ import { closingsQuery, useSaveMailClosings } from '@/modules/messages/data/clos
 import type { PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { CLOSING_NAME, fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
+import type { MediaProps } from '@/types/shapes';
 
 // Which closing the page shows: DAC's, for everyone, or the member's own.
 type MailClosingScope = 'everyone' | 'own';

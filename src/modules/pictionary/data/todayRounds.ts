@@ -9,9 +9,40 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { createStore, get, update } from 'idb-keyval';
 
 import { getDutchDay } from '@/lib/formatDates';
-import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import { renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { MediaProps } from '@/types/shapes';
+
+// One round played today on this device, as "Vandaag getekend" (TodayDrawings) shows it: its number, the anime, how
+// soon it was guessed and its picture. loadTodayRounds and addTodayRound give them, the last one first.
+export type TodayDrawing = {
+	// Its number of the day, which tells the rounds apart.
+	number: number;
+	// The anime that was drawn.
+	title: string;
+	// The seconds it took to guess, or null when nobody guessed it.
+	guessedAfterSeconds: number | null;
+	// The drawing, or the anime's cover for a round drawn on paper. Defaults to none: an empty frame, for a round of an
+	// anime without a cover.
+	media?: MediaProps;
+};
+
+// One line the player drew, its points as [x, y, x, y, …].
+export type DrawingStroke = {
+	color: string;
+	width: number;
+	points: number[];
+};
+
+// A drawing of Anime Pictionary as data: its shape, the lines the player drew in order, and the line being drawn.
+// The round keeps it while the player draws (usePictionaryRound), and addTodayRound makes a small picture of it.
+export type PictionaryDrawing = {
+	// The canvas's height divided by its width when it was drawn on.
+	aspect: number;
+	// The finished lines, in order.
+	steps: DrawingStroke[];
+	// The line being drawn right now, so the audience sees it appear; null between lines.
+	live: DrawingStroke | null;
+};
 
 // A round as it ended, made once when the host says how: the last screen, the "Publieksscherm" and the saved picture
 // show it, and today's rounds on this device keep it.

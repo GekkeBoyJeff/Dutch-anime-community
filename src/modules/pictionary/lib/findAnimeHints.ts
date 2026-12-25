@@ -7,10 +7,10 @@
 // const isComplete = hasAllHints(hintList, anime, animeById); canDrawAnime(hints.length)
 // after a save: const next = addSavedHints(hintList, malId, hints);
 
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint, AnimeHintList } from '@/modules/pictionary/data/animeHints';
 import { MAX_HINTS } from '@/modules/pictionary/lib/hintShape';
+import type { TagProps } from '@/types/shapes';
 
 // How far back a sequel's line of prequels is followed to find its entry; a long franchise has fewer entries than this.
 const MAX_PREQUEL_STEPS = 12;

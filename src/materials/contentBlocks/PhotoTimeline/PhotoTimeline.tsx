@@ -2,13 +2,11 @@ import { classNames } from '@/lib/classNames';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset, MediaProps, PhotoPlaceholderName } from '@/types/shapes';
 
 // One moment in the history of DAC.
 export type PhotoTimelineMoment = {

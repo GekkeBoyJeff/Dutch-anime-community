@@ -5,13 +5,12 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset, MediaProps, MediaSize } from '@/types/shapes';
 
 // The colour behind Amelia on a poster: Plum ('dark'), Butter ('primary') or one of the soft tints.
 export type GroupedCardsTint = 'dark' | 'primary' | 'green' | 'orange' | 'blue';

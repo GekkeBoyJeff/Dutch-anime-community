@@ -4,9 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { rolesQuery } from '@/modules/access/data/roles';
+import type { KeyedListItem } from '@/types/shapes';
 
 type RoleGroupProps = {
 	// The name of the group ("Rangen uit Discord").

@@ -1,9 +1,8 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
+import type { ButtonProps, IconName } from '@/types/shapes';
 
 // Which drawing of Amelia, the DAC mascot, stands above the text: peeking over the edge when nothing waits, waving
 // when something is done.

@@ -6,27 +6,8 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
-
-// One step of the audit log.
-export type AuditLogItem = {
-	// A key that stays the same for this step.
-	id: number;
-	// When it happened, as stored; the table writes it as "Vandaag 9:07" or "5 mrt, 14:20".
-	createdAt: string;
-	// Who did it: "Name Surname (@name_surname)", "Amelia" or "Database".
-	who: string;
-	// Their photo. Defaults to none: Amelia shows.
-	whoAvatarUrl?: string;
-	// What was done, as a short sentence: "Rode warn voor Name Surname".
-	what: string;
-	// The module it belongs to, on a tag in the column "Module": "Leden". Defaults to none; when no step has one, the
-	// column is left out.
-	module?: string;
-	// The value of the filter it shows under besides "Alles", one of the table's filters. Defaults to none: it shows
-	// only under "Alles".
-	filter?: string;
-};
+import type { AuditLogItem } from '@/modules/access/data/auditLog';
+import type { SegmentedControlItem } from '@/types/shapes';
 
 export type AuditLogTableProps = {
 	// The steps, newest first.

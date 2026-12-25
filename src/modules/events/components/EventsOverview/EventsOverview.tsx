@@ -8,20 +8,18 @@ import { buildCopyEventUrl, buildEditEventUrl, buildNewEditionUrl, PLAN_EVENT_UR
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import DeleteEventDialog from '@/modules/events/components/DeleteEventDialog/DeleteEventDialog';
 import EventList from '@/modules/events/components/EventList/EventList';
-import type { EventListItem } from '@/modules/events/components/EventList/EventList';
 import PastEventList from '@/modules/events/components/PastEventList/PastEventList';
 import { getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
-import type { EventListView, EventToDelete, LoadedEvent } from '@/modules/events/data/events';
+import type { EventListItem, EventListView, EventToDelete, LoadedEvent } from '@/modules/events/data/events';
 import { eventsQuery, toEventListItem, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
 import type { UndatedDraft } from '@/modules/events/data/undatedDrafts';
 import { undatedDraftsQuery } from '@/modules/events/data/undatedDrafts';
 import type { Enums } from '@/types/database.types';
+import type { MenuItem, SegmentedControlItem } from '@/types/shapes';
 
 export type EventsOverviewProps = {
 	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.

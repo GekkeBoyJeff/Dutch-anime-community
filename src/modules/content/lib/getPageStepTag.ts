@@ -4,7 +4,7 @@
 // writes its own.
 // Use: const tag = getPageStepTag('waiting', isWebDeveloper, webDeveloperName);
 
-import type { TagProps } from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/types/shapes';
 
 // The steps of a version (page_version_status) that every screen says the same way.
 type PageStep = 'waiting' | 'returned' | 'live';

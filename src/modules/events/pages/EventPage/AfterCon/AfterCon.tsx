@@ -15,7 +15,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileChange } from '@/materials/dashboard/NumberTile/NumberTile';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
@@ -28,6 +27,7 @@ import NewSurveyDialog from '@/modules/surveys/components/NewSurveyDialog/NewSur
 import type { NewConSurvey } from '@/modules/surveys/data/surveys';
 import { loadNewConSurvey } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
+import type { KeyedListItem } from '@/types/shapes';
 
 export type AfterConProps = {
 	// The con with its days.

@@ -5,12 +5,11 @@
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
 
 import { classNames } from '@/lib/classNames';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
-import type { SelectOption } from '@/materials/forms/Select/Select';
+import type { AvatarProps, SelectOption } from '@/types/shapes';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
 export type CheckboxOption = SelectOption & {

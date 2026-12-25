@@ -8,11 +8,11 @@ import Divider from '@/materials/basics/Divider/Divider';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
-import type { LetterMarkTone } from '@/materials/basics/LetterMark/LetterMark';
 import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { Constants } from '@/types/database.types';
+import type { LetterMarkTone } from '@/types/shapes';
 
 // The pictures to pick from, and the largest the bucket convention-logos accepts: 5 MB. A PNG, a JPG or a WebP goes up
 // as the WebP the browser makes of it, which the bucket accepts too.

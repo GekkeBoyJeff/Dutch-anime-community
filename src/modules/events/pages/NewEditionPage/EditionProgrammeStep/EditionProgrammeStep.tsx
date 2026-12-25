@@ -14,10 +14,9 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
+import type { ConDayTimes, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
+import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import { addMinutes, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 
 // The newest edition, whose programme can be taken over.
 type LatestProgramme = {

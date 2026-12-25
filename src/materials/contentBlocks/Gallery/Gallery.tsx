@@ -1,14 +1,12 @@
 import { classNames } from '@/lib/classNames';
-import type { Responsive } from '@/lib/responsive';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset, MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 // The soft colour behind a drawing with a see-through background.
 export type GalleryTint = 'blue' | 'purple' | 'orange' | 'green';

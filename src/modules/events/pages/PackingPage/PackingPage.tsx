@@ -9,11 +9,9 @@ import { buildEventPageUrl, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
@@ -25,6 +23,7 @@ import type { ConEditionStaff } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { useAddPackingItem, useRemovePackingItem, useTickPackingItem } from '@/modules/events/data/packing';
 import type { Tables } from '@/types/database.types';
+import type { KeyedListItem, TagProps } from '@/types/shapes';
 
 // The tag beside a thing on the list: "Ingepakt" in green, or "Nog niet" in yellow.
 const toPackingTag = (isPacked: boolean): TagProps => ({

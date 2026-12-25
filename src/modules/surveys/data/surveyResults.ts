@@ -10,22 +10,61 @@ import type { QueryClient } from '@tanstack/react-query';
 import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import { SURVEYS_KEY, surveyQuery } from '@/modules/surveys/data/surveys';
+import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers, SurveyAsked, SurveyCondition, SurveyFollowUp, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeOpeningAnswer, describeSurveySkip, listOpeningAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
-import type {
-	StoredSurveyPage,
-	SurveyAnswer,
-	SurveyAnswers,
-	SurveyAsked,
-	SurveyCondition,
-	SurveyFollowUp,
-	SurveyQuestion,
-} from '@/modules/surveys/lib/surveyPages';
 import { listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { Enums, Tables } from '@/types/database.types';
+import type { SegmentedControlItem } from '@/types/shapes';
+
+// A follow-up question with how many answered it, which SurveyQuestionChart writes as a note on the bars of the
+// answers that open it. SurveyFollowUpResult adds its own numbers to it.
+export type SurveyFollowUpCount = {
+	question: SurveyFollowUp;
+	answered: number;
+};
+
+// One follow-up question with its numbers and, when it is open, its first answers.
+export type SurveyFollowUpResult = SurveyFollowUpCount & {
+	// How many gave each answer it can have, in order; none when it is open.
+	counts: number[];
+	// Its first answers with who gave them, when it is open; none otherwise.
+	firstAnswers: SurveyOpenAnswerItem[];
+	// The page of all its answers, for "Alle 11" when it is open. Defaults to none: no link, as on paper.
+	answersUrl?: string;
+};
+
+// One question of a survey with its numbers, its follow-up questions and, for an open question, its first answers.
+export type SurveyQuestionResult = {
+	// The page of all its answers, for "Alle 64" when it is open. Defaults to none: no link, as on paper.
+	answersUrl?: string;
+	// Its number in the survey, from 1.
+	number: number;
+	question: SurveyQuestion;
+	// How many answered it.
+	answered: number;
+	// How many its page showed to, for "148 antwoorden van 152" when fewer answered.
+	shownTo: number;
+	// How many gave each answer it can have (each choice, "Iets anders" last, or each score), in order; none for an open
+	// question.
+	counts: number[];
+	// The first answers to an open question with who gave them; none for any other question.
+	firstAnswers: SurveyOpenAnswerItem[];
+	followUps: SurveyFollowUpResult[];
+	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page.
+	skip?: SurveySkip;
+	// A long list shows every answer instead of its five most picked with "Alle 12 keuzes", as on paper, where nothing
+	// can be clicked. Defaults to false.
+	isEveryChoiceShown?: boolean;
+};
+
+// Who a later page's rule sent past it, on the card of a yes-or-no question: `title` "62 zeiden Nee", `text` "en
+// sloegen pagina 2 over. Zij gingen meteen naar Volgend jaar."
+export type SurveySkip = {
+	title: string;
+	text: string;
+};
 
 // How many answers to an open question its card of the results shows before "Alle 64", here and on a con's "Enquête"
 // page.

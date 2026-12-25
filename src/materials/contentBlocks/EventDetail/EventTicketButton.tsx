@@ -1,7 +1,6 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonSize } from '@/materials/basics/Button/Button';
-
-import type { EventTicketAction } from './EventDetail';
+import type { EventTicketAction } from '@/modules/events/data/siteEvents';
+import type { ButtonSize } from '@/types/shapes';
 
 export type EventTicketButtonProps = {
 	// The button of the sign-up.

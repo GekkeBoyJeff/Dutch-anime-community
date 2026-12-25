@@ -10,28 +10,10 @@ import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countMinutesUntil } from '@/modules/events/lib/calculateConDay';
 import { hostSearchQuery } from '@/modules/members/data/memberSearches';
-
-// What the fields hold.
-export type ProgrammePartValue = {
-	// From when ("13:00"), or empty while none is chosen. On a con a time before six is in the night after its day.
-	startsAt: string;
-	// Until when ("13:30"), or empty when nobody said.
-	endsAt: string;
-	// What happens ("Meet & greet").
-	title: string;
-	// Where it takes place ("Zaal 2"), or empty.
-	place: string;
-	// Whether only the con's staff and the event team see it, such as setting up.
-	isStaffOnly: boolean;
-	// The member who hosts it.
-	host?: {
-		id: number;
-		name: string;
-	};
-};
 
 export type ProgrammePartFieldsProps = {
 	// The part as it is filled in now.

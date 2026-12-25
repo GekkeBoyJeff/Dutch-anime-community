@@ -1,4 +1,4 @@
-import type { StructuredDataNode } from '@/lib/buildStructuredData';
+import type { StructuredDataNode } from '@/types/shapes';
 
 export type JsonLdProps = {
 	// The object to write, as buildGraph makes it.

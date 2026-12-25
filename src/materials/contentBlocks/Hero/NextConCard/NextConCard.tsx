@@ -1,8 +1,8 @@
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import DateTile from '@/materials/basics/DateTile/DateTile';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
+import type { Action } from '@/types/shapes';
 
 export type NextConCardProps = {
 	// The day of the month: '21'.

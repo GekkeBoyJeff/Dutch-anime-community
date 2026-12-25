@@ -1,11 +1,9 @@
 // How costs are named and split: by category, by who paid them, and by the line of "Kosten" and "Jaaroverzicht" they
 // belong to.
 
-import type { CategoryColor } from '@/materials/dashboard/Category/Category';
+import type { CostCategory } from '@/modules/money/data/costs';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import type { Enums } from '@/types/database.types';
-
-export type CostCategory = Enums<'cost_category'>;
+import type { CategoryColor } from '@/types/shapes';
 
 // The categories of a cost, each with its Dutch word and its colour. "Geld › Kosten", the cost form and the year
 // overview show a category the same way everywhere.

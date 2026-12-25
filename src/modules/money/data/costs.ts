@@ -11,14 +11,39 @@ import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/urls/buildMoneyUrls';
-import type { CostSave } from '@/modules/money/components/CostDrawer/CostDrawer';
-import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
 import { toClaimRow } from '@/modules/money/data/claims';
-import type { ClaimSummary } from '@/modules/money/data/claims';
+import type { ClaimSummary, MoneyListRow } from '@/modules/money/data/claims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { PeopleNames } from '@/modules/money/data/moneyPeople';
 import { COST_CATEGORIES, getEventName } from '@/modules/money/lib/describeCost';
-import type { Tables } from '@/types/database.types';
+import type { Database, Enums, Tables } from '@/types/database.types';
+
+// The columns of a cost that the cost panel fills in.
+type CostFields = {
+	event_id: number | null;
+	description: string;
+	category: CostCategory | null;
+	amount_cents: number;
+	spent_on: string;
+	paid_with: Database['public']['Enums']['cost_paid_with'] | null;
+	// The invoice the cost has now. A new file in the save takes its place.
+	receipt_path: string | null;
+};
+
+// A cost the panel saves (useSaveCost): the id of the one to change, or none for a new one, its fields, and a new
+// invoice.
+type CostSave = {
+	id?: number;
+	fields: CostFields;
+	// A new invoice, uploaded first. Defaults to none: the cost keeps the invoice it has.
+	file?: File;
+	// Where a new cost goes, for the toast: the name of its event, or "Algemeen".
+	groupName?: string;
+};
+
+// The category of a cost, as the database keeps it (the enum cost_category); COST_CATEGORIES (describeCost.ts)
+// gives its word and colour.
+export type CostCategory = Enums<'cost_category'>;
 
 // A cost with, for a paid claim, who claimed it.
 export type CostRow = Tables<'costs'> & {

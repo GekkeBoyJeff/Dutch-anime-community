@@ -1,7 +1,7 @@
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import type { IconName } from '@/types/shapes';
 
 // A part as its tab names it from the tablet up, with what its row says besides.
 export type ConventionMoreItem = HeaderTab & {

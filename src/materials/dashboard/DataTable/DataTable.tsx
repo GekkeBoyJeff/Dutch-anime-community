@@ -1,18 +1,14 @@
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
-import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Link from '@/materials/basics/Link/Link';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps, TagTone } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { AvatarProps, IconName, LetterMarkProps, MenuItem, TagProps, TagTone } from '@/types/shapes';
 
 // One column of the table.
 export type DataTableColumn = {

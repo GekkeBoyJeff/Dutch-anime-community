@@ -5,8 +5,8 @@
 // findCardPlace(searchParams.get('stap'), isInTeam, ownCard.answeredSteps) for the step to show.
 
 import type { FinishCardPlace } from '@/lib/urls/buildOwnUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Enums } from '@/types/database.types';
+import type { IconName } from '@/types/shapes';
 
 export type CardStep = {
 	// The step as the database keeps it.

@@ -1,14 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
-import type { Responsive } from '@/lib/responsive';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
-
-// Which picture stands in for the photo: a TV on lilac for something online, Amelia (the DAC mascot) waving on lilac for
-// something creative, and on the site Amelia in a pose of her own on a soft colour (dusk, clay, butter or sage), so an
-// agenda of events without photos is not one picture over and over.
-export type PhotoPlaceholderName = 'online' | 'creative' | 'dusk' | 'clay' | 'butter' | 'sage';
+import type { MediaProps, MediaRatio, MediaSize, PhotoPlaceholderName, Responsive } from '@/types/shapes';
 
 export type PhotoPlaceholderProps = {
 	// The photo (see MediaProps), shown at the size and ratio below instead of the placeholder when it has an address.

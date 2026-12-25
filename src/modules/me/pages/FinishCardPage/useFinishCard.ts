@@ -13,7 +13,7 @@ import type { OwnCard } from '@/modules/me/data/ownCard';
 import type { OwnDetails, OwnProfile, useAnswerCardStep } from '@/modules/me/data/ownDetails';
 import { getCardPhotoUrl } from '@/modules/me/lib/cardPhotos';
 import { findCardPlace, getCardSteps } from '@/modules/me/lib/cardSteps';
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/data/team';
 
 type FinishCardSource = {
 	ownCard: OwnCard;

@@ -5,10 +5,29 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import { addMinutes, countMinutesUntil } from '@/modules/events/lib/calculateConDay';
 import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Tables } from '@/types/database.types';
+
+// One part of an event's programme as its form holds it (ProgrammePartFields): when, what, where, for whom and its
+// host. toProgrammePartValue makes it from a saved row, and buildProgrammeRow makes the row to save from it.
+export type ProgrammePartValue = {
+	// From when ("13:00"), or empty while none is chosen. On a con a time before six is in the night after its day.
+	startsAt: string;
+	// Until when ("13:30"), or empty when nobody said.
+	endsAt: string;
+	// What happens ("Meet & greet").
+	title: string;
+	// Where it takes place ("Zaal 2"), or empty.
+	place: string;
+	// Whether only the con's staff and the event team see it, such as setting up.
+	isStaffOnly: boolean;
+	// The member who hosts it.
+	host?: {
+		id: number;
+		name: string;
+	};
+};
 
 const loadHostedProgramme = async (ownMemberId: number) => {
 	const { data } = await getSupabase()

@@ -3,7 +3,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import type { EventDetails, LoadedEvent, SignUpPerson } from '@/modules/events/data/events';
@@ -12,6 +11,7 @@ import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
 import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
+import type { Fact } from '@/types/shapes';
 
 // How many faces show beside "en 9 anderen".
 const FACE_COUNT = 5;

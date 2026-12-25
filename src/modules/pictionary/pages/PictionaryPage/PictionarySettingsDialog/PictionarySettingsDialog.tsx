@@ -2,12 +2,12 @@ import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import type { PictionaryEvent } from '@/modules/pictionary/data/pictionaryEvents';
 import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
 import type { DrawingPlace, PictionarySettings } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
 import { MAX_ROUND_SECONDS, MIN_ROUND_SECONDS, ROUND_SECONDS_STEP } from '@/modules/pictionary/pages/PictionaryPage/pictionarySettings';
+import type { SegmentedControlItem } from '@/types/shapes';
 
 export type PictionarySettingsDialogProps = {
 	// Whether the dialog is open.

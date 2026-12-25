@@ -7,13 +7,11 @@
 // Use: getQuestionKind(question.kind).label; startQuestion('rating', crypto.randomUUID());
 // changeQuestionKind(question, 'rating', 10); buildKindMenuItems((kind) => handleAdd(kind))
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { DEFAULT_SCALE_MAX, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
+import type { IconMarkTone, IconName, MenuItem } from '@/types/shapes';
 
-// A setting a kind of question can have: the field of the stored question it fills (surveyPages.ts).
+// A setting a kind of question can have: the field of the stored question it fills (surveys.ts).
 type SurveyQuestionSetting = 'hasOther' | 'isShuffled' | 'maxChoices' | 'scaleMax' | 'lowLabel' | 'highLabel' | 'hasSearch' | 'isLong' | 'maxLength';
 
 // One kind of question.

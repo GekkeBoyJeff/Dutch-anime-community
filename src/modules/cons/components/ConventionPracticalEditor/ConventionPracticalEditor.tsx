@@ -14,17 +14,9 @@ import Title from '@/materials/basics/Title/Title';
 import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { PracticalDraft, PracticalDraftPart } from '@/modules/cons/data/practicalParts';
 
-import type { PracticalDraftPart } from './PracticalPartFields';
 import PracticalPartFields, { EMPTY_LINE } from './PracticalPartFields';
-
-// Informatie as it is changed.
-export type PracticalDraft = {
-	// The address under the place in the row "Waar": "Jaarbeursplein 6, Utrecht"; empty for none.
-	address: string;
-	// The parts, in their order.
-	parts: PracticalDraftPart[];
-};
 
 export type ConventionPracticalEditorProps = {
 	// The convention, in the bar: "Je past de informatie aan voor alle edities van Dutch Comic Con".

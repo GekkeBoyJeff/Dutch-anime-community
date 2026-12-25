@@ -4,7 +4,7 @@
 // questions with the ones a message was sent with, to tell a form that changed since; both must read the same list.
 // Use: isOwnFormField(field.name); listAddedQuestions(form.fields)
 
-import type { ContactFormField } from '@/materials/contentBlocks/ContactForm/ContactForm';
+import type { ContactFormField } from '@/modules/messages/data/siteForms';
 
 // The fields submit_form_message() takes on their own.
 const OWN_FORM_FIELDS = ['name', 'email', 'discord_handle', 'topic', 'subject', 'message'];

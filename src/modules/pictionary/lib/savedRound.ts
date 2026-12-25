@@ -11,9 +11,8 @@
 // <Button {...ADD_TIME_BUTTON} onClick={() => onRoundChange(addSeconds(round, roundSeconds, ADD_SECONDS, Date.now()))} />.
 
 import { formatDateTitle } from '@/lib/formatDates';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
+import type { ButtonProps, TagTone } from '@/types/shapes';
 
 const STORAGE_KEY = 'dac-pictionary:round';
 

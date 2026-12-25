@@ -9,13 +9,7 @@
 import { MILLISECONDS_PER_MINUTE, MINUTES_PER_DAY } from '@/lib/durations';
 import { countDaysBetween, NIGHT_ENDS_AT, parseDutchDateTime } from '@/lib/formatDates';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
-
-// A day of a con with its opening hours: the date as the database writes it ("2026-11-21") and times of day ("10:00").
-export type ConDayTimes = {
-	day: string;
-	opensAt: string;
-	closesAt: string;
-};
+import type { ConDayTimes } from '@/modules/events/data/editionDraft';
 
 // The day after a day, as the database writes a date. Read at noon UTC, so a change to summer time never moves it.
 export const getNextDay = (day: string): string => {

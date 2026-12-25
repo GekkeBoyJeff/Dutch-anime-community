@@ -10,7 +10,6 @@ import { OWN_CLAIMS_URL } from '@/lib/urls/buildOwnUrls';
 import { buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
@@ -25,6 +24,7 @@ import type { AnswerBar } from '@/modules/surveys/components/AnswerBars/AnswerBa
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import type { MembersWish } from '@/modules/surveys/data/surveyResults';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
+import type { TagProps } from '@/types/shapes';
 
 // How many rows the lists on "Start" show; the rest is one click away.
 const LIST_LENGTH = 3;

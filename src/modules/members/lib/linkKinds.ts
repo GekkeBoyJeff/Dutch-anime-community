@@ -3,9 +3,7 @@
 // same way.
 // Use: LINK_KIND_LABELS[link.kind] → "Zelfde persoon"
 
-import type { Enums } from '@/types/database.types';
-
-export type LinkKind = Enums<'link_kind'>;
+import type { LinkKind } from '@/modules/members/data/dossier';
 
 // The word for each kind, in the order the dialog that adds a link offers them.
 export const LINK_KIND_LABELS: Record<LinkKind, string> = {

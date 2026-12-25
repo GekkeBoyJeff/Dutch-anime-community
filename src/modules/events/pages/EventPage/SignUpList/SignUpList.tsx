@@ -5,11 +5,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import type { SignUpPerson } from '@/modules/events/data/events';
 import type { Enums } from '@/types/database.types';
+import type { KeyedListItem } from '@/types/shapes';
 
 export type SignUpListProps = {
 	// The name of the event, for the export's file name.

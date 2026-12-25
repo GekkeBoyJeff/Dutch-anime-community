@@ -53,6 +53,6 @@ the owner agrees.
 2. A folder `src/materials/contentBlocks/<Name>/` with the component, its stylesheet, its story (`Default` is the editor's
    `startProps`) and `<Name>.editor.ts`: its Dutch label, its group, `startProps` and the fields.
 3. Register it in `contentBlocks.ts`, in alphabetical order, and its stylesheet in `globalStyles.ts`. No migration is needed.
-4. A block that shows data: a `BlockLoader` (`pageVersion.ts`) in the `data` of its subject (`eventBlocks.ts`), which
+4. A block that shows data: a `BlockLoader` (`sitePages.ts`) in the `data` of its subject (`eventBlocks.ts`), which
    `contentBlocks.ts` names as `load`.
 5. Look at the block on a page in the page editor's preview.

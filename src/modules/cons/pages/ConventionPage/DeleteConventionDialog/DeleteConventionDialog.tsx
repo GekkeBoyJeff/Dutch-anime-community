@@ -1,12 +1,12 @@
 import { useState } from 'react';
 
 import { formatList } from '@/lib/formatList';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { LoadedConvention } from '@/modules/cons/data/conventions';
+import type { IconName } from '@/types/shapes';
 
 export type DeleteConventionDialogProps = {
 	// The convention to remove, with its editions and contacts, which the dialog counts.

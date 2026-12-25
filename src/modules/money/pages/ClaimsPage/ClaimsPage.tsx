@@ -26,10 +26,9 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
-import type { MoneyClaim } from '@/modules/money/data/claims';
+import type { ClaimStatus, MoneyClaim } from '@/modules/money/data/claims';
 import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
-import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
 import { formatClaimAccount } from '@/modules/money/lib/describeClaim';
 
 import ClaimPanel from './ClaimPanel';

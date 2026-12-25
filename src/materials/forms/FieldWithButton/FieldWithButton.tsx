@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/types/shapes';
 
 export type FieldWithButtonProps = {
 	// The field: a TextInput of the small size, with a button of one short word inside it.

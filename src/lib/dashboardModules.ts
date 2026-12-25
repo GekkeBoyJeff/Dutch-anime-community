@@ -6,7 +6,7 @@
 // protects nothing: the database refuses the data to anyone without access.
 // Use: const map = buildViewerMap(viewer); const { module, page } = findPlace(map.allModules, pathname);
 
-import type { Access, Rank } from '@/lib/ranksAndRoles';
+import type { Access, DashboardLink, DashboardModule, ModuleKey, ModulePage, Rank, ViewerMap } from '@/data/viewer';
 import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, LINKS_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import { APPS_URL } from '@/lib/urls/buildAppsUrls';
 import { CONS_URL } from '@/lib/urls/buildConsUrls';
@@ -18,61 +18,7 @@ import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/url
 import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { Database } from '@/types/database.types';
-
-// One page of a module, such as Declaraties under Geld.
-export type ModulePage = {
-	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
-	label: string;
-	// The icon of the page, beside its name in the search (⌘K).
-	icon: IconName;
-	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
-	// starts with this one, so the page stays marked while you look at the detail.
-	url: string;
-	// How many things wait on the page, beside its name. Leave it out when nothing waits.
-	count?: number;
-	// The page is in the menu but not one of the tabs under the title on a tablet and a phone, such as a page without
-	// a screen yet. Defaults to false.
-	isMenuOnly?: boolean;
-	// Addresses outside this page's own url whose screens belong under it, as details of this page (the plan form
-	// belongs under "Concepten"). Defaults to none.
-	otherUrls?: string[];
-};
-
-// One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
-export type DashboardModule = {
-	// The module as the database names it ('money'), to find it by.
-	key: ModuleKey;
-	// The name in the menu ("Geld").
-	label: string;
-	// The icon before the name.
-	icon: IconName;
-	// Where the module opens: the url of its first page, or of the module itself when it has no pages (Start).
-	url: string;
-	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
-	access: Access;
-	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
-	pages: ModulePage[];
-	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
-	// notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts).
-	// Defaults to false.
-	hasNews?: boolean;
-	// Where the icon stands on the buttons of its pages: after the words ('end') or before them ('start'). Defaults to
-	// the dashboard's own side (DASHBOARD_BUTTONS).
-	buttonIconPosition?: ButtonProps['iconPosition'];
-};
-
-// A link at the foot of the menu, under Help.
-export type DashboardLink = {
-	// The visible text ("Handboek").
-	label: string;
-	// Where it goes.
-	url: string;
-	// The icon before the text.
-	icon: IconName;
-};
+import type { ButtonProps, IconName } from '@/types/shapes';
 
 // Where a path is in the dashboard: its module, the page that stays marked, and whether the path is a detail under
 // that page (one event, one member) rather than the page itself.
@@ -142,9 +88,6 @@ export const isFullScreenPage = (path: string): boolean => {
 	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.some((url) => pagePath.startsWith(url)));
 };
 
-// A module as the database names it ('money' for Geld).
-export type ModuleKey = Database['public']['Enums']['dashboard_module'];
-
 // Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank, Formulieren too),
 // whether they hold an internal role, and whether they are a web developer.
 export type Viewer = {
@@ -182,22 +125,6 @@ export type ModuleEntry = {
 	// Addresses in the module that open full screen, without the menu and the header, each with every address under it:
 	// a tool for the stand or the podium, or finishing your card. Defaults to none.
 	fullScreenUrls?: string[];
-};
-
-// The modules and pages the viewer sees, plus the full map with their access, for finding a page they may not open.
-export type ViewerMap = {
-	modules: DashboardModule[];
-	ownModule: DashboardModule;
-	help: DashboardLink[];
-	allModules: DashboardModule[];
-	// What the viewer may do per module ('events': 'edit'), for a page that shows the buttons that change a module only
-	// with edit access. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
-	access: Record<ModuleKey, Access>;
-	// Whether the viewer has the list of their notifications, behind the bell: everyone with a rank above Lid or an
-	// internal role, the two things the database works their access out from. A Lid without a role has none: their
-	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
-	// their own card in its place, and a red dot on "Evenementen" until they open the event a notification is about.
-	hasNotificationList: boolean;
 };
 
 // The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of Berichten

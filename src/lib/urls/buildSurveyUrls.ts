@@ -8,7 +8,7 @@
 // buildSurveyPageUrl(survey.id, 'resultaten', filters), buildSurveyAnswersUrl(survey.id, question.key, filters),
 // buildSiteUrl(buildSurveyFillUrl(survey.id)) for the link to share.
 
-import type { SurveyCondition } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyCondition } from '@/modules/surveys/data/surveys';
 
 // "Inhoud › Enquêtes": every survey.
 export const SURVEYS_URL = '/dashboard/inhoud/enquetes/';

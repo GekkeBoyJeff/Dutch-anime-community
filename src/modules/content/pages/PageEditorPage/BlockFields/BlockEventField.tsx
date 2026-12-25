@@ -4,9 +4,9 @@ import { formatDate } from '@/lib/formatDates';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
+import type { SelectOption } from '@/types/shapes';
 
 export type BlockEventFieldProps = {
 	// The field's label, as the block's editor file names it.

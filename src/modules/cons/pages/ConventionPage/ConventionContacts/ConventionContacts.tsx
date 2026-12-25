@@ -10,7 +10,6 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
@@ -18,7 +17,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConsEditor } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import type { ConventionContactDraft } from '@/modules/cons/data/contacts';
 import {
 	useAddConventionContact,
@@ -27,11 +25,12 @@ import {
 	useChangeConventionMember,
 	useRemoveConventionContact,
 } from '@/modules/cons/data/contacts';
-import type { ConventionContact, ConventionMember, LoadedConvention } from '@/modules/cons/data/conventions';
+import type { ConsEditor, ConventionContact, ConventionMember, LoadedConvention } from '@/modules/cons/data/conventions';
 import { loadConsEditors } from '@/modules/cons/data/conventions';
 import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
+import type { MenuItem } from '@/types/shapes';
 
 import ConventionContactDialog from './ConventionContactDialog/ConventionContactDialog';
 

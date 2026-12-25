@@ -8,15 +8,14 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 
 import { useShare } from '@/hooks/useShare';
 import { classNames } from '@/lib/classNames';
-import type { Responsive } from '@/lib/responsive';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import type { MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 export type PhotoViewerProps = {
 	// Whether the viewer is open. The parent keeps track of it.

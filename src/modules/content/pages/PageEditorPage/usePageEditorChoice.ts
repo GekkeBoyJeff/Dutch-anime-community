@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 
-import type { PageBlock, PageContent } from '@/modules/content/lib/pageVersion';
+import type { PageBlock, PageContent } from '@/modules/content/data/sitePages';
 import { isPartId } from '@/modules/content/lib/pageVersion';
 import type { ClickedContent } from '@/modules/content/lib/previewMessages';
 

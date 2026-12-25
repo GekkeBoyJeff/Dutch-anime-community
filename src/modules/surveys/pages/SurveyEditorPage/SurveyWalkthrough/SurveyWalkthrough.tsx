@@ -9,8 +9,8 @@ import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 import SurveyForm from '@/modules/surveys/components/SurveyForm/SurveyForm';
 import type { SurveyFormProgress } from '@/modules/surveys/components/SurveyForm/SurveyForm';
 import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
+import type { StoredSurveyPage, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { findShownSurveyPageKeys } from '@/modules/surveys/lib/findShownSurveyPages';
-import type { StoredSurveyPage, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
 import type { Tables } from '@/types/database.types';
 
 export type SurveyWalkthroughProps = {

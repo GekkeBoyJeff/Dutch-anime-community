@@ -14,7 +14,6 @@ import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import { buildEventPageUrl, buildNewEditionUrl, DRAFT_EVENTS_URL, NEW_EDITION_URL } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -24,12 +23,12 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionPicker from '@/modules/cons/components/ConventionPicker/ConventionPicker';
-import type { ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
+import type { ConDayTimes, ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_CON_DRAFT, newEditionQuery, useSaveEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import type { Enums } from '@/types/database.types';
+import type { ButtonProps } from '@/types/shapes';
 
 import type { MissingPart } from './describeEdition';
 import { buildStepSub, findMissingParts, findPackingToCopy, getPublishedEvent } from './describeEdition';

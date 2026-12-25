@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { MenuItem, TagProps } from '@/types/shapes';
 
 import FileList from './FileList';
 

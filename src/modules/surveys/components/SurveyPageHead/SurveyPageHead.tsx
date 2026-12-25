@@ -4,9 +4,9 @@ import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Menu from '@/materials/components/Menu/Menu';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { buildPageMenuItems, renameSurveyPage } from '@/modules/surveys/lib/changeSurveyPages';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import { MAX_SURVEY_PAGE_TITLE } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyPageHeadProps = {

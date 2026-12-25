@@ -14,7 +14,6 @@ import { buildEditEventUrl, buildEventPageUrl, buildScannerUrl, DRAFT_EVENTS_URL
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -30,6 +29,7 @@ import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { formatEventPlace } from '@/modules/events/lib/eventKinds';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
+import type { TagProps } from '@/types/shapes';
 
 import AfterCon from './AfterCon/AfterCon';
 import ConOverview from './ConOverview/ConOverview';

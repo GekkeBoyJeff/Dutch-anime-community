@@ -4,8 +4,8 @@ import { formatWhen } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import type { TagProps } from '@/types/shapes';
 
 // One message in the list.
 export type MessageRow = {

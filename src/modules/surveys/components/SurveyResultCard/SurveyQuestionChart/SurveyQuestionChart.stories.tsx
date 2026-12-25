@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
+import type { SurveyAsked } from '@/modules/surveys/data/surveys';
 import { listSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { SurveyAsked } from '@/modules/surveys/lib/surveyPages';
 import { NUMBERS, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyQuestionChart from './SurveyQuestionChart';

@@ -16,8 +16,8 @@ import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedContro
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
-import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
+import type { TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import type { AnimeFilters, AnimeTypeBucket } from '@/modules/pictionary/lib/animeFilters';
 import {
 	countActiveFilters,

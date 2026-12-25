@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { MenuItem } from '@/types/shapes';
 
 import EventList from './EventList';
 

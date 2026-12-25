@@ -1,6 +1,6 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { MenuItem } from '@/types/shapes';
 
 export type BlockContextMenuProps = {
 	// Where the right-click was, in pixels from the left of the window: the menu opens there.

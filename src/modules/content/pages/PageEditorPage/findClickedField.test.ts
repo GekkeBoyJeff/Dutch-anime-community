@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import { findClickedField } from './findClickedField';
 

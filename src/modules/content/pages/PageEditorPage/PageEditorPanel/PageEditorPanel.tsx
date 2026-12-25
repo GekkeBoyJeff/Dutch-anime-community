@@ -3,9 +3,9 @@ import type { ReactNode, Ref } from 'react';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import BlockIcon from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
 import type { BlockIconProps } from '@/modules/content/pages/PageEditorPage/BlockIcon/BlockIcon';
+import type { MenuItem } from '@/types/shapes';
 
 export type PageEditorPanelProps = {
 	// The square before the name: a block's icon in its group's colour, or an icon on light grey.

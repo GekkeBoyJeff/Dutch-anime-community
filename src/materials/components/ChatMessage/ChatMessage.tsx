@@ -1,8 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Content from '@/materials/basics/Content/Content';
 import Tag from '@/materials/basics/Tag/Tag';
+import type { AvatarProps } from '@/types/shapes';
 
 export type ChatMessageProps = {
 	// Who wrote it: 'Noor', or 'Amelia'.

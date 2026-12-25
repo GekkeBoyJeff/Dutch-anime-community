@@ -1,8 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { ButtonProps, IconName } from '@/types/shapes';
 
 // What the message asks: neutral (the card colour) and info (blue) nothing, open (purple) something to do or to wait
 // for, good (green) nothing because it is good news, warning (yellow) to look again, and error (red) to act.

@@ -2,12 +2,10 @@ import type { ComponentPropsWithRef } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkProps } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import type { AvatarProps, IconMarkProps, IconName } from '@/types/shapes';
 
 // How a chip looks: 'default', white with a line, for a person or an address; 'dark', for a choice that narrows what
 // shows (a filter), where a press anywhere on it takes it off.

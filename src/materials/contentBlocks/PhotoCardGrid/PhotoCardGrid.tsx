@@ -1,33 +1,15 @@
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { PhotoCardGridItem } from '@/modules/events/data/siteEvents';
+import type { Action, Colorset } from '@/types/shapes';
 
 import PhotoCard from './PhotoCard/PhotoCard';
-
-// One photo card, as the page editor stores it.
-export type PhotoCardGridItem = {
-	// What the photo is of: 'Spelletjesmiddag'.
-	title: string;
-	// The small line with the title: where or when ('Za 25 oktober · Den Haag'), or the scene ('Elke week op
-	// Discord.').
-	line?: string;
-	// The photo that fills the card.
-	media?: MediaProps;
-	// What fills the card when there is no photo (see PhotoPlaceholder): a TV for something online, or Amelia. Defaults
-	// to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// Where the card leads. The whole card is the link.
-	url?: string;
-};
 
 export type PhotoCardGridProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').

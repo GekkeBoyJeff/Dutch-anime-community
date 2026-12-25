@@ -2,7 +2,7 @@ import { classNames } from '@/lib/classNames';
 import CountUp from '@/materials/basics/CountUp/CountUp';
 import type { CountUpProps } from '@/materials/basics/CountUp/CountUp';
 import Progress from '@/materials/basics/Progress/Progress';
-import type { ProgressProps } from '@/materials/basics/Progress/Progress';
+import type { ProgressProps } from '@/types/shapes';
 
 // Whether a change is good news, bad news or neither: green, red or quiet.
 export type NumberTileTone = 'good' | 'bad' | 'neutral';

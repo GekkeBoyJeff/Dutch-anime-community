@@ -3,15 +3,14 @@ import { useState } from 'react';
 import Button from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useRemoveMedia, useSaveMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import type { Tables } from '@/types/database.types';
+import type { KeyedListItem, SelectOption } from '@/types/shapes';
 
 type MediaUsesDialogProps = {
 	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.

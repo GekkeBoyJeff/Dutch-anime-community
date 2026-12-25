@@ -1,12 +1,12 @@
 import { fn } from 'storybook/test';
 
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { mediaTextEditor } from '@/materials/contentBlocks/MediaText/MediaText.editor';
 import { pageHeaderEditor } from '@/materials/contentBlocks/PageHeader/PageHeader.editor';
+import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
-import type { PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
 import { CON_EVENT } from '@/modules/events/eventsStoryData';
 import type { Tables } from '@/types/database.types';
+import type { MenuItem } from '@/types/shapes';
 
 // The head of the page, as a new "Paginakop" starts.
 export const HEADER_BLOCK: PageBlock = {

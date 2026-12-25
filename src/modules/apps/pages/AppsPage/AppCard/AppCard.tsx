@@ -2,10 +2,10 @@ import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
+import type { MediaProps, MediaSize } from '@/types/shapes';
 
 export type AppCardProps = {
 	// A picture of the app's own screen.

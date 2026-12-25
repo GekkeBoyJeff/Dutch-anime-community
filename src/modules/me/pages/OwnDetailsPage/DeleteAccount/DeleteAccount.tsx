@@ -2,12 +2,12 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { useDeleteAccount } from '@/modules/me/data/account';
+import type { IconName } from '@/types/shapes';
 
 // The word to type before the account goes. Typing it makes sure nobody deletes their account by a slip of the thumb.
 const CONFIRM_WORD = 'VERWIJDEREN';

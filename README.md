@@ -205,6 +205,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar … |
 | `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
+| `src/types/` | the types every subject shares: the database's (`database.types.ts`, made by `npm run db:types`, never by hand) and those of the shapes that the data files read (`shapes.ts`) |
 | `e2e/` | the routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.ts`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.ts`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |

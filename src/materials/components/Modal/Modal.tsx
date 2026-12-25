@@ -12,10 +12,8 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { AvatarProps, ButtonProps, IconName } from '@/types/shapes';
 
 export type ModalProps = {
 	// Whether it is open. The parent keeps track of it.

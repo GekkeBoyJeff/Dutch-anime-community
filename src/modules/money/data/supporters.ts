@@ -6,9 +6,21 @@
 // Use: `load: loadSupporters` in contentBlocks.ts. Once per page, the site and the preview run
 // `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterList block.
 
-import type { SupporterPerson } from '@/materials/contentBlocks/SupporterList/SupporterList';
-import type { BlockLoader } from '@/modules/content/lib/pageVersion';
+import type { BlockLoader } from '@/modules/content/data/sitePages';
+import type { MemberCardTier } from '@/modules/members/data/team';
 import type { Enums } from '@/types/database.types';
+
+// What someone gave to DAC: enough for a supporter tier, or less ('donor', without a dot).
+type SupporterKind = MemberCardTier | 'donor';
+
+// One supporter as the block SupporterList lists them: the name they chose to show, and their tier from what they
+// gave. loadSupporters makes them from thank_you_wall().
+export type SupporterPerson = {
+	// The name as the member chose to show it.
+	name: string;
+	// Their supporter tier from everything they gave, or 'donor' below the first (see SupporterKind).
+	kind: SupporterKind;
+};
 
 export const loadSupporters: BlockLoader = async (supabase) => {
 	const { data } = await supabase.rpc('thank_you_wall').throwOnError();

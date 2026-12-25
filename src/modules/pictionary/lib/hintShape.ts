@@ -10,8 +10,8 @@
 // countHintWords('Anya met haar pinda’s') // 4
 // isHintSavable(hint), areHintsSavable(hints), hasTooManyWords(hint.text), isHintKind(value)
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { AnimeHint, HintKind } from '@/modules/pictionary/data/animeHints';
+import type { IconName } from '@/types/shapes';
 
 // What each kind is called on the screen and the icon beside it, in the order the editor offers them.
 export const HINT_KINDS: Record<HintKind, { label: string; icon: IconName }> = {

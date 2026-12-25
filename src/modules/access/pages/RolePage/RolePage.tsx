@@ -5,17 +5,16 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { loadForDialog } from '@/data/loadForDialog';
+import type { Access } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, MODULES } from '@/lib/dashboardModules';
 import type { ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
 import { ACCESS_LABELS } from '@/lib/ranksAndRoles';
-import type { Access } from '@/lib/ranksAndRoles';
 import { AUDIT_LOG_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
@@ -27,11 +26,12 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import Hint from '@/materials/dashboard/Hint/Hint';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { loadAffectedMembers, useSaveAccess } from '@/modules/access/data/access';
 import type { AccessCell, AccessChange } from '@/modules/access/data/access';
+import type { AuditLogItem } from '@/modules/access/data/auditLog';
 import type { LoadedRole } from '@/modules/access/data/roles';
 import { roleQuery } from '@/modules/access/data/roles';
+import type { IconName } from '@/types/shapes';
 
 import SaveAccessDialog from './SaveAccessDialog/SaveAccessDialog';
 

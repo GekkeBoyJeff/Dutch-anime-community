@@ -4,7 +4,7 @@ import Button from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import ConPracticalRow from '@/modules/events/components/ConPracticalRow/ConPracticalRow';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
+import type { OwnShift } from '@/modules/events/data/events';
 
 // The member's first shift still to come, over all their cons.
 export type UpcomingShift = {

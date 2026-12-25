@@ -2,7 +2,7 @@
 // Why: what to arrange for a con and "Te doen" on Start count what waits the same way.
 // Use: <ListItem title="Meenemen" tag={buildCountTag(left)} />
 
-import type { TagProps } from '@/materials/basics/Tag/Tag';
+import type { TagProps } from '@/types/shapes';
 
 export const buildCountTag = (count = 0): TagProps | undefined => (count > 0
 	? {

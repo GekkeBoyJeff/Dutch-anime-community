@@ -10,13 +10,13 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Menu from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { ConEditionStaff, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useAddStaff, useRemoveStaff } from '@/modules/events/data/staff';
 import type { StaffDay } from '@/modules/events/lib/calculateRoster';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import { formatDayTitle } from '@/modules/events/lib/describeConDay';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
+import type { SegmentedControlItem } from '@/types/shapes';
 
 import AddStaffDialog from './AddStaffDialog/AddStaffDialog';
 

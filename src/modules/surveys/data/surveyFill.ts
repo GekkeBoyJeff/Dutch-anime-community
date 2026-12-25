@@ -6,7 +6,7 @@
 import { queryOptions, useMutation } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { StoredSurveyPage, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
+import type { StoredSurveyPage, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import type { Enums } from '@/types/database.types';
 
 // The columns a visitor may read of a survey: the fill-in page needs no more.

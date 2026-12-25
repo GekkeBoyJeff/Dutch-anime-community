@@ -1,21 +1,5 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonVariant } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-
-// One button in a row of actions, as plain data. It holds only what you write in content (no click
-// handlers or class names), so it can come from a page's stored data.
-export type Action = {
-	// The button text.
-	value: string;
-	// Where the button links to. Without one the button stands there disabled: where it goes is not known yet.
-	url?: string;
-	// How the button looks. Defaults to the row's defaultVariant.
-	variant?: ButtonVariant;
-	// The link target, e.g. "_blank" to open a new tab.
-	target?: string;
-	// An icon after the text.
-	icon?: IconName;
-};
+import type { Action } from '@/types/shapes';
 
 export type ActionsProps = {
 	// The buttons, in order.

@@ -57,6 +57,8 @@ would be called `page.tsx`, so none is found by its name.
   other without using each other's code. Who is signed in, the ranks, roles and access, and the menu (`viewer`,
   `ranksAndRoles`, `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
   `formatEuros` …), written once and never built with `Intl` anywhere else.
+- `src/types/`: the database's types (`database.types.ts`, made by `npm run db:types`, never by hand) and the types of
+  the shapes that the data files read (`shapes.ts`).
 - `src/app/`: addresses, layouts and their providers. `src/stories/`: Storybook's own pages.
 
 ## The subjects

@@ -4,9 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
 import type { BlockField, NumberField } from '@/modules/content/lib/blockEditor';
-import type { PageBlock, PageSettings } from '@/modules/content/lib/pageVersion';
 
 import { findAddressProblem, findAnchorProblem, findDeadSiteLinks, findLinkToMovedPage, findNumberProblem, findProblems, findRequiredPaths } from './pageProblems';
 

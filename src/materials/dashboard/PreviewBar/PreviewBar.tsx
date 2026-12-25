@@ -1,5 +1,5 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/types/shapes';
 
 export type PreviewBarProps = {
 	// What the reader looks at: 'Voorbeeld · nog niet live'.

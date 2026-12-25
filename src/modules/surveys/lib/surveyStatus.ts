@@ -5,8 +5,8 @@
 // Use: const tag = getSurveyStatusTag(survey); if (isSurveyOpen(survey)) { … }
 
 import { parseDutchDateTime } from '@/lib/formatDates';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
 import type { Database } from '@/types/database.types';
+import type { TagTone } from '@/types/shapes';
 
 // The two columns of a survey that say where it stands.
 type SurveyTimes = {

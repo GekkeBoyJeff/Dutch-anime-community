@@ -1,8 +1,8 @@
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import EventList from '@/modules/events/components/EventList/EventList';
-import type { EventListItem } from '@/modules/events/components/EventList/EventList';
+import type { EventListItem } from '@/modules/events/data/events';
+import type { ButtonProps } from '@/types/shapes';
 
 export type PastEventListProps = {
 	// The events that have been, newest first.

@@ -2,31 +2,26 @@
 
 import { createPortal } from 'react-dom';
 
+import type { DashboardModule } from '@/data/viewer';
 import { useTabBarSlot } from '@/hooks/useTabBarSlot';
 import { classNames } from '@/lib/classNames';
 import { findPlace } from '@/lib/dashboardModules';
-import type { DashboardModule } from '@/lib/dashboardModules';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Breadcrumb from '@/materials/basics/Breadcrumb/Breadcrumb';
 import type { Crumb } from '@/materials/basics/Breadcrumb/Breadcrumb';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
-import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import StepBar from '@/materials/basics/StepBar/StepBar';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Tabs from '@/materials/components/Tabs/Tabs';
 import SearchField from '@/materials/dashboard/SearchField/SearchField';
 import type { SearchFieldProps } from '@/materials/dashboard/SearchField/SearchField';
+import type { AvatarProps, ButtonProps, LetterMarkProps, MediaProps, MenuItem, TagProps } from '@/types/shapes';
 
 // One part of a detail, shown as a tab under the title ("Rooster").
 export type HeaderTab = {

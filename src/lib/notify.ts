@@ -6,16 +6,7 @@
 
 import { Toast } from '@base-ui/react/toast';
 
-// One toast.
-export type NotificationItem = {
-	// The short sentence that confirms what happened ("Gepubliceerd. Het staat op de site en in de agenda.").
-	title: string;
-	// 'done' for something that worked (a tick), 'error' for something that went wrong (a warning sign).
-	// Defaults to 'done'.
-	type?: 'done' | 'error';
-	// Shows "Ongedaan maken" in the toast, and is called when it is pressed.
-	onUndo?: () => void;
-};
+import type { NotificationItem } from '@/data/useSave';
 
 // The one list of toasts for the whole app, which Notification reads.
 export const toastManager = Toast.createToastManager();

@@ -2,9 +2,9 @@ import { classNames } from '@/lib/classNames';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
-import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
+import type { EventTicket } from '@/modules/events/data/siteEvents';
+import type { AvatarStackProps } from '@/types/shapes';
 
-import type { EventTicket } from './EventDetail';
 import EventTicketButton from './EventTicketButton';
 
 export type EventTicketLineProps = {

@@ -5,8 +5,8 @@
 import type { ComponentType } from 'react';
 
 import { loadAllPosts, loadPastEventCards, loadPostGrid } from '@/modules/content/data/postBlocks';
+import type { BlockLoader } from '@/modules/content/data/sitePages';
 import type { BlockEditor } from '@/modules/content/lib/blockEditor';
-import type { BlockLoader } from '@/modules/content/lib/pageVersion';
 import { loadEvent, loadEventGrid, loadEventList, loadEventTimeline, loadWeeklyEventTabs } from '@/modules/events/data/eventBlocks';
 import { loadTeam } from '@/modules/members/data/team';
 import { loadSupporters } from '@/modules/money/data/supporters';

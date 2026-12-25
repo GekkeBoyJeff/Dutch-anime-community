@@ -5,9 +5,10 @@
 
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatTimeOfDay, formatTimeSpan } from '@/lib/formatDates';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { ConEditionBlock, ConEditionDay, ConEditionSettings, ConEditionStaff, ConEditionWithdrawal, LateArrival, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
+import type { OwnShift } from '@/modules/events/data/events';
 import { getConDayMoment } from '@/modules/events/lib/calculateConDay';
+import type { AvatarProps } from '@/types/shapes';
 
 // What tells whether a roster is hidden: the event team fills it, and when it was sent.
 type RosterSending = {
@@ -204,13 +205,6 @@ export const findLateInBlock = (edition: LoadedConEdition, block: ConEditionBloc
 	}
 
 	return lateStaff;
-};
-
-// One stretch of blocks the viewer stands in, with its day.
-export type OwnShift = {
-	day: ConEditionDay;
-	startsAt: Date;
-	endsAt: Date;
 };
 
 // The viewer's shift that is going on now or comes first, or undefined when they have none left or are not on the

@@ -1,15 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import { classNames } from '@/lib/classNames';
-
-export type ProgressProps = {
-	// How far along it is, from 0 to max. Defaults to none: it is not known, such as while signing in.
-	value?: number;
-	// The value that means "done". Defaults to 100.
-	max?: number;
-	// What is loading, for screen readers, e.g. 'Upload progress'.
-	ariaLabel?: string;
-};
+import type { ProgressProps } from '@/types/shapes';
 
 /**
  * Progress is a horizontal bar that fills up to show how far a task (an upload, a form) has come, or, without a value,

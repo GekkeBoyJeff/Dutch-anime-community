@@ -4,24 +4,23 @@
 
 import { useState } from 'react';
 
+import type { RoleKey, TeamGroup } from '@/data/viewer';
 import { formatPeople } from '@/lib/formatPeople';
 import { getRoleName, TEAM_GROUP_ROLES, TEAM_GROUP_TITLES, TEAM_GROUPS } from '@/lib/ranksAndRoles';
-import type { RoleKey, TeamGroup } from '@/lib/ranksAndRoles';
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
 import type { CardViewerItem } from '@/modules/members/components/CardViewer/CardViewer';
 import type { TeamPerson } from '@/modules/members/data/team';
+import type { Colorset, MediaSize } from '@/types/shapes';
 
 // What the editor writes for one group.
 export type TeamListGroup = {

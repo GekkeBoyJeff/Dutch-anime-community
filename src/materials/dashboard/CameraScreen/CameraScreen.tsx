@@ -5,9 +5,8 @@ import type { ReactNode } from 'react';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
+import type { ButtonProps, TagProps } from '@/types/shapes';
 
 export type CameraScreenProps = {
 	// What the screen is for, in the bar and for a screen reader ("Foto van je bon").

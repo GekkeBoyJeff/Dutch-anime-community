@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 
 export type PageBlocksProps = {
 	// The blocks in their order on the page, as stored. A block the site does not know is left out.

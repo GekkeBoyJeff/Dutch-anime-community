@@ -3,8 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { PageBlock, PageContent, PageSettings } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
-import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
 
 import { findVersionChanges, groupChanges } from './pageChanges';
 import type { PageChange } from './pageChanges';

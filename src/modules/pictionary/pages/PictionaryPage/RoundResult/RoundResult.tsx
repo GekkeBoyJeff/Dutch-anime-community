@@ -1,10 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -13,11 +10,11 @@ import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
+import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { formatRoundTime, getRoundDay } from '@/modules/pictionary/lib/savedRound';
 import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
+import type { IconMarkTone, IconName, MediaSize } from '@/types/shapes';
 
 // How many of today's rounds on this device were guessed and how many were played, this one included.
 export type TodayRoundCount = {

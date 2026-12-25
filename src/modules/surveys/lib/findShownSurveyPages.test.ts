@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SurveyAnswer, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAnswer, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { TEST_SURVEY_PAGES } from '@/modules/surveys/lib/surveyTestPages';
 
 import {

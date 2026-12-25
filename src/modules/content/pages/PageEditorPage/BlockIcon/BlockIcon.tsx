@@ -1,8 +1,7 @@
 import { classNames } from '@/lib/classNames';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { CategoryColor } from '@/materials/dashboard/Category/Category';
 import type { BlockEditor, BlockGroup } from '@/modules/content/lib/blockEditor';
+import type { CategoryColor, IconName } from '@/types/shapes';
 
 export type BlockIconProps = {
 	// The kind of block whose icon and group colour it shows. Defaults to none: then icon, on light grey.

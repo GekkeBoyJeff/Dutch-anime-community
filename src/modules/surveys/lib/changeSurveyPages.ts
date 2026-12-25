@@ -9,11 +9,11 @@
 // onPagesChange((pages) => changeSurveyPageRule(pages, page.key, undefined));
 // <Menu items={buildPageMenuItems(pages, page.key, onPagesChange, onOpenRule)} />
 
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { StoredSurveyPage, SurveyCondition, SurveyFollowUp, SurveyPageRule, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { hasSurveyPageRule, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { StoredSurveyPage, SurveyCondition, SurveyFollowUp, SurveyPageRule, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
+import type { MenuItem } from '@/types/shapes';
 
 // Where the answers of one question went after its choices or its scale changed: the key of the question (or
 // follow-up question), and the new place of each old place, undefined for an answer that is gone.

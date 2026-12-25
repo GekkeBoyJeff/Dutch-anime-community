@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { classNames } from '@/lib/classNames';
 import Content from '@/materials/basics/Content/Content';
 import Logo from '@/materials/basics/Logo/Logo';
-import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/types/shapes';
 
 // One item in the row.
 export type SlidingItem = {

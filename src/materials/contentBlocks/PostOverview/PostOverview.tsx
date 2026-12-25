@@ -11,21 +11,11 @@ import Container from '@/materials/basics/Container/Container';
 import Link from '@/materials/basics/Link/Link';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import PostCard from '@/modules/content/components/PostCard/PostCard';
-import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
-
-// The kinds of post, which the filters keep. A news post with a paid partner is still news, but lists call it
-// "Samenwerking"; the word "betaald" never shows on the site.
-export type PostKind = 'news' | 'thankYou' | 'partnership';
-
-// One post on the overview: its news card, and its kind for the filters.
-export type PostOverviewItem = PostCardProps & {
-	// The kind of post (see PostKind).
-	kind: PostKind;
-};
+import type { PostKind, PostOverviewItem } from '@/modules/content/data/sitePosts';
+import type { Colorset } from '@/types/shapes';
 
 // One filter above the posts: its name and the kind of post it keeps. Alles keeps every kind.
 export type PostOverviewFilter = {

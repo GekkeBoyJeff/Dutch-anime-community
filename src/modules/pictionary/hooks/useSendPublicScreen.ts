@@ -7,9 +7,9 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import type { DrawingStroke } from '@/modules/pictionary/data/todayRounds';
 import { getScreenStatus, HEARTBEAT_MS, openPublicScreen, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
 import type { PublicScreenMessage, PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
-import type { DrawingStroke } from '@/modules/pictionary/lib/renderDrawing';
 
 export const useSendPublicScreen = (state: PublicScreenState, live: DrawingStroke | null): boolean => {
 	const channelRef = useRef<BroadcastChannel | null>(null);

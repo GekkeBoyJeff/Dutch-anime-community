@@ -1,23 +1,8 @@
 import Media from '@/materials/basics/Media/Media';
+import type { AvatarProps } from '@/types/shapes';
 
 // The face of a member without a photo of their own: Amelia. The member card shows her too.
 export const AMELIA_PHOTO = '/media/amelia-portret.webp';
-
-// The diameters an avatar comes in, in pixels: 24 in a dashboard row or table, 32 in a row of faces or a person
-// chip, 40 in a list item or the user chip, 48 beside a name (who wrote a post), 64 on a profile.
-export type AvatarSize = 24 | 32 | 40 | 48 | 64;
-
-export type AvatarProps = {
-	// The member's photo: in the dashboard their Discord photo, on the site the photo on their card. Defaults to none:
-	// the letters of the name show, or Amelia without a name.
-	src?: string;
-	// The member's name, for the letters shown without a photo: 'Name Surname' shows "NS".
-	name?: string;
-	// What the photo shows, for screen readers. Usually empty, because the name stands next to it. Defaults to ''.
-	alt?: string;
-	// The diameter in pixels. Defaults to 40.
-	size?: AvatarSize;
-};
 
 // The first letter of each word that starts with a capital, at most two: 'Lotte van Dijk' gives "LD". A name without
 // capitals, such as a Discord name 'yuki_chan', gives its first letter: "Y". Exported for a text that names the letters

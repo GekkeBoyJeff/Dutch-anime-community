@@ -1,163 +1,20 @@
 import { classNames } from '@/lib/classNames';
-import type { Responsive } from '@/lib/responsive';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
-import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import type { EventDetailProps } from '@/modules/events/data/siteEvents';
+import type { MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 import EventTicketCard from './EventTicketCard';
 import EventTicketLine from './EventTicketLine';
-
-// Who organises the event.
-export type EventHost = {
-	// The words above the name: 'Georganiseerd door'.
-	label: string;
-	// The name, with the role when it matters: 'Name Surname · eventmanager'.
-	name: string;
-	// The photo on the organiser's card. Without it Amelia shows.
-	avatarUrl?: string;
-};
-
-// What happens at the event, in a few sentences under a title.
-export type EventAbout = {
-	// The title: 'Wat we doen'.
-	title: string;
-	// The sentences.
-	text: string;
-};
-
-// A title over a list of short facts: the programme, or what is good to know.
-export type EventFacts = {
-	// The title: 'Programma' or 'Goed om te weten'.
-	title: string;
-	// The rows: a time and what happens, or a label and what it says.
-	items: Fact[];
-};
-
-// The link back above the event: '← Agenda'.
-export type EventBackLink = {
-	// The text: 'Agenda'.
-	value: string;
-	// Where it goes.
-	url: string;
-};
-
-// The button of the sign-up. Without a url it does what the page says (onAction): signing up, or putting the event in
-// your calendar. With a url it goes there instead: a place on another site, such as Discord, opens in a new tab; a page
-// of this site, such as the thank-you post of an event that took place, opens in the same tab.
-export type EventTicketAction = {
-	// The text: 'Ik ga', 'Ik ben er ook', 'In je agenda', 'Op de wachtlijst', 'Lees de bedankpost'.
-	value: string;
-	// Where the button leads instead of doing what the page says.
-	url?: string;
-	// The look: 'primary' (yellow) to go, 'outline' for what is left to do once you go, wait or went. Defaults to
-	// 'primary'.
-	variant?: 'primary' | 'outline';
-	// The icon after the text: 'arrow-right', or 'calendar' for In je agenda.
-	icon?: IconName;
-};
-
-// A link, maybe after a question: under the note on the card, and at the end of the line on a phone.
-export type EventTicketLink = {
-	// The words before the link: 'Kan je toch niet?'.
-	lead?: string;
-	// The link text: 'Afmelden', 'Kaartjes bij Heroes Made in Asia'.
-	value: string;
-	// Where it goes: the event in the dashboard, or the con's ticket shop. Without one the link stands there disabled.
-	url?: string;
-};
-
-// What a phone shows under the wide button, after the faces: the places left in bold, then a short line.
-export type EventTicketLine = {
-	// The places left, in bold: 'Nog 8 plekken'.
-	places?: string;
-	// The line: '16 gaan er al', 'Vol · 3 mensen op de wachtlijst', 'Je gaat'.
-	value: string;
-	// One sentence under the line: 'Je meldt je aan met je Discord-account.'.
-	note?: string;
-};
-
-// The sign-up as it stands: places left and "Ik ga", going, full, over, or your own con ticket and "Ik ben er ook".
-export type EventTicket = {
-	// The first line of the card: 'Gratis · nog 8 plekken', 'Je gaat', 'Vol · 3 op de wachtlijst'.
-	title: string;
-	// The colour of the title and of the places on a phone: 'gold' when few places are left. Defaults to the text's.
-	tone?: 'gold';
-	// A mark in a yellow circle before the title: 'check' when you go. On a phone it stands before the line in place of
-	// the faces.
-	icon?: IconName;
-	// One or two sentences under the title: 'Je meldt je aan met je Discord-account.'.
-	note?: string;
-	// The button. Defaults to none, as for an event that took place and has no thank-you post yet.
-	action?: EventTicketAction;
-	// A link under the note, such as cancelling or where to buy a con's ticket.
-	link?: EventTicketLink;
-	// What a phone shows under the button. Defaults to none: only the button.
-	line?: EventTicketLine;
-};
-
-export type EventDetailProps = {
-	// The event as a block on a page: its address (/events/<slug>). The page editor stores only this; the site fills
-	// every other prop from that event in Evenementen when it is built.
-	slug?: string;
-	// The section's colour, one of the colorsets. Defaults to White ('white').
-	colorset?: Colorset;
-	// The link back above the event, on its own page: '← Agenda'.
-	back?: EventBackLink;
-	// The photo of the event.
-	media?: MediaProps;
-	// What shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour. Defaults to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// What kind of event it is, as a tag above the title: 'Meetup', 'Online', 'Con'.
-	kind?: string;
-	// What it costs, as a tag beside the kind: 'Gratis'.
-	price?: string;
-	// The name of the event, the title of the page.
-	title: string;
-	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
-	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 1.
-	level?: 1 | 2;
-	// The date, written out: 'Zaterdag 17 januari'.
-	dateLabel: string;
-	// The time under the date: '13:00 tot 18:00'.
-	timeLabel?: string;
-	// Where, without the address: 'Spellenhuis, Den Haag'.
-	placeLabel: string;
-	// A line under the place: 'Het adres zie je als je je hebt aangemeld', or the address itself for who goes.
-	placeNote?: string;
-	// The sign-up as it stands.
-	ticket: EventTicket;
-	// Who is going: a few faces and a sentence that names the first ones and counts the rest, under the card. A phone
-	// shows only the faces, before the ticket's line.
-	going?: AvatarStackProps;
-	// Who organises it.
-	host?: EventHost;
-	// What happens.
-	about?: EventAbout;
-	// The programme: a time and what happens.
-	programme?: EventFacts;
-	// What is good to know before you go.
-	goodToKnow?: EventFacts;
-	// What the button without a url does, such as signing in first when you are signed out, or downloading the
-	// calendar file. The page decides.
-	onAction?: () => void;
-	// Where the button without a url leads when no onAction is given, as on a page that shows the event as a block:
-	// signing in, and back to the event's own page.
-	signUpUrl?: string;
-};
 
 // The photo beside the details: square on a computer, wide on a tablet, where it spans the page, and a low strip on a
 // phone, so the title, the date and the button fit on the first screen.

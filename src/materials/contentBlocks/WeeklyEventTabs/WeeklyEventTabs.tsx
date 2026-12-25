@@ -10,25 +10,12 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-
-// One evening that comes back every week. They come from the events marked "elke week" in Evenementen.
-export type WeeklyEvening = {
-	// The day of the week, from 1 (Monday) to 7 (Sunday).
-	weekday: number;
-	// When it starts, in hours and minutes: '20:30'.
-	time: string;
-	// The name: 'Gamenight'.
-	title: string;
-	// Where on Discord: 'Voicechat · gamenight', '#cinema'.
-	place: string;
-	// What you do there, in a sentence or two.
-	text?: string;
-};
+import type { WeeklyEvening } from '@/modules/events/data/siteEvents';
+import type { Colorset } from '@/types/shapes';
 
 export type WeeklyEventTabsProps = {
 	// The section's colour, one of the colorsets. Defaults to Paper ('light').

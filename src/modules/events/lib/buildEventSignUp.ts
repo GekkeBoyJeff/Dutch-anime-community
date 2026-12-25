@@ -6,34 +6,11 @@
 // Use: buildEventSignUp(facts) at the build; buildEventSignUp(facts, live, address) in the browser.
 
 import { formatPeople } from '@/lib/formatPeople';
-import type { AvatarStackProps } from '@/materials/components/AvatarStack/AvatarStack';
-import type { EventTicket } from '@/materials/contentBlocks/EventDetail/EventDetail';
+import type { EventSignUpFacts, EventTicket } from '@/modules/events/data/siteEvents';
 import type { WhoGoes } from '@/modules/events/data/whoGoes';
 import { formatFull, formatGoingSentence } from '@/modules/events/lib/describeEvent';
 import type { Enums } from '@/types/database.types';
-
-// What the sign-up is made from: the event as the build reads it.
-export type EventSignUpFacts = {
-	// Online, meetup or con.
-	kind: Enums<'event_kind'>;
-	// The name, in a con's note: 'Kaartjes koop je bij Heroes Made in Asia.'
-	name: string;
-	// Where an online evening is: '#cinema'. Defaults to Discord.
-	place?: string;
-	// When it starts: '20:00'.
-	startTime: string;
-	// What it costs: 'Gratis', '€ 3,00 · aan de deur'.
-	price: string;
-	// Whether a con needs its own ticket, bought from the con.
-	needsConTicket: boolean;
-	// Where a con's own ticket is bought: the con's ticket shop. Defaults to none: the link to it then stands there
-	// disabled.
-	ticketUrl?: string;
-	// The places the host set. Defaults to no limit.
-	signupLimit?: number;
-	// The event in the dashboard, where a member signs up, joins the waiting list, takes a place or cancels.
-	manageUrl: string;
-};
+import type { AvatarStackProps } from '@/types/shapes';
 
 // The sign-up as the page shows it.
 export type EventSignUp = {

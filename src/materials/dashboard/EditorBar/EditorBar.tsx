@@ -2,12 +2,10 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { ButtonProps, MenuItem, TagProps } from '@/types/shapes';
 
 // A round button before the next steps, such as undo.
 export type EditorBarTool = ButtonProps & {

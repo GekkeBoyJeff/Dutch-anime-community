@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { InternalRole } from '@/data/viewer';
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, getModuleLabel } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
@@ -10,7 +11,6 @@ import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getFirstName } from '@/lib/getFirstName';
 import { ACCESS_ORDER, getRoleLabel, INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { InternalRole } from '@/lib/ranksAndRoles';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';

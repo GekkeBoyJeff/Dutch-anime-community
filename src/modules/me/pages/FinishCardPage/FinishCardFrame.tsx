@@ -5,13 +5,13 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Media from '@/materials/basics/Media/Media';
 import StepBar from '@/materials/basics/StepBar/StepBar';
 import Title from '@/materials/basics/Title/Title';
 import Form from '@/materials/forms/Form/Form';
 import CardStage, { STAGE_COLORSETS } from '@/modules/members/components/CardStage/CardStage';
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/data/team';
+import type { ButtonProps } from '@/types/shapes';
 
 import FinishCardExample from './FinishCardExample';
 import type { FinishCardExampleProps } from './FinishCardExample';

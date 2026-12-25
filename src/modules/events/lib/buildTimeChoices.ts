@@ -6,8 +6,9 @@
 
 import { MINUTES_PER_DAY } from '@/lib/durations';
 import { formatDateTitle } from '@/lib/formatDates';
-import type { SelectOption, SelectOptionGroup } from '@/materials/forms/Select/Select';
+import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
 import { addMinutes, getNextDay, isInNight, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
+import type { SelectOption } from '@/types/shapes';
 
 type TimeChoicesOptions = {
 	// Only the times after this one. Defaults to every time of the day.

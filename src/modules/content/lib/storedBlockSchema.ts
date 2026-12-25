@@ -10,20 +10,14 @@ import { validate } from 'jsonschema';
 import type { Schema, ValidationError } from 'jsonschema';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import type { StoredPage } from '@/modules/content/data/livePage';
 import { BLOCKS, getAllFields } from '@/modules/content/lib/blockDefinitions';
 import { SECTION_COLORSETS } from '@/modules/content/lib/blockEditor';
 import type { BlockEditor, BlockField } from '@/modules/content/lib/blockEditor';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 // A schema of an object, with the schemas of its props by name.
 type ObjectSchema = Schema & {
 	properties: Record<string, Schema>;
-};
-
-// A page of the site as the build first reads it: its address and the blocks of its live version, as stored.
-export type StoredPage = {
-	path: string;
-	blocks: PageBlock[];
 };
 
 // Props that the startProps of these blocks hold and the site uses, but that no field of their editor file holds, by

@@ -6,10 +6,10 @@ import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { HintKind } from '@/modules/pictionary/data/animeHints';
 import { countHintWords, hasTooManyWords, HINT_KINDS, isHintKind, MAX_HINT_LENGTH, MAX_HINT_WORDS } from '@/modules/pictionary/lib/hintShape';
+import type { SelectOption } from '@/types/shapes';
 
 // One hint while it is written: a new one has no kind and no words yet.
 export type HintDraft = {

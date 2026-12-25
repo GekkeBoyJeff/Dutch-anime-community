@@ -18,13 +18,12 @@ import type { HeaderAction, HeaderTab } from '@/materials/dashboard/DashboardHea
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import ConventionPractical from '@/modules/cons/components/ConventionPractical/ConventionPractical';
 import ConventionPracticalEditor from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import type { PracticalDraft } from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import type { ConventionContact, LoadedConvention } from '@/modules/cons/data/conventions';
+import type { ConsEditor, ConventionContact, ConventionDraft, LoadedConvention } from '@/modules/cons/data/conventions';
 import { conventionQuery, loadConsEditors, useChangeConvention, useRemoveConvention } from '@/modules/cons/data/conventions';
 import { useSaveConventionPractical } from '@/modules/cons/data/practicalParts';
+import type { PracticalDraft } from '@/modules/cons/data/practicalParts';
 import { CONVENTION_ACTIVITIES, formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';

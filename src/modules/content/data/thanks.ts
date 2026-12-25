@@ -5,7 +5,7 @@
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { getFirstName } from '@/lib/getFirstName';
-import type { ArticleFigure } from '@/modules/content/components/Article/Article';
+import type { ArticleFigure } from '@/modules/content/data/sitePosts';
 
 // The most photos a post holds (posts_photo_paths_check): the newest when an event has more.
 const MAX_PHOTOS = 20;

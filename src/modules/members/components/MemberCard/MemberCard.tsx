@@ -9,35 +9,14 @@ import type { AnimationEvent, KeyboardEvent, PointerEvent } from 'react';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import type { MemberCardProps, MemberCardRank, MemberCardSide, MemberCardTier } from '@/modules/members/data/team';
 import type { CardMotion, CardScene } from '@/modules/members/lib/createCardScene';
 import { VIEW_DISTANCE, canUseWebGL, createCardScene, startCardLoop } from '@/modules/members/lib/createCardScene';
 import { SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
-import type { Enums } from '@/types/database.types';
 
 import MemberCardBack, { drawQrCode } from './MemberCardBack';
 import MemberCardFace from './MemberCardFace';
 import MemberCardFront from './MemberCardFront';
-
-// The ranks of DAC, which decide the card's colour, pattern and frame (the rank colours in theme.scss). Members
-// are light beige; the event team (stand staff, event manager) has its own colours; a trial yakuza, a moderator in
-// training, is light purple; the moderators (yakuza) are dark purple with a silver frame, and the two leads (hoofd
-// yakuza, oyabun) get gold.
-export type MemberCardRank =
-	| 'member'
-	| 'stand-staff'
-	| 'event-manager'
-	| 'trial-yakuza'
-	| 'yakuza'
-	| 'head-yakuza'
-	| 'oyabun';
-
-// The supporter tiers, from the total someone ever gave on Ko-fi, from small to large: Shatei silver, Kaikei gold,
-// Kyoudai opal, with the name in gold foil and the emblem in gold.
-export type MemberCardTier = Enums<'supporter_tier'>;
-
-// The two sizes of the card: l on every screen; m smaller on a phone, so a card fits beside the margins, and l from the
-// tablet width up, where there is room. Each has its own type, so a card is never scaled.
-export type MemberCardSize = 'l' | 'm';
 
 // Whether a member gave a name of their own, or their name is only their Discord username. Who shows the username under
 // the name (the team card, CardViewer) leaves it out when it would only repeat the name.
@@ -45,66 +24,6 @@ export const hasOwnName = (card: MemberCardProps): boolean => {
 	const username = card.handle.replace(/^@/, '');
 
 	return card.name.toLocaleLowerCase() !== username.toLocaleLowerCase();
-};
-
-// The two sides of the card: the front with the member, the back with the QR code.
-export type MemberCardSide = 'front' | 'back';
-
-export type MemberCardProps = {
-	// The rank, which decides how the card looks.
-	rank: MemberCardRank;
-	// The rank as it is written on the card, e.g. "Lid" or "Hoofd yakuza".
-	rankLabel: string;
-	// The member's name as it shows on the card.
-	name: string;
-	// The Discord handle, with the @.
-	handle: string;
-	// The favourite anime, as long as the member likes.
-	favoriteAnime: string;
-	// How many times the card was scanned at the DAC stand.
-	visits: number;
-	// The group of the team the member is in, e.g. 'De moderatie'. It stands at the foot as "In het team" in place of
-	// the visits: someone in the team is at the stand to work. Defaults to none, which shows the visits.
-	teamGroup?: string;
-	// The photo the member picked for their card: their Discord photo. Without it (no Discord photo, or they keep theirs
-	// hidden) the card shows Amelia.
-	photoUrl?: string;
-	// The supporter tier, if the member ever gave on Ko-fi.
-	tier?: MemberCardTier;
-	// The card's own code (the member's card_token), drawn as the QR code on the back, which the stand scans.
-	cardToken?: string;
-	// What the member wrote about themselves under "Jij › Gegevens", on the back of a card without its code: someone's
-	// card on Het team. Without it that back says they wrote nothing yet. A card with its code shows the QR code there.
-	about?: string;
-	// The empty card of the login page, that signing in fills: the words in grey and no photo. Defaults to false.
-	isEmpty?: boolean;
-	// The size (see MemberCardSize): l, or m, which is m on a phone and l from the tablet width up. Defaults to l.
-	size?: MemberCardSize;
-	// A card you can play with: it tilts towards the pointer with a light over it, and turns around in 3D when you
-	// drag it, tap it, press the arrow keys or the switch below it. Only where the card itself is the subject.
-	// Defaults to false.
-	isInteractive?: boolean;
-	// Lets an interactive card turn round: by dragging, a tap, the arrow keys and the switch. Off, it only tilts towards
-	// the pointer with the light over it, for a card that is not the visitor's own: its back is the member's scan code.
-	// Defaults to true.
-	canTurn?: boolean;
-	// The side that shows. When it changes, the card turns to it: the back, while someone writes what stands there. A card
-	// that can be turned starts on it. Defaults to the front.
-	side?: MemberCardSide;
-	// The angle in degrees an interactive card swings in from when it appears: 90 or -90 starts it on its edge, and the
-	// spring of a turn brings it to its front. Without 3D it is there at once.
-	turnIn?: number;
-	// Shows "Voorkant" and "Achterkant" under an interactive card, as in the large view. Without it the card itself
-	// is the stop for the keyboard (the arrow keys turn it). Defaults to false.
-	hasSideSwitch?: boolean;
-	// A short line under an interactive card that says it can be turned, e.g. "Sleep om je kaart te draaien".
-	// Without it there is no line.
-	dragHint?: string;
-	// A short line under an interactive card while its back shows, in place of dragHint, e.g. "Scherm op vol licht,
-	// zodat de scanner hem leest". Without it dragHint stays.
-	backHint?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 // The two sides, as the switch under an interactive card names them.

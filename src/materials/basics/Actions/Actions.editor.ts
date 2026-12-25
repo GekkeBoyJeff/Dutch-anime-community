@@ -2,8 +2,8 @@
 // all six, and its icon. Every list of buttons ("Knoppen") ends its items with these two, so a button can be changed the
 // same way in every block.
 
-import type { ButtonVariant } from '@/materials/basics/Button/Button';
 import type { BlockField } from '@/modules/content/lib/blockEditor';
+import type { ButtonVariant } from '@/types/shapes';
 
 // The six looks of a button (see ButtonVariant), shown by the names the design system gives them.
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'outline', 'outline-on-photo', 'discord', 'danger'];

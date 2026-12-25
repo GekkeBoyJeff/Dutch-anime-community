@@ -7,7 +7,7 @@
 // Use: tellEditor({ kind: 'dac-preview-ready' }); (event: MessageEvent<EditorMessage>) => …
 
 import type { FramePage } from '@/modules/content/data/pageFrame';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 
 // What a key does in the editor.
 export type EditorCommand = 'deselect' | 'redo' | 'undo' | 'duplicate' | 'remove' | 'up' | 'down';

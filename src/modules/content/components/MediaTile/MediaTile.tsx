@@ -1,6 +1,6 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/types/shapes';
 
 export type MediaTileProps = {
 	// The photo.

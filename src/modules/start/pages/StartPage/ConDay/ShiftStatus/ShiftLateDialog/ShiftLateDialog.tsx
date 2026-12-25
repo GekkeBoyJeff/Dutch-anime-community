@@ -9,9 +9,9 @@ import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { OwnShift } from '@/modules/events/data/events';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { getConDayMoment } from '@/modules/events/lib/calculateConDay';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 
 // What someone says about their shift: later, on time after all, or not today.
 type LateChoice = 'later' | 'on-time' | 'absent';

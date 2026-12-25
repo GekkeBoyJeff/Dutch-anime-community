@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
+import type { IconName } from '@/types/shapes';
 
 export type ConventionPracticalRowProps = {
 	// The icon before the name: a car for "Parkeren en ov".

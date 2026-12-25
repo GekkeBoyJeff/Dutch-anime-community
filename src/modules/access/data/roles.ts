@@ -6,19 +6,18 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import type { InternalRole, ModuleKey, Rank, RoleKey } from '@/data/viewer';
 import { MODULES } from '@/lib/dashboardModules';
-import type { ModuleKey } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { getRoleLabel, INTERNAL_ROLES, isRank, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { InternalRole, Rank, RoleKey } from '@/lib/ranksAndRoles';
 import { buildRoleUrl } from '@/lib/urls/buildAccessUrls';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import type { AccessCell } from '@/modules/access/data/access';
 import { loadLastAccessChange } from '@/modules/access/data/auditLog';
+import type { AuditLogItem } from '@/modules/access/data/auditLog';
 import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { loadInternalRoles } from '@/modules/access/data/internalRoleHolders';
+import type { KeyedListItem } from '@/types/shapes';
 
 // The ranks from "Lid" to "Oyabun", in the order of RANK_LABELS.
 const RANKS = Object.keys(RANK_LABELS) as Rank[];

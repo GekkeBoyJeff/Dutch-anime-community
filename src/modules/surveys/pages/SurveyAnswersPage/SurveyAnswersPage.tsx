@@ -18,13 +18,13 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/modules/surveys/data/surveyResults';
 import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/modules/surveys/data/surveyResults';
+import type { SurveyCondition } from '@/modules/surveys/data/surveys';
 import type { SurveyCsvResponse } from '@/modules/surveys/lib/buildSurveyCsv';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyCondition, describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
-import type { SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 
 import SurveyOpenAnswerList from './SurveyOpenAnswerList/SurveyOpenAnswerList';

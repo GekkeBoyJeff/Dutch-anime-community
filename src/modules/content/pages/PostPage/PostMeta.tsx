@@ -2,10 +2,10 @@ import { formatDate } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
-import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
 import type { EventOption } from '@/modules/content/data/posts';
 import { formatPartnerSite } from '@/modules/content/lib/formatPartnerSite';
 import type { Tables } from '@/types/database.types';
+import type { IconFact } from '@/types/shapes';
 
 type PostMetaProps = {
 	// The post as it is in the editor.

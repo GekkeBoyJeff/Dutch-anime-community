@@ -1,10 +1,9 @@
 import { classNames } from '@/lib/classNames';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import { groupChanges } from '@/modules/content/lib/pageChanges';
 import type { PageChange, PageChangeGroup } from '@/modules/content/lib/pageChanges';
+import type { IconMarkTone, IconName } from '@/types/shapes';
 
 export type PageDiffProps = {
 	// The changes, as findVersionChanges gives them.

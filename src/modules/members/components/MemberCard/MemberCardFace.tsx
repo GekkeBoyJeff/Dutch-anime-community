@@ -1,9 +1,8 @@
 import type { AnimationEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import type { Colorset } from '@/materials/basics/Section/Section';
-
-import type { MemberCardRank, MemberCardSide, MemberCardTier } from './MemberCard';
+import type { MemberCardRank, MemberCardSide, MemberCardTier } from '@/modules/members/data/team';
+import type { Colorset } from '@/types/shapes';
 
 // The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
 // dark. The colorsets are the ones in theme.scss.

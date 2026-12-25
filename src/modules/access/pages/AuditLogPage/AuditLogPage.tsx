@@ -2,8 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import type { ModuleKey } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
-import type { ModuleKey } from '@/lib/dashboardModules';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import AuditLogTable from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { auditLogQuery } from '@/modules/access/data/auditLog';

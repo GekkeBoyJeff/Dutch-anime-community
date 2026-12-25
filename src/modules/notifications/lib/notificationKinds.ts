@@ -2,8 +2,8 @@
 // member may switch it off, its switch on "Jij › Meldingen"; a new kind is a migration and a row here.
 
 import { FORMS_URL, MAIL_URL } from '@/lib/urls/buildMessageUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { Enums } from '@/types/database.types';
+import type { IconName } from '@/types/shapes';
 
 // The switch of a kind on "Jij › Meldingen".
 type NotificationSetting = {

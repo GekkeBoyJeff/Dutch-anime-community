@@ -12,10 +12,10 @@ import ConPracticalRow from '@/modules/events/components/ConPracticalRow/ConPrac
 import DayCalendar from '@/modules/events/components/DayCalendar/DayCalendar';
 import ProgrammeItemDialog from '@/modules/events/components/ProgrammeItemDialog/ProgrammeItemDialog';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { OwnShift } from '@/modules/events/data/events';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findNextConDay, getBlockHours, isTomorrow } from '@/modules/events/lib/calculateConDay';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { findNextOwnShift, isOwnDayDone, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/describeRoster';
 import { findConTasks } from '@/modules/events/lib/findConTasks';

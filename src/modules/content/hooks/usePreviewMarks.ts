@@ -9,8 +9,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import type { FrameDrag } from '@/modules/content/hooks/usePreviewDrag';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import type { EditorMarks } from '@/modules/content/lib/previewMessages';
 
 // The block the editor asked to scroll to, and how.

@@ -12,7 +12,7 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
 import type { SurveyAnswerSelection } from '@/modules/surveys/data/surveyResults';
 import { openAnswersQuery } from '@/modules/surveys/data/surveyResults';
-import type { SurveyAsked, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAsked, SurveyQuestion } from '@/modules/surveys/data/surveys';
 
 export type SurveyOpenAnswerListProps = {
 	// The survey the question is in.

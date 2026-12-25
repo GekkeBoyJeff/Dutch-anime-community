@@ -9,16 +9,11 @@ import Button from '@/materials/basics/Button/Button';
 import Rating from '@/materials/basics/Rating/Rating';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import type { AnswerBar, AnswerBarNote } from '@/modules/surveys/components/AnswerBars/AnswerBars';
+import type { SurveyFollowUpCount } from '@/modules/surveys/data/surveyResults';
+import type { SurveyAsked } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
-import type { SurveyAnswerOption, SurveyAsked, SurveyFollowUp } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAnswerOption } from '@/modules/surveys/lib/surveyPages';
 import { calculateSurveyAverage, DEFAULT_SCALE_MAX, formatSurveyAverage, getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-
-// A follow-up question of the chart's question, with how many answered it: a note on the bars of the answers that open
-// it.
-export type SurveyFollowUpCount = {
-	question: SurveyFollowUp;
-	answered: number;
-};
 
 export type SurveyQuestionChartProps = {
 	// A question or follow-up question of any kind but open.

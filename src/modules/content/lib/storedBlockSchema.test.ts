@@ -11,11 +11,11 @@ import type { Schema } from 'jsonschema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import type { StoredPage } from '@/modules/content/data/livePage';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import { buildStoredBlockSchema, checkStoredBlocks, findPropsWithoutField, findStoredBlockProblems, START_PROPS_WITHOUT_FIELD } from './storedBlockSchema';
-import type { StoredPage } from './storedBlockSchema';
 
 // The words of JSON Schema the function may write, and the kinds `type` may name. jsonschema lets every value through
 // a word or a kind it does not know ('requried', 'strng'), so a slip in the function would silently check nothing.

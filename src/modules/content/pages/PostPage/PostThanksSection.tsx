@@ -5,8 +5,8 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
-import type { ArticleFigure } from '@/modules/content/components/Article/Article';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
+import type { ArticleFigure } from '@/modules/content/data/sitePosts';
 import type { Tables, TablesUpdate } from '@/types/database.types';
 
 import PostThanksNames from './PostThanksNames';

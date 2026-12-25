@@ -18,10 +18,10 @@ import Article from '@/modules/content/components/Article/Article';
 import { buildPageFrame, type PageFrame } from '@/modules/content/data/pageFrame';
 import { fillPreviewBlocks, pageFillsQuery, previewFrameQuery, previewQuery } from '@/modules/content/data/preview';
 import type { PreviewContent } from '@/modules/content/data/preview';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { usePreviewDrag } from '@/modules/content/hooks/usePreviewDrag';
 import { usePreviewEvents } from '@/modules/content/hooks/usePreviewEvents';
 import { usePreviewMarks, type ScrollRequest } from '@/modules/content/hooks/usePreviewMarks';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import { tellEditor, type EditorMarks, type EditorMessage } from '@/modules/content/lib/previewMessages';
 
 import PreviewDragLabel from './PreviewDragLabel/PreviewDragLabel';

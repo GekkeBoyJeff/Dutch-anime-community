@@ -18,11 +18,12 @@ import type { DashboardValue } from '@/hooks/useDashboard';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
-import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
+import Section, { COLORSETS } from '@/materials/basics/Section/Section';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
 import { OYABUN_VIEWER_MAP } from '@/materials/materialsStoryData';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
+import type { Colorset } from '@/types/shapes';
 
 import { describeSchema, NAMED_VALUES } from '../scripts/schemaWords.mjs';
 

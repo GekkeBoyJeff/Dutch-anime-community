@@ -9,7 +9,6 @@ import { getSiteHost } from '@/lib/buildSiteUrl';
 import { formatWhen } from '@/lib/formatDates';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildPageEditorUrl } from '@/lib/urls/buildContentUrls';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
@@ -20,6 +19,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import type { PageListRow } from '@/modules/content/data/sitePages';
 import { sitePagesQuery, useRemoveSitePage } from '@/modules/content/data/sitePages';
 import { getPageStepTag } from '@/modules/content/lib/getPageStepTag';
+import type { TagProps } from '@/types/shapes';
 
 import NewSitePageDialog from './NewSitePageDialog';
 

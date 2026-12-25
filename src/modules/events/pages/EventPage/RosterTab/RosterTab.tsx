@@ -10,7 +10,6 @@ import { getFirstName } from '@/lib/getFirstName';
 import { buildMyBlocksUrl, buildPackingUrl } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
@@ -32,6 +31,7 @@ import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { findConDayOn } from '@/modules/events/lib/calculateConDay';
 import { canStandInBlock, countShortBy, findWaitingStaff, getStaffFace, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatToTell } from '@/modules/events/lib/describeRoster';
+import type { ButtonProps } from '@/types/shapes';
 
 import BlockPanel from './BlockPanel/BlockPanel';
 import type { BlockPanelWay } from './BlockPanel/BlockPanel';

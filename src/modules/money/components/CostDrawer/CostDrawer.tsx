@@ -13,35 +13,10 @@ import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { CostRow } from '@/modules/money/data/costs';
+import type { CostCategory, CostRow } from '@/modules/money/data/costs';
 import { useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import type { CostCategory } from '@/modules/money/lib/describeCost';
 import { COST_CATEGORIES, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
-import type { Database } from '@/types/database.types';
-
-// The columns of a cost that the cost panel fills in.
-type CostFields = {
-	event_id: number | null;
-	description: string;
-	category: CostCategory | null;
-	amount_cents: number;
-	spent_on: string;
-	paid_with: Database['public']['Enums']['cost_paid_with'] | null;
-	// The invoice the cost has now. A new file in the save takes its place.
-	receipt_path: string | null;
-};
-
-// A cost the panel saves (useSaveCost): the id of the one to change, or none for a new one, its fields, and a new
-// invoice.
-export type CostSave = {
-	id?: number;
-	fields: CostFields;
-	// A new invoice, uploaded first. Defaults to none: the cost keeps the invoice it has.
-	file?: File;
-	// Where a new cost goes, for the toast: the name of its event, or "Algemeen".
-	groupName?: string;
-};
 
 export type CostDrawerProps = {
 	// Whether the panel is open.

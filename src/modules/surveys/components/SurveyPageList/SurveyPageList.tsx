@@ -9,6 +9,7 @@ import SurveyPageHead from '@/modules/surveys/components/SurveyPageHead/SurveyPa
 import SurveyQuestionFields from '@/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyRuleLabel from '@/modules/surveys/components/SurveyRuleLabel/SurveyRuleLabel';
+import type { StoredSurveyPage, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/data/surveys';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import {
 	addSurveyPage,
@@ -21,7 +22,6 @@ import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCon
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { buildKindMenuItems, startQuestion } from '@/modules/surveys/lib/questionKinds';
-import type { StoredSurveyPage, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, hasSurveyPageRule, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyPageListProps = {

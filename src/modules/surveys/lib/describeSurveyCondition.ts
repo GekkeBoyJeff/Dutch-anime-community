@@ -19,17 +19,11 @@ import { capitalize, uncapitalize } from '@/lib/capitalize';
 import { formatCount } from '@/lib/formatCount';
 import { formatList } from '@/lib/formatList';
 import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
+import type { SurveySkip } from '@/modules/surveys/data/surveyResults';
+import type { StoredSurveyPage, SurveyAnswer, SurveyAsked, SurveyCondition, SurveyFollowUp, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type {
-	StoredSurveyPage,
-	SurveyAnswer,
-	SurveyAsked,
-	SurveyCondition,
-	SurveyFollowUp,
-	SurveyListedQuestion,
-	SurveyShowWhen,
-} from '@/modules/surveys/lib/surveyPages';
+import type { SurveyListedQuestion } from '@/modules/surveys/lib/surveyPages';
 
 // How a page's rule is said: 'arrow' on the arrow into the page ("Bij Ja"), 'only' above the page in the list on a
 // phone ("Alleen bij Ja op vraag 1"), 'skip' on the line past the page ("Bij Nee: pagina 2 overslaan").
@@ -239,13 +233,6 @@ export const describeOpeningAnswer = (parent: SurveyAsked, followUp: SurveyFollo
 	const words = describeSurveyAnswers(parent, Array.isArray(openedBy) ? openedBy : [openedBy]);
 
 	return parent.kind === 'rating' ? `Gaf een ${words}` : words;
-};
-
-// Who a later page's rule sent past it, on the card of a yes-or-no question: `title` "62 zeiden Nee", `text` "en
-// sloegen pagina 2 over. Zij gingen meteen naar Volgend jaar."
-export type SurveySkip = {
-	title: string;
-	text: string;
 };
 
 // What a yes-or-no question decided about the pages after it: when a later page shows only at one of its answers (its

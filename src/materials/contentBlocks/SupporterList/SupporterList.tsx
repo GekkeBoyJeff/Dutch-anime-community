@@ -3,20 +3,10 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
-import type { MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
-
-// What someone gave to DAC: enough for a supporter tier, or less ('donor', without a dot).
-export type SupporterKind = MemberCardTier | 'donor';
-
-// One name under the big word.
-export type SupporterPerson = {
-	// The name as the member chose to show it.
-	name: string;
-	// Their supporter tier from everything they gave, or 'donor' below the first (see SupporterKind).
-	kind: SupporterKind;
-};
+import type { MemberCardTier } from '@/modules/members/data/team';
+import type { SupporterPerson } from '@/modules/money/data/supporters';
+import type { Colorset } from '@/types/shapes';
 
 // One line of the legend under the names: a tier and its name on screen.
 export type SupporterLegendItem = {

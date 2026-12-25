@@ -1,7 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
+import type { IconName } from '@/types/shapes';
 
 // What it shows: two notifications a member gets, or two someone in the team gets; the menu of Safari with "Zet op
 // beginscherm"; or the settings of a phone with the switch of notifications.

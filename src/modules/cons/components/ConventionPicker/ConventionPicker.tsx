@@ -6,8 +6,7 @@ import { matchesSearch } from '@/lib/matchesSearch';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ListedConvention } from '@/modules/cons/data/conventions';
+import type { ConventionDraft, ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 

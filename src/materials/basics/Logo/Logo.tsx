@@ -2,7 +2,7 @@
 
 // 'use client' makes this component also run in the browser: it measures the shape of the picture once it has loaded.
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/types/shapes';
 
 export type LogoProps = {
 	// The logo: its address, and for screen readers the organisation's name. Without an address nothing shows.

@@ -1,9 +1,9 @@
 // Where a post stands and what keeps it from being published, in the words of its editor.
 
 import { formatDate } from '@/lib/formatDates';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { PostDraft } from '@/modules/content/data/posts';
 import type { Tables } from '@/types/database.types';
+import type { TagProps } from '@/types/shapes';
 
 // Where a post stands in its editor, as a tag with a dot: "Concept", "Live" or "Offline". The status card beside the
 // post and the line above it on a phone say it the same way.

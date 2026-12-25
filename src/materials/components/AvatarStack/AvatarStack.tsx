@@ -1,19 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-
-export type AvatarStackProps = {
-	// The first few faces, each a member's photo or Amelia without one (see AvatarProps), in the order they signed
-	// up. Five is what fits beside the sentence.
-	items?: AvatarProps[];
-	// How many more there are than the faces show, as "+20" after them.
-	moreCount?: number;
-	// The sentence beside the faces, written out in full: 'Name Surname, Name Surname en 22 anderen gaan'. Defaults to
-	// none: what it sits in says it.
-	value?: string;
-	// How large a face is, in pixels: 32, 24 beside small text, or 40 in the featured block of a menu. Defaults to 32.
-	size?: 24 | 32 | 40;
-};
+import type { AvatarStackProps } from '@/types/shapes';
 
 /**
  * AvatarStack is a few overlapping faces and a line about them: who else is going to an event (it shows a newcomer that

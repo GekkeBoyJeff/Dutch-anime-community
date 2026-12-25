@@ -8,64 +8,8 @@
 // they are filled in here.
 // Use: const navigation = buildNavigation(stored, { teamFaces, nextEvent }, '/events/dcc/2025', '/agenda');
 
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
-import type { MenuPanelItem, MenuPanelPage } from '@/materials/components/MenuPanel/MenuPanel';
-import type { NavBrand, NavigationProps, NavLink } from '@/materials/structures/Navigation/Navigation';
-
-// The card beside a menu as stored: what Navigation shows (see MenuFeaturedProps), and whether it gets the team's faces.
-type SiteNavFeatured = MenuFeaturedProps & {
-	// Shows the first faces of Het team on the card (loadTeamFaces in src/modules/members/data/team.ts). Defaults to no
-	// faces.
-	hasTeamFaces?: boolean;
-	// Shows the next event on the card instead of the stored words, or else the next evening that comes back every week
-	// (findNextEventCard in src/modules/events/lib); with neither the menu shows no card. The stored picture stays.
-	// Defaults to the stored card.
-	hasNextEvent?: boolean;
-};
-
-// What the menu shows that is not stored, read once while a page is built: the team's faces, and the card of the
-// next event (none when nothing is planned).
-export type NavigationFills = {
-	teamFaces: AvatarProps[];
-	nextEvent?: MenuFeaturedProps;
-};
-
-// A link in an item's menu as stored (see MenuPanelPage). A link that was just added in the editor has no name or address
-// yet.
-type SiteNavMenuLink = {
-	// The page name, e.g. "Regels en veiligheid".
-	value?: string;
-	// One line under the name. Defaults to none.
-	text?: string;
-	// Where the link goes.
-	url?: string;
-};
-
-// An item of the menu bar as stored (see MenuPanelItem). An item that was just added has no name or address yet.
-type SiteNavItem = {
-	// The name in the bar, e.g. "Agenda".
-	value?: string;
-	// One line under the name in the phone and tablet menu. Defaults to none.
-	text?: string;
-	// Where the item goes.
-	url?: string;
-	// The links under the item and the card beside them. Defaults to none.
-	menu?: {
-		items?: SiteNavMenuLink[];
-		featured?: SiteNavFeatured;
-	};
-};
-
-// A menu bar as stored on a page (Home's, or a page's own): the props of Navigation, with the cards as stored.
-export type SiteNavigation = {
-	brand: NavBrand;
-	items?: SiteNavItem[];
-	login?: NavLink;
-	dashboard?: NavLink;
-	support?: NavLink;
-	action?: NavLink;
-};
+import type { NavigationFills, SiteNavFeatured, SiteNavMenuLink, SiteNavigation } from '@/modules/content/data/pageFrame';
+import type { MenuFeaturedProps, MenuPanelItem, MenuPanelPage, NavigationProps } from '@/types/shapes';
 
 // Whether a link leads to the page at `path` or to a page above it: /events and /events/dcc on /events/dcc/2025. Home
 // is above every page, so a link to / counts only on / itself. The #part or ?part of a link does not count, and a link

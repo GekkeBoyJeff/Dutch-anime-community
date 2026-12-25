@@ -1,10 +1,10 @@
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 import type { TitleSize } from '@/materials/basics/Title/Title';
+import type { Action } from '@/types/shapes';
 
 // A text link with an arrow to more of the subject ("Al het nieuws").
 export type SectionHeadLink = {

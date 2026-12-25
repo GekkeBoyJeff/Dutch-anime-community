@@ -1,24 +1,9 @@
 import { classNames } from '@/lib/classNames';
 import { formatCount } from '@/lib/formatCount';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Pill from '@/materials/basics/Pill/Pill';
-
-// One choice in the control.
-export type SegmentedControlItem<Value extends string> = {
-	// What the parent knows the choice by ('all', 'staff', 'Zaterdag').
-	value: Value;
-	// The visible word ("Alles").
-	label: string;
-	// How many things the choice shows, after the word ("Alles 6"). Defaults to none: no count.
-	count?: number;
-	// A short line under the word in the track, such as the amount a supporter tier starts at ("€ 5,00"). Defaults to
-	// none.
-	sub?: string;
-	// An icon before the word.
-	icon?: IconName;
-};
+import type { SegmentedControlItem } from '@/types/shapes';
 
 export type SegmentedControlProps<Value extends string> = {
 	// The choices, left to right.
