@@ -122,7 +122,7 @@ const loadBadgeScan = async (eventId: number | undefined): Promise<BadgeScan> =>
 	};
 
 	try {
-		const { data: scans } = await supabase.rpc('event_scans', { target_event: event.id }).throwOnError();
+		const { data: scans } = await supabase.rpc('event_scans', { target_event: event.id }, { get: true }).throwOnError();
 
 		return {
 			event,

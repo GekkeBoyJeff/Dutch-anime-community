@@ -31,7 +31,7 @@ const meta = {
 			http.patch('*/rest/v1/convention_contacts', () => new HttpResponse(null, { status: 204 })),
 			http.delete('*/rest/v1/convention_contacts', () => new HttpResponse(null, { status: 204 })),
 			http.post('*/rest/v1/convention_agreements', () => new HttpResponse(null, { status: 201 })),
-			http.post('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
+			http.get('*/rest/v1/rpc/list_cons_editors', () => HttpResponse.json(EDITORS)),
 		],
 		docs: {
 			story: {

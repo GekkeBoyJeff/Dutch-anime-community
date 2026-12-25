@@ -357,7 +357,7 @@ export const conventionQuery = (conventionId: number) => queryOptions({
 // The members who may change Cons, through list_cons_editors(), for "Bij DAC" in "Aanpassen" and for "Iemand van DAC"
 // under "Contacten". Loaded when the button is pressed, so the dialog does not change while it is open.
 export const loadConsEditors = async (): Promise<ConsEditor[]> => {
-	const { data } = await getSupabase().rpc('list_cons_editors').throwOnError();
+	const { data } = await getSupabase().rpc('list_cons_editors', undefined, { get: true }).throwOnError();
 
 	return data.map((editor) => ({
 		memberId: editor.member_id,

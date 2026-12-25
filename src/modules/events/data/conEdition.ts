@@ -145,7 +145,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		loadSignUps(eventId),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
 		loadProgramme(eventId),
-		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
+		supabase.rpc('con_staff', { target_event: eventId }, { get: true }).throwOnError(),
 		supabase
 			.from('staff_days')
 			.select('staff_id, day_id, can_come, available_from, available_until, staff!inner (event_id)')
@@ -173,7 +173,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 			.throwOnError(),
 		supabase.from('packing_list').select('*').eq('event_id', eventId).order('id').throwOnError(),
 		supabase.from('packing_nights').select('item_id, day_id, staff_id, packing_list!inner (event_id)').eq('packing_list.event_id', eventId).throwOnError(),
-		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
+		supabase.rpc('roster_phase', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	if (!settingsResult.data) {
