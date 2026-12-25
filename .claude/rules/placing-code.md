@@ -23,27 +23,27 @@ subject, a block or a route needs it: one move, because every name is unique.
 
 | Folder | What is in it |
 | --- | --- |
-| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. Also everything only that screen uses: a part with a story or a stylesheet in a folder (`<Part>/`), a part without either as a file (`<Part>.tsx`), `use<Thing>.ts`, `<function>.ts`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
+| `pages/<Name>Page/` | a screen; its route in `src/app` is one line that re-exports it. Also everything only that screen uses: a part with a story or a stylesheet in a folder (`<Part>/`), a part without either as a file (`<Part>.jsx`), `use<Thing>.js`, `<function>.js`. A file imports what stands in its own folder with a short path (`./WarnDialog/WarnDialog`), and a neighbour or a file of its screen by its full path from `@/`, never with `../`. A screen of the site whose route loads its data (`SignIn`, `Article`) is a component |
 | `components/<Name>/` | a part, dialog or card that more than one screen draws, or another subject, a block or a route (`MemberCard`) |
 | `data/<topic>.ts` | the loader, query and saves of one topic: the only code that talks to Supabase or the network |
-| `lib/<function or topic>.ts` | plain functions, constants and types |
-| `hooks/use<Thing>.ts` | hooks without markup and without loading |
-| `<subject>StoryData.ts` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.ts` |
+| `lib/<function or topic>.js` | plain functions and constants |
+| `hooks/use<Thing>.js` | hooks without markup and without loading |
+| `<subject>StoryData.js` | example rows that stories in more than one file show; for shapes, `src/materials/materialsStoryData.js` |
 
 A folder exists only when something is in it. A part that only one other part draws stands in that part's folder: as a
-file when it has no story and no stylesheet of its own (`BlockFields/BlockLinkField.tsx`,
-`PostPage/PostThanksNames.tsx`), else as a folder (`MemberOverviewTab/WarnStatus/`).
+file when it has no story and no stylesheet of its own (`BlockFields/BlockLinkField.jsx`,
+`PostPage/PostThanksNames.jsx`), else as a folder (`MemberOverviewTab/WarnStatus/`).
 A file is one thing you read in one go: cut when a part has state of its own or a second user, never to get under a
 number. One exported component per file; parts only it uses may stay in the file.
 
 In `lib/` and `hooks/`, small functions or hooks of one topic stand together in one file, about one thing a reader can
-name, never a catch-all (`formatText.ts`, `rows.ts`). A function with real branches, or with a test, keeps the file it
+name, never a catch-all (`formatText.js`, `rows.js`). A function with real branches, or with a test, keeps the file it
 has, and a test stays beside the file it tests. Functions that nearly every page of the site loads do not share a file
-with functions those pages do not use: the build takes a file whole, so the kinds of events stay in `eventKinds.ts`,
-beside `describeEvent.ts`.
+with functions those pages do not use: the build takes a file whole, so the kinds of events stay in `eventKinds.js`,
+beside `describeEvent.js`.
 
 A screen does not stand in its route folder in `src/app`: that puts Dutch folder names in import paths, and every screen
-would be called `page.tsx`, so none is found by its name.
+would be called `page.jsx`, so none is found by its name.
 
 ## Shared
 
@@ -57,8 +57,9 @@ would be called `page.tsx`, so none is found by its name.
   other without using each other's code. Who is signed in, the ranks, roles and access, and the menu (`viewer`,
   `ranksAndRoles`, `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,
   `formatEuros` …), written once and never built with `Intl` anywhere else.
-- `src/types/`: the database's types (`database.types.ts`, made by `npm run db:types`, never by hand) and the types of
-  the shapes that the data files read (`shapes.ts`).
+- `src/types/`: the types the data files read: the database's (`database.types.ts`, made by `npm run db:types`) and the
+  props of each shape with a schema (`shapes.ts`, written from the schemas by `npm run shapes:types`), both never by
+  hand, and, by hand, the few names data files share for a part of a shape's props (`shapeNames.ts`).
 - `src/app/`: addresses, layouts and their providers. `src/stories/`: Storybook's own pages.
 
 ## The subjects
@@ -68,19 +69,19 @@ word, unless the table gives another.
 
 | Folder | Key in the database | Address | In the menu | File of its addresses |
 | --- | --- | --- | --- | --- |
-| `access` | `manage` | `/dashboard/beheer/` | Beheer | `src/lib/urls/buildAccessUrls.ts` |
-| `apps` | | `/dashboard/apps/` | Apps | `src/lib/urls/buildAppsUrls.ts` |
-| `cons` | | `/dashboard/cons/` | Cons | `src/lib/urls/buildConsUrls.ts` |
-| `content` | | `/dashboard/inhoud/` | Inhoud | `src/lib/urls/buildContentUrls.ts` |
-| `events` | | `/dashboard/evenementen/` | Evenementen | `src/lib/urls/buildEventUrls.ts` |
-| `me` | | `/dashboard/jij/` | Jij | `src/lib/urls/buildOwnUrls.ts` |
-| `members` | | `/dashboard/leden/` | Leden | `src/lib/urls/buildMemberUrls.ts` |
-| `messages` | | `/dashboard/berichten/` | Berichten | `src/lib/urls/buildMessageUrls.ts` |
-| `money` | | `/dashboard/geld/` | Geld | `src/lib/urls/buildMoneyUrls.ts` |
-| `notifications` | none | `/dashboard/meldingen/` | the bell | `src/lib/urls/buildNotificationUrls.ts` |
-| `pictionary` | `apps` | `/dashboard/apps/pictionary/` | a card in Apps | `src/lib/urls/buildPictionaryUrls.ts` |
-| `start` | | `/dashboard/` | Start | `DASHBOARD_URL` in `src/lib/dashboardModules.ts` |
-| `surveys` | `content` | `/dashboard/inhoud/enquetes/` | Inhoud › Enquêtes | `src/lib/urls/buildSurveyUrls.ts` |
+| `access` | `manage` | `/dashboard/beheer/` | Beheer | `src/lib/urls/buildAccessUrls.js` |
+| `apps` | | `/dashboard/apps/` | Apps | `src/lib/urls/buildAppsUrls.js` |
+| `cons` | | `/dashboard/cons/` | Cons | `src/lib/urls/buildConsUrls.js` |
+| `content` | | `/dashboard/inhoud/` | Inhoud | `src/lib/urls/buildContentUrls.js` |
+| `events` | | `/dashboard/evenementen/` | Evenementen | `src/lib/urls/buildEventUrls.js` |
+| `me` | | `/dashboard/jij/` | Jij | `src/lib/urls/buildOwnUrls.js` |
+| `members` | | `/dashboard/leden/` | Leden | `src/lib/urls/buildMemberUrls.js` |
+| `messages` | | `/dashboard/berichten/` | Berichten | `src/lib/urls/buildMessageUrls.js` |
+| `money` | | `/dashboard/geld/` | Geld | `src/lib/urls/buildMoneyUrls.js` |
+| `notifications` | none | `/dashboard/meldingen/` | the bell | `src/lib/urls/buildNotificationUrls.js` |
+| `pictionary` | `apps` | `/dashboard/apps/pictionary/` | a card in Apps | `src/lib/urls/buildPictionaryUrls.js` |
+| `start` | | `/dashboard/` | Start | `DASHBOARD_URL` in `src/lib/dashboardModules.js` |
+| `surveys` | `content` | `/dashboard/inhoud/enquetes/` | Inhoud › Enquêtes | `src/lib/urls/buildSurveyUrls.js` |
 | `dashboard` | none | none | none | none |
 
 `content` also holds the site's own pages, posts and media, `me` signing in, and `dashboard` what brings the subjects
@@ -90,9 +91,9 @@ key, apart from `receipts` and `search`, which say why beside them.
 ## Who may use whom
 
 `app` → `modules` → `materials` → `data`, `hooks`, `lib`: the arrow means "uses", and each uses only what stands after it.
-ESLint holds this, and says what to do instead. A type may come from anywhere, except from the folder of a screen.
-Two exceptions: a content block loads through modules, and `modules/content` reads the list of blocks, for the page
-editor and the site.
+ESLint holds this, and says what to do instead. Two exceptions: a content block loads through modules, and
+`modules/content` reads the list of blocks, for the page editor and the site. A data file imports nothing from a page's
+folder, and takes a type only from another data file, `src/types` or a package.
 
 A module may use another one. When both then use each other, or the reason is only that two things look alike, ask first.
 Copying from another module is never the way: what looks the same goes to `materials`, what calculates the same stays with the
@@ -106,18 +107,18 @@ subject it is about.
 
 ## Names of files
 
-- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`. A data file after its topic: `bans.ts`. A
-  file in `lib/` with the functions of one topic: after that topic or what they do with it (`eventKinds.ts`,
-  `describeRoster.ts`).
+- After the one thing it exports or does: `getStanding.js`, `useSave.ts`. A data file after its topic: `bans.ts`. A
+  file in `lib/` with the functions of one topic: after that topic or what they do with it (`eventKinds.js`,
+  `describeRoster.js`).
 - Unique in all of `src`, because a file is found by its name (`npm run names`). A component carries its subject word:
   `MemberLinkDialog`, not `LinkDialog`. A page ends in `Page`, in English, never after its Dutch address.
-- Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.ts` that re-exports.
+- Never `utils`, `helpers`, `common`, `misc`, `manager` or `service`, and no `index.js` that re-exports.
 - No file for a call that works the same wherever it stands (`toSorted`, a plural one screen says).
 
 ## Adding a subject
 
-1. A folder `src/modules/<subject>/`, its file of addresses `src/lib/urls/build<Subject>Urls.ts`, its menu entry in
-   `MODULES` (`src/lib/dashboardModules.ts`), and its row in "The subjects" above.
+1. A folder `src/modules/<subject>/`, its file of addresses `src/lib/urls/build<Subject>Urls.js`, its menu entry in
+   `MODULES` (`src/lib/dashboardModules.js`), and its row in "The subjects" above.
 2. Only when it gets access of its own: a migration that adds its key to the enum `dashboard_module` and nothing else
    (Postgres lets a new value be used only once that migration is committed), then a second one with its cells in
    `module_access` and a pgTAP test of who has it.

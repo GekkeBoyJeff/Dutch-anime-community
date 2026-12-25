@@ -39,7 +39,7 @@ export const timelineItemSchema = {
 			description: 'The colour of the circle (see ICON_MARK_TONES). Defaults to \'muted\', for what is still to come.',
 		},
 		isQuiet: {
-			description: 'Shows it quieter, for what no longer counts. Defaults to false.',
+			description: 'Shows it quieter, for what no longer counts.',
 			type: 'boolean',
 		},
 		actions: {

@@ -1,0 +1,118 @@
+import { ExpirationPlugin, NetworkFirst, Serwist } from 'serwist';
+
+// The service worker: a script the browser runs beside the site, which can answer requests from a cache and show push
+// notifications. It is what makes the site and the dashboard one installable app. `npm run build` bundles this file into
+// `out/sw.js` (`serwist.config.mjs`), and the root layout registers it.
+//
+// Two rules keep it from ever serving an old site:
+// - Only files whose name changes with every build (/_next/static/…) and the icon of a notification (by content
+//   hash) are precached. Pages are always asked from the network first; the cached copy is only for when there is
+//   no connection.
+// - A new build's worker takes over at once (skipWaiting + clientsClaim) and deletes every cache that is
+//   not its own, including those an older worker left behind.
+
+// Every cache this worker makes. Activating removes every other cache, also those an older worker left behind.
+const PRECACHE_NAME = 'dac-precache';
+const PICTIONARY_CACHE = 'dac-pictionary';
+const PAGES_CACHE = 'dac-pages';
+const OWN_CACHES = [PRECACHE_NAME, PICTIONARY_CACHE, PAGES_CACHE];
+
+// Where a notification without its own link leads.
+const DEFAULT_HREF = '/dashboard/';
+
+// Where Anime Pictionary's data files are served.
+const PICTIONARY_PATH = '/apps/pictionary/';
+
+const serwist = new Serwist({
+	// The list of files to precache, filled in at build time.
+	precacheEntries: self.__SW_MANIFEST,
+	precacheOptions: {
+		cacheName: PRECACHE_NAME,
+		cleanupOutdatedCaches: true,
+	},
+	skipWaiting: true,
+	clientsClaim: true,
+	navigationPreload: true,
+	runtimeCaching: [
+		{
+			// Anime Pictionary's data files (public/apps/pictionary/): fresh from the network when it answers, otherwise
+			// the copy from the last visit, without an expiry, so a failing wifi at the stand still serves the game.
+			matcher: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith(PICTIONARY_PATH),
+			handler: new NetworkFirst({
+				cacheName: PICTIONARY_CACHE,
+			}),
+		},
+		{
+			// Only GET requests to this site. Supabase and every other origin always go to the network, so no member data
+			// ever ends up in a cache. The first route that matches wins, so Pictionary's files keep theirs.
+			matcher: ({ sameOrigin }) => sameOrigin,
+			handler: new NetworkFirst({
+				cacheName: PAGES_CACHE,
+				plugins: [
+					new ExpirationPlugin({
+						maxEntries: 100,
+						maxAgeSeconds: 7 * 24 * 60 * 60,
+					}),
+				],
+			}),
+		},
+	],
+});
+
+// Only a path on this site is opened, so a push can never send someone elsewhere.
+const getSameOriginUrl = (href) => {
+	const url = new URL(href || DEFAULT_HREF, self.location.origin);
+
+	return url.origin === self.location.origin ? url.href : new URL(DEFAULT_HREF, self.location.origin).href;
+};
+
+self.addEventListener('activate', (event) => {
+	event.waitUntil(
+		caches
+			.keys()
+			.then((names) => Promise.all(names.filter((name) => !OWN_CACHES.includes(name)).map((name) => caches.delete(name)))),
+	);
+});
+
+self.addEventListener('push', (event) => {
+	// What send-push (supabase/functions/send-push) puts in a push message.
+	const payload = event.data?.json();
+
+	if (!payload?.title) {
+		return;
+	}
+
+	event.waitUntil(
+		self.registration.showNotification(payload.title, {
+			body: payload.body ?? undefined,
+			icon: '/icon-amelia-192.png',
+			tag: payload.tag,
+			data: { url: getSameOriginUrl(payload.href) },
+		}),
+	);
+});
+
+// Opens the notification's link: in a window of the app that is already open, or in a new one.
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+
+	const url = event.notification.data?.url ?? getSameOriginUrl(DEFAULT_HREF);
+
+	const openLink = async () => {
+		const windows = await self.clients.matchAll({ type: 'window' });
+		const open = windows[0];
+
+		if (open) {
+			await open.focus();
+			await open.navigate(url);
+
+			return;
+		}
+
+		await self.clients.openWindow(url);
+	};
+
+	event.waitUntil(openLink());
+});
+
+serwist.addEventListeners();

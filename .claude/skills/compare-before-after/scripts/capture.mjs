@@ -102,9 +102,9 @@ const isAnswering = async (url) => {
 	}
 };
 
-// The route tests are TypeScript that leaves the extension out of an import ('./localSupabase'). Node runs TypeScript,
-// but finds such a file only with this.
-const findTypeScript = () => registerHooks({
+// The route tests leave the extension out of an import ('./localSupabase'), as the bundlers allow; Node finds such a
+// file only with this.
+const findWithoutExtension = () => registerHooks({
 	resolve: (specifier, context, nextResolve) => {
 		try {
 			return nextResolve(specifier, context);
@@ -113,23 +113,23 @@ const findTypeScript = () => registerHooks({
 				throw error;
 			}
 
-			return nextResolve(`${specifier}.ts`, context);
+			return nextResolve(`${specifier}.js`, context);
 		}
 	},
 });
 
 const importFromRepository = (file) => import(pathToFileURL(resolve(file)).href);
 
-// The app as the route tests start it (playwright.config.ts): their dev server on the local Supabase, Home in its
+// The app as the route tests start it (playwright.config.js): their dev server on the local Supabase, Home in its
 // database (their globalSetup), and the member signed in with their signIn. Gives the browser state of that session.
 const signInLikeTheRouteTests = async (browser, { rank, roles }) => {
-	findTypeScript();
+	findWithoutExtension();
 
 	// Reading the config already stops when the local Supabase does not run, or is not local.
-	const { default: routes } = await importFromRepository('playwright.config.ts');
+	const { default: routes } = await importFromRepository('playwright.config.js');
 	const { default: makeHome } = await importFromRepository(routes.globalSetup);
-	const { makeMember, signIn } = await importFromRepository('e2e/makeRows.ts');
-	const { queryDatabase, quote } = await importFromRepository('e2e/localSupabase.ts');
+	const { makeMember, signIn } = await importFromRepository('e2e/makeRows.js');
+	const { queryDatabase, quote } = await importFromRepository('e2e/localSupabase.js');
 	const { baseURL, locale, timezoneId } = routes.use;
 	const { command, url, env, timeout } = routes.webServer;
 

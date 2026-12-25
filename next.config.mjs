@@ -6,7 +6,7 @@ const nextConfig = {
 	// The site is a static export: `next build` writes plain HTML, CSS and JS into out/, which any web
 	// host can serve. Pages that need data fetch it in the browser from Supabase.
 	experimental: {
-		// The route tests (playwright.config.ts) turn this off: kept between two runs, it can make the dev server load its
+		// The route tests (playwright.config.js) turn this off: kept between two runs, it can make the dev server load its
 		// pages again without end.
 		turbopackFileSystemCacheForDev: process.env.IS_ROUTE_TEST !== 'true',
 	},
@@ -25,11 +25,11 @@ const nextConfig = {
 	},
 
 	// next/image without the image server of Next.js, which a static export does not have: every photo is kept in the
-	// widths of IMAGE_WIDTHS, and getImageUrl.ts gives the file of each. next/image only asks for these widths. The ones
+	// widths of IMAGE_WIDTHS, and getImageUrl.js gives the file of each. next/image only asks for these widths. The ones
 	// under 384 are for small pictures (avatars, icons), which Next.js takes as `imageSizes`; the rest are `deviceSizes`.
 	images: {
 		loader: 'custom',
-		loaderFile: './src/lib/getImageUrl.ts',
+		loaderFile: './src/lib/getImageUrl.js',
 		imageSizes: IMAGE_WIDTHS.filter((width) => width < 384),
 		deviceSizes: IMAGE_WIDTHS.filter((width) => width >= 384),
 	},

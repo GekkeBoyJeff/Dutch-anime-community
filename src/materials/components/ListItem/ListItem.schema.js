@@ -36,7 +36,7 @@ export const listItemSchema = {
 			description: 'An icon on its own at the start, for a row of settings or at the foot of a card.',
 		},
 		time: {
-			description: 'A time at the start, for a row of a programme.\n\nWhen the thing of a row is, at its start.',
+			description: 'A time at the start, for a row of a programme.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['from'],
@@ -82,15 +82,15 @@ export const listItemSchema = {
 			kind: 'function',
 		},
 		isDanger: {
-			description: 'Shows the row in red, for one that removes something for good (\'Account verwijderen\'). Defaults to false.',
+			description: 'Shows the row in red, for one that removes something for good (\'Account verwijderen\').',
 			type: 'boolean',
 		},
 		isMuted: {
-			description: 'Shows the row in grey, for one that only stands there, such as when the doors open. Defaults to false.',
+			description: 'Shows the row in grey, for one that only stands there, such as when the doors open.',
 			type: 'boolean',
 		},
 		isNew: {
-			description: 'Whether this is the row just added, such as the visitor counted last: it stands out in green. Defaults to false.',
+			description: 'Whether this is the row just added, such as the visitor counted last: it stands out in green.',
 			type: 'boolean',
 		},
 	},

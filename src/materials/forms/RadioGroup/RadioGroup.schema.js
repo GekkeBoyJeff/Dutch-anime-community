@@ -64,7 +64,7 @@ export const radioGroupSchema = {
 			kind: 'function',
 		},
 		variant: {
-			description: 'The look of every choice (see RadioGroupVariant); defaults to default.\n\nHow the choices look: default: a dot with its label beside it. card: an option card, one choice from a few with a line under it ("Zondag 14:00 – 16:00", "Eén blok"). The whole card can be tapped. With `columns` the cards stand side by side, with the dot in the corner and an optional icon on top, as when choosing what kind of event to make. box: a row of boxes of equal width with only the choice\'s words in them and no dot, the chosen one in ink with light text: a score from 1 to 5 or 10, or two answers such as Ja and Nee. Below the tablet width at most five stand in a row, so ten scores wrap into two rows of five. list: the rows of one list with a line between them, each with a line under its label ("Die van DAC", "Mijn eigen"): from the tablet up in one box with the dot first and the chosen row filled, below it flat with the dot at the end, as a phone\'s settings. face: round pictures with the choice\'s word under each, at most four in a row, the chosen one in a dark ring with a check: whose face or which drawing it is. Their groups stand side by side, and all shrink together with little room. tile: an icon over its word, four in a row, the chosen one in a dark ring: which icon stands before something.',
+			description: 'How the choices look: default: a dot with its label beside it. card: an option card, one choice from a few with a line under it ("Zondag 14:00 – 16:00", "Eén blok"). The whole card can be tapped. With `columns` the cards stand side by side, with the dot in the corner and an optional icon on top, as when choosing what kind of event to make. box: a row of boxes of equal width with only the choice\'s words in them and no dot, the chosen one in ink with light text: a score from 1 to 5 or 10, or two answers such as Ja and Nee. Below the tablet width at most five stand in a row, so ten scores wrap into two rows of five. list: the rows of one list with a line between them, each with a line under its label ("Die van DAC", "Mijn eigen"): from the tablet up in one box with the dot first and the chosen row filled, below it flat with the dot at the end, as a phone\'s settings. face: round pictures with the choice\'s word under each, at most four in a row, the chosen one in a dark ring with a check: whose face or which drawing it is. Their groups stand side by side, and all shrink together with little room. tile: an icon over its word, four in a row, the chosen one in a dark ring: which icon stands before something. Defaults to default.',
 			enum: ['default', 'card', 'box', 'list', 'face', 'tile'],
 		},
 		columns: {
@@ -72,7 +72,7 @@ export const radioGroupSchema = {
 			enum: [2, 3],
 		},
 		controlPosition: {
-			description: 'On which side of its text the dot of a card stands: start (before it) or end (at the end of the card, where a logo comes first). Defaults to start.',
+			description: 'On which side of its text the dot of a card stands: start (before it) or end (at the end of the card, where a logo comes first).',
 			enum: ['start', 'end'],
 		},
 		ariaLabel: {

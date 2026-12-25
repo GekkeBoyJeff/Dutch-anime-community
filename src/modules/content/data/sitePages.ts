@@ -19,7 +19,7 @@ import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import { loadContentPeople, loadWebDeveloperName } from '@/modules/content/data/contentPeople';
 import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
 import type { Database, Enums, Json, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
-import type { IconName } from '@/types/shapes';
+import type { IconName } from '@/types/shapeNames';
 
 // Reads what one kind of block shows, once per page, with the build's client (signed out) or the preview's (signed in),
 // and returns how to fill each block of that kind.

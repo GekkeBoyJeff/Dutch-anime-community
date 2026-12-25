@@ -9,11 +9,11 @@ export const fieldSetSchema = {
 			type: 'string',
 		},
 		size: {
-			description: 'How large the name and the space between the fields are: default, or compact (the name in caption size, small gaps) for a narrow panel. Defaults to default.',
+			description: 'How large the name and the space between the fields are: default, or compact (the name in caption size, small gaps) for a narrow panel.',
 			enum: ['default', 'compact'],
 		},
 		isLegendHidden: {
-			description: 'Shows the name to screen readers only, for a section whose fields already say what it is. Defaults to false.',
+			description: 'Shows the name to screen readers only, for a section whose fields already say what it is.',
 			type: 'boolean',
 		},
 		children: {

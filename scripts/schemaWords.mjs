@@ -1,8 +1,10 @@
-// What: the closed list of words and kinds a shape's schema may use, the function that lists every mistake in a schema
-// against it, and the function that says in plain words what a schema takes.
+// What: the closed list of words, types and kinds a shape's schema may use, each type and kind in a few words and as
+// the type it becomes in src/types/shapes.ts, the function that lists every mistake in a schema against them, and the
+// function that says in plain words what a schema takes.
 // Why: jsonschema lets every value through a word or a kind it does not know ('requried', 'strng'), so a slip in a
-// schema would silently check nothing. checkShapes.mjs names a mistake with these words, and Storybook writes the type
-// of a prop on a Docs page with them (.storybook/preview.tsx).
+// schema would silently check nothing. checkShapes.mjs names a mistake with these words, writeShapeTypes.mjs writes
+// the types of the shapes with them, and Storybook writes the type of a prop on a Docs page with them
+// (.storybook/preview.jsx).
 // Use: listSchemaMistakes(columnSchema, 'Column.schema.js') → [] or [{ path, word, text }];
 // describeSchema({ type: 'string' }) → 'a text'
 
@@ -14,19 +16,34 @@ const STANDARD_WORDS = ['title', 'description', 'type', 'enum', 'properties', 'r
 // is asked. takesHtmlAttributes: the shape hands what is left to an HTML element, so every attribute of that
 // @types/react interface ('HTMLAttributes', 'InputHTMLAttributes') is allowed too (by name only).
 const OWN_WORDS = ['kind', 'takesHtmlAttributes'];
-const TYPES = ['string', 'number', 'integer', 'boolean', 'object', 'array', 'null'];
 
-// Each kind in a few words.
-const KINDS = {
-	function: 'a function',
-	node: 'something React draws (a text, an element)',
-	ref: 'a ref',
-	component: 'a component',
-	element: 'an element of the page (HTMLElement)',
-	date: 'a Date',
-	regexp: 'a RegExp',
-	any: 'any value',
+// Each type of JSON Schema that holds one value, in a few words and as its type in shapes.ts. An object and a list
+// are described, and written, from what they hold.
+export const PLAIN_TYPES = {
+	string: { text: 'a text', type: 'string' },
+	number: { text: 'a number', type: 'number' },
+	integer: { text: 'a whole number', type: 'number' },
+	boolean: { text: 'true or false', type: 'boolean' },
+	null: { text: 'null', type: 'null' },
 };
+const TYPES = [...Object.keys(PLAIN_TYPES), 'object', 'array'];
+
+// Each kind in a few words, and as its type in shapes.ts: the nearest type there is. Any function passes as a
+// function, and ref, component and any take every value (`unknown`).
+export const KINDS = {
+	function: { text: 'a function', type: '(...args: never[]) => unknown' },
+	node: { text: 'something React draws (a text, an element)', type: 'ReactNode' },
+	ref: { text: 'a ref', type: 'unknown' },
+	component: { text: 'a component', type: 'unknown' },
+	element: { text: 'an element of the page (HTMLElement)', type: 'HTMLElement' },
+	date: { text: 'a Date', type: 'Date' },
+	regexp: { text: 'a RegExp', type: 'RegExp' },
+	any: { text: 'any value', type: 'unknown' },
+};
+
+// The attributes of its HTML element that a shape does not take, although its interface names them: there is one way
+// to control a shape (components.md, "Props"), so a shape that names `onValueChange` takes no `onChange`.
+export const listLeftOutAttributes = (schema) => (Object.hasOwn(schema.properties ?? {}, 'onValueChange') ? ['onChange'] : []);
 
 // Up to this many values of a list are named in a description; Storybook lists all of a longer one under it.
 export const NAMED_VALUES = 6;
@@ -36,7 +53,7 @@ const quote = (value) => (typeof value === 'string' ? `'${value}'` : String(valu
 // What a schema takes, in a few plain words: 'a text', "one of 'start', 'end'", 'a list of the props of Button'.
 export const describeSchema = (schema) => {
 	if (schema.kind) {
-		return KINDS[schema.kind] ?? schema.kind;
+		return KINDS[schema.kind]?.text ?? schema.kind;
 	}
 
 	if (schema.enum) {
@@ -67,13 +84,7 @@ export const describeSchema = (schema) => {
 		return `an object { ${names.slice(0, NAMED_VALUES).join(', ')}${names.length > NAMED_VALUES ? ', …' : ''} }`;
 	}
 
-	return {
-		string: 'a text',
-		number: 'a number',
-		integer: 'a whole number',
-		boolean: 'true or false',
-		null: 'null',
-	}[schema.type] ?? 'something';
+	return PLAIN_TYPES[schema.type]?.text ?? 'something';
 };
 
 // Every mistake in one schema and the schemas inside it, each with where it is: `path`, the keys from the top of the

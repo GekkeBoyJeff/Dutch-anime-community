@@ -43,7 +43,7 @@ for (const entry of readdirSync('src', {
 
 	checkName(basename(entry.name, extension), path, 'file');
 
-	// The names in src/app are Next.js's own (page.tsx, layout.tsx).
+	// The names in src/app are Next.js's own (page.jsx, layout.jsx).
 	if (!path.startsWith(join('src', 'app'))) {
 		pathsByName.set(entry.name, [...(pathsByName.get(entry.name) ?? []), path]);
 	}

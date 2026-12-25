@@ -1,0 +1,80 @@
+import { animateListRows } from '@/lib/animateListRows';
+import { classNames } from '@/lib/classNames';
+import { formatWhen } from '@/lib/formatDates';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Tag from '@/materials/basics/Tag/Tag';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+
+/**
+ * MessageList is the list of "Berichten › Formulieren" and "Berichten › Mail": per message who sent it, the mailbox it
+ * came in at and the time, the subject, and the start of its newest text, after the writer when that is an answer of
+ * DAC.
+ *
+ * A row links to the same page with ?id=, which opens the message beside the list. The list keeps its scroll position,
+ * instead of jumping to the top as a new page would.
+ */
+const MessageList = ({
+	// The messages, newest first.
+	// id: The message's number; the row links to ?id=<id>.
+	// sender: Who sent it ("Name Surname", "Jaarbeurs Utrecht").
+	// at: When the newest message came in or went out, as ISO text.
+	// title: The line under the sender: the subject of a mail, the message of a form.
+	// mailbox: The mailbox it came in at, before the time: 'info@' for info@….
+	// tag: Where it stands, as a small tag before the time ("Archief" in a list that holds the archive too).
+	// preview: The start of the newest text, under the subject. Empty leaves it out.
+	// previewAuthor: Who wrote the newest text when it is an answer of DAC ("Jij", or the name of someone else in the
+	//   team), before it with an arrow. Defaults to none: the newest text came in.
+	// isNew: Not read yet: a form or a mail conversation nobody opened. Shows a dot, and the sender and the subject
+	//   heavier.
+	items,
+	// The message open beside the list, whose row is marked. Defaults to none: no row is marked.
+	selectedId,
+	// The page the list is on. A row links to it with ?id=, because the site is a static export: there is no page per
+	// message.
+	pageUrl,
+}) => (
+	<ul
+		ref={animateListRows}
+		className="message-list"
+	>
+		{items.map((row) => (
+			<li
+				key={row.id}
+				className={classNames('message-list-row', row.isNew && 'is-new')}
+			>
+				<Interactive
+					url={`${pageUrl}?id=${row.id}`}
+					isScrollKept
+					ariaCurrent={row.id === selectedId ? 'true' : undefined}
+				>
+					<span className="message-list-row-top">
+						<span className="body is-small message-list-row-sender">
+							{row.isNew && <VisuallyHidden value="Nieuw: " />}
+							{row.sender}
+						</span>
+						{row.tag && <Tag {...row.tag} />}
+						<span className="body is-caption message-list-row-time">
+							{row.mailbox && <span className="message-list-row-mailbox">{row.mailbox}</span>}
+							{formatWhen(row.at, 'time')}
+						</span>
+					</span>
+					<span className="body is-small message-list-row-title">{row.title}</span>
+					{row.preview && (
+						<span className="body is-caption message-list-row-preview">
+							{row.previewAuthor && (
+								<span className="message-list-row-preview-author">
+									<Icon name="reply" />
+									{row.previewAuthor}
+								</span>
+							)}
+							{row.preview}
+						</span>
+					)}
+				</Interactive>
+			</li>
+		))}
+	</ul>
+);
+
+export default MessageList;

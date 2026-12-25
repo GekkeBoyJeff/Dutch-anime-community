@@ -30,11 +30,11 @@ export const stampSchema = {
 			description: 'The colour of a stamp that was collected, one of the colours of a letter mark, so a con\'s mark and its badges match: its rings and name in the tint\'s dark shade, its inside in the light one. A stamp still to come and the empty circle have none.',
 		},
 		isUpcoming: {
-			description: 'Draws the circle dashed and empty, for a stamp that is still to come. Defaults to false.',
+			description: 'Draws the circle dashed and empty, for a stamp that is still to come.',
 			type: 'boolean',
 		},
 		size: {
-			description: 'How large the stamp is (see StampSize). Defaults to \'l\'.\n\nThe stamp\'s size: \'s\' in a row of small stamps (46 px), \'m\' in a card (78 px), \'l\' on a page of its own (72 px on a phone, 112 px from the tablet up).',
+			description: 'The stamp\'s size: \'s\' in a row of small stamps (46 px), \'m\' in a card (78 px), \'l\' on a page of its own (72 px on a phone, 112 px from the tablet up).',
 			enum: ['s', 'm', 'l'],
 		},
 	},

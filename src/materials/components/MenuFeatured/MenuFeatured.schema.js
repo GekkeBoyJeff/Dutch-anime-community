@@ -12,7 +12,7 @@ export const menuFeaturedSchema = {
 			type: 'string',
 		},
 		faces: {
-			description: 'A row of faces, each a member\'s photo or Amelia without one (see AvatarProps), e.g. the team.',
+			description: 'A row of faces, each a member\'s photo or Amelia without one (see Avatar), e.g. the team.',
 			type: 'array',
 			items: avatarSchema,
 		},

@@ -15,7 +15,7 @@ import { MEDIA_BUCKET } from '@/modules/content/data/mediaPhotos';
 import { UNTITLED_POST } from '@/modules/content/data/posts';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { Tables } from '@/types/database.types';
-import type { KeyedListItem } from '@/types/shapes';
+import type { KeyedListItem } from '@/types/shapeNames';
 
 // The photo types the media bucket takes.
 export const MEDIA_FILE_TYPES = 'image/jpeg,image/png,image/webp,image/svg+xml';

@@ -1,0 +1,169 @@
+import { classNames } from '@/lib/classNames';
+import GoldLines from '@/materials/basics/GoldLines/GoldLines';
+import Icon from '@/materials/basics/Icon/Icon';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Title from '@/materials/basics/Title/Title';
+import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
+
+// The largest the photo of an event is drawn, measured on the site.
+const IMAGE_SIZE = {
+	default: 208,
+	desktop: 288,
+};
+
+// What the cost line says: the cost, then the places left.
+const getCostParts = (event) => {
+	const costParts = [];
+
+	if (event.cost) {
+		costParts.push(event.cost);
+	}
+
+	if (event.placesLeft === 0) {
+		costParts.push('vol');
+	} else if (event.placesLeft === 1) {
+		costParts.push('nog 1 plek');
+	} else if (typeof event.placesLeft === 'number') {
+		costParts.push(`nog ${event.placesLeft} plekken`);
+	}
+
+	return costParts;
+};
+
+// One day on the line: the day of the month, a dot on the line, and the event as a card. The photo lies in the card
+// as a slightly tilted print with soft gold lines behind it, like the news card. The name is the link, stretched over
+// the whole card.
+const EventRowsRow = ({
+	event,
+	// Whether the event falls in a later month than the one before it, so its month is written above its day.
+	isNewMonth,
+	// The heading element of the event's name.
+	// One of 'h3', 'h4'.
+	titleElement: TitleElement,
+}) => {
+	const costParts = getCostParts(event);
+
+	return (
+		<li className={classNames('event-rows-row', event.isNext && 'is-next')}>
+			<p className="event-rows-date">
+				{isNewMonth && (
+					<span className="event-rows-date-month">{event.shortMonth}</span>
+				)}
+				<span className="event-rows-date-number">{event.day}</span>
+				<span className="event-rows-date-weekday">{event.weekday}</span>
+			</p>
+			<span
+				className="event-rows-dot"
+				aria-hidden="true"
+			/>
+
+			<article className="event-rows-card">
+				<span className="event-rows-lines">
+					<GoldLines variant="print" />
+				</span>
+				<div className="event-rows-text">
+					{event.isNext && (
+						<p className="body is-caption event-rows-next">
+							{event.countdown ? `Eerstvolgende · ${event.countdown}` : 'Eerstvolgende'}
+						</p>
+					)}
+					<p className="body is-small event-rows-kind">{`${EVENT_KIND_LABELS[event.kind]} · ${event.time}`}</p>
+					<TitleElement className="title is-h3 event-rows-title">
+						{event.url ? (
+							<Interactive
+								url={event.url}
+								value={event.title}
+							/>
+						) : (
+							event.title
+						)}
+					</TitleElement>
+					<p className="body is-small event-rows-place">
+						<Icon name="map-pin" />
+						{event.place}
+					</p>
+					{costParts.length > 0 && (
+						<p className={classNames('body is-small event-rows-cost', typeof event.placesLeft === 'number' && 'is-few')}>
+							{costParts.join(' · ')}
+						</p>
+					)}
+				</div>
+
+				{(event.media || event.placeholder) && (
+					<span className="event-rows-print">
+						<PhotoPlaceholder
+							media={event.media}
+							name={event.placeholder}
+							size={IMAGE_SIZE}
+							ratio="16by10"
+						/>
+					</span>
+				)}
+			</article>
+		</li>
+	);
+};
+
+/**
+ * EventRows is a run of events on a gold dotted line, under the name of the month the first one falls in: per event the
+ * day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place,
+ * what it costs when that is given, and the photo as a tilted print. The next event is larger, with its
+ * countdown; a later month is written in gold above the day of its first event.
+ * The consumer may set the width of the day (--event-rows-date-width) and of the line (--event-rows-rail-width), the
+ * side the day keeps to (--event-rows-date-align: start or end) and the least height of a card
+ * (--event-rows-card-min-size).
+ */
+const EventRows = ({
+	// The events, in date order.
+	items = [],
+	// The heading level of the month above the rows; the name of each event is one level deeper. Defaults to 3.
+	// One of 2, 3.
+	level = 3,
+}) => {
+	const [firstEvent] = items;
+
+	if (!firstEvent) {
+		return null;
+	}
+
+	const MonthTitle = `h${level}`;
+	const titleElement = level === 2 ? 'h3' : 'h4';
+
+	// An event starts a new month when its month or its year differs from the event before it.
+	const isNewMonth = (event, index) => {
+		const previousEvent = items[index - 1];
+
+		if (!previousEvent) {
+			return false;
+		}
+
+		return previousEvent.month !== event.month || previousEvent.year !== event.year;
+	};
+
+	return (
+		<div className="event-rows">
+			<MonthTitle className="event-rows-month">
+				<Title
+					value={firstEvent.month}
+					size={2}
+					element="span"
+				/>
+				{' '}
+				<span className="body is-small event-rows-month-year">{firstEvent.year}</span>
+			</MonthTitle>
+			<ol className="event-rows-list">
+				{items.map((event, index) => (
+					<EventRowsRow
+						key={`${event.day}-${event.title}`}
+						event={event}
+						isNewMonth={isNewMonth(event, index)}
+						titleElement={titleElement}
+					/>
+				))}
+			</ol>
+		</div>
+	);
+};
+
+export default EventRows;

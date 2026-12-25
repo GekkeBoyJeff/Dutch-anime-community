@@ -4,7 +4,7 @@
 //                  path now names the moved file;
 //   import moved   that import, put elsewhere among the imports (ESLint's import/order sorts it into a group);
 //   blank line     a blank line inside the import block (ESLint puts one between two groups of imports);
-//   stylesheet list a path in src/design-system/globalStyles.ts or dashboardStyles.ts, in the same place in the list;
+//   stylesheet list a path in src/design-system/globalStyles.js or dashboardStyles.js, in the same place in the list;
 //   config         a path in a config file (json, yaml, *.config.*, .storybook, .github, .claude, scripts);
 //   comment or text a path in a comment, or in a document (md, mdx);
 //   TO LOOK AT     an import whose path did not change, put elsewhere among the other imports whose path did not
@@ -59,11 +59,11 @@ const git = (args) => execFileSync('git', args, {
 	env: { ...process.env, GIT_INDEX_FILE: indexFile },
 });
 
-const STYLESHEET_LISTS = new Set(['src/design-system/globalStyles.ts', 'src/design-system/dashboardStyles.ts']);
-const CODE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
+const STYLESHEET_LISTS = new Set(['src/design-system/globalStyles.js', 'src/design-system/dashboardStyles.js']);
+const CODE = /\.(?:ts|js|jsx|mjs|cjs)$/;
 const DOCUMENT = /\.(?:md|mdx|txt)$/;
 const CONFIG = /(?:\.(?:json|ya?ml|toml)$|(?:^|\/)[^/]*\.config\.[^/]+$|^(?:\.storybook|\.github|\.claude|scripts)\/)/;
-const EXTENSIONS = ['', '.ts', '.tsx', '.js', '.mjs', '.jsx', '.scss', '.css', '.json', '.md', '.mdx', '/index.ts', '/index.tsx', '/index.js'];
+const EXTENSIONS = ['', '.ts', '.js', '.mjs', '.jsx', '.scss', '.css', '.json', '.md', '.mdx', '/index.ts', '/index.js'];
 // A path in a comment or a text may start below src/ ("modules/members/...") or below src/modules/ ("members/...").
 const PREFIXES = ['', 'src/', 'src/modules/'];
 

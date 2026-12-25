@@ -1,0 +1,67 @@
+import { classNames } from '@/lib/classNames';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import Link from '@/materials/basics/Link/Link';
+import Title from '@/materials/basics/Title/Title';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
+
+import EventTicketButton from './EventTicketButton';
+
+/**
+ * EventTicketCard is an event's sign-up as a card, from the tablet up: the first line (with a mark when you go), a
+ * note, a link, the button on the right, and who goes under it.
+ */
+const EventTicketCard = ({
+	// The sign-up.
+	ticket,
+	// Who goes, under the line.
+	going,
+	// What the button without a url does.
+	onAction,
+	// Where the button without a url leads without onAction.
+	signUpUrl,
+}) => (
+	<div className="event-detail-ticket-card">
+		<div className="event-detail-ticket-card-top">
+			<div className="event-detail-ticket-card-words">
+				<p className={classNames('event-detail-ticket-card-title', ticket.tone && `is-${ticket.tone}`)}>
+					{ticket.icon && (
+						<IconMark
+							icon={ticket.icon}
+							size={24}
+						/>
+					)}
+					<Title
+						value={ticket.title}
+						size={4}
+						element="span"
+					/>
+				</p>
+				{ticket.note && (
+					<p className="body is-small event-detail-ticket-card-note">{ticket.note}</p>
+				)}
+				{ticket.link && (
+					<p className="body is-small event-detail-ticket-card-link">
+						{ticket.link.lead && `${ticket.link.lead} `}
+						<Link
+							url={ticket.link.url}
+							value={ticket.link.value}
+						/>
+					</p>
+				)}
+			</div>
+			{ticket.action && (
+				<EventTicketButton
+					action={ticket.action}
+					onAction={onAction}
+					signUpUrl={signUpUrl}
+				/>
+			)}
+		</div>
+
+		{going && (
+			<AvatarStack {...going} />
+		)}
+	</div>
+);
+
+export default EventTicketCard;

@@ -102,7 +102,7 @@ const findKeepers = (cell: AccessCell, to: Access, roles: LoadedInternalRoles): 
 			keepers.set(reached.holder.memberId, {
 				name: reached.holder.name,
 				via: other.via,
-				access: other.access,
+				access: other.access as Access,
 			});
 		}
 	}

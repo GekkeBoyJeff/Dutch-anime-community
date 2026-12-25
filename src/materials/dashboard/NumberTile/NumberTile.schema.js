@@ -26,7 +26,7 @@ export const numberTileSchema = {
 			kind: 'function',
 		},
 		change: {
-			description: 'How the number changed, in a pill beside it.\n\nHow the number changed, in a pill beside it ("+86 deze maand").',
+			description: 'How the number changed, in a pill beside it ("+86 deze maand").',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value'],
@@ -36,7 +36,7 @@ export const numberTileSchema = {
 					type: 'string',
 				},
 				tone: {
-					description: 'Whether it is good news, bad news or neither (see NumberTileTone). Defaults to \'neutral\'.\n\nWhether a change is good news, bad news or neither: green, red or quiet.',
+					description: 'Whether it is good news, bad news or neither: green, red or quiet. Defaults to \'neutral\'.',
 					enum: ['good', 'bad', 'neutral'],
 				},
 			},

@@ -1,7 +1,7 @@
 // Anime Pictionary's anime catalog, what the game waits for before it starts (the catalog and the hints), and the short
 // list of titles that "Favoriete anime" under "Jij" searches. The catalog is a static file,
 // public/apps/pictionary/anime-catalog.json, made by `npm run pictionary` (scripts/buildPictionaryCatalog.mjs); the
-// service worker keeps a copy on the device (src/sw.ts), so a failing network at a convention still serves it. The
+// service worker keeps a copy on the device (src/sw.js), so a failing network at a convention still serves it. The
 // hand-written hints live in the database (animeHints.ts), by the same MAL id.
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
@@ -101,7 +101,7 @@ const loadTitlesFile = async (): Promise<AnimeTitle[]> => {
 };
 
 // The titles of the best-known anime, a small part of the catalog for a field someone fills in on their phone. The build
-// makes the file from the catalog (src/app/anime-titles.json/route.ts), so it loads once, as the catalog does.
+// makes the file from the catalog (src/app/anime-titles.json/route.js), so it loads once, as the catalog does.
 export const animeTitlesQuery = () => queryOptions({
 	queryKey: ['pictionary', 'titles'],
 	queryFn: loadTitlesFile,

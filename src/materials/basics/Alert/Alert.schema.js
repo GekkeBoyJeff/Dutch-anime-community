@@ -1,3 +1,4 @@
+import { ALERT_TONES } from '@/materials/basics/Alert/alertTones';
 import { buttonSchema } from '@/materials/basics/Button/Button.schema';
 import { iconSchema } from '@/materials/basics/Icon/Icon.schema';
 
@@ -8,8 +9,8 @@ export const alertSchema = {
 	required: ['text'],
 	properties: {
 		tone: {
-			description: 'What the message asks; it sets the colour (see ALERT_TONES). Defaults to \'info\'.',
-			enum: ['neutral', 'info', 'open', 'good', 'warning', 'error'],
+			description: 'What the message asks; it sets the colour (see ALERT_TONES).',
+			enum: ALERT_TONES,
 		},
 		title: {
 			description: 'A bold title above the message.',

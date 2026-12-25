@@ -1,0 +1,4 @@
+{
+	"extends": "./jsconfig.json",
+	"include": ["src/data/**/*.ts", "src/modules/*/data/**/*.ts", "src/types/**/*.ts"]
+}

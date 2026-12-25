@@ -138,7 +138,7 @@ jobs:
           NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
           NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
           # After a merge into develop (a push) the build stops on a stored block that does not fit its editor file
-          # (storedBlockSchema.ts): the test database has every migration of develop by then, so what does not fit is
+          # (storedBlockSchema.js): the test database has every migration of develop by then, so what does not fit is
           # real. Started by hand or after a publication it only reports, so what was published still reaches the site.
           STORED_BLOCKS: ${{ github.event_name == 'push' && 'stop' || 'report' }}
         run: npm run build

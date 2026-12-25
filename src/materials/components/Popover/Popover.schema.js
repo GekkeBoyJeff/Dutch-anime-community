@@ -40,11 +40,11 @@ export const popoverSchema = {
 			type: 'string',
 		},
 		isConfirmDisabled: {
-			description: 'Keeps the main button from being pressed until the fields are complete. Defaults to false.',
+			description: 'Keeps the main button from being pressed until the fields are complete.',
 			type: 'boolean',
 		},
 		isConfirmPending: {
-			description: 'Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.',
+			description: 'Shows a spinner on the main button while its save runs, so it cannot be pressed twice.',
 			type: 'boolean',
 		},
 		onConfirm: {
@@ -52,7 +52,7 @@ export const popoverSchema = {
 			kind: 'function',
 		},
 		cancelLabel: {
-			description: 'The text of the button beside the main one that closes the panel and does nothing more. Defaults to \'Annuleren\'. Empty for a panel whose fields change things as they are used, so its main button only closes it ("Klaar").',
+			description: 'The text of the button beside the main one that closes the panel and does nothing more. Empty for a panel whose fields change things as they are used, so its main button only closes it ("Klaar").',
 			type: 'string',
 		},
 		action: {
@@ -64,7 +64,7 @@ export const popoverSchema = {
 			type: 'string',
 		},
 		variant: {
-			description: 'The look of the panel (see PopoverVariant). Defaults to panel.\n\nHow the panel looks: panel: the title as a heading over fields, with room around them. list: a list to choose from, as wide as its button: the title small and grey over the rows, which run almost to the panel\'s edge, and the buttons under a line.',
+			description: 'How the panel looks: panel: the title as a heading over fields, with room around them. list: a list to choose from, as wide as its button: the title small and grey over the rows, which run almost to the panel\'s edge, and the buttons under a line.',
 			enum: ['panel', 'list'],
 		},
 		className: {
