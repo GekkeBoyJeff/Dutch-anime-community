@@ -121,7 +121,7 @@ const AddressField = ({
 				</Combobox.Value>
 				{!isFull && (
 					<Combobox.Input
-						className="body is-small address-field-input"
+						className="address-field-input"
 						aria-label={ariaLabel}
 						placeholder={value.length === 0 ? placeholder : undefined}
 					/>

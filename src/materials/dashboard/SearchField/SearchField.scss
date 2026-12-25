@@ -21,6 +21,10 @@
 			@include type(small);
 			line-height: 1.25;
 
+			@media (hover: none) {
+				@include type-size(body);
+			}
+
 			> .icon {
 				flex: none;
 				color: $color-secondary;
