@@ -1,5 +1,6 @@
 // The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
-// publishing it, saving a post's paid partnership, handing in a claim, signing up for an event and sending a survey.
+// publishing it, saving a post's paid partnership, opening a post again and seeing what was saved, handing in a claim,
+// signing up for an event and sending a survey.
 // Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
@@ -141,6 +142,35 @@ test('an editor whose screen is older changes the title, and the paid partnershi
 
 	await older.context().close();
 	await payer.context().close();
+});
+
+test('an editor opens a post again from the list at once, and sees what they saved', async ({ page }) => {
+	const editor = await makeMember('reopener', { roles: ['editor'] });
+	const post = makePost('Een post om opnieuw te openen', 'Een partner');
+	const link = page.locator(`a[href="/dashboard/inhoud/posts/post/?id=${post.id}"]`);
+	const title = page.getByRole('textbox', { name: 'Titel' });
+	const amount = page.getByLabel('Bedrag');
+	const readPost = () => queryDatabase(`select title, intro from public.posts where id = ${post.id}`);
+	const readPartnership = () => queryDatabase(`select amount_cents from public.post_partnerships where post_id = ${post.id}`);
+
+	await signIn(page, editor);
+	await page.goto('/dashboard/inhoud/posts/');
+	await link.click();
+	await title.fill('Een titel van net');
+	await page.getByRole('switch', { name: 'Betaalde samenwerking' }).click();
+	await amount.fill('150');
+	await page.getByLabel('Live tot en met').fill('2027-01-31');
+	await expect.poll(readPost).toEqual([{ title: 'Een titel van net', intro: '' }]);
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 15000 }]);
+
+	// Opened again at once, the post still counts as fresh in its cache (FRESH_FOR in src/data/createQueryClient.ts), so
+	// it opens from the cache without loading again.
+	await page.goBack();
+	await link.click();
+	await expect(title).toHaveValue('Een titel van net');
+	await expect(amount).toHaveValue('150');
+	await page.getByRole('textbox', { name: 'Korte beschrijving' }).fill('Een korte beschrijving');
+	await expect.poll(readPost).toEqual([{ title: 'Een titel van net', intro: 'Een korte beschrijving' }]);
 });
 
 test('a member hands in a claim', async ({ page }) => {
