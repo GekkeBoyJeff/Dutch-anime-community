@@ -176,7 +176,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run start` | the built site (`out/`) on http://localhost:3000 |
 | `npm run check` | the shapes check, the check of the shape types, the type check of the data files, ESLint, knip and the names check (see "`npm run check`, and what to do when it fails") |
 | `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | five of them alone (the shape types have no script of their own: `npm run shapes:types` writes the file, `npm run check` checks it) |
-| `npm test` | the Vitest tests, each `*.test.js` beside the file it tests (`*.test.ts` beside a data file) |
+| `npm test` | the Vitest tests, each `*.test.js` beside the file it tests (`*.test.ts` beside a TypeScript file). `src/types/database.types.test.ts` lays each table of the code with a row per value of an enum of the database beside that enum: a table keyed by an enum gets its line there |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
 | `npm run test:routes` | the routes a member walks through the real app (`routes.spec.js`), and every address of the dashboard opened once (`addresses.spec.js`), on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
@@ -259,7 +259,7 @@ Run it before you call something done. It runs six tools after each other and st
 
 | Tool | What it checks | A failure looks like | What you do |
 | --- | --- | --- | --- |
-| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas") | `src/…/X.jsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)` | use a name and a value the schema gives; when the shape itself changed, change its schema with it |
+| `scripts/checkShapes.mjs` | that every use of a shape (in JSX and in the args of its stories, with what a story takes from a story data file) fits the schema beside it (`<Name>.schema.js`), and that each schema fits its words (`scripts/schemaWords.mjs`) and its own component (`.claude/rules/components.md`, "Schemas"); and that every name a part of a subject (a component of `src/modules`) is given in JSX is one it takes, and that a tag without a spread gives every prop the part uses as always given | `src/…/X.jsx:12: <Button> variant: "secondry" is written here, and it takes one of 13 values (…)`, or `src/…/Y.jsx:8: <MemberCard> "canTrun" is not a name it takes (it takes …)` | use a name and a value the schema gives, or a name the part takes; when the shape or the part itself changed, change its schema or its uses with it |
 | `scripts/writeShapeTypes.mjs --check` | that `src/types/shapes.ts`, the props of each shape with a schema, is what the schemas say | `src/types/shapes.ts is not what the schemas say: run npm run shapes:types and commit the file.` | run `npm run shapes:types` and commit the file with the schema you changed |
 | `tsc` (TypeScript, the data files and `src/types`) | that every value a data file loads, saves or returns has the type the database and the code expect | `src/modules/…/data/events.ts(12,5): error TS2322: Type 'string' is not assignable to type 'number'.` | open that file at that line; pass the right type, or fix the type |
 | `eslint` | the code rules, among them the import rule below | `src/…/X.jsx  4:1  error  …  no-restricted-imports` | read the message; it says what to do |
@@ -285,9 +285,9 @@ The rules that ESLint guards here:
 - **`no-nested-ternary`**, **`@typescript-eslint/consistent-type-definitions`** (`type`, never `interface`, in the
   TypeScript files) and **`@next/next/no-img-element`** (every picture through Media) are errors.
 
-What none of these tools sees (a value that is computed, the props of a part of a subject, the type a data file gives a
-value with `as`) is listed in `.claude/rules/components.md`, "Schemas", and `.claude/rules/dashboard-pages.md`, "A data
-file".
+What none of these tools sees (a value that is computed, the values given to a part of a subject, the type a data file
+gives a value with `as`) is listed in `.claude/rules/components.md`, "Schemas", and `.claude/rules/dashboard-pages.md`,
+"A data file".
 
 ## Rules
 

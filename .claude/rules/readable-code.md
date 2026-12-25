@@ -42,8 +42,8 @@ stored data uses them.
   parameters in the comment above it, in a sentence or as `name: what it is` lines (`name.part:` for a part of one
   that is an object). What a function returns is said in a sentence, with `returns.name: what it is` lines under it
   only for the parts of an object that a sentence cannot hold. A constant that is a list of objects explains the
-  fields of its items the same way, as `field: what it is` lines above it. Nothing checks the props of a part that is
-  not a shape, so these lines are all that says what it takes.
+  fields of its items the same way, as `field: what it is` lines above it. Of a part that is not a shape the check sees
+  only the names, given and taken, so these lines are all that says what each one holds.
 - Nothing that repeats the code or tells what changed, and none in the JSX or in SCSS.
 - Never point at what a reader cannot see (a plan, a board, a ticket, a date), and never name a real person: the repository is
   public.
