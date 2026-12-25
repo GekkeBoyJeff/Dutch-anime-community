@@ -6,8 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 import { breakpoints } from './src/design-system/breakpoints.mjs';
 
-// Lets a stylesheet write `@use "tokens"` instead of a relative path to src/design-system.
-export const SCSS_LOAD_PATHS = [join(dirname(fileURLToPath(import.meta.url)), 'src/design-system')];
+// Lets a stylesheet write `@use "tokens"` instead of a relative path to src/design-system, and load a partial from
+// another folder by its path from src (`@use "materials/forms/fieldControl"`), as code imports from `@/`. Sass looks
+// beside the stylesheet first, then here; `paths` in knip.json does the same for knip, so it sees who loads a partial.
+const root = dirname(fileURLToPath(import.meta.url));
+export const SCSS_LOAD_PATHS = [join(root, 'src/design-system'), join(root, 'src')];
 
 // The screen widths live once, in breakpoints.mjs, because TypeScript needs them too. Sass cannot import a JavaScript
 // file, so the prelude hands them to the tokens as their Sass map $breakpoints (`@use "tokens" with`).

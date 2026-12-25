@@ -1,6 +1,4 @@
 .role {
-	display: contents;
-
 	.role-access {
 		@include bp(tablet, true) {
 			--card-head-display: none;

@@ -45,54 +45,53 @@ const OwnClaimPage = () => {
 	const claim = useQuery(ownClaimQuery(claimId, own.id));
 
 	return (
-		<div className="own-claim">
-			<DashboardPage
-				{...getOwnClaimHeader(claim.data)}
-				query={claim}
-				failedText="Je declaratie is niet geladen."
-				missing={{
-					title: 'Deze declaratie bestaat niet',
-					text: 'Je ziet hier alleen je eigen declaraties.',
-					action: {
-						value: 'Naar je declaraties',
-						url: OWN_CLAIMS_URL,
-					},
-					size: 'page',
-				}}
-			>
-				{(loaded) => (
-					<>
-						<Card
-							variant="outline"
-							title="Status"
-							className="own-claim-status"
-						>
-							<ol ref={animateListRows}>
-								{buildClaimSteps(loaded.claim, loaded.people, {
-									kind: 'own',
-									treasurerName: loaded.treasurerName,
-								}).map(({ key, ...step }) => (
-									<TimelineItem
-										key={key}
-										{...step}
-									/>
-								))}
-							</ol>
-						</Card>
-
-						{loaded.claim.status === 'rejected' && (
-							<div className="own-claim-again">
-								<Button
-									value="Nieuwe foto en opnieuw indienen"
-									icon="camera"
-									url={buildClaimAgainUrl(loaded.claim.id)}
+		<DashboardPage
+			className="own-claim"
+			{...getOwnClaimHeader(claim.data)}
+			query={claim}
+			failedText="Je declaratie is niet geladen."
+			missing={{
+				title: 'Deze declaratie bestaat niet',
+				text: 'Je ziet hier alleen je eigen declaraties.',
+				action: {
+					value: 'Naar je declaraties',
+					url: OWN_CLAIMS_URL,
+				},
+				size: 'page',
+			}}
+		>
+			{(loaded) => (
+				<>
+					<Card
+						variant="outline"
+						title="Status"
+						className="own-claim-status"
+					>
+						<ol ref={animateListRows}>
+							{buildClaimSteps(loaded.claim, loaded.people, {
+								kind: 'own',
+								treasurerName: loaded.treasurerName,
+							}).map(({ key, ...step }) => (
+								<TimelineItem
+									key={key}
+									{...step}
 								/>
-							</div>
-						)}
-					</>
-				)}
-			</DashboardPage>
-		</div>
+							))}
+						</ol>
+					</Card>
+
+					{loaded.claim.status === 'rejected' && (
+						<div className="own-claim-again">
+							<Button
+								value="Nieuwe foto en opnieuw indienen"
+								icon="camera"
+								url={buildClaimAgainUrl(loaded.claim.id)}
+							/>
+						</div>
+					)}
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

@@ -84,10 +84,7 @@
 						}
 
 						.interactive {
-							&::after {
-								content: '';
-								position: absolute;
-								inset: 0;
+							@include stretched-link {
 								z-index: $z-base;
 								border-radius: $card-radius;
 							}

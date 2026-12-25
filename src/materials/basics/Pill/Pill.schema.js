@@ -10,6 +10,14 @@ export const pillSchema = {
 	required: ['value'],
 	properties: {
 		...clickableProperties,
+		value: {
+			...clickableProperties.value,
+			description: 'The visible text.',
+		},
+		icon: {
+			...clickableProperties.icon,
+			description: 'An icon before the text.',
+		},
 		count: {
 			description: 'How many results this filter matches, written after the text ("Nieuws · 8").',
 			type: 'number',

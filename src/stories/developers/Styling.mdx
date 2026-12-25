@@ -30,13 +30,16 @@ by another stylesheet and gets nothing put in front, so it starts with `@use 'to
 
 `_interactions.scss` holds the mixins that components of every kind share: `interactive` (the hover and focus of
 anything you can press), `press` (the small shrink while it is pressed), `focus-outline` (the keyboard focus ring
-Interactive draws, for a ring on any other element), `link-underline` (the underline of a text link), `overlay-backdrop`
-and `popup-enter-exit` (the dim layer behind a dialog, which fades as a sheet is dragged down, and how a popup comes and
-goes) and `dot-grid` (the background of small dots in one colour, 1rem apart or as far apart as the component says).
+Interactive draws, for a ring on any other element), `link-underline` (the underline of a text link), `stretched-link`
+(makes the link of a card or row cover all of it: the card needs `position: relative`, and what it adds, such as its
+corners, goes inside the `@include`), `overlay-backdrop` and `popup-enter-exit` (the dim layer behind a dialog, which
+fades as a sheet is dragged down, and how a popup comes and goes) and `dot-grid` (the background of small dots in one
+colour, 1rem apart or as far apart as the component says).
 
 A look that belongs to one component stands in a partial (a file whose name starts with `_`) beside it; a look that
 several components of one kind share stands in the folder of that kind. Each stylesheet that draws the look loads the
-partial with `@use`, as TextInput.scss does: `@use '../fieldControl' as *;`.
+partial with `@use` and its path from `src`, as TextInput.scss does: `@use 'materials/forms/fieldControl' as *;`; a
+stylesheet in the partial's own folder names it alone, as Tabs.scss does: `@use 'tabRow' as *;`.
 
 | Partial | Its mixins |
 | --- | --- |

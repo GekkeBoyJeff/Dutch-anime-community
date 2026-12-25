@@ -35,6 +35,15 @@
 	}
 }
 
+@mixin stretched-link {
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		@content;
+	}
+}
+
 @mixin overlay-backdrop($color: $overlay) {
 	position: fixed;
 	inset: 0;

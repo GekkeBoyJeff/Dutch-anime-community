@@ -20,7 +20,6 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimePoster from '@/modules/pictionary/components/AnimePoster/AnimePoster';
 import AnimeRow from '@/modules/pictionary/components/AnimeRow/AnimeRow';
-import { BACK_TO_GAME } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
@@ -515,7 +514,6 @@ const AnimeLibraryPage = () => {
 		<div className="anime-library">
 			<PictionaryFrame
 				bar={{
-					action: BACK_TO_GAME,
 					screenStatus: screen.status,
 					onScreenOpen: screen.onOpen,
 				}}

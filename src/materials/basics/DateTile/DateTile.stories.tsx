@@ -13,15 +13,7 @@ type Story = StoryObj<typeof DateTile>;
 
 export const Default: Story = {
 	args: {
-		day: '21',
-		month: 'nov',
-	},
-};
-
-export const MonthFirst: Story = {
-	args: {
 		day: '17',
 		month: 'jan',
-		isMonthFirst: true,
 	},
 };

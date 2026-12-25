@@ -36,7 +36,6 @@ const NextConCard = ({
 			<DateTile
 				day={day}
 				month={month}
-				isMonthFirst
 			/>
 			<div className="next-con-card-text">
 				<Title

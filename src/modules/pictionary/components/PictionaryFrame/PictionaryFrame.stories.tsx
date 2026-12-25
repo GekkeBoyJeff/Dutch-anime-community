@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { BACK_TO_GAME } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
-
 import PictionaryFrame from './PictionaryFrame';
 
 const meta: Meta<typeof PictionaryFrame> = {
@@ -14,7 +12,6 @@ const meta: Meta<typeof PictionaryFrame> = {
 	},
 	args: {
 		bar: {
-			action: BACK_TO_GAME,
 			screenStatus: 'connected',
 			onScreenOpen: fn(),
 		},

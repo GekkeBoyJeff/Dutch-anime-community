@@ -20,7 +20,6 @@ import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
 import HintRow from '@/modules/pictionary/components/HintRow/HintRow';
-import { BACK_TO_GAME } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
@@ -272,7 +271,6 @@ const AnimeHintsPage = () => {
 		<div className="anime-hints">
 			<PictionaryFrame
 				bar={{
-					action: BACK_TO_GAME,
 					screenStatus: screen.status,
 					onScreenOpen: screen.onOpen,
 				}}
