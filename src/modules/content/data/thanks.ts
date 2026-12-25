@@ -12,7 +12,7 @@ const MAX_PHOTOS = 20;
 
 // Loads the first names and Discord photos of an event's staff, for the chips under "Met dank aan".
 export const loadStaff = async (eventId: number): Promise<Person[]> => {
-	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }).throwOnError();
+	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }, { get: true }).throwOnError();
 
 	return data.map((person) => ({
 		name: getFirstName(person.name),

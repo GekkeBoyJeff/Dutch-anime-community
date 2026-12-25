@@ -92,7 +92,7 @@ const loadOwnClaim = async (claimId: number, ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [claimResult, treasurerResult] = await Promise.all([
 		supabase.from('expense_claims').select('*, events (name)').eq('id', claimId).eq('member_id', ownMemberId).maybeSingle().throwOnError(),
-		supabase.rpc('treasurer_name').throwOnError(),
+		supabase.rpc('treasurer_name', undefined, { get: true }).throwOnError(),
 	]);
 
 	if (!claimResult.data) {
@@ -122,7 +122,7 @@ export const ownClaimQuery = (claimId: number, ownMemberId: number) => queryOpti
 const loadClaimForm = async (client: QueryClient, againId: number | undefined, ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [treasurerResult, events] = await Promise.all([
-		supabase.rpc('treasurer_name').throwOnError(),
+		supabase.rpc('treasurer_name', undefined, { get: true }).throwOnError(),
 		client.query(moneyEventsQuery()),
 	]);
 	// An empty form, dated today.

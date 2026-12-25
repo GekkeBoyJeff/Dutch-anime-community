@@ -10,5 +10,5 @@ import { getSupabase } from '@/data/supabase';
 
 // The names and photos of these members, by member id. Unknown or empty ids are left out.
 export const loadConsPeople = (memberIds: (number | null)[]): Promise<Map<number, Person>> => (
-	loadPeople(memberIds, (ids) => getSupabase().rpc('cons_people', { member_ids: ids }).throwOnError())
+	loadPeople(memberIds, (ids) => getSupabase().rpc('cons_people', { member_ids: ids }, { get: true }).throwOnError())
 );

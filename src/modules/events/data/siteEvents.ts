@@ -712,7 +712,7 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 			.not('starts_at', 'is', null)
 			.throwOnError(),
 		supabase.from('programme_items').select('event_id, day, starts_at, title, note').eq('is_staff_only', false).throwOnError(),
-		supabase.rpc('event_hosts').throwOnError(),
+		supabase.rpc('event_hosts', undefined, { get: true }).throwOnError(),
 	]);
 
 	const now = new Date();

@@ -84,9 +84,9 @@ const getBadgeName = (shortName: string, edition: string): string => (edition ? 
 const loadOwnBadges = async (): Promise<OwnBadges> => {
 	const supabase = getSupabase();
 	const [badgesResult, nextResult] = await Promise.all([
-		supabase.rpc('my_badges').throwOnError(),
+		supabase.rpc('my_badges', undefined, { get: true }).throwOnError(),
 		// None or one con.
-		supabase.rpc('my_next_con').maybeSingle().throwOnError(),
+		supabase.rpc('my_next_con', undefined, { get: true }).maybeSingle().throwOnError(),
 	]);
 	// my_badges() gives the newest first; the stamps stand the oldest first.
 	const oldestFirst = badgesResult.data.toReversed();

@@ -18,7 +18,7 @@ import type { KeyedListItem } from '@/types/shapeNames';
 // to it in "Berichten › Mail", with an arrow; for anyone else a row shows its subject and does not open. The
 // convention's own loader calls it, so the tab's count and "Laatste mail" come with the page.
 export const loadConventionMail = async (conventionId: number): Promise<KeyedListItem[]> => {
-	const { data } = await getSupabase().rpc('convention_mail', { target_convention: conventionId }).throwOnError();
+	const { data } = await getSupabase().rpc('convention_mail', { target_convention: conventionId }, { get: true }).throwOnError();
 
 	return data.map((conversation): KeyedListItem => {
 		const sender = conversation.contact_name ?? conversation.contact_address;

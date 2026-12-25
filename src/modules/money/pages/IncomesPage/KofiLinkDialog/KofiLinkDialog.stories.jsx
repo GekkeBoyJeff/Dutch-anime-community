@@ -43,7 +43,7 @@ const meta = {
 	parameters: {
 		dashboard: true,
 		msw: [
-			http.post('*/rest/v1/rpc/search_money_members', () => HttpResponse.json(FOUND_MEMBERS)),
+			http.get('*/rest/v1/rpc/search_money_members', () => HttpResponse.json(FOUND_MEMBERS)),
 			http.post('*/rest/v1/kofi_names', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
