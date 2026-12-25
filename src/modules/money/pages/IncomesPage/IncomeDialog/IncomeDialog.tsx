@@ -105,6 +105,7 @@ const IncomeDialog = ({
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
+			isConfirmDisabled={removeIncome.isPending}
 			isConfirmPending={saveIncome.isPending}
 			onConfirm={handleConfirm}
 			className="income-dialog"
@@ -182,6 +183,8 @@ const IncomeDialog = ({
 					variant="danger"
 					icon="trash"
 					value="Inkomsten weghalen"
+					disabled={saveIncome.isPending}
+					isPending={removeIncome.isPending}
 					onClick={() => removeIncome.mutate(income, { onSuccess: onClose })}
 				/>
 			)}
