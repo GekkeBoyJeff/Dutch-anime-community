@@ -100,7 +100,7 @@ type PayableClaimListProps = {
 	// The claims of "Te betalen" or "Uitbetaald", newest first.
 	items: MoneyClaim[];
 	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
-	// day it was paid.
+	// day it was paid. A paid claim shows no account at all: the nightly clean-up removes its account number.
 	isPayable: boolean;
 	// The ticked claims.
 	tickedIds: number[];
@@ -160,7 +160,7 @@ const PayableClaimList = ({
 						<span className="claims-text">
 							<span className="body">{claim.claimantName}</span>
 							<span className="claims-sub body is-caption">
-								{`${claim.description} · ${formatClaimAccount(claim.iban)}`}
+								{isPayable ? `${claim.description} · ${formatClaimAccount(claim.iban)}` : claim.description}
 							</span>
 						</span>
 					</span>

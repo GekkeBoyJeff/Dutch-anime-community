@@ -1,11 +1,11 @@
 -- pgTAP tests for Geld: who reads and writes costs, incomes, Ko-fi names, claims and balances; the steps of a claim and
--- who takes each; the totals; Ko-fi donations and the supporter tier; the Thank you wall; who reads and uploads
--- receipts; and a deleted account.
+-- who takes each; how a paid claim was paid; the totals; Ko-fi donations and the supporter tier; the Thank you wall;
+-- who reads and uploads receipts; and a deleted account.
 
 begin;
 \ir test_people.psql
 
-select plan(71);
+select plan(78);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and an event, created as the database owner so RLS does not get in the way here.
@@ -265,12 +265,47 @@ select is(
 	'€ 42,15 voor Tape, contant.',
 	'without an account number the push says cash'
 );
+select is(
+	(select paid_in_cash from public.expense_claims where id = pg_temp.claim_id('Treinkaartje pgtap')),
+	false,
+	'a claim paid with an account number remembers it was paid to the account'
+);
+select is(
+	(select paid_in_cash from public.expense_claims where id = pg_temp.claim_id('Tape')),
+	true,
+	'a claim paid without an account number remembers it was paid in cash'
+);
+select throws_ok(
+	format('update public.expense_claims set paid_in_cash = false where id = %s', pg_temp.claim_id('Tanken pgtap')),
+	'23514', null, 'a claim that is not paid cannot say how it was paid'
+);
+select throws_ok(
+	format('update public.expense_claims set paid_in_cash = null where id = %s', pg_temp.claim_id('Tape')),
+	'23514', null, 'a paid claim cannot lack how it was paid'
+);
 
 select pg_temp.sign_in('mo_stand_staff');
 select is(
 	(select name from public.money_people(array[pg_temp.member_id('mo_treasurer'), pg_temp.member_id('mo_yakuza')])),
 	'Name Surname 4',
 	'a claimant gets the name of who paid their claim, and nobody else'
+);
+select throws_ok(
+	format('update public.expense_claims set paid_in_cash = true where id = %s', pg_temp.claim_id('Treinkaartje pgtap')),
+	'42501', null, 'a claimant cannot change how their claim was paid'
+);
+select throws_ok(
+	format(
+		$$ insert into public.expense_claims (description, amount_cents, receipt_date, receipt_path, paid_in_cash) values ('Meteen contant', 500, current_date, '%s/bon.jpg', true) $$,
+		pg_temp.member_id('mo_stand_staff')
+	),
+	'42501', null, 'a claim cannot be submitted as paid in cash'
+);
+
+select pg_temp.sign_in('mo_treasurer');
+select throws_ok(
+	format('update public.expense_claims set paid_in_cash = true where id = %s', pg_temp.claim_id('Treinkaartje pgtap')),
+	'42501', null, 'Geld cannot change how a claim was paid either'
 );
 
 

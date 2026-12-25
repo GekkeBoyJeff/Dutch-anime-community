@@ -180,15 +180,15 @@ values
 -- Claims and costs: dated on the last day of the money year three years back (past) and two years back (inside); paid
 -- today, rejected, an approved one three years old, and a paid one whose file is already gone. And the files.
 insert into public.expense_claims (
-	member_id, description, amount_cents, receipt_date, receipt_path, iban, account_holder, status, paid_at, rejection_reason
+	member_id, description, amount_cents, receipt_date, receipt_path, iban, account_holder, status, paid_at, paid_in_cash, rejection_reason
 )
 values
-	(pg_temp.member_id('cl_fresh'), 'Pgtap oud betaald', 1000, pg_temp.year_end(3), 'pgtap/old-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now() - interval '3 years', null),
-	(pg_temp.member_id('cl_fresh'), 'Pgtap grens betaald', 1050, pg_temp.year_end(2), 'pgtap/edge-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now() - interval '2 years', null),
-	(pg_temp.member_id('cl_fresh'), 'Pgtap net betaald', 1100, pg_temp.today(), 'pgtap/new-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now(), null),
-	(pg_temp.member_id('cl_fresh'), 'Pgtap afgewezen', 1200, pg_temp.today(), 'pgtap/rejected.jpg', 'NL91ABNA0417164300', 'Name Surname', 'rejected', null, 'Geen bon'),
-	(pg_temp.member_id('cl_fresh'), 'Pgtap goedgekeurd oud', 1300, pg_temp.year_end(3), 'pgtap/approved-old.jpg', 'NL91ABNA0417164300', 'Name Surname', 'approved', null, null),
-	(pg_temp.member_id('cl_fresh'), 'Pgtap bon al weg', 1400, pg_temp.year_end(3), 'pgtap/gone.jpg', null, null, 'paid', now() - interval '3 years', null);
+	(pg_temp.member_id('cl_fresh'), 'Pgtap oud betaald', 1000, pg_temp.year_end(3), 'pgtap/old-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now() - interval '3 years', false, null),
+	(pg_temp.member_id('cl_fresh'), 'Pgtap grens betaald', 1050, pg_temp.year_end(2), 'pgtap/edge-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now() - interval '2 years', false, null),
+	(pg_temp.member_id('cl_fresh'), 'Pgtap net betaald', 1100, pg_temp.today(), 'pgtap/new-paid.jpg', 'NL91ABNA0417164300', 'Name Surname', 'paid', now(), false, null),
+	(pg_temp.member_id('cl_fresh'), 'Pgtap afgewezen', 1200, pg_temp.today(), 'pgtap/rejected.jpg', 'NL91ABNA0417164300', 'Name Surname', 'rejected', null, null, 'Geen bon'),
+	(pg_temp.member_id('cl_fresh'), 'Pgtap goedgekeurd oud', 1300, pg_temp.year_end(3), 'pgtap/approved-old.jpg', 'NL91ABNA0417164300', 'Name Surname', 'approved', null, null, null),
+	(pg_temp.member_id('cl_fresh'), 'Pgtap bon al weg', 1400, pg_temp.year_end(3), 'pgtap/gone.jpg', null, null, 'paid', now() - interval '3 years', true, null);
 
 insert into public.costs (description, category, amount_cents, spent_on, paid_with, receipt_path)
 values
@@ -197,8 +197,8 @@ values
 	('Pgtap kosten deelt oude bon', 'print', 700, pg_temp.year_end(2), 'cash', 'pgtap/shared.jpg');
 
 -- A paid claim past its money year whose receipt a cost still inside its period shares.
-insert into public.expense_claims (member_id, description, amount_cents, receipt_date, receipt_path, status, paid_at)
-values (pg_temp.member_id('cl_fresh'), 'Pgtap oud gedeeld', 900, pg_temp.year_end(3), 'pgtap/shared.jpg', 'paid', now() - interval '3 years');
+insert into public.expense_claims (member_id, description, amount_cents, receipt_date, receipt_path, status, paid_at, paid_in_cash)
+values (pg_temp.member_id('cl_fresh'), 'Pgtap oud gedeeld', 900, pg_temp.year_end(3), 'pgtap/shared.jpg', 'paid', now() - interval '3 years', true);
 
 insert into storage.objects (bucket_id, name)
 values
@@ -536,9 +536,9 @@ select results_eq(
 	'a Ko-fi name''s link to a member goes after two years; one a day inside stays'
 );
 select results_eq(
-	$$ select description, iban is null from public.expense_claims where description in ('Pgtap afgewezen', 'Pgtap goedgekeurd oud', 'Pgtap grens betaald', 'Pgtap net betaald', 'Pgtap oud betaald') order by 1 $$,
-	$$ values ('Pgtap afgewezen', true), ('Pgtap goedgekeurd oud', false), ('Pgtap grens betaald', true), ('Pgtap net betaald', true), ('Pgtap oud betaald', true) $$,
-	'a paid or rejected claim loses its bank details; one approved and not yet paid keeps them'
+	$$ select description, iban is null, paid_in_cash from public.expense_claims where description in ('Pgtap afgewezen', 'Pgtap bon al weg', 'Pgtap goedgekeurd oud', 'Pgtap grens betaald', 'Pgtap net betaald', 'Pgtap oud betaald') order by 1 $$,
+	$$ values ('Pgtap afgewezen', true, null::boolean), ('Pgtap bon al weg', true, true), ('Pgtap goedgekeurd oud', false, null), ('Pgtap grens betaald', true, false), ('Pgtap net betaald', true, false), ('Pgtap oud betaald', true, false) $$,
+	'a paid or rejected claim loses its bank details but not how it was paid; one approved and not yet paid keeps them'
 );
 select results_eq(
 	$$ select description, member_id is null, amount_cents, receipt_path from public.expense_claims where description in ('Pgtap oud betaald', 'Pgtap grens betaald', 'Pgtap goedgekeurd oud', 'Pgtap bon al weg') order by 1 $$,
