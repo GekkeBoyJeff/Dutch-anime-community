@@ -4,7 +4,7 @@ import DOMPurify from 'isomorphic-dompurify';
 import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { mailPictureQuery } from '@/modules/messages/data/mailPictures';
+import { mailPictureQuery } from '@/modules/messages/data/attachments';
 import type { ConversationAttachment } from '@/modules/messages/data/messages';
 
 export type MailHtmlProps = {

@@ -281,19 +281,6 @@ const ConversationResend = ({ answerId }: ConversationResendProps) => {
 	);
 };
 
-type ConversationStatusProps = {
-	// How far sending the answer got.
-	state: ConversationAnswerState;
-};
-
-// How far sending an answer got, with its icon, in the colour of how it went.
-const ConversationStatus = ({ state }: ConversationStatusProps) => (
-	<span className={classNames('body is-caption message-conversation-status', `is-${state}`)}>
-		<Icon name={STATE_ICONS[state]} />
-		{STATE_LABELS[state]}
-	</span>
-);
-
 type ConversationProblemProps = {
 	// The answer that did not go out, or did not arrive yet or at all.
 	item: ConversationItem;
@@ -402,7 +389,12 @@ const ConversationMail = ({
 					{route && <p className="body is-caption message-conversation-route">{route}</p>}
 				</div>
 				<div className="message-conversation-mail-meta">
-					{item.state !== 'received' && <ConversationStatus state={item.state} />}
+					{item.state !== 'received' && (
+						<span className={classNames('body is-caption message-conversation-status', `is-${item.state}`)}>
+							<Icon name={STATE_ICONS[item.state]} />
+							{STATE_LABELS[item.state]}
+						</span>
+					)}
 					<span className="body is-caption message-conversation-when">{formatWhen(item.at, 'dayTime')}</span>
 				</div>
 			</div>
@@ -442,33 +434,6 @@ const ConversationMail = ({
 		</div>
 	);
 };
-
-type ConversationMailsProps = {
-	// The mails, oldest first.
-	items: ConversationItem[];
-	// Shows the mailbox a mail came in at short, below the desktop width.
-	isMailboxShort: boolean;
-};
-
-// The mails, oldest first, each open: what they sent on the left, what DAC sent on the right.
-const ConversationMails = ({
-	items,
-	isMailboxShort,
-}: ConversationMailsProps) => (
-	<ol className="message-conversation-items">
-		{items.map((item) => (
-			<li
-				key={item.key}
-				className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
-			>
-				<ConversationMail
-					item={item}
-					isMailboxShort={isMailboxShort}
-				/>
-			</li>
-		))}
-	</ol>
-);
 
 /**
  * MessageConversation is an open conversation in "Berichten": on top its subject and the address it is with, whose
@@ -555,10 +520,19 @@ const MessageConversation = ({
 					)}
 				</div>
 				<div className="message-conversation-chat">
-					<ConversationMails
-						items={items}
-						isMailboxShort={isBelowDesktop}
-					/>
+					<ol className="message-conversation-items">
+						{items.map((item) => (
+							<li
+								key={item.key}
+								className={classNames('message-conversation-item', item.state !== 'received' && 'is-answer')}
+							>
+								<ConversationMail
+									item={item}
+									isMailboxShort={isBelowDesktop}
+								/>
+							</li>
+						))}
+					</ol>
 				</div>
 				<MessageComposer
 					to={[{
