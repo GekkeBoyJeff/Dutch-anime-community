@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { notify } from '@/lib/notify';
 import { buildPostPreviewUrl } from '@/lib/urls/buildContentUrls';
@@ -19,7 +18,7 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
 import type { PostDraft } from '@/modules/content/data/posts';
-import { postQuery, usePostAutosave } from '@/modules/content/data/posts';
+import { postQuery, usePostAutosave, useShowChosenStaff } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
 
 import { findPostPublishProblem, formatPostStepLine, getPostStep } from './describePostStep';
@@ -54,8 +53,7 @@ const PostPage = () => {
 	const postId = Number(searchParams.get('id'));
 	const canEdit = access.content === 'edit';
 	const loadedPost = useQuery(postQuery(postId, own.id));
-	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
-	const [chosenStaff, setChosenStaff] = useState<Person[]>();
+	const showChosenStaff = useShowChosenStaff(postId, own.id);
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
 	const [pickingPhotoFor, setPickingPhotoFor] = useState<'cover' | 'thanks'>();
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -88,7 +86,7 @@ const PostPage = () => {
 
 		const firstPhoto = thanks.change.photo_paths?.[0];
 
-		setChosenStaff(thanks.staff);
+		await showChosenStaff(eventId, thanks.staff);
 		// A thank-you post without a photo yet starts with the first photo of its event.
 		handleChangePost(edited.post.photo_path || !firstPhoto
 			? thanks.change
@@ -156,6 +154,9 @@ const PostPage = () => {
 				const { post, partnership } = getEditedPost(loaded);
 				const isPaid = partnership !== null;
 				const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
+				// The staff of the event on screen, also when the post opens again as it was before a chosen event whose save
+				// failed; with no event chosen, the staff of the event before stay.
+				const staff = loaded.staff.find((known) => post.event_id === null || known.eventId === post.event_id)?.people ?? [];
 
 				return (
 					<>
@@ -198,7 +199,7 @@ const PostPage = () => {
 											<PostThanksSection
 												post={post}
 												eventName={eventName}
-												staff={chosenStaff ?? loaded.staff}
+												staff={staff}
 												canEdit={canEdit}
 												onChange={handleChangePost}
 												onAddPhoto={() => setPickingPhotoFor('thanks')}

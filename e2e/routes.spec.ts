@@ -1,6 +1,7 @@
 // The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
-// publishing it, saving a post's paid partnership, handing in a claim, adding a cost on an event's "Kosten" tab and
-// changing it, signing up for an event and sending a survey.
+// publishing it, saving a post's paid partnership, opening a post again and seeing what was saved, handing in a claim,
+// adding a cost on an event's "Kosten" tab and changing it, signing up for an event, planning one with a private
+// address and sending a survey.
 // Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
@@ -144,6 +145,35 @@ test('an editor whose screen is older changes the title, and the paid partnershi
 	await payer.context().close();
 });
 
+test('an editor opens a post again from the list at once, and sees what they saved', async ({ page }) => {
+	const editor = await makeMember('reopener', { roles: ['editor'] });
+	const post = makePost('Een post om opnieuw te openen', 'Een partner');
+	const link = page.locator(`a[href="/dashboard/inhoud/posts/post/?id=${post.id}"]`);
+	const title = page.getByRole('textbox', { name: 'Titel' });
+	const amount = page.getByLabel('Bedrag');
+	const readPost = () => queryDatabase(`select title, intro from public.posts where id = ${post.id}`);
+	const readPartnership = () => queryDatabase(`select amount_cents from public.post_partnerships where post_id = ${post.id}`);
+
+	await signIn(page, editor);
+	await page.goto('/dashboard/inhoud/posts/');
+	await link.click();
+	await title.fill('Een titel van net');
+	await page.getByRole('switch', { name: 'Betaalde samenwerking' }).click();
+	await amount.fill('150');
+	await page.getByLabel('Live tot en met').fill('2027-01-31');
+	await expect.poll(readPost).toEqual([{ title: 'Een titel van net', intro: '' }]);
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 15000 }]);
+
+	// Opened again at once, the post still counts as fresh in its cache (FRESH_FOR in src/data/createQueryClient.ts), so
+	// it opens from the cache without loading again.
+	await page.goBack();
+	await link.click();
+	await expect(title).toHaveValue('Een titel van net');
+	await expect(amount).toHaveValue('150');
+	await page.getByRole('textbox', { name: 'Korte beschrijving' }).fill('Een korte beschrijving');
+	await expect.poll(readPost).toEqual([{ title: 'Een titel van net', intro: 'Een korte beschrijving' }]);
+});
+
 test('a member hands in a claim', async ({ page }) => {
 	const member = await makeMember('claimer', { rank: 'stand_staff' });
 
@@ -206,6 +236,44 @@ test('a member signs up for an event', async ({ page }) => {
 
 	await expect.poll(() => queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
 		.toEqual([{ status: 'signed_up' }]);
+});
+
+test('an event manager plans an event with a private address, changes it and removes it', async ({ page }) => {
+	const manager = await makeMember('address-manager', { rank: 'event_manager' });
+	const privateAddress = page.getByRole('switch', { name: 'Het adres pas na aanmelden' });
+	const address = page.getByRole('textbox', { name: 'Adres', exact: true });
+	// The events this manager made, each with its address.
+	const readEvents = () => queryDatabase<{ id: number; address: string | null }>(`
+		select event.id, address.address from public.events as event left join public.event_addresses as address on address.event_id = event.id
+		where event.created_by = ${manager.id}
+	`);
+	const openEvent = () => page.goto(`/dashboard/evenementen/plannen/?id=${readEvents()[0]?.id}`);
+
+	await signIn(page, manager);
+	await page.goto('/dashboard/evenementen/plannen/');
+	await page.getByRole('textbox', { name: 'Naam', exact: true }).fill('Spelletjes bij iemand thuis');
+	await page.getByLabel('Datum', { exact: true }).fill('2027-02-14');
+	await page.getByLabel('Begint om', { exact: true }).fill('14:00');
+	await page.getByRole('textbox', { name: 'Plek', exact: true }).fill('Utrecht');
+	await privateAddress.click();
+	await address.fill('Dorpsstraat 1, Utrecht');
+	await page.getByRole('button', { name: 'Opslaan als concept' }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: 'Dorpsstraat 1, Utrecht' }]);
+
+	await openEvent();
+	await expect(address).toHaveValue('Dorpsstraat 1, Utrecht');
+	await address.fill('Kerkstraat 9, Utrecht');
+	await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: 'Kerkstraat 9, Utrecht' }]);
+
+	await openEvent();
+	await expect(address).toHaveValue('Kerkstraat 9, Utrecht');
+	await privateAddress.click();
+	await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: null }]);
 });
 
 test('an editor sends a survey, and its results open', async ({ page }) => {
