@@ -25,7 +25,7 @@ export const useSignUp = () => useSave({
 });
 
 // Takes the member off the list; answers the name of who is offered the spot, or nothing when nobody waits.
-const cancelSignup = async (loadedEvent: LoadedEvent): Promise<string> => {
+const cancelSignUp = async (loadedEvent: LoadedEvent): Promise<string> => {
 	const { data } = await getSupabase().rpc('cancel_signup', { target_event: loadedEvent.event.id }).throwOnError();
 
 	return data;
@@ -33,8 +33,8 @@ const cancelSignup = async (loadedEvent: LoadedEvent): Promise<string> => {
 
 // Takes the member off the list: "Afmelden", or leaving the waiting list or an offered spot. What the toast says
 // follows where they stood, and who the spot goes to next (what cancel_signup returns).
-export const useCancelSignup = () => useSave({
-	save: cancelSignup,
+export const useCancelSignUp = () => useSave({
+	save: cancelSignUp,
 	success: ({ ownStatus }, nextInLine) => {
 		if (ownStatus === 'waitlist') {
 			return 'Je staat niet meer op de wachtlijst.';

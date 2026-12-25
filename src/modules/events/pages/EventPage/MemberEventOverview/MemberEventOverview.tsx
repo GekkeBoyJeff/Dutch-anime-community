@@ -7,7 +7,7 @@ import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
-import type { EventDetails, LoadedEvent, SignupPerson } from '@/modules/events/data/events';
+import type { EventDetails, LoadedEvent, SignUpPerson } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
@@ -49,7 +49,7 @@ type WhoComesCardProps = {
 	// The event, with its limit and how many signed up.
 	loaded: LoadedEvent;
 	// Everyone on its list.
-	people: SignupPerson[];
+	people: SignUpPerson[];
 };
 
 // "Wie komt" (no limit) or "Plekken": how full it is, and the first faces of who signed up.

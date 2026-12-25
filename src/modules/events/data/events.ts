@@ -24,11 +24,11 @@ import type { EventListItem, EventListStatus } from '@/modules/events/components
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
+import { loadProgramme } from '@/modules/events/data/programme';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Enums, Tables } from '@/types/database.types';
 
 // An event with its date, which only a draft can be without (undatedDrafts.ts).
@@ -144,25 +144,27 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	};
 };
 
-// Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
-// viewer's member id, for their own place on each list.
-export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
-	const supabase = getSupabase();
-	let eventsRequest = supabase.from('events').select('*').not('starts_at', 'is', null);
-	let signupsRequest = supabase
+// One row of signups as the events read it: who has a spot, is offered one or waits, and since when.
+type SignUpRow = Pick<Tables<'signups'>, 'event_id' | 'member_id' | 'status' | 'created_at' | 'offer_expires_at'>;
+
+// The sign-ups of every event, or of one with `eventId`, in the order they came.
+export const loadSignUps = async (eventId?: number): Promise<SignUpRow[]> => {
+	const request = getSupabase()
 		.from('signups')
 		.select('event_id, member_id, status, created_at, offer_expires_at')
 		.order('created_at')
 		.order('id');
+	const { data } = await (eventId === undefined ? request : request.eq('event_id', eventId)).throwOnError();
 
-	if (eventId !== undefined) {
-		eventsRequest = eventsRequest.eq('id', eventId);
-		signupsRequest = signupsRequest.eq('event_id', eventId);
-	}
+	return data;
+};
 
-	const [eventsResult, signupsResult] = await Promise.all([eventsRequest.throwOnError(), signupsRequest.throwOnError()]);
-
-	const cons = eventsResult.data.filter((event) => event.kind === 'con');
+// The events as the pages use them, from their rows and their sign-ups, in the order they happen. For the cons among
+// them it reads their staff, the gaps in their roster and their stand visits. `ownMemberId` is the viewer's member id,
+// for their own place on each list.
+export const loadEventsFromRows = async (events: EventRow[], signUps: SignUpRow[], ownMemberId: number): Promise<LoadedEvent[]> => {
+	const supabase = getSupabase();
+	const cons = events.filter((event) => event.kind === 'con');
 	const now = new Date();
 	const pastConIds = cons.filter((con) => new Date(con.ends_at ?? con.starts_at) < now).map((con) => con.id);
 	// stand_visits gives every member the number of visits only; the scans themselves stay with the event team.
@@ -174,7 +176,7 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 	const loaded: LoadedEvent[] = [];
 
-	for (const event of eventsResult.data) {
+	for (const event of events) {
 		const startsAt = new Date(event.starts_at);
 		const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 
@@ -185,11 +187,11 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 			endsAt?.setDate(endsAt.getDate() + WEEK_IN_DAYS);
 		}
 
-		const signups = signupsResult.data.filter((signup) => signup.event_id === event.id);
-		const waitingList = signups.filter((signup) => signup.status === 'waitlist');
-		const signedUp = signups.filter((signup) => signup.status === 'signed_up').length;
-		const offered = signups.filter((signup) => signup.status === 'offered').length;
-		const own = signups.find((signup) => signup.member_id === ownMemberId);
+		const eventSignUps = signUps.filter((signup) => signup.event_id === event.id);
+		const waitingList = eventSignUps.filter((signup) => signup.status === 'waitlist');
+		const signedUp = eventSignUps.filter((signup) => signup.status === 'signed_up').length;
+		const offered = eventSignUps.filter((signup) => signup.status === 'offered').length;
+		const own = eventSignUps.find((signup) => signup.member_id === ownMemberId);
 		const ownWaitingIndex = waitingList.findIndex((signup) => signup.member_id === ownMemberId);
 
 		loaded.push({
@@ -215,6 +217,15 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 	}
 
 	return loaded.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
+};
+
+// Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
+// viewer's member id, for their own place on each list.
+export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
+	const request = getSupabase().from('events').select('*').not('starts_at', 'is', null);
+	const [eventsResult, signUps] = await Promise.all([(eventId === undefined ? request : request.eq('id', eventId)).throwOnError(), loadSignUps(eventId)]);
+
+	return loadEventsFromRows(eventsResult.data, signUps, ownMemberId);
 };
 
 // Every event under the key ['events', 'list'], one list for "Overzicht", "Concepten", "Mijn aanmeldingen" and "Je
@@ -355,7 +366,7 @@ const buildOwnStatus = (loaded: LoadedEvent): EventListStatus | undefined => {
 
 // How many come to a coming event: full with how many wait, the spots taken and left, or without a limit how many
 // signed up. A weekly event without a limit leaves its second line to the list, which says "Elke donderdag" there.
-const buildSignupStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus => {
+const buildSignUpStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus => {
 	const { event, signedUp, offered, waiting } = loaded;
 	const limit = event.signup_limit;
 
@@ -422,7 +433,7 @@ const buildEventStatus = (loaded: LoadedEvent, view: EventListView): EventListSt
 
 	const ownStatus = view === 'team' ? undefined : buildOwnStatus(loaded);
 
-	return ownStatus ?? buildSignupStatus(loaded, view);
+	return ownStatus ?? buildSignUpStatus(loaded, view);
 };
 
 // Where an event opens from a list: its page, and a con that is still a draft the steps it is made in.
@@ -454,7 +465,7 @@ export type EventCardViewer = {
 	// Whether the viewer plans events (edit access to "Evenementen"): then the pill gives the event team's numbers
 	// instead of the viewer's own place.
 	isEventTeam: boolean;
-	// The viewer's first shift still to come, when the event is a con they stand at. Defaults to none.
+	// The viewer's first shift still to come, when the event is a con they stand at.
 	ownShift?: OwnShift;
 };
 
@@ -582,7 +593,7 @@ export const toEventCard = (loaded: LoadedEvent, now: Date, viewer: EventCardVie
 };
 
 // One person on the list, with what event_people gives about them.
-export type SignupPerson = {
+export type SignUpPerson = {
 	// The sign-up's own id, also for a sign-up whose member is gone.
 	id: number;
 	// Their name as the dashboard shows it, or "Verwijderd lid".
@@ -601,7 +612,7 @@ export type SignupPerson = {
 export type EventDetails = {
 	loaded: LoadedEvent;
 	programme: Tables<'programme_items'>[];
-	people: SignupPerson[];
+	people: SignUpPerson[];
 	// The names of the people on the event (hosts, the maker, who signed up), by member id.
 	names: Map<number, string>;
 	// The exact address, only for those with a spot and the event team.
@@ -610,31 +621,34 @@ export type EventDetails = {
 	edition: LoadedConEdition | null;
 };
 
-// The event's kind comes first: a con is loaded with its con (which holds the event), any other event on its own, so
-// the event is read once.
+// The event and its sign-ups are read here once. A con then comes with its edition, whose own query (shared with other
+// screens) reads them again and holds the programme. Any other event is built from these rows, and its programme is
+// read on its own.
 const loadEventDetails = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<EventDetails | null> => {
 	const supabase = getSupabase();
-	const [kindResult, programmeResult, peopleResult, signupsResult, addressResult] = await Promise.all([
-		supabase.from('events').select('kind').eq('id', eventId).maybeSingle().throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
+	const [eventResult, peopleResult, signupsResult, addressResult] = await Promise.all([
+		// Only a draft of a con can be without a date, and it is made in its steps, not shown here.
+		supabase.from('events').select('*').eq('id', eventId).not('starts_at', 'is', null).maybeSingle().throwOnError(),
 		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
-		supabase.from('signups').select('id, member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
+		supabase.from('signups').select('id, event_id, member_id, status, created_at, offer_expires_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
 	]);
+	const event = eventResult.data;
 
-	if (!kindResult.data) {
+	if (!event) {
 		return null;
 	}
 
-	const edition = kindResult.data.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
-	const loaded = edition ? edition.loaded : (await loadEvents(ownMemberId, eventId))[0];
+	const edition = event.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
+	const [loaded] = edition ? [edition.loaded] : await loadEventsFromRows([event], signupsResult.data, ownMemberId);
+	const programme = edition ? edition.programme : await loadProgramme(eventId);
 
 	if (!loaded) {
 		return null;
 	}
 
 	const peopleById = new Map(peopleResult.data.map((person) => [person.member_id, person]));
-	const people: SignupPerson[] = signupsResult.data.map((signup) => {
+	const people: SignUpPerson[] = signupsResult.data.map((signup) => {
 		// A sign-up of an event long over can have lost its member: it still counts, as "Verwijderd lid".
 		const person = signup.member_id === null ? undefined : peopleById.get(signup.member_id);
 
@@ -650,7 +664,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 	return {
 		loaded,
-		programme: orderProgramme(programmeResult.data),
+		programme,
 		people,
 		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
 		address: addressResult.data?.address,
@@ -703,7 +717,7 @@ export const toEventToDelete = (loaded: LoadedEvent): EventToDelete => ({
 // The event to delete, and a word to everyone on its list.
 type EventDeletion = {
 	event: EventToDelete;
-	// What everyone on its list reads with the notification. Defaults to none.
+	// What everyone on its list reads with the notification.
 	message?: string;
 };
 

@@ -5,7 +5,7 @@ import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
-import { formatSignupDeadline } from '@/modules/events/lib/describeRoster';
+import { formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
 
 // The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
 const formatFixedSince = (closesAt: string): string => {
@@ -21,9 +21,9 @@ const describePhase = ({ settings, phase }: LoadedConEdition): string => {
 
 	switch (phase) {
 		case 'open':
-			return `Inschrijven kan ${formatSignupDeadline(settings)}. De staff kiest zelf; jij ziet het hier binnenkomen.`;
+			return `Inschrijven kan ${formatSignUpDeadline(settings)}. De staff kiest zelf; jij ziet het hier binnenkomen.`;
 		case 'passing':
-			return `De staff geeft ${formatSignupDeadline(settings)} door wanneer ze kunnen. Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt.`;
+			return `De staff geeft ${formatSignUpDeadline(settings)} door wanneer ze kunnen. Jij kunt ze al in blokken zetten; niemand ziet iets tot je verstuurt.`;
 		case 'dealing':
 			return 'De staff gaf door wanneer ze kunnen. Jij zet ze in blokken; niemand ziet iets tot je verstuurt.';
 		case 'fixed':

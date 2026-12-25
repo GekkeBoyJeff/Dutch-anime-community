@@ -11,7 +11,7 @@ import { getSupabase } from '@/data/supabase';
 import { parseDutchDateTime } from '@/lib/formatDates';
 import { loadEvents } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import { orderProgramme } from '@/modules/events/lib/orderProgramme';
+import { loadProgramme } from '@/modules/events/data/programme';
 import type { Enums, Tables } from '@/types/database.types';
 
 export type ConEditionSettings = Tables<'con_editions'>;
@@ -140,11 +140,11 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programmeResult, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
+	const [events, settingsResult, daysResult, programme, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
 		loadEvents(ownMemberId, eventId),
 		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
+		loadProgramme(eventId),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
 		supabase
 			.from('staff_days')
@@ -286,7 +286,7 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		settings,
 		conventionName: convention?.name,
 		days,
-		programme: orderProgramme(programmeResult.data),
+		programme,
 		staff,
 		canCome: new Map(staffDaysResult.data.map((row) => [`${row.staff_id}:${row.day_id}`, row.can_come])),
 		dayParts,

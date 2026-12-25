@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
-import { getDutchDay } from '@/lib/formatDates';
+import { getDutchDay, getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Popover from '@/materials/components/Popover/Popover';
 import DayPicker from '@/materials/forms/DayPicker/DayPicker';
@@ -10,8 +10,9 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
-import type { ConDayDraft, ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
+import type { ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatMoment } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 export type EditionRosterStepProps = {
@@ -54,14 +55,14 @@ const DEFAULT_CLOSING_TIME = '23:59';
 const getDayBefore = (day: string): string => new Date(new Date(`${day}T12:00:00Z`).getTime() - MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
 
 type DeadlineFieldProps = {
-	// The moment ("2027-12-07T23:59"), or empty for "until the con starts".
-	value: string;
+	// The moment as the database stores it, or null for "until the con starts".
+	value: string | null;
 	// The days of the con, marked on the calendar; the deadline is before the first.
-	days: ConDayDraft[];
+	days: ConDayTimes[];
 	// Whether the event team fills the roster: then it is until when the staff passes on when they can.
 	isTeamFillingRoster: boolean;
-	// Called with the moment after another day or time is chosen.
-	onValueChange: (value: string) => void;
+	// Called with the moment after another day or time is chosen, or null for "until the con starts".
+	onValueChange: (value: string | null) => void;
 };
 
 // "Inschrijven kan tot", or "Doorgeven wanneer je kunt, tot": the moment as a button that opens a calendar with the days
@@ -75,9 +76,12 @@ const DeadlineField = ({
 }: DeadlineFieldProps) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const label = isTeamFillingRoster ? 'Doorgeven wanneer je kunt, tot' : 'Inschrijven kan tot';
-	const day = value.slice(0, 10);
-	const time = value.slice(11, 16) || DEFAULT_CLOSING_TIME;
+	// The day and the time on the Dutch clock, as the calendar and the list of times show them.
+	const moment = value ? getDutchMoment(value) : '';
+	const day = moment.slice(0, 10);
+	const time = moment.slice(11, 16) || DEFAULT_CLOSING_TIME;
 	const firstDay = days[0]?.day;
+	const changeMoment = (field: string) => onValueChange(parseDutchDateTime(field).toISOString());
 
 	return (
 		<Field
@@ -97,7 +101,7 @@ const DeadlineField = ({
 					? {
 						value: 'Tot de con begint',
 						variant: 'text',
-						onClick: () => onValueChange(''),
+						onClick: () => onValueChange(null),
 					}
 					: undefined}
 				trigger={(
@@ -116,7 +120,7 @@ const DeadlineField = ({
 					min={getDutchDay(new Date())}
 					max={firstDay ? getDayBefore(firstDay) : undefined}
 					ariaLabel={label}
-					onValueChange={([picked]) => onValueChange(picked ? `${picked}T${time}` : '')}
+					onValueChange={([picked]) => (picked ? changeMoment(`${picked}T${time}`) : onValueChange(null))}
 				/>
 				<Field label="Om">
 					<Select
@@ -127,7 +131,7 @@ const DeadlineField = ({
 						})}
 						value={time}
 						disabled={!day}
-						onValueChange={(chosen) => onValueChange(`${day}T${chosen ?? time}`)}
+						onValueChange={(chosen) => changeMoment(`${day}T${chosen ?? time}`)}
 					/>
 				</Field>
 			</Popover>
@@ -146,7 +150,7 @@ const EditionRosterStep = ({
 }: EditionRosterStepProps) => {
 	const { conDraft } = form;
 	const { latest } = start;
-	const isBlockLengthOfLatest = latest?.conDraft.blockMinutes === conDraft.blockMinutes;
+	const isBlockLengthOfLatest = latest?.conDraft.block_minutes === conDraft.block_minutes;
 	const changeCon = (change: Partial<ConDraft>) => onFormChange({
 		...form,
 		conDraft: {
@@ -174,16 +178,16 @@ const EditionRosterStep = ({
 							description: 'De staff geeft door wanneer ze kunnen. Jij zet ze in blokken en verstuurt het rooster; iedereen krijgt een melding.',
 						},
 					]}
-					value={conDraft.isTeamFillingRoster ? 'assign' : 'choose'}
-					onValueChange={(way) => changeCon({ isTeamFillingRoster: way === 'assign' })}
+					value={conDraft.team_fills_roster ? 'assign' : 'choose'}
+					onValueChange={(way) => changeCon({ team_fills_roster: way === 'assign' })}
 				/>
 				<p className="body is-caption edition-roster-step-note">Iemand zonder account zet jij altijd zelf in.</p>
 			</div>
 			<DeadlineField
-				value={conDraft.signupClosesAt}
+				value={conDraft.signup_closes_at}
 				days={conDraft.days}
-				isTeamFillingRoster={conDraft.isTeamFillingRoster}
-				onValueChange={(signupClosesAt) => changeCon({ signupClosesAt })}
+				isTeamFillingRoster={conDraft.team_fills_roster}
+				onValueChange={(moment) => changeCon({ signup_closes_at: moment })}
 			/>
 			<Field
 				label="Blokken van"
@@ -191,8 +195,8 @@ const EditionRosterStep = ({
 			>
 				<Select
 					items={BLOCK_LENGTHS}
-					value={String(conDraft.blockMinutes)}
-					onValueChange={(minutes) => changeCon({ blockMinutes: Number(minutes ?? conDraft.blockMinutes) })}
+					value={String(conDraft.block_minutes)}
+					onValueChange={(minutes) => changeCon({ block_minutes: Number(minutes ?? conDraft.block_minutes) })}
 				/>
 			</Field>
 			<FieldRow>
@@ -200,8 +204,8 @@ const EditionRosterStep = ({
 					<NumberField
 						min={1}
 						max={50}
-						value={conDraft.minPerBlock}
-						onValueChange={(minPerBlock) => changeCon({ minPerBlock })}
+						value={conDraft.min_per_block}
+						onValueChange={(least) => changeCon({ min_per_block: least })}
 					/>
 				</Field>
 				<Field
@@ -211,8 +215,8 @@ const EditionRosterStep = ({
 					<NumberField
 						min={1}
 						max={50}
-						value={conDraft.maxPerBlock}
-						onValueChange={(maxPerBlock) => changeCon({ maxPerBlock })}
+						value={conDraft.max_per_block}
+						onValueChange={(most) => changeCon({ max_per_block: most })}
 					/>
 				</Field>
 			</FieldRow>

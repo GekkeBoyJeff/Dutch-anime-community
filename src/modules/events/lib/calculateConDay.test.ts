@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { countBlocksInDay, countMinutesUntil, findConDayOn, getConDayHours, getConDayMoment, hasConDayHours } from './calculateConDay';
+import { countBlocksInDay, countMinutesUntil, findConDayOn, findNextConDay, getBlockHours, getConDayHours, getConDayMoment, hasConDayHours, isTomorrow } from './calculateConDay';
 
 const SATURDAY = {
 	day: '2027-12-11',
@@ -79,5 +79,84 @@ describe('countMinutesUntil', () => {
 	it('counts on past midnight', () => {
 		expect(countMinutesUntil('13:00', '13:30')).toBe(30);
 		expect(countMinutesUntil('23:30', '00:30')).toBe(60);
+	});
+});
+
+describe('getBlockHours', () => {
+	const block = (startsAt: string, endsAt: string) => ({
+		id: 1,
+		dayId: 1,
+		startsAt: new Date(startsAt),
+		endsAt: new Date(endsAt),
+		staffIds: [],
+		hasStarted: false,
+		isOver: false,
+	});
+
+	it('opens with the first block and closes with the last', () => {
+		const hours = getBlockHours({
+			...SUNDAY,
+			id: 1,
+			date: new Date('2027-12-12T12:00:00+01:00'),
+			blocks: [block('2027-12-12T10:00:00+01:00', '2027-12-12T12:00:00+01:00'), block('2027-12-12T12:00:00+01:00', '2027-12-12T13:30:00+01:00')],
+		});
+
+		expect(hours.opensAt).toEqual(new Date('2027-12-12T10:00:00+01:00'));
+		expect(hours.closesAt).toEqual(new Date('2027-12-12T13:30:00+01:00'));
+	});
+
+	it('has no hours while the day has no blocks', () => {
+		expect(getBlockHours({
+			...SUNDAY,
+			id: 1,
+			date: new Date('2027-12-12T12:00:00+01:00'),
+			blocks: [],
+		})).toEqual({
+			opensAt: undefined,
+			closesAt: undefined,
+		});
+	});
+});
+
+describe('findNextConDay', () => {
+	const MONDAY = {
+		...SUNDAY,
+		day: '2027-12-13',
+	};
+
+	it('gives the next day of the con, also after a day without the con', () => {
+		expect(findNextConDay([SATURDAY, SUNDAY], SATURDAY)).toBe(SUNDAY);
+		expect(findNextConDay([SATURDAY, MONDAY], SATURDAY)).toBe(MONDAY);
+	});
+
+	it('has no next day on the last day', () => {
+		expect(findNextConDay([SATURDAY, SUNDAY], SUNDAY)).toBeUndefined();
+	});
+});
+
+describe('isTomorrow', () => {
+	it('calls only the next date tomorrow', () => {
+		expect(isTomorrow(SATURDAY, SUNDAY)).toBe(true);
+		expect(isTomorrow(SATURDAY, {
+			...SUNDAY,
+			day: '2027-12-13',
+		})).toBe(false);
+	});
+
+	it('counts one day over the change to winter time and to summer time', () => {
+		expect(isTomorrow({
+			...SATURDAY,
+			day: '2027-10-31',
+		}, {
+			...SUNDAY,
+			day: '2027-11-01',
+		})).toBe(true);
+		expect(isTomorrow({
+			...SATURDAY,
+			day: '2027-03-28',
+		}, {
+			...SUNDAY,
+			day: '2027-03-29',
+		})).toBe(true);
 	});
 });

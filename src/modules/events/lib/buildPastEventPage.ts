@@ -14,7 +14,7 @@ import { formatGoingSentence } from '@/modules/events/lib/describeEvent';
 export type EventReport = {
 	// The address of the post.
 	url: string;
-	// Its main photo. Defaults to none.
+	// Its main photo.
 	media?: MediaProps;
 };
 

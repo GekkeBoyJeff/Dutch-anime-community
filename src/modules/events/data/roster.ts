@@ -238,7 +238,7 @@ export const usePassAvailability = () => useSave({
 // Which blocks to get out of, and why.
 type WithdrawalRequest = {
 	blockIds: number[];
-	// Why, in the viewer's own words. Defaults to none.
+	// Why, in the viewer's own words.
 	reason?: string;
 	// Who on the event team decides, for the toast. Defaults to none: the viewer made the con and decides it.
 	contactName?: string;
@@ -277,7 +277,7 @@ export const useRemoveRequest = () => useSave({
 // The request, what was decided, and who asked, for the toast.
 type WithdrawalDecision = {
 	request: ConEditionWithdrawal;
-	// A line for who asked, with the decision. Defaults to none.
+	// A line for who asked, with the decision.
 	answer?: string;
 	// True to take the person out of the roster, false to leave them in.
 	isRemoved: boolean;

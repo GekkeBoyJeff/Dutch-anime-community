@@ -111,7 +111,6 @@ import '@/modules/events/components/PastEventList/PastEventList.scss';
 import '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard.scss';
 import '@/modules/events/pages/EventPage/SignUpCard/SignUpCard.scss';
 import '@/modules/events/components/EventPreview/EventPreview.scss';
-import '@/modules/events/pages/EventPage/EventTeamOverview/EventTeamOverview.scss';
 import '@/modules/events/pages/EventPage/ConOverview/ConOverview.scss';
 import '@/modules/events/pages/EventPage/MemberEventOverview/MemberEventOverview.scss';
 import '@/modules/events/pages/EventPage/StaffTab/StaffTab.scss';
@@ -130,7 +129,7 @@ import '@/modules/events/pages/NewEditionPage/EditionRosterStep/EditionRosterSte
 import '@/modules/events/pages/NewEditionPage/EditionStaffStep/EditionStaffStep.scss';
 import '@/modules/events/pages/NewEditionPage/NewEditionPage.scss';
 import '@/modules/events/pages/OwnBlocksPage/OwnBlocksPage.scss';
-import '@/modules/events/pages/OwnSignupsPage/OwnSignupsPage.scss';
+import '@/modules/events/pages/OwnSignUpsPage/OwnSignUpsPage.scss';
 import '@/modules/events/pages/PackingPage/PackingPage.scss';
 import '@/modules/events/pages/BadgeScanPage/BadgeScanPage.scss';
 import '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements.scss';

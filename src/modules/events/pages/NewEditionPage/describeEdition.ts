@@ -3,7 +3,7 @@
 // Why: the list beside the steps, the check and the button "Publiceren" all read the same con, and must not disagree.
 // Use: const missing = findMissingParts(edition, hasConvention); const parts = buildEditionParts(edition, start);
 
-import { formatDateTitle, formatTimeOfDay, parseDutchDateTime } from '@/lib/formatDates';
+import { formatDate, formatDateTitle, formatTimeOfDay } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
@@ -24,13 +24,13 @@ export const getPublishedEvent = ({ saved }: NewEditionStart) => (saved?.event.s
 // "Zaterdag 11 dec" for a day of the con, in the check.
 const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayShortDay');
 
-// "Dinsdag 7 december, 23:59" for a moment as the fields give it, such as when signing up closes.
-export const formatMoment = (moment: string): string => `${formatDateTitle(parseDutchDateTime(moment), 'weekdayDay')}, ${formatTimeOfDay(moment.slice(11, 16))}`;
+// "Dinsdag 7 december, 23:59" for a moment as the database stores it, such as when signing up closes.
+export const formatMoment = (moment: string): string => `${formatDateTitle(moment, 'weekdayDay')}, ${formatDate(moment, 'time')}`;
 
-const formatRosterWay = ({ isTeamFillingRoster }: ConDraft): string => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
+const formatRosterWay = ({ team_fills_roster: isTeamFillingRoster }: ConDraft): string => (isTeamFillingRoster ? 'Jij deelt iedereen in' : 'Iedereen kiest zelf');
 
 // One part of the edition in the check: its title, what was filled in, and its step to change it.
-export type EditionPart = {
+export type EditionCheckPart = {
 	// The step that asks for it. Defaults to none: the part has a dialog of its own here.
 	step?: NewEditionStep;
 	// The dialog that asks for it. Defaults to none: the part is a step.
@@ -41,7 +41,7 @@ export type EditionPart = {
 
 // Something the edition still needs before it can be published: the step or the dialog that asks for it, how the line
 // beside "Publiceren" names it ("de dagen") and what its part says in the check.
-export type MissingPart = Pick<EditionPart, 'step' | 'dialog'> & {
+export type MissingPart = Pick<EditionCheckPart, 'step' | 'dialog'> & {
 	name: string;
 	text: string;
 	// Whether nothing of the step is filled in yet, rather than something in it missing or wrong. Defaults to false.
@@ -51,7 +51,7 @@ export type MissingPart = Pick<EditionPart, 'step' | 'dialog'> & {
 // What is still missing. With a convention the place and the picture are always there; a one-off con asks for both.
 export const findMissingParts = ({ draft, conDraft }: EditionDraft, hasConvention: boolean): MissingPart[] => {
 	const missing: MissingPart[] = [];
-	const hasRosterNumbers = (conDraft.minPerBlock ?? 0) >= 1 && (conDraft.maxPerBlock ?? 0) >= (conDraft.minPerBlock ?? 0);
+	const hasRosterNumbers = (conDraft.min_per_block ?? 0) >= 1 && (conDraft.max_per_block ?? 0) >= (conDraft.min_per_block ?? 0);
 
 	if (!draft.name.trim()) {
 		missing.push({
@@ -158,7 +158,7 @@ const formatPicture = ({ draft }: EditionDraft, start: NewEditionStart): string 
 };
 
 // Every part of the edition, in the order of the steps, then what has a dialog of its own.
-export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): EditionPart[] => {
+export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): EditionCheckPart[] => {
 	const { draft, conDraft, programme } = form;
 	const { convention, latest } = start;
 	const withoutAccount = conDraft.staff.filter((person) => person.memberId === undefined);
@@ -190,7 +190,7 @@ export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): E
 			title: 'Dagen',
 			facts: conDraft.days.map((day) => ({
 				label: formatDayName(day.day),
-				value: `${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)} · ${formatBlockCount(countBlocksInDay(day, conDraft.blockMinutes))}`,
+				value: `${formatTimeOfDay(day.opensAt)} – ${formatTimeOfDay(day.closesAt)} · ${formatBlockCount(countBlocksInDay(day, conDraft.block_minutes))}`,
 			})),
 		},
 		{
@@ -215,12 +215,12 @@ export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): E
 					value: formatRosterWay(conDraft),
 				},
 				{
-					label: conDraft.isTeamFillingRoster ? 'Doorgeven tot' : 'Inschrijven tot',
-					value: conDraft.signupClosesAt ? formatMoment(conDraft.signupClosesAt) : 'De con begint',
+					label: conDraft.team_fills_roster ? 'Doorgeven tot' : 'Inschrijven tot',
+					value: conDraft.signup_closes_at ? formatMoment(conDraft.signup_closes_at) : 'De con begint',
 				},
 				{
 					label: 'Blokken',
-					value: `${formatHours(conDraft.blockMinutes)} · ${conDraft.minPerBlock} tot ${conDraft.maxPerBlock} per blok`,
+					value: `${formatHours(conDraft.block_minutes)} · ${conDraft.min_per_block} tot ${conDraft.max_per_block} per blok`,
 				},
 			],
 		},
@@ -270,17 +270,17 @@ export const buildEditionParts = (form: EditionDraft, start: NewEditionStart): E
 					: []),
 				{
 					label: 'Stand en ingang',
-					value: [conDraft.stand, conDraft.staffEntrance].filter(Boolean).join(', ') || 'Nog niet ingevuld',
+					value: [conDraft.stand, conDraft.staff_entrance].filter(Boolean).join(', ') || 'Nog niet ingevuld',
 				},
-				...(conDraft.setupAt
+				...(conDraft.setup_at
 					? [{
 						label: 'Opbouw',
-						value: formatMoment(conDraft.setupAt),
+						value: formatMoment(conDraft.setup_at),
 					}]
 					: []),
 				{
 					label: 'Kaartverkoop',
-					value: conDraft.isConTicketNeeded ? conDraft.ticketUrl.replace(/^https?:\/\//, '') || 'Nog niet ingevuld' : 'Geen conticket nodig',
+					value: conDraft.needs_con_ticket ? conDraft.ticket_url?.replace(/^https?:\/\//, '') || 'Nog niet ingevuld' : 'Geen conticket nodig',
 				},
 				...(packingCount > 0
 					? [{

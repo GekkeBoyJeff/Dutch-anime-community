@@ -14,13 +14,14 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import DeleteEventDialog from '@/modules/events/components/DeleteEventDialog/DeleteEventDialog';
 import EventList from '@/modules/events/components/EventList/EventList';
-import type { EventKind, EventListItem } from '@/modules/events/components/EventList/EventList';
+import type { EventListItem } from '@/modules/events/components/EventList/EventList';
 import PastEventList from '@/modules/events/components/PastEventList/PastEventList';
 import { getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import type { EventListView, EventToDelete, LoadedEvent } from '@/modules/events/data/events';
 import { eventsQuery, toEventListItem, toEventToDelete, useDeleteEvent } from '@/modules/events/data/events';
 import type { UndatedDraft } from '@/modules/events/data/undatedDrafts';
 import { undatedDraftsQuery } from '@/modules/events/data/undatedDrafts';
+import type { Enums } from '@/types/database.types';
 
 export type EventsOverviewProps = {
 	// Shows only the drafts, without filters and without what has been: the page "Concepten". Defaults to false.
@@ -28,7 +29,7 @@ export type EventsOverviewProps = {
 };
 
 // The kind of event the list is filtered on, or every kind.
-type EventKindFilter = 'all' | EventKind;
+type EventKindFilter = 'all' | Enums<'event_kind'>;
 
 // The kinds of event to filter on, above the list.
 const FILTERS: SegmentedControlItem<EventKindFilter>[] = [

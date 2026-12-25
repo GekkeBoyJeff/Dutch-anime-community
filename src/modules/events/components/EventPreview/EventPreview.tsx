@@ -12,15 +12,8 @@ import { getStoredContribution } from '@/modules/events/data/eventDraft';
 import { formatConDays } from '@/modules/events/lib/describeConDay';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
+import type { MissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-
-// What is still missing before the event can be published.
-export type MissingEventFields = {
-	// The name, the date, the time or the place.
-	whenAndWhere: boolean;
-	// The photo, for a meetup or a con (an online event needs none).
-	photo: boolean;
-};
 
 export type EventPreviewProps = {
 	// The form as it is filled in now.
@@ -122,7 +115,7 @@ const EventPreview = ({
 
 				{draft.shortDescription.trim() && <p className="body is-small event-preview-description">{draft.shortDescription}</p>}
 
-				{conDraft?.isConTicketNeeded && (
+				{conDraft?.needs_con_ticket && (
 					<p className="body is-small event-preview-note">
 						<Icon name="ticket" />
 						Neem je eigen conticket mee.
@@ -150,8 +143,7 @@ const EventPreview = ({
 			{missing && (
 				<EventPublishChecklist
 					kind={kind}
-					hasWhenAndWhere={!missing.whenAndWhere}
-					hasPhoto={!missing.photo}
+					missing={missing}
 					photoName={draft.photo?.file?.name ?? (draft.photo ? 'De huidige foto' : undefined)}
 					layout="list"
 				/>

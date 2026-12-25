@@ -8,9 +8,10 @@ import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
+import type { Enums } from '@/types/database.types';
 
-// The kinds of event, as Evenementen knows them.
-export type EventRowsKind = 'online' | 'meetup' | 'con';
+// The kinds of event, as the database knows them.
+export type EventRowsKind = Enums<'event_kind'>;
 
 // One event on the line.
 export type EventRowsItem = {
@@ -55,10 +56,6 @@ export type EventRowsProps = {
 	items?: EventRowsItem[];
 	// The heading level of the month above the rows; the name of each event is one level deeper. Defaults to 3.
 	level?: 2 | 3;
-	// Extra class names on the root element, for the consumer's own styling. The consumer may set the width of the day
-	// (--event-rows-date-width) and of the line (--event-rows-rail-width), the side the day keeps to
-	// (--event-rows-date-align: start or end) and the least height of a card (--event-rows-card-min-size).
-	className?: string;
 };
 
 type EventRowsRowProps = {
@@ -177,11 +174,13 @@ const EventRowsRow = ({
  * day large with the weekday under it, a dot on the line, and a card with the kind and time, the name, the place,
  * what it costs when that is given, and the photo as a tilted print. The next event is larger, with its
  * countdown; a later month is written in gold above the day of its first event.
+ * The consumer may set the width of the day (--event-rows-date-width) and of the line (--event-rows-rail-width), the
+ * side the day keeps to (--event-rows-date-align: start or end) and the least height of a card
+ * (--event-rows-card-min-size).
  */
 const EventRows = ({
 	items = [],
 	level = 3,
-	className,
 }: EventRowsProps) => {
 	const [firstEvent] = items;
 
@@ -204,7 +203,7 @@ const EventRows = ({
 	};
 
 	return (
-		<div className={classNames('event-rows', className)}>
+		<div className="event-rows">
 			<MonthTitle className="event-rows-month">
 				<Title
 					value={firstEvent.month}
