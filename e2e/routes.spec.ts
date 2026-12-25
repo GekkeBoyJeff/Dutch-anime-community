@@ -1,6 +1,6 @@
 // The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
 // publishing it, saving a post's paid partnership, opening a post again and seeing what was saved, handing in a claim,
-// signing up for an event and sending a survey.
+// signing up for an event, planning one with a private address and sending a survey.
 // Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
@@ -203,6 +203,44 @@ test('a member signs up for an event', async ({ page }) => {
 
 	await expect.poll(() => queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
 		.toEqual([{ status: 'signed_up' }]);
+});
+
+test('an event manager plans an event with a private address, changes it and removes it', async ({ page }) => {
+	const manager = await makeMember('address-manager', { rank: 'event_manager' });
+	const privateAddress = page.getByRole('switch', { name: 'Het adres pas na aanmelden' });
+	const address = page.getByRole('textbox', { name: 'Adres', exact: true });
+	// The events this manager made, each with its address.
+	const readEvents = () => queryDatabase<{ id: number; address: string | null }>(`
+		select event.id, address.address from public.events as event left join public.event_addresses as address on address.event_id = event.id
+		where event.created_by = ${manager.id}
+	`);
+	const openEvent = () => page.goto(`/dashboard/evenementen/plannen/?id=${readEvents()[0]?.id}`);
+
+	await signIn(page, manager);
+	await page.goto('/dashboard/evenementen/plannen/');
+	await page.getByRole('textbox', { name: 'Naam', exact: true }).fill('Spelletjes bij iemand thuis');
+	await page.getByLabel('Datum', { exact: true }).fill('2027-02-14');
+	await page.getByLabel('Begint om', { exact: true }).fill('14:00');
+	await page.getByRole('textbox', { name: 'Plek', exact: true }).fill('Utrecht');
+	await privateAddress.click();
+	await address.fill('Dorpsstraat 1, Utrecht');
+	await page.getByRole('button', { name: 'Opslaan als concept' }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: 'Dorpsstraat 1, Utrecht' }]);
+
+	await openEvent();
+	await expect(address).toHaveValue('Dorpsstraat 1, Utrecht');
+	await address.fill('Kerkstraat 9, Utrecht');
+	await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: 'Kerkstraat 9, Utrecht' }]);
+
+	await openEvent();
+	await expect(address).toHaveValue('Kerkstraat 9, Utrecht');
+	await privateAddress.click();
+	await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+	await expect(page).toHaveURL('/dashboard/evenementen/concepten/');
+	expect(readEvents()).toEqual([{ id: expect.any(Number), address: null }]);
 });
 
 test('an editor sends a survey, and its results open', async ({ page }) => {
