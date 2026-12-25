@@ -6,26 +6,22 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatWhen } from '@/lib/formatDates';
 import { notify } from '@/lib/notify';
-import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Media from '@/materials/basics/Media/Media';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
 import type { SelectOption } from '@/materials/forms/Select/Select';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 import MediaTile from '@/modules/content/components/MediaTile/MediaTile';
-import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useRemoveMedia, useSaveMedia, useUploadMedia } from '@/modules/content/data/media';
+import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useUploadMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
 import type { Tables } from '@/types/database.types';
+
+import MediaDrawer from './MediaDrawer';
 
 type MediaUploadCardProps = {
 	// The choices of the event field.
@@ -114,150 +110,10 @@ const MediaTiles = ({
 	);
 };
 
-type MediaUsesDialogProps = {
-	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
-	items?: KeyedListItem[];
-	// Called when it closes.
-	onClose: () => void;
-};
-
-// The pages and posts that still show a photo, after "Verwijderen" was refused: the photo can go once it is taken out
-// there, so each one links to its editor. It has no buttons of its own: a row leads on, the cross closes it.
-const MediaUsesDialog = ({
-	items,
-	onClose,
-}: MediaUsesDialogProps) => {
-	const count = items?.length ?? 0;
-	const countInWords = count === 1 ? '1 plek' : `${count} plekken`;
-
-	return (
-		<Modal
-			open={items !== undefined}
-			onClose={onClose}
-			title="Nog in gebruik"
-			text={items && `Deze foto staat nog op ${countInWords}. Haal hem daar eerst weg.`}
-		>
-			<ul>
-				{items?.map(({ key, ...item }) => (
-					<ListItem
-						key={key}
-						{...item}
-						trailingIcon="arrow-right"
-					/>
-				))}
-			</ul>
-		</Modal>
-	);
-};
-
-type MediaDrawerProps = {
-	// The photo that is open, with what is typed into it. Defaults to none: the drawer is closed.
-	media?: Tables<'media'>;
-	// The pages and posts that still show it, once "Verwijderen" was refused, in a dialog over the drawer. Defaults to
-	// none.
-	uses?: KeyedListItem[];
-	// The choices of the event field.
-	eventItems: SelectOption[];
-	// Whether the photo can be changed and removed.
-	canEdit: boolean;
-	// Whether the photo is being saved.
-	isSaving: boolean;
-	// Whether the photo is being removed.
-	isRemoving: boolean;
-	// Called with the photo as it is typed into.
-	onChange: (media: Tables<'media'>) => void;
-	// Called when it closes.
-	onClose: () => void;
-	// Called by "Opslaan".
-	onSave: () => void;
-	// Called by "Verwijderen".
-	onRemove: () => void;
-	// Called when the dialog with the pages and posts that still show it closes.
-	onUsesClose: () => void;
-};
-
-// One photo in a drawer: the picture whole, what is on it and its event, and "Verwijderen". Without edit access it only
-// shows them, and closes with "Sluiten".
-const MediaDrawer = ({
-	media,
-	uses,
-	eventItems,
-	canEdit,
-	isSaving,
-	isRemoving,
-	onChange,
-	onClose,
-	onSave,
-	onRemove,
-	onUsesClose,
-}: MediaDrawerProps) => {
-	return (
-		<Modal
-			isDrawer
-			open={media !== undefined}
-			onClose={onClose}
-			title={media?.file_name ?? ''}
-			confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
-			isConfirmPending={isSaving}
-			onConfirm={canEdit ? onSave : onClose}
-		>
-			{media && (
-				<>
-					<Media
-						src={getMediaUrl(media.path)}
-						alt={media.alt ?? ''}
-						ratio="4by3"
-						mode="fit"
-					/>
-					<Field
-						label="Wat staat erop"
-						description="Voor wie de foto niet kan zien."
-					>
-						<TextInput
-							maxLength={300}
-							value={media.alt ?? ''}
-							disabled={!canEdit}
-							onValueChange={(value) => onChange({
-								...media,
-								alt: value,
-							})}
-						/>
-					</Field>
-					<Field label="Bij evenement">
-						<Select
-							items={eventItems}
-							value={media.event_id === null ? '' : String(media.event_id)}
-							disabled={!canEdit}
-							onValueChange={(value) => onChange({
-								...media,
-								event_id: value ? Number(value) : null,
-							})}
-						/>
-					</Field>
-					{canEdit && (
-						<Button
-							variant="danger"
-							value="Verwijderen"
-							icon="trash"
-							isPending={isRemoving}
-							onClick={onRemove}
-						/>
-					)}
-					<MediaUsesDialog
-						items={uses}
-						onClose={onUsesClose}
-					/>
-				</>
-			)}
-		</Modal>
-	);
-};
-
 /**
  * MediaPage is "Inhoud › Media", at /dashboard/inhoud/media/: the photos the pages and posts of the site use, newest
  * first. Upload adds photos (to an event, so a thank-you post finds the photos of its con); a photo opens in a drawer
- * to say what is on it, change its event or remove it. A photo a page or a post still shows is not removed: a dialog
- * lists where it is.
+ * to say what is on it, change its event or remove it.
  *
  * The files are in a public bucket under a random name, because the site serves them as they are.
  */
@@ -266,13 +122,9 @@ const MediaPage = () => {
 	const canEdit = access.content === 'edit';
 	const library = useQuery(mediaWithEventsQuery());
 	const upload = useUploadMedia();
-	const saveMedia = useSaveMedia();
-	const removeMedia = useRemoveMedia();
 	const [uploadEventId, setUploadEventId] = useState('');
-	// The photo open in the drawer, with what is typed into it.
+	// The photo open in the drawer.
 	const [opened, setOpened] = useState<Tables<'media'>>();
-	// The pages and posts that still show it, once "Verwijderen" was refused.
-	const [uses, setUses] = useState<KeyedListItem[]>();
 
 	const handleFiles = (files: File[]) => upload.mutate({
 		files,
@@ -284,40 +136,6 @@ const MediaPage = () => {
 			type: 'error',
 		}),
 	});
-
-	// The drawer closes once the photo is saved and the library has loaded again.
-	const handleSave = () => {
-		if (!opened) {
-			return;
-		}
-
-		saveMedia.mutate(opened, {
-			onSuccess: () => setOpened(undefined),
-		});
-	};
-
-	// The drawer closes once the photo is removed; a photo a page or a post still shows stays open, with where it is.
-	const handleRemove = () => {
-		if (!opened) {
-			return;
-		}
-
-		removeMedia.mutate(opened, {
-			onSuccess: (uses) => {
-				if (uses.length > 0) {
-					setUses(uses);
-					return;
-				}
-
-				setOpened(undefined);
-			},
-		});
-	};
-
-	const handleClose = () => {
-		setOpened(undefined);
-		setUses(undefined);
-	};
 
 	return (
 		<div className="content-media">
@@ -360,16 +178,9 @@ const MediaPage = () => {
 
 							<MediaDrawer
 								media={opened}
-								uses={uses}
 								eventItems={eventItems}
 								canEdit={canEdit}
-								isSaving={saveMedia.isPending}
-								isRemoving={removeMedia.isPending}
-								onChange={setOpened}
-								onClose={handleClose}
-								onSave={handleSave}
-								onRemove={handleRemove}
-								onUsesClose={() => setUses(undefined)}
+								onClose={() => setOpened(undefined)}
 							/>
 						</>
 					);

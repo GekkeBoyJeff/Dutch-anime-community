@@ -21,8 +21,6 @@ import type { PreviewDevice } from '@/modules/content/components/SitePreview/Sit
 import type { FramePage } from '@/modules/content/data/pageFrame';
 import type { LivePageVersion, LoadedPage } from '@/modules/content/data/sitePages';
 import { getOpenedDraft, getPageSettings, usePageDraftAutosave, usePageSteps } from '@/modules/content/data/sitePages';
-import { buildBlockCommands, buildBlockMenuItems, buildContextMenuItems, useAddBlock, useBlockContextMenu } from '@/modules/content/hooks/blockCommands';
-import { usePageEditorKeys } from '@/modules/content/hooks/usePageEditorKeys';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { findVersionChanges, groupChanges } from '@/modules/content/lib/pageChanges';
 import type { PageChange } from '@/modules/content/lib/pageChanges';
@@ -32,6 +30,7 @@ import type { PageBlock, PageContent } from '@/modules/content/lib/pageVersion';
 import { getBlocksWithOwnParts, isPartId, toPartBlock } from '@/modules/content/lib/pageVersion';
 
 import AddBlockDialog from './AddBlockDialog/AddBlockDialog';
+import { buildBlockCommands, buildBlockMenuItems, buildContextMenuItems, useAddBlock, useBlockContextMenu } from './blockCommands';
 import BlockContextMenu from './BlockContextMenu/BlockContextMenu';
 import BlockFields from './BlockFields/BlockFields';
 import BlockList from './BlockList/BlockList';
@@ -48,8 +47,8 @@ import ReturnPageDialog from './ReturnPageDialog';
 import SendPageDialog from './SendPageDialog/SendPageDialog';
 import { usePageDraft } from './usePageDraft';
 import { usePageEditorChoice } from './usePageEditorChoice';
+import { usePageEditorKeys } from './usePageEditorKeys';
 import { usePageStepDialogs } from './usePageStepDialogs';
-import { usePreviewClick } from './usePreviewClick';
 
 // The widths of the editor's three columns: the blocks, the page, the fields. The editor has them while the page loads
 // too, so nothing jumps when it arrives.
@@ -178,8 +177,12 @@ const PageEditor = ({
 	const { blocks, settings } = history.value;
 	const autosave = usePageDraftAutosave(page, history.value, own.id);
 	const isReview = isWaitingForViewer(page, isWebDeveloper);
+	const { navigationPart, footerPart } = getPageParts(page, history.value);
+	// The page's own menu bar and footer as blocks (not Home's), for their fields and the click on them in the page.
+	const ownParts = [navigationPart, footerPart].filter((part) => !part.isFollowingHome).map((part) => part.block);
 	const choice = usePageEditorChoice({
 		blocks,
+		ownParts,
 		// A version that waits for the web developer opens for them on what it changes.
 		startPanel: isReview ? 'changes' : 'block',
 		canEdit,
@@ -270,18 +273,6 @@ const PageEditor = ({
 		onUndo: handleUndo,
 		onRedo: handleRedo,
 		commands: blockCommands,
-	});
-
-	const { navigationPart, footerPart } = getPageParts(page, history.value);
-	// The page's own menu bar and footer as blocks (not Home's), for their fields and the click on them in the page.
-	const ownParts = [navigationPart, footerPart].filter((part) => !part.isFollowingHome).map((part) => part.block);
-
-	const { focusRequest, handleBlockClick } = usePreviewClick({
-		blocks,
-		ownParts,
-		selectedId: choice.selectedId,
-		panel: choice.panel,
-		onSelect: choice.selectBlock,
 	});
 
 	const isHome = page.row.path === '/';
@@ -427,7 +418,7 @@ const PageEditor = ({
 						title={`Voorbeeld van ${settings.title}`}
 						isInert={!isPageOnly}
 						onBlockHover={setHoveredId}
-						onBlockClick={blockPreview ? choice.closeSheet : handleBlockClick}
+						onBlockClick={blockPreview ? choice.closeSheet : choice.handleBlockClick}
 						onDeselect={blockPreview ? choice.closeSheet : choice.deselectBlock}
 						onBlockMenu={canEdit ? contextMenu.openFor : undefined}
 						onBlockMove={canEdit ? blockCommands.moveBefore : undefined}
@@ -474,7 +465,7 @@ const PageEditor = ({
 							block={selected}
 							canEdit={canEdit}
 							menuItems={canEdit ? buildBlockMenuItems(blocks, choice.selectedIndex, blockCommands) : []}
-							focusRequest={focusRequest}
+							focusRequest={choice.focusRequest}
 							onChange={(props, fieldPath) => changeBlockProps(selected.id, props, fieldPath)}
 						/>
 					)}
@@ -485,7 +476,7 @@ const PageEditor = ({
 							label={getBlockDefinition(selectedPart.block).label}
 							canEdit={canEdit}
 							canFollowHome={canEdit && !isHome}
-							focusRequest={focusRequest}
+							focusRequest={choice.focusRequest}
 							onChange={(props, group) => changePart(selectedPartId, props, group)}
 						/>
 					)}

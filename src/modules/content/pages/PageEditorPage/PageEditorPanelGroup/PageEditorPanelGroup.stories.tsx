@@ -23,14 +23,14 @@ const meta: Meta<typeof PageEditorPanelGroup> = {
 				max={30}
 				value="Community"
 				disabled={false}
-				onChange={fn()}
+				onValueChange={fn()}
 			/>
 			<BlockTypedField
 				label="Titel"
 				max={60}
 				value="Anime is leuker met z’n allen."
 				disabled={false}
-				onChange={fn()}
+				onValueChange={fn()}
 			/>
 		</PageEditorPanelGroup>
 	),

@@ -129,11 +129,8 @@ describe('findNumberProblem', () => {
 		expect(findNumberProblem(COUNT, '3')).toBe('Een getal van 1 tot 9.');
 	});
 
-	it('wants a whole number, unless it is in euros or its step is not whole', () => {
+	it('wants a whole number', () => {
 		expect(findNumberProblem(COUNT, 2.5)).toBe('Een heel getal, zonder komma.');
-		expect(findNumberProblem({ ...COUNT, step: 2 }, 2.5)).toBe('Een heel getal, zonder komma.');
-		expect(findNumberProblem({ ...COUNT, isEuros: true }, 2.5)).toBeUndefined();
-		expect(findNumberProblem({ ...COUNT, step: 0.5 }, 2.5)).toBeUndefined();
 	});
 });
 

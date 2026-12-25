@@ -1,5 +1,5 @@
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { PartProps } from '@/modules/content/data/sitePages';
+import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import BlockFields from './BlockFields/BlockFields';
 import type { BlockFieldFocusRequest } from './BlockFields/BlockFields';
@@ -17,7 +17,7 @@ type PagePartPanelProps = {
 	// The field to bring into view after a click on its text in the page (see BlockFieldFocusRequest).
 	focusRequest?: BlockFieldFocusRequest;
 	// Called with the part's new props, and the step it belongs to for "Ongedaan maken"; undefined follows Home again.
-	onChange: (props: PartProps | undefined, group?: string) => void;
+	onChange: (props: PageBlock['props'] | undefined, group?: string) => void;
 };
 
 /**
