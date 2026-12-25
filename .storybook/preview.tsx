@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { setupWorker } from 'msw/browser';
 import { http, HttpResponse } from 'msw/http';
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import type { ArgTypesEnhancer, InputType, SBEnumType, SBType } from 'storybook/internal/types';
+import type { ArgTypesEnhancer, InputType, Parameters, SBEnumType, SBType } from 'storybook/internal/types';
 import { useEffect, useMemo } from 'storybook/preview-api';
 import { expect, waitFor } from 'storybook/test';
 
@@ -15,13 +15,13 @@ import { defaultFont } from '@/design-system/fonts';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
-import { buildViewerMap } from '@/lib/dashboardModules';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section, { COLORSETS, type Colorset } from '@/materials/basics/Section/Section';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
+import { OYABUN_VIEWER_MAP } from '@/materials/materialsStoryData';
 import SiteFrame from '@/materials/structures/SiteFrame/SiteFrame';
 
 import { describeSchema, NAMED_VALUES } from '../scripts/schemaWords.mjs';
@@ -39,26 +39,9 @@ const COLORSET_NAMES: Record<Colorset, string> = {
 	dark: 'Plum',
 };
 
-// The dashboard a part reads from the layout, as the Oyabun with edit access to every module and no internal role sees
-// it, worked out as the dashboard does for a real member.
+// The dashboard a part reads from the layout, as the Oyabun sees it.
 const STORY_DASHBOARD: DashboardValue = {
-	...buildViewerMap({
-		access: {
-			start: 'edit',
-			events: 'edit',
-			cons: 'edit',
-			apps: 'edit',
-			members: 'edit',
-			money: 'edit',
-			content: 'edit',
-			messages: 'edit',
-			manage: 'edit',
-			me: 'edit',
-		},
-		rank: 'oyabun',
-		hasInternalRole: false,
-		isWebDeveloper: false,
-	}),
+	...OYABUN_VIEWER_MAP,
 	own: {
 		id: 1,
 		name: 'Name Surname',
@@ -169,12 +152,29 @@ const withDashboard: Decorator = (Story, context) => {
 	);
 };
 
-// A part of the dashboard has the buttons the dashboard's layout gives its frame (DASHBOARD_BUTTONS): small, with the
-// icon before the words where a button names neither; a story that names an address (DashboardPage), those of its
-// module (getPageButtons), as the layout gives the open page. A part of a full-screen tool (`fullScreenTool: true`)
-// keeps the site's, as the layout draws those tools outside its frame.
+// Where a story stands (withSiteFrame) when its meta names no `frame`: by the first word of its title, which the story
+// tests see too (they have no `parameters.fileName`). Forms and any other title stand on their own.
+const TITLE_FRAMES: Record<string, string> = {
+	Basics: 'section',
+	Components: 'section',
+	ContentBlocks: 'page',
+	Structures: 'page',
+	Site: 'page',
+	Dashboard: 'dashboard',
+};
+
+const getFrame = ({ title, parameters }: { title: string; parameters: Parameters }): string => {
+	const [firstWord = ''] = title.split('/');
+
+	return parameters.frame ?? TITLE_FRAMES[firstWord] ?? 'none';
+};
+
+// A part of the dashboard (frame 'dashboard') has the buttons the dashboard's layout gives its frame (DASHBOARD_BUTTONS):
+// small, with the icon before the words where a button names neither; a story that names an address (DashboardPage),
+// those of its module (getPageButtons), as the layout gives the open page. A part of a full-screen tool
+// (`fullScreenTool: true`) keeps the site's, as the layout draws those tools outside its frame.
 const withDashboardButtons: Decorator = (Story, context) => {
-	const isFramedDashboard = context.title.startsWith('Dashboard/') && !context.parameters.fullScreenTool;
+	const isFramedDashboard = getFrame(context) === 'dashboard' && !context.parameters.fullScreenTool;
 	const pathname: string | undefined = context.parameters.nextjs?.navigation?.pathname;
 
 	if (!isFramedDashboard) {
@@ -279,16 +279,15 @@ const withSetting: Decorator = (Story, context) => {
 	return <Story />;
 };
 
-// The groups whose stories stand in the site's frame, without its menu bar and footer, so a part is as wide as on the
-// site and the panel "Beeldmaten" measures what a visitor sees. A content block, a structure and a screen of the site
-// stand in it as they do on a page; every other part stands in a section of a page, in the colorset picked in the
-// toolbar. The frame's own story already is the frame.
-const FRAMED_GROUPS = ['Basics/', 'Components/', 'ContentBlocks/', 'Structures/', 'Site/', 'Dashboard/'];
-const PAGE_LEVEL_GROUPS = ['ContentBlocks/', 'Structures/', 'Site/'];
-
-// Only on the story's own page: on the Docs page the frame would lock the scrolling of the page. A part of a tool that
-// fills the screen stands without it, as the tool does in the dashboard, and so does a part that draws a frame of its own
-// (`siteFrame: false`: the dashboard's frame, and the parts of the survey page, which draws its own).
+// A story stands in its frame (getFrame) only on its own page: on the Docs page a frame would lock the scrolling of the
+// page. 'page' stands in the site's frame, without its menu bar and footer, as a content block, a structure or a screen
+// of the site stands on a page; 'section' in a section of a page in that frame, in the colorset picked in the toolbar, as
+// every other part of the site; 'dashboard' in such a section too, with the dashboard's buttons (withDashboardButtons).
+// In the site's frame a part is as wide as on the site, so the panel "Beeldmaten" measures what a visitor sees. 'none'
+// stands on Storybook's own canvas: a field of a form, and a part that draws a frame of its own (the site's frame, the
+// parts of the survey page). A part of a tool that fills the screen stands without a frame too, as the tool does in the
+// dashboard, and so does the dashboard's frame, which draws its own but keeps the dashboard's buttons
+// (`siteFrame: false`).
 const withSiteFrame: Decorator = (Story, context) => {
 	// A dashboard page brings its own white panel (DashboardPanel), with its header on the page colour above it or in it,
 	// so its story stands where the dashboard's frame puts a page (`dashboardFrame: true`): on the page colour, with the
@@ -304,17 +303,17 @@ const withSiteFrame: Decorator = (Story, context) => {
 		);
 	}
 
+	const frame = getFrame(context);
 	const isFramed = context.viewMode === 'story'
-		&& context.component !== SiteFrame
 		&& !context.parameters.fullScreenTool
 		&& context.parameters.siteFrame !== false
-		&& FRAMED_GROUPS.some((group) => context.title.startsWith(group));
+		&& frame !== 'none';
 
 	if (!isFramed) {
 		return <Story />;
 	}
 
-	if (PAGE_LEVEL_GROUPS.some((group) => context.title.startsWith(group))) {
+	if (frame === 'page') {
 		return (
 			<SiteFrame>
 				<Story />

@@ -80,7 +80,8 @@ developers › Movement".
 
 ## Stories
 
-- A shape in `src/materials` has a story.
+- A shape in `src/materials` has a story, except what you cannot see; a part of a block only when it shows something
+  the story of its block does not.
 - A part of a subject has a story when it gets everything as props, also when it saves, or loads only after a click or
   while you type. A part that loads as soon as it is drawn, itself or through a part it draws, has none. `MailHtml` loads
   and keeps its story: that story guards that a script in a received mail does not run.
@@ -88,6 +89,12 @@ developers › Movement".
   picks, `/voorbeeld/`, `/enquete/` and `/account-verwijderd/`.
 - `args` are the props, as plain data: no wrapper, no `style`, no JSX. A story gives every prop the schema requires, a
   function as `fn()` from `storybook/test`.
+- Where a story stands follows the first word of its title (`.storybook/preview.tsx`): `ContentBlocks`, `Structures`
+  and `Site` on a page of the site, `Basics` and `Components` in a section of a page, `Dashboard` as a part of the
+  dashboard, `Forms` and any other on its own. A story whose title does not say where it stands names it in its meta:
+  `parameters: { frame: 'page' }`, `'section'`, `'dashboard'` or `'none'` (on its own, for a part that draws a frame of
+  its own). A page of the dashboard (`dashboardFrame: true`), the dashboard's frame (`siteFrame: false`) and a part of a
+  tool that fills the screen (`fullScreenTool: true`) stand where that setting puts them.
 - A story file has no header and does not describe its component (`docs.description.component`): the Docs page shows the
   component's own.
 - `Default`, and one for each variant that looks really different. No stories for a theme, hover, focus or disabled.

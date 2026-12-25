@@ -357,103 +357,102 @@ const PictionaryPage = () => {
 	};
 
 	return (
-		<div className="pictionary">
-			<PictionaryFrame
-				bar={{
-					action: getBarAction(),
-					isRound: Boolean(round ?? result),
-					clock: round && isDrawingOnScreen ? getBarClock(round, settings.roundSeconds, now) : undefined,
-					onTimeAdd: round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
-						? () => changeRound(addSeconds(round, settings.roundSeconds, ADD_SECONDS, Date.now()))
-						: undefined,
-					screenStatus: getScreenStatus(isScreenConnected, publicScreenState, round),
-					onScreenOpen: openPublicScreen,
-					libraryUrl: canEditHints ? PICTIONARY_LIBRARY_URL : undefined,
-					onSettingsOpen: () => setIsSettingsOpen(true),
-				}}
-				onClickCapture={handleFirstClick}
+		<PictionaryFrame
+			className="pictionary"
+			bar={{
+				action: getBarAction(),
+				isRound: Boolean(round ?? result),
+				clock: round && isDrawingOnScreen ? getBarClock(round, settings.roundSeconds, now) : undefined,
+				onTimeAdd: round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
+					? () => changeRound(addSeconds(round, settings.roundSeconds, ADD_SECONDS, Date.now()))
+					: undefined,
+				screenStatus: getScreenStatus(isScreenConnected, publicScreenState, round),
+				onScreenOpen: openPublicScreen,
+				libraryUrl: canEditHints ? PICTIONARY_LIBRARY_URL : undefined,
+				onSettingsOpen: () => setIsSettingsOpen(true),
+			}}
+			onClickCapture={handleFirstClick}
+		>
+			<main
+				ref={pageRef}
+				className="pictionary-main"
 			>
-				<main
-					ref={pageRef}
-					className="pictionary-main"
-				>
-					{!isRoundShown && !isResultShown && (
-						<AnimeChooser
-							loaded={loaded ?? null}
-							animeById={animeById}
-							items={stack.items}
-							canGoBack={stack.canGoBack}
-							cardNumber={stack.cardNumber}
-							cardCount={stack.cardCount}
-							filters={stack.filters}
-							pool={stack.pool}
-							todayDrawings={todayRounds.data}
-							isCatalogFailed={catalogAndHints.status === 'error'}
-							onFiltersChange={stack.changeFilters}
-							onNext={stack.next}
-							onPrevious={stack.previous}
-							onChoose={choose}
-							onOwnIdea={chooseOwnIdea}
-							onCatalogRetry={catalogAndHints.refetch}
-						/>
-					)}
-					{isResultShown && result && (
-						<RoundResult
-							round={result}
-							eventName={eventName}
-							hints={hints}
-							todayCount={{
-								guessed: todayDrawings.filter((todayDrawing) => todayDrawing.guessedAfterSeconds !== null).length,
-								played: todayDrawings.length,
-							}}
-							isOnPublicScreen={isScreenConnected}
-							drawing={resultDrawing}
-							catalog={loaded?.catalog ?? null}
-							onSave={handleSave}
-							onOverview={handleOverview}
-							onNext={handleNextRound}
-							onAnimeName={result.isOwnIdea && result.malId === null ? handleResultAnimeName : undefined}
-						/>
-					)}
-					{isRoundShown && round && (
-						<RoundDrawing
-							anime={currentAnime ?? null}
-							catalog={loaded?.catalog ?? null}
-							hints={hints}
-							round={round}
-							roundSeconds={settings.roundSeconds}
-							now={now}
-							drawingPlace={settings.drawingPlace}
-							drawing={drawing}
-							onDrawingChange={changeDrawing}
-							onRoundChange={changeRound}
-							onOwnIdea={chooseOwnIdea}
-							onStart={handleStart}
-							onSkip={handleSkip}
-							onEnd={handleEnd}
-						/>
-					)}
-				</main>
-				<PictionarySettingsDialog
-					open={isSettingsOpen}
-					settings={settings}
-					events={events}
-					eventId={chosenEvent?.id ?? null}
-					onSettingsChange={changeSettings}
-					onScreenOpen={openPublicScreen}
-					onClose={() => setIsSettingsOpen(false)}
-				/>
-				<Modal
-					open={isStopOpen}
-					title="Ronde stoppen?"
-					text={stopText}
-					confirmLabel="Ronde stoppen"
-					cancelLabel="Verder tekenen"
-					onConfirm={handleStop}
-					onClose={() => setIsStopOpen(false)}
-				/>
-			</PictionaryFrame>
-		</div>
+				{!isRoundShown && !isResultShown && (
+					<AnimeChooser
+						loaded={loaded ?? null}
+						animeById={animeById}
+						items={stack.items}
+						canGoBack={stack.canGoBack}
+						cardNumber={stack.cardNumber}
+						cardCount={stack.cardCount}
+						filters={stack.filters}
+						pool={stack.pool}
+						todayDrawings={todayRounds.data}
+						isCatalogFailed={catalogAndHints.status === 'error'}
+						onFiltersChange={stack.changeFilters}
+						onNext={stack.next}
+						onPrevious={stack.previous}
+						onChoose={choose}
+						onOwnIdea={chooseOwnIdea}
+						onCatalogRetry={catalogAndHints.refetch}
+					/>
+				)}
+				{isResultShown && result && (
+					<RoundResult
+						round={result}
+						eventName={eventName}
+						hints={hints}
+						todayCount={{
+							guessed: todayDrawings.filter((todayDrawing) => todayDrawing.guessedAfterSeconds !== null).length,
+							played: todayDrawings.length,
+						}}
+						isOnPublicScreen={isScreenConnected}
+						drawing={resultDrawing}
+						catalog={loaded?.catalog ?? null}
+						onSave={handleSave}
+						onOverview={handleOverview}
+						onNext={handleNextRound}
+						onAnimeName={result.isOwnIdea && result.malId === null ? handleResultAnimeName : undefined}
+					/>
+				)}
+				{isRoundShown && round && (
+					<RoundDrawing
+						anime={currentAnime ?? null}
+						catalog={loaded?.catalog ?? null}
+						hints={hints}
+						round={round}
+						roundSeconds={settings.roundSeconds}
+						now={now}
+						drawingPlace={settings.drawingPlace}
+						drawing={drawing}
+						onDrawingChange={changeDrawing}
+						onRoundChange={changeRound}
+						onOwnIdea={chooseOwnIdea}
+						onStart={handleStart}
+						onSkip={handleSkip}
+						onEnd={handleEnd}
+					/>
+				)}
+			</main>
+			<PictionarySettingsDialog
+				open={isSettingsOpen}
+				settings={settings}
+				events={events}
+				eventId={chosenEvent?.id ?? null}
+				onSettingsChange={changeSettings}
+				onScreenOpen={openPublicScreen}
+				onClose={() => setIsSettingsOpen(false)}
+			/>
+			<Modal
+				open={isStopOpen}
+				title="Ronde stoppen?"
+				text={stopText}
+				confirmLabel="Ronde stoppen"
+				cancelLabel="Verder tekenen"
+				onConfirm={handleStop}
+				onClose={() => setIsStopOpen(false)}
+			/>
+		</PictionaryFrame>
 	);
 };
 

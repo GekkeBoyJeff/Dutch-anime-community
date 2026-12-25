@@ -14,8 +14,8 @@ explained in Storybook, "For developers › Styling".
 1. **Nest as deep as the component's own markup.** Each class stands under the class of its nearest ancestor of the same
    component, so the indentation is the tree.
 2. **One root class per file**, the component's name (`.card-grid`); a page's is its name without "Page" (`PackingPage` →
-   `.packing`), given to `DashboardPage` as `className`; a page drawn in `PictionaryFrame` puts it on a wrapper with
-   `display: contents`. Its own elements carry that name as a prefix. A page gets a root class and a stylesheet only
+   `.packing`), on its own root, or given as `className` to the frame that draws it (`DashboardPage`, `PictionaryFrame`,
+   `CameraScreen`). Its own elements carry that name as a prefix. A page gets a root class and a stylesheet only
    when it has something to style. What a component needs on `body` or `:root` (a frame's background, a size that
    other parts read) stands at the top of its own stylesheet, as `body:has(.<its root>)` or `:root`.
 3. **A component you place gets no class of its own**, except a page's root class (rule 2). Style it through its root class under

@@ -10,6 +10,7 @@ const meta: Meta<typeof SiteFrame> = {
 	title: 'Structures/SiteFrame',
 	component: SiteFrame,
 	parameters: {
+		frame: 'none',
 		layout: 'fullscreen',
 		docs: {
 			// In its own frame on the Docs page: the site's frame locks the scrolling of the page it stands in.

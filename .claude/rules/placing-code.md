@@ -49,10 +49,10 @@ would be called `page.tsx`, so none is found by its name.
 
 - `src/materials/`: `basics`, `components`, `forms`, `structures`, `dashboard` (shapes for any screen of the dashboard) and
   `contentBlocks` (`content-blocks.md`). A part made for one block or one shape of the dashboard, and drawn only there,
-  stands in a folder of its own, with its stylesheet, story and schema, inside that one's folder
-  (`contentBlocks/SlidingRows/SlidingRow/`, `dashboard/DashboardMenu/UserChip/`). A shape with a general name stays in
-  its tier (the first five above), also with one user (`Tabs`, `Note`), and so does a piece of the dashboard's frame
-  (`DashboardMenu`, `DashboardHeader`).
+  stands in a folder of its own, with its stylesheet and schema, and a story when it shows something that one's story
+  does not (`components.md`), inside that one's folder (`contentBlocks/SlidingRows/SlidingRow/`,
+  `dashboard/DashboardMenu/UserChip/`). A shape with a general name stays in its tier (the first five above), also with
+  one user (`Tabs`, `Note`), and so does a piece of the dashboard's frame (`DashboardMenu`, `DashboardHeader`).
 - `src/data/`: the client, `useSave`, the cache, who is signed in. `src/lib/urls/`: every address, so subjects link to each
   other without using each other's code. Who is signed in, the ranks, roles and access, and the menu (`viewer`,
   `ranksAndRoles`, `dashboardModules`) are shared too, because every screen needs them. `src/lib/`: how a date, an amount, a list or a count reads (`formatDates`,

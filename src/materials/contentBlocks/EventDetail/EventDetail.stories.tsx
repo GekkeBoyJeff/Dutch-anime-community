@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { FACES, THREE_FACES } from '@/materials/materialsStoryData';
+
 import EventDetail from './EventDetail';
 import { eventDetailEditor } from './EventDetail.editor';
 
@@ -51,21 +53,7 @@ export const Default: Story = {
 			},
 		},
 		going: {
-			items: [
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-				{
-				},
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-				{
-				},
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-			],
+			items: FACES,
 			value: 'Name, Name en 14 anderen gaan',
 		},
 		host: {
@@ -181,16 +169,7 @@ export const Con: Story = {
 			},
 		},
 		going: {
-			items: [
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-				{
-				},
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-			],
+			items: THREE_FACES,
 			value: 'Name, Name en 118 anderen gaan',
 		},
 		host: {
@@ -257,16 +236,7 @@ export const Past: Story = {
 			line: { value: 'Geweest · 16 waren erbij' },
 		},
 		going: {
-			items: [
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-				{
-				},
-				{
-					src: '/media/demo-avatar.jpg',
-				},
-			],
+			items: THREE_FACES,
 			value: 'Name, Name en 14 anderen waren er',
 		},
 		about: {
