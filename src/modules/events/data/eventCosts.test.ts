@@ -1,6 +1,6 @@
 // Tests for loadEventCosts (eventCosts.ts): the costs of an event still load when the connection of the request for its
 // claims breaks once, because the Supabase client sends that request again only for a GET, and a load that fails after a
-// save leaves the costs from before it on the "Kosten" tab without a word.
+// save leaves the costs from before it on the "Kosten" tab.
 
 import { describe, expect, test, vi } from 'vitest';
 
