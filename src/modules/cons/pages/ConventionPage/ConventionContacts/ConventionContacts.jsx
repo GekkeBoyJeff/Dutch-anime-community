@@ -174,15 +174,13 @@ const ConventionPeopleCard = ({
 		const contact = contactRequest?.contact;
 
 		if (contact) {
-			changeContact.mutate({
+			return changeContact.mutateAsync({
 				contactId: contact.id,
 				draft,
 			}, close);
-
-			return;
 		}
 
-		addContact.mutate({
+		return addContact.mutateAsync({
 			conventionId: id,
 			draft,
 		}, close);
@@ -286,16 +284,14 @@ const ConventionMembersBand = ({
 		const chosen = memberRequest?.editors.find((editor) => editor.memberId === draft.memberId);
 
 		if (member) {
-			changeMember.mutate({
+			return changeMember.mutateAsync({
 				member,
 				role: draft.role,
 			}, close);
-
-			return;
 		}
 
 		if (chosen) {
-			addMember.mutate({
+			return addMember.mutateAsync({
 				conventionId: id,
 				member: chosen,
 				role: draft.role,

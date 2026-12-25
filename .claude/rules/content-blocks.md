@@ -38,12 +38,13 @@ Renaming or removing a prop costs, in one change: the component, the editor file
 stored pages, their history too (the skill write-migration). Once live uses the block, ask the owner first.
 
 What a block stores is laid beside the schema `storedBlockSchema.js` makes from its editor file: in its test with `startProps`, and
-in the site's build with every block of a live page. A prop no field holds, a value of the wrong kind or a block that is gone is
+in the site's build with every block of a live page, and a page's own menu bar and footer beside `Navigation.editor.js` and
+`Footer.editor.js`. The build's log says how many it read. A prop no field holds, a value of the wrong kind or a block that is gone is
 reported in the build's log, in GitHub also on the run's summary page. The build stops on it only where the test project already
 holds every migration the code needs: in a pull request into main, in a pull request into develop that changes nothing in
 `supabase/migrations/`, and in the deploy after a merge into develop. Everywhere else it only reports: in a pull request into
 develop with a migration (the test project gets that migration only after the merge), in a pull request into any other branch,
-after a publication, in a run started by hand and on your own computer. A workflow makes its build stop with `STORED_BLOCKS=stop`
+after a publication, in a run started by hand and on your own computer. A workflow makes its build stop with `STORED_VALUES=stop`
 on the build step. The way out is a field or a migration, and a prop goes on that file's lists of props without a field only when
 the owner agrees.
 

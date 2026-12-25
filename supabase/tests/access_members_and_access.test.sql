@@ -162,7 +162,7 @@ select set_eq(
 	array['current_member_id', 'current_rank', 'access_level', 'is_con_staff', 'can_see_con', 'is_roster_hidden',
 		'is_web_developer', 'is_page_address', 'can_delete_notes',
 		'may_hold_mailbox', 'can_use_mailbox', 'can_use_forms', 'is_receipt_used', 'are_pictionary_hints_valid', 'are_pictionary_hint_texts_short',
-		'find_media_uses',
+		'are_post_figures_valid', 'find_media_uses',
 		'is_convention_staff', 'can_answer_mail'],
 	'authenticated executes only the private helpers that policies and checks call'
 );

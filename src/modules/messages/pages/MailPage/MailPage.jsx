@@ -298,7 +298,7 @@ const MailPage = () => {
 			return;
 		}
 
-		deleteConversation.mutate(conversationToDelete, {
+		return deleteConversation.mutateAsync(conversationToDelete, {
 			onSuccess: () => {
 				setConversationToDelete(undefined);
 				router.replace(MAIL_URL);

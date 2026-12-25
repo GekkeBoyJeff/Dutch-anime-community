@@ -202,7 +202,7 @@ const FormsPage = () => {
 			return;
 		}
 
-		deleteForm.mutate(formToDelete, {
+		return deleteForm.mutateAsync(formToDelete, {
 			onSuccess: () => {
 				setFormToDelete(undefined);
 				router.replace(FORMS_URL);

@@ -33,13 +33,6 @@ const WarnDialog = ({
 	onBanSuggested,
 }) => {
 	const giveWarn = useGiveWarn();
-	// While the warn is being given the dialog stays open: closed and opened again, a second press would give a second
-	// warn, with its push and DM.
-	const handleClose = () => {
-		if (!giveWarn.isPending) {
-			onClose();
-		}
-	};
 	const [colour, setColour] = useState('yellow');
 	const [reason, setReason] = useState('');
 	const [messageUrl, setMessageUrl] = useState('');
@@ -54,7 +47,7 @@ const WarnDialog = ({
 
 	twoYearsAhead.setFullYear(twoYearsAhead.getFullYear() + 2);
 
-	const handleConfirm = () => giveWarn.mutate({
+	const handleConfirm = () => giveWarn.mutateAsync({
 		member,
 		colour,
 		reason: reason.trim(),
@@ -72,7 +65,7 @@ const WarnDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title={`Warn geven aan ${member.name}`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
 			isConfirmDisabled={reason.trim() === '' || isMessageUrlWrong}

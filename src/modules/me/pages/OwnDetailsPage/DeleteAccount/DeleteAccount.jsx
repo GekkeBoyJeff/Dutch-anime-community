@@ -64,7 +64,7 @@ const DeleteAccount = () => {
 		setIsOpen(true);
 	};
 
-	const handleDelete = () => deleteAccount.mutate(undefined, {
+	const handleDelete = () => deleteAccount.mutateAsync(undefined, {
 		onSuccess: () => router.replace('/account-verwijderd/'),
 	});
 

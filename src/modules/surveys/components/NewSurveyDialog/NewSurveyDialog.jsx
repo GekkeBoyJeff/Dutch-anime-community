@@ -52,15 +52,7 @@ const NewSurveyDialog = ({
 	const copySource = start === 'copy' ? source : undefined;
 	const whichId = useId();
 
-	// While the survey is being made the dialog stays open: closed, it would not open the new survey in its editor, and
-	// opened again it could make a second one.
-	const handleClose = () => {
-		if (!createSurvey.isPending) {
-			onClose();
-		}
-	};
-
-	const handleConfirm = () => createSurvey.mutate({
+	const handleConfirm = () => createSurvey.mutateAsync({
 		source: copySource,
 		eventId,
 	}, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
@@ -74,7 +66,7 @@ const NewSurveyDialog = ({
 			confirmLabel={copySource ? 'Kopie maken' : 'Leeg beginnen'}
 			isConfirmPending={createSurvey.isPending}
 			onConfirm={handleConfirm}
-			onClose={handleClose}
+			onClose={onClose}
 		>
 			<RadioGroup
 				ariaLabel="Hoe begin je?"

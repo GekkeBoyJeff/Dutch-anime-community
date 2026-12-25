@@ -9,12 +9,12 @@ import { getSupabase } from '@/data/supabase';
 
 // Loads the names and photos of these members. Unknown or empty ids are left out.
 export const loadContentPeople = (memberIds: (number | null)[]): Promise<Map<number, Person>> => (
-	loadPeople(memberIds, (ids) => getSupabase().rpc('content_people', { member_ids: ids }).throwOnError())
+	loadPeople(memberIds, (ids) => getSupabase().rpc('content_people', { member_ids: ids }, { get: true }).throwOnError())
 );
 
 // Loads the web developer's first name, for "Wacht op …" and the line that says who approves a change.
 export const loadWebDeveloperName = async (): Promise<string> => {
-	const { data } = await getSupabase().rpc('web_developer_name').throwOnError();
+	const { data } = await getSupabase().rpc('web_developer_name', undefined, { get: true }).throwOnError();
 
 	// Without a web developer the texts still read: "de web-developer krijgt een melding".
 	return data ?? 'de web-developer';

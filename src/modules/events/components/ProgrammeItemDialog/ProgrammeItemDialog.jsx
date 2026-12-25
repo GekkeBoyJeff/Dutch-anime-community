@@ -45,7 +45,7 @@ const ProgrammeItemDialog = ({
 	// The day of a con it is on; empty for a part that is on every day, and for another event.
 	const [day, setDay] = useState(item ? item.day ?? '' : days[0]?.day ?? '');
 
-	const handleSave = () => saveItem.mutate({
+	const handleSave = () => saveItem.mutateAsync({
 		id: item?.id,
 		eventId,
 		day: day || null,

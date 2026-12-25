@@ -23,13 +23,6 @@ const KofiLinkDialog = ({
 	onClose,
 }) => {
 	const linkKofiName = useLinkKofiName();
-	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
-	// save, and saving those would undo it.
-	const handleClose = () => {
-		if (!linkKofiName.isPending) {
-			onClose();
-		}
-	};
 	const search = useMemberSearch(moneyMemberSearchQuery, (person) => ({
 		value: String(person.id),
 		label: person.name,
@@ -42,7 +35,7 @@ const KofiLinkDialog = ({
 			return;
 		}
 
-		linkKofiName.mutate({
+		return linkKofiName.mutateAsync({
 			name: income.source,
 			member: search.chosen,
 			hasLink,
@@ -52,7 +45,7 @@ const KofiLinkDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Ko-fi-naam koppelen"
 			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"

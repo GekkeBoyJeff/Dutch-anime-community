@@ -38,6 +38,10 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - Read with a plain select on a table guarded by RLS.
 - Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
   cannot express.
+- Check the shape of JSON in a column in one place: the editor file of what a page stores (blocks, menu bar, footer;
+  `content-blocks.md`); for a column that only one SQL function writes, that function (`submit_form_message()` for
+  `form_messages.fields`); or else the database, with a check that calls a small SQL function
+  (`are_post_figures_valid()` on `posts.figures`), so a wrong shape is refused at the save.
 - In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
   error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
@@ -93,7 +97,10 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
   field on the screen.
 - **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
-  and, when the browser calls it, the call in a data file. Its name goes in the `FUNCTIONS` list of the workflow of each
+  and, when the browser calls it, the call in a data file. A message from outside (a webhook) is laid beside a JSON
+  Schema in its folder, in the words of `scripts/schemaWords.mjs` (`kofiPayment.schema.js`), after the check of who
+  calls; it refuses only a form the function cannot read, and its test beside it (`kofiPayment.test.ts`) runs in
+  `npm test`. Its name goes in the `FUNCTIONS` list of the workflow of each
   project that runs it (`deploy-directadmin.yml` for test, `migrate-live.yml` for live), and GitHub deploys it after the
   merge (README, "Checks and deploy"). Its secrets are set by hand per project (`reference/projects.md` of the skill
   write-migration).

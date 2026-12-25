@@ -18,11 +18,18 @@ One file per topic in the module's `data/`, with the loader, its query and its s
 - **The loader** returns rows in the shape the component shows. Every request ends in `.throwOnError()`, so there is no
   `if (error)`. It never returns `undefined`.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
+- **A read through a database function** is a GET, `.rpc(name, args, { get: true })`, with `undefined` as `args` when it
+  takes none: the Supabase client sends a GET again when the connection of the request breaks, a POST never. A function
+  that writes stays a POST (a GET runs in a read-only transaction, which refuses it), and so does a read whose arguments
+  a URL cannot carry, with the reason beside the call: the client writes a list there as `{a,b}` without quotes, so JSON
+  or a list of free text breaks, and a URL past about 8,000 characters is refused.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
-  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. An editor without "Opslaan"
-  (pages, posts, surveys) saves what is typed with `useAutosave`, through a hook of its own in the data file (`usePostAutosave`)
-  that hands it the draft and the function that saves it; a step after it (the preview, sending, publishing) awaits `flush`
-  first, and the editor itself shows `hasSaveFailed`, not a toast. `useMutation` itself only when the answer is the new value.
+  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. When a part on screen does
+  not load again after either, it keeps its old data and one toast says so, after the save's own when it has one; a failed save
+  shows only its failure. An editor without "Opslaan" (pages, posts, surveys) saves what is typed with `useAutosave`, through a
+  hook of its own in the data file (`usePostAutosave`) that hands it the draft and the function that saves it; a step after it
+  (the preview, sending, publishing) awaits `flush` first, and the editor itself shows `hasSaveFailed`, not a toast.
+  `useMutation` itself only when the answer is the new value.
 - **A search while typing** hands `signal` to `.abortSignal(signal)`, and keeps the last result with `keepPreviousData`.
 - **Types** come from the database: `Tables<'incomes'>`, `Enums<…>`, `QueryData<typeof query>`. The type of what a
   loader returns or a save takes stands in its data file, also when it is the props of a part, a block or a route the
@@ -66,13 +73,16 @@ not columns (a date and two times that become `starts_at` and `ends_at`) has a d
 `toEventDraft` and `buildEventRow`).
 
 A dialog that saves calls the save of its data file itself and closes once it is done; its page only says when it is open and
-what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). While its own save or removal runs it ignores a close: its
-`onClose` on `Modal` is a `handleClose`, with a comment that says what would go wrong in that dialog if it closed then. A new
-dialog is built this way; some older ones still get `isPending` and `onConfirm` from their page.
+what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). A new dialog is built this way; some older ones still get
+`isPending` and `onConfirm` from their page. `Modal` keeps a dialog open while its save runs, so it cannot be opened again
+with the values from before that save and write them back. The handler of its main button or its `action` returns that save
+(`mutateAsync`, which takes the same callbacks as `mutate`): Modal waits for any promise it returns. A save started inside
+the dialog, such as a removal in its form, passes its `isPending` as `isSaving`. A handler that also sits on a button outside
+a dialog catches the failure there, as nothing waits for it and the save's toast already says it (`PlanEventPage`).
 
-What must happen after a save is a callback given to `mutate()`, which runs only while the part that called it is drawn. When
-the refresh after the save takes that part off the screen (`SendSurveyDialog`: a sent survey closes its editor), await
-`mutateAsync` and act after it.
+What must happen after a save is a callback given to `mutate()` or `mutateAsync()`, which runs only while the part that
+called it is drawn. When the refresh after the save takes that part off the screen (`SendSurveyDialog`: a sent survey closes
+its editor), await `mutateAsync` and act after it.
 
 ## The cache on the device
 

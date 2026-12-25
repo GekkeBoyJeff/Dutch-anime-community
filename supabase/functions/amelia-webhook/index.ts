@@ -5,13 +5,18 @@
 //
 // Answers, as JSON { status }: saved (with how many members, or the new rank); unknown_member (unban or role_change
 // for a Discord ID the dashboard does not know) and not_configured (public.discord_rank_roles is empty), both changing
-// nothing; bad_request (the body is not one of the shapes below); error (the database refused).
+// nothing; bad_request (the body does not fit ameliaEvent.schema.js, or holds a Discord ID that is not one); error (the
+// database refused).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+import { validate } from 'npm:jsonschema@1.5.0';
 
 import { findRank, loadRankRoles } from '../_shared/discordRank.ts';
 import { errorResponse, statusResponse } from '../_shared/respond.ts';
+import { ameliaEventSchema } from './ameliaEvent.schema.js';
 
+// The parts of Amelia's message that the function reads, as Amelia sends them; what may arrive besides, and of what
+// kind, is in ameliaEvent.schema.js.
 type MemberFileEntry = {
 	discord_id: string;
 	name: string;
@@ -40,45 +45,26 @@ type RoleChangeEvent = {
 
 type AmeliaEvent = MembersEvent | UnbanEvent | RoleChangeEvent;
 
-// A Discord ID (a "snowflake"): 17 to 20 digits, as text.
-const isDiscordId = (value: unknown): value is string => typeof value === 'string' && /^[0-9]{17,20}$/.test(value);
-
-// Checks the shape of what Amelia sent, enough to keep a wrong body out of the database. The table checks do the rest
-// (lengths, the Discord ID format).
-const isAmeliaEvent = (body: unknown): body is AmeliaEvent => {
-	if (typeof body !== 'object' || body === null) {
-		return false;
-	}
-
-	const event = body as Record<string, unknown>;
-
-	if (event.type === 'members') {
-		return Array.isArray(event.members)
-			&& event.members.every((member: Record<string, unknown>) => isDiscordId(member?.discord_id)
-				&& typeof member.name === 'string'
-				&& typeof member.handle === 'string'
-				&& typeof member.in_server === 'boolean');
-	}
-
-	if (event.type === 'unban') {
-		return isDiscordId(event.discord_id);
-	}
-
-	if (event.type === 'role_change') {
-		return isDiscordId(event.discord_id) && Array.isArray(event.role_ids);
-	}
-
-	return false;
-};
+// A Discord ID (a "snowflake"): 17 to 20 digits, which the words of a schema cannot say. Checked here, so a wrong one
+// is a bad_request and not an unknown_member or an error of the database.
+const isDiscordId = (value: string): boolean => /^[0-9]{17,20}$/.test(value);
 
 export default {
 	// auth: 'secret': only a caller with the project's secret key gets in. That is Amelia, who already needs the key to
 	// read the Discord queue; the browser never has it. ctx.supabaseAdmin writes with that key (role service_role),
 	// which skips RLS but only has the grants in migration create_moderation.
 	fetch: withSupabase({ auth: 'secret' }, async (req, ctx) => {
-		const body: unknown = await req.json().catch(() => undefined);
+		const received: unknown = await req.json().catch(() => undefined);
 
-		if (!isAmeliaEvent(body)) {
+		// jsonschema lets undefined through, which a body that is not JSON gives.
+		if (received === undefined || !validate(received, ameliaEventSchema).valid) {
+			return statusResponse('bad_request', 400);
+		}
+
+		const body = received as AmeliaEvent;
+		const discordIds = body.type === 'members' ? body.members.map((member) => member.discord_id) : [body.discord_id];
+
+		if (!discordIds.every(isDiscordId)) {
 			return statusResponse('bad_request', 400);
 		}
 

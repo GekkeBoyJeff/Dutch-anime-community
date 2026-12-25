@@ -115,7 +115,7 @@ const ConsPage = () => {
 	const [isNewOpen, setIsNewOpen] = useState(false);
 	const canEdit = access.cons === 'edit';
 
-	const handleCreate = (draft) => create.mutate(draft, {
+	const handleCreate = (draft) => create.mutateAsync(draft, {
 		onSuccess: (conventionId) => router.push(buildConventionUrl(conventionId)),
 	});
 

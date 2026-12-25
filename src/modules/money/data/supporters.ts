@@ -23,7 +23,7 @@ export type SupporterPerson = {
 };
 
 export const loadSupporters: BlockLoader = async (supabase) => {
-	const { data } = await supabase.rpc('thank_you_wall').throwOnError();
+	const { data } = await supabase.rpc('thank_you_wall', undefined, { get: true }).throwOnError();
 
 	const people: SupporterPerson[] = [];
 	let anonymousCount = 0;

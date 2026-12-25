@@ -244,7 +244,7 @@ const YearOverview = ({
 	// The balance being typed in "Saldo op 1 januari", or undefined while that dialog is closed.
 	const [startEuros, setStartEuros] = useState();
 
-	const handleSaveStart = (overview) => saveStartBalance.mutate({
+	const handleSaveStart = (overview) => saveStartBalance.mutateAsync({
 		year: overview.year,
 		cents: Math.round((startEuros ?? 0) * 100),
 		hasStartBalance: overview.hasStartBalance,

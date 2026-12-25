@@ -273,7 +273,7 @@ const ClaimsPage = () => {
 		tickedCents += claim.amount_cents;
 	}
 
-	const handleApprove = (claim) => approveClaim.mutate({
+	const handleApprove = (claim) => approveClaim.mutateAsync({
 		claimId: claim.id,
 		successTitle: `Goedgekeurd. ${claim.description} staat nu onder Te betalen.`,
 	}, {
@@ -302,7 +302,7 @@ const ClaimsPage = () => {
 		}
 	};
 
-	const handlePay = () => payClaims.mutate({
+	const handlePay = () => payClaims.mutateAsync({
 		claimIds: ticked.map((claim) => claim.id),
 		successTitle: `Op betaald gezet. ${ticked.length === 1 ? 'Het bedrag staat' : 'De bedragen staan'} nu bij de kosten.`,
 	}, {

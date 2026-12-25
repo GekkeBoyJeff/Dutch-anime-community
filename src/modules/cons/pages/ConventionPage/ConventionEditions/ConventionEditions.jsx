@@ -217,7 +217,7 @@ const ConventionEditions = ({
 
 	const handleLinkOpen = () => loadForDialog(loadUnlinkedConEditions, setUnlinked, 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.');
 
-	const handleLink = (eventIds) => link.mutate({
+	const handleLink = (eventIds) => link.mutateAsync({
 		conventionId: convention.convention.id,
 		eventIds,
 	}, {

@@ -43,20 +43,12 @@ const SurveySettingsDialog = ({
 		onClose();
 	};
 
-	// While its own save runs the dialog stays open: closed and opened again it would show the settings from before that
-	// save, and saving those would undo it.
-	const handleClose = () => {
-		if (!saveSettings.isPending) {
-			close();
-		}
-	};
-
 	const handleSave = () => {
 		if (!settings) {
 			return;
 		}
 
-		saveSettings.mutate({
+		return saveSettings.mutateAsync({
 			surveyId: survey.id,
 			change: {
 				title: settings.title.trim(),
@@ -70,7 +62,7 @@ const SurveySettingsDialog = ({
 		<Modal
 			open={open}
 			className="survey-settings-dialog"
-			onClose={handleClose}
+			onClose={close}
 			title="Instellingen"
 			text="Tot je hem verstuurt, kun je alles nog aanpassen."
 			confirmLabel="Opslaan"

@@ -1,5 +1,6 @@
 // What: the JSON Schema of the props a content block stores, made from its editor file, and the check that lays every
-// stored block of the site's pages beside it while the site is built.
+// stored block of the site's pages beside it while the site is built, and a page's own menu bar and footer beside
+// theirs.
 // Why: a page saved before a prop was renamed still holds the old prop, and no check of the code sees stored pages. The
 // editor file already says which props a block stores and of what kind, so no schema is written by hand.
 // Use: const schema = buildStoredBlockSchema(BLOCKS.FaqList); checkStoredBlocks(pages);
@@ -11,6 +12,7 @@ import { validate } from 'jsonschema';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { BLOCKS, getAllFields } from '@/modules/content/lib/blockDefinitions';
 import { SECTION_COLORSETS } from '@/modules/content/lib/blockEditor';
+import { toPartBlock } from '@/modules/content/lib/pageVersion';
 
 // Props that the startProps of these blocks hold and the site uses, but that no field of their editor file holds, by
 // block, with every item of a list as []. Some may be technique that rule 2 of content-blocks.md leaves without a field
@@ -200,50 +202,82 @@ const formatSchemaError = (error) => {
 	return `${path} holds ${formatStoredValue(error.instance)}, but its field keeps ${KIND_NAMES[String(error.argument)]}.`;
 };
 
-// Every problem of the stored blocks of these pages, one line each, with the page's address, the block's place and name
-// in the page's list of blocks, the prop and its value: '/agenda, block 3 "Vragen" (FaqList): questions ([]) is stored, …'.
+// Every problem of the props of one stored block beside the schema from its editor file, one line each, with its place
+// in front.
+// place: where it stands, '/agenda, block 3'.
+// block: what is stored, { block, props }.
+const findBlockProblems = (place, block) => {
+	const definition = BLOCKS[block.block];
+	const problems = [];
+
+	for (const error of validate(block.props, buildStoredBlockSchema(definition)).errors) {
+		if (!isPassedProp(block.block, error)) {
+			problems.push(`${place} "${definition.label}" (${block.block}): ${formatSchemaError(error)}`);
+		}
+	}
+
+	return problems;
+};
+
+// Every problem of the stored blocks of these pages, and of the menu bar and footer a page holds of its own, one line
+// each, with the page's address, the block's place and name in the page's list of blocks (or the column of the menu bar
+// or footer), the prop and its value: '/agenda, block 3 "Vragen" (FaqList): questions ([]) is stored, …',
+// '/, footer "Footer" (Footer): …'.
 export const findStoredBlockProblems = (pages) => {
 	const problems = [];
 
 	for (const page of pages) {
 		page.blocks.forEach((block, index) => {
 			const place = `${page.path}, block ${index + 1}`;
-			const definition = BLOCKS[block.block];
 
-			if (!CONTENT_BLOCKS[block.block] || !definition) {
+			if (!CONTENT_BLOCKS[block.block] || !BLOCKS[block.block]) {
 				problems.push(`${place}: "${block.block}" is not a content block, so the site leaves it out.`);
 				return;
 			}
 
-			for (const error of validate(block.props, buildStoredBlockSchema(definition)).errors) {
-				if (!isPassedProp(block.block, error)) {
-					problems.push(`${place} "${definition.label}" (${block.block}): ${formatSchemaError(error)}`);
-				}
-			}
+			problems.push(...findBlockProblems(place, block));
 		});
+
+		// The menu bar and the footer are edited with the same fields as a block, so their editor files give their schemas
+		// too.
+		for (const part of ['navigation', 'footer']) {
+			if (page[part]) {
+				problems.push(...findBlockProblems(`${page.path}, ${part}`, toPartBlock(part, page[part])));
+			}
+		}
 	}
 
 	return problems;
 };
 
-// Lays the stored blocks of the site's pages beside their schemas while the site is built, and reports each block that
-// does not fit: in the build's log and, in GitHub, on the summary page of its run (GITHUB_STEP_SUMMARY names that file).
-// Whether it stops is said by the workflow that runs the build, with STORED_BLOCKS on its build step (checks.yml,
-// deploy-directadmin.yml): only the workflow knows whether the pages it reads are the ones this code will meet.
+// Lays the stored blocks, menu bars and footers of the site's pages beside their schemas while the site is built, says
+// in the build's log how many it read, and reports each one that does not fit: in the build's log and, in GitHub, on
+// the summary page of its run (GITHUB_STEP_SUMMARY names that file). Whether it stops is said by the workflow that runs
+// the build, with STORED_VALUES on its build step (checks.yml, deploy-directadmin.yml): only the workflow knows whether
+// the pages it reads are the ones this code will meet.
 export const checkStoredBlocks = (pages) => {
 	const problems = findStoredBlockProblems(pages);
+	let blockCount = 0;
+	let partCount = 0;
+
+	for (const page of pages) {
+		blockCount += page.blocks.length;
+		partCount += [page.navigation, page.footer].filter(Boolean).length;
+	}
+
+	console.info(`Laid ${blockCount} stored blocks and ${partCount} menu bars and footers of ${pages.length} pages beside their editor files: ${problems.length} problems.`);
 
 	if (problems.length === 0) {
 		return;
 	}
 
-	const report = `${problems.length} problems in stored blocks that do not fit their editor file:\n${problems.join('\n')}`;
+	const report = `${problems.length} problems in stored blocks, menu bars and footers that do not fit their editor file:\n${problems.join('\n')}`;
 
 	if (process.env.GITHUB_STEP_SUMMARY) {
 		appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\`\`\`text\n${report}\n\`\`\`\n`);
 	}
 
-	if (process.env.STORED_BLOCKS === 'stop') {
+	if (process.env.STORED_VALUES === 'stop') {
 		throw new Error(report);
 	}
 

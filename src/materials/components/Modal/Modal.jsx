@@ -120,6 +120,9 @@ const FIELD_SELECTOR = '.modal-content :is(input:not([type="hidden"], [hidden], 
  * mouse drag must never close. A modal starts closed, so on the built site the switch to the sheet after loading
  * changes nothing on screen. The dialog and the drawer open with the focus in their first field, or, without one, on
  * their first button: the cross, or the cancel button where it takes the place of the cross.
+ *
+ * While a save of the dialog runs, every way to close does nothing, so it cannot be opened again with the values from
+ * before that save and write them back over it.
  */
 const Modal = (props) => {
 	const {
@@ -127,11 +130,17 @@ const Modal = (props) => {
 		size = 'default',
 		isDrawer = false,
 		avatar,
+		isSaving = false,
+		action,
+		onConfirm,
 		onClose,
 		className,
 	} = props;
 	const isSheet = useMediaQuery(PHONE_QUERY) && !isDrawer;
 	const popupRef = useRef(null);
+	// The promises a press of the main button or the action returned that have not settled, such as saves, counted at
+	// the press itself: the mutation's isPending reaches the dialog only a moment later, after the browser's next task.
+	const runningSaves = useRef(0);
 	const popupClassName = classNames(
 		'modal',
 		size === 'wide' && 'is-wide',
@@ -144,9 +153,33 @@ const Modal = (props) => {
 	// The first field of what the page put in; without one, true leaves it to Base UI, which picks the first button.
 	const findFirstField = () => popupRef.current?.querySelector(FIELD_SELECTOR) ?? true;
 
+	// Calls what a button does with the press. When that returns a promise, such as a save, it counts until it settles.
+	// A failure is caught here, because a save says so in its own toast; the dialog stays open with what was typed.
+	const watchSave = (onPress) => (event) => {
+		const save = onPress?.(event);
+
+		if (typeof save?.then !== 'function') {
+			return;
+		}
+
+		const handleDone = () => {
+			runningSaves.current -= 1;
+		};
+
+		runningSaves.current += 1;
+		save.then(handleDone, handleDone);
+	};
+	const buttons = {
+		onConfirm: watchSave(onConfirm),
+		action: action && {
+			...action,
+			onClick: watchSave(action.onClick),
+		},
+	};
+
 	// Base UI reports every change of `open`; with no button of its own that opens it, only a close ever comes in.
 	const handleOpenChange = (isOpen) => {
-		if (!isOpen) {
+		if (!isOpen && !isSaving && runningSaves.current === 0) {
 			onClose();
 		}
 	};
@@ -168,6 +201,7 @@ const Modal = (props) => {
 							>
 								<ModalBody
 									{...props}
+									{...buttons}
 									isSheet
 								/>
 							</Drawer.Popup>
@@ -195,6 +229,7 @@ const Modal = (props) => {
 					>
 						<ModalBody
 							{...props}
+							{...buttons}
 							isSheet={false}
 						/>
 					</Dialog.Popup>

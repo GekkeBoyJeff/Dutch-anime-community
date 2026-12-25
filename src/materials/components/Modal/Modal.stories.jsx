@@ -1,4 +1,4 @@
-import { fn } from 'storybook/test';
+import { expect, fn, screen } from 'storybook/test';
 
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
@@ -41,6 +41,30 @@ export const Default = {
 		title: 'Samen naar de bios publiceren?',
 		text: 'Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link.',
 		confirmLabel: 'Publiceren',
+	},
+};
+
+// "Publiceren" starts a save that does not end in this story: until it does, the cross, "Annuleren", Escape and a click
+// beside it leave the dialog open.
+export const Saving = {
+	args: {
+		open: true,
+		title: 'Samen naar de bios publiceren?',
+		text: 'Er komt niets vanzelf in Discord. Wil je het daar delen, kopieer dan de link.',
+		confirmLabel: 'Publiceren',
+		onConfirm: fn(() => new Promise(() => undefined)),
+	},
+	play: async ({ args, userEvent }) => {
+		const dialog = screen.getByRole('dialog');
+
+		await userEvent.click(screen.getByRole('button', { name: 'Publiceren' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
+		await userEvent.click(screen.getByRole('button', { name: 'Annuleren' }));
+		await userEvent.keyboard('{Escape}');
+		// Beside the dialog lies the layer that holds it in the middle, which has no role to find it by.
+		await userEvent.click(dialog.closest('.modal-viewport'));
+		await expect(args.onClose).not.toHaveBeenCalled();
+		await expect(dialog).toBeVisible();
 	},
 };
 

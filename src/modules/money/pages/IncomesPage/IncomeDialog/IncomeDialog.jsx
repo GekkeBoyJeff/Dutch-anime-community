@@ -34,13 +34,6 @@ const IncomeDialog = ({
 }) => {
 	const saveIncome = useSaveIncome();
 	const removeIncome = useRemoveIncome();
-	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
-	// save, and saving those would undo it.
-	const handleClose = () => {
-		if (!saveIncome.isPending && !removeIncome.isPending) {
-			onClose();
-		}
-	};
 	// The form as it is typed, before it becomes the fields of an income.
 	const [draft, setDraft] = useState(() => ({
 		kind: income && income.kind !== 'kofi' ? income.kind : 'sponsor',
@@ -67,7 +60,7 @@ const IncomeDialog = ({
 			return;
 		}
 
-		saveIncome.mutate({
+		return saveIncome.mutateAsync({
 			id: income?.id,
 			fields: {
 				kind: draft.kind,
@@ -83,12 +76,13 @@ const IncomeDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
 			isConfirmDisabled={removeIncome.isPending}
 			isConfirmPending={saveIncome.isPending}
+			isSaving={removeIncome.isPending}
 			onConfirm={handleConfirm}
 			className="income-dialog"
 		>
