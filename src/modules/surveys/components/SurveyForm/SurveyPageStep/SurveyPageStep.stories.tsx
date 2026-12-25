@@ -13,7 +13,7 @@ const meta: Meta<typeof SurveyPageStep> = {
 	component: SurveyPageStep,
 	parameters: {
 		// A part of the survey page's white panel, not a page: it stands on its own, with room around it.
-		siteFrame: false,
+		frame: 'none',
 	},
 	args: {
 		page: STAND_PAGE,

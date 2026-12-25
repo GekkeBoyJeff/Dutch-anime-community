@@ -49,8 +49,8 @@ the chosen block's fields on the right. A page is published after the web develo
 
 ![The page editor: the list of blocks on the left, the page in the middle, the fields of the chosen block on the right](.github/readme/editor.webp)
 
-**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every shape, and
-every part that gets its data as props, on its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
+**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every shape you can
+see, and every part that gets its data as props, on its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
 
 ![Storybook: the "Start here" page, with its pages and the components on the left](.github/readme/storybook.webp)
 
@@ -366,8 +366,8 @@ its own. Without `SUPABASE_ACCESS_TOKEN` a run deploys no function and says so o
 
 ## Read further
 
-Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every shape, every part that gets its
-data as props, and the reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
+Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every shape you can see, every part that
+gets its data as props, and the reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
 
 ## License
 
