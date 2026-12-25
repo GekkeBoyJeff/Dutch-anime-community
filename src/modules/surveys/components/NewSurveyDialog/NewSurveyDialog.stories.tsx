@@ -45,9 +45,7 @@ const meta: Meta<typeof NewSurveyDialog> = {
 				pages: PAGES,
 			},
 		],
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
 	},
 };
 

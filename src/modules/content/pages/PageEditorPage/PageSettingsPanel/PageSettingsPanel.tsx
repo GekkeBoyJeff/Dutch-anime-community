@@ -130,7 +130,7 @@ const PageSettingsPanel = ({
 					hint="Als iemand de pagina deelt · 1200 × 630"
 					value={settings.shareImagePath ? getMediaUrl(settings.shareImagePath) : ''}
 					disabled={!canEdit}
-					onChange={(path) => changeSetting('shareImagePath', path ?? '')}
+					onValueChange={(path) => changeSetting('shareImagePath', path ?? '')}
 				/>
 			</PageEditorPanelGroup>
 

@@ -1,5 +1,5 @@
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import { getSurveyKindTone } from '@/modules/surveys/lib/questionKinds';
+import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import type { SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyQuestionNumberProps = {
@@ -20,7 +20,7 @@ const SurveyQuestionNumber = ({
 	<IconMark
 		value={value}
 		size={24}
-		tone={getSurveyKindTone(kind)}
+		tone={getQuestionKind(kind).tone}
 		shape="square"
 	/>
 );

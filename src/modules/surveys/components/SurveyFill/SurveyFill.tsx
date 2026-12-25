@@ -25,12 +25,10 @@ import type { Enums } from '@/types/database.types';
 // just sent.
 type SurveyMessageName = 'failed' | 'missing' | 'closed' | 'already-answered' | 'sent';
 
-type FillMode = Enums<'survey_fill_mode'>;
-
 // Where the member is: in the survey (SurveyForm), or past it once the answers were sent, in the way they chose.
 type SurveyFillProgress =
 	| SurveyFormProgress
-	| { name: 'sent'; mode: FillMode };
+	| { name: 'sent'; mode: Enums<'survey_fill_mode'> };
 
 // The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
 // answered. A failed connection has no code.
@@ -79,7 +77,7 @@ const getSurveyMessage = (fill: UseQueryResult<SurveyFillData | null>, progress:
 type SurveyFillMessageProps = {
 	message: SurveyMessageName;
 	// How the answers were sent, which "Bedankt!" words; none before they are.
-	mode: FillMode | undefined;
+	mode: Enums<'survey_fill_mode'> | undefined;
 	onRetry: () => void;
 };
 
@@ -186,7 +184,7 @@ const SurveyFill = () => {
 		setProgress(nextProgress);
 	};
 
-	const handleSend = (mode: FillMode, discordName: string | undefined) => {
+	const handleSend = (mode: Enums<'survey_fill_mode'>, discordName: string | undefined) => {
 		setSendError(undefined);
 		submit.mutate({
 			surveyId,

@@ -74,7 +74,7 @@ export const buildClaimSteps = (claim: ClaimRow, people: Map<number, MoneyPerson
 		steps.push({
 			key: 'paid',
 			title: 'Betaald',
-			sub: `${formatDate(claim.paid_at, 'shortDay')} · ${claim.iban ? 'op je rekening' : 'contant'}`,
+			sub: `${formatDate(claim.paid_at, 'shortDay')} · ${claim.paid_in_cash ? 'contant' : 'op je rekening'}`,
 			tone: 'green',
 			icon: 'euro',
 		});

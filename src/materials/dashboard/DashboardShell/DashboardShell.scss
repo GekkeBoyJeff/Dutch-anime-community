@@ -1,3 +1,7 @@
+:where(html:has(.dashboard-shell), html:has(.dashboard-shell) *) {
+	touch-action: pan-x pan-y;
+}
+
 body:has(.dashboard-shell) {
 	background-color: $secondary;
 

@@ -10,8 +10,8 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import InlineError from '@/materials/components/InlineError/InlineError';
-import type { SurveyAnswerSelection } from '@/modules/surveys/data/surveys';
-import { openAnswersQuery } from '@/modules/surveys/data/surveys';
+import type { SurveyAnswerSelection } from '@/modules/surveys/data/surveyResults';
+import { openAnswersQuery } from '@/modules/surveys/data/surveyResults';
 import type { SurveyAsked, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyOpenAnswerListProps = {

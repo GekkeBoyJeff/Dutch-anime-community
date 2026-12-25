@@ -284,10 +284,6 @@ const SurveyQuestionChart = ({
 	const answers = listSurveyAnswers(question);
 	const notes = buildNotes(followUps);
 
-	if (question.kind === 'open') {
-		return null;
-	}
-
 	return (
 		<div className={classNames('survey-question-chart', `is-${question.kind}`, size === 'small' && 'is-small')}>
 			{question.kind === 'yes_no' && (

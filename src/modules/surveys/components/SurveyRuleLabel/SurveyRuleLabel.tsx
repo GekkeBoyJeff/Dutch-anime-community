@@ -28,13 +28,15 @@ export type SurveyRuleLabelProps = {
 	// The pages as they were when the rule last held, while the editor still has them (findSurveyRulesBefore()): the
 	// label then says the rule as it was, and the panel offers to put back the question that broke it.
 	before?: StoredSurveyPage[];
-	// Whether its panel is open, in a draft's editor. The parent keeps track, so "Alleen bij een antwoord" in the page's ⋯
-	// menu can open it. Defaults to none: the label is only read.
-	open?: boolean;
-	// Called with whether the panel opens or closes, in a draft's editor. Defaults to none: the label is only read.
-	onOpenChange?: (isOpen: boolean) => void;
-	// Called with every change, in a draft's editor. Defaults to none: the label is only read, as on a sent survey.
-	onItemsChange?: SurveyPagesChange;
+	// Its panel in a draft's editor. Defaults to none: the label is only read, as on a sent survey.
+	editor?: {
+		// Whether the panel is open. The parent keeps track, so "Alleen bij een antwoord" in the page's ⋯ menu can open it.
+		open: boolean;
+		// Called with whether the panel opens or closes.
+		onOpenChange: (isOpen: boolean) => void;
+		// Called with every change.
+		onItemsChange: SurveyPagesChange;
+	};
 };
 
 // The heading and the buttons of the panel: of the rule's fields, or of what is wrong with it.
@@ -66,9 +68,7 @@ const SurveyRuleLabel = ({
 	wording,
 	problems,
 	before,
-	open,
-	onOpenChange,
-	onItemsChange,
+	editor,
 }: SurveyRuleLabelProps) => {
 	const [isEditing, setIsEditing] = useState(false);
 	const [problem] = problems;
@@ -77,7 +77,7 @@ const SurveyRuleLabel = ({
 	const tone: TagTone = problem ? 'red' : 'purple';
 	const icon: IconName | undefined = problem ? 'warning' : wordingIcon;
 
-	if (!onItemsChange || open === undefined || !onOpenChange) {
+	if (!editor) {
 		return (
 			<Tag
 				value={value}
@@ -88,6 +88,7 @@ const SurveyRuleLabel = ({
 		);
 	}
 
+	const { open, onOpenChange, onItemsChange } = editor;
 	const place = pages.indexOf(page);
 	const isFixable = problem?.kind === 'condition-on-open-answer' || problem?.kind === 'condition-answer-missing';
 	const question = isFixable && before && problem.targetKey ? findSurveyQuestionHolding(before, problem.targetKey) : undefined;

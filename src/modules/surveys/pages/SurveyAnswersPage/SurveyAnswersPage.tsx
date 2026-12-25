@@ -16,8 +16,8 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/modules/surveys/data/surveys';
-import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/modules/surveys/data/surveys';
+import type { QuestionAnswers, SurveyAnswerSelection, SurveyOpenAnswer } from '@/modules/surveys/data/surveyResults';
+import { ALL_ANSWERS, loadAllOpenAnswers, questionAnswersQuery } from '@/modules/surveys/data/surveyResults';
 import type { SurveyCsvResponse } from '@/modules/surveys/lib/buildSurveyCsv';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyCondition, describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';

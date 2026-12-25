@@ -300,56 +300,55 @@ const MailboxesPage = () => {
 	};
 
 	return (
-		<div className="mailboxes">
-			<DashboardPage
-				facts={mailboxes.data ? buildMailboxFacts(mailboxes.data.mailboxes) : undefined}
-				query={mailboxes}
-				failedText="De mailboxen zijn niet geladen."
-			>
-				{(loaded) => (
-					<Columns>
-						<Column span={{ desktop: 8 }}>
-							<ul className="mailboxes-list">
-								{loaded.mailboxes.map((mailbox) => (
-									<MailboxRow
-										key={mailbox.id}
-										mailbox={mailbox}
-										holders={findMailboxHolders(mailbox, loaded.possibleHolders)}
-										possibleHolders={loaded.possibleHolders}
-										chosenIds={choice?.mailbox.id === mailbox.id ? choice.chosenIds : undefined}
-										isSaving={setMailboxHolders.isPending}
-										onOpenChange={(isOpen) => handleOpenChange(mailbox, isOpen)}
-										onChosenIdsChange={handleChosenIdsChange}
-										onConfirm={handleConfirm}
-									/>
-								))}
-							</ul>
-						</Column>
-						<Column span={{ desktop: 4 }}>
-							<Stack>
-								<Card
-									variant="filled"
-									title="Mail-sync"
-								>
-									<FactList
-										variant="end-value"
-										items={buildSyncFacts(loaded.mailboxes)}
-									/>
-								</Card>
-								<Card
-									variant="filled"
-									title="Hoe het werkt"
-								>
-									<p className="body is-small mailboxes-note">Mail-sync haalt elke minuut de nieuwe mail van elke mailbox op.</p>
-									<p className="body is-small mailboxes-note">Een mailbox heeft een of meer houders. Zij lezen en beantwoorden de mail in Berichten › Mail en krijgen een melding bij nieuwe mail. Zonder houder krijgen de web-developers de meldingen.</p>
-									<p className="body is-small mailboxes-note">Houder kan iemand zijn die yakuza of hoger is. Zakt iemand onder yakuza, dan is die geen houder meer.</p>
-								</Card>
-							</Stack>
-						</Column>
-					</Columns>
-				)}
-			</DashboardPage>
-		</div>
+		<DashboardPage
+			className="mailboxes"
+			facts={mailboxes.data ? buildMailboxFacts(mailboxes.data.mailboxes) : undefined}
+			query={mailboxes}
+			failedText="De mailboxen zijn niet geladen."
+		>
+			{(loaded) => (
+				<Columns>
+					<Column span={{ desktop: 8 }}>
+						<ul className="mailboxes-list">
+							{loaded.mailboxes.map((mailbox) => (
+								<MailboxRow
+									key={mailbox.id}
+									mailbox={mailbox}
+									holders={findMailboxHolders(mailbox, loaded.possibleHolders)}
+									possibleHolders={loaded.possibleHolders}
+									chosenIds={choice?.mailbox.id === mailbox.id ? choice.chosenIds : undefined}
+									isSaving={setMailboxHolders.isPending}
+									onOpenChange={(isOpen) => handleOpenChange(mailbox, isOpen)}
+									onChosenIdsChange={handleChosenIdsChange}
+									onConfirm={handleConfirm}
+								/>
+							))}
+						</ul>
+					</Column>
+					<Column span={{ desktop: 4 }}>
+						<Stack>
+							<Card
+								variant="filled"
+								title="Mail-sync"
+							>
+								<FactList
+									variant="end-value"
+									items={buildSyncFacts(loaded.mailboxes)}
+								/>
+							</Card>
+							<Card
+								variant="filled"
+								title="Hoe het werkt"
+							>
+								<p className="body is-small mailboxes-note">Mail-sync haalt elke minuut de nieuwe mail van elke mailbox op.</p>
+								<p className="body is-small mailboxes-note">Een mailbox heeft een of meer houders. Zij lezen en beantwoorden de mail in Berichten › Mail en krijgen een melding bij nieuwe mail. Zonder houder krijgen de web-developers de meldingen.</p>
+								<p className="body is-small mailboxes-note">Houder kan iemand zijn die yakuza of hoger is. Zakt iemand onder yakuza, dan is die geen houder meer.</p>
+							</Card>
+						</Stack>
+					</Column>
+				</Columns>
+			)}
+		</DashboardPage>
 	);
 };
 

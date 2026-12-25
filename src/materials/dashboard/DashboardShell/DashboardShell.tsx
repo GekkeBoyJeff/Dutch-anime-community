@@ -77,7 +77,8 @@ export const getPageButtons = (modules: DashboardModule[], path: string): Button
  * measures of the site's panel (SiteFrame) and ends above the tab bar, however high that is (--tab-bar-room). It hands
  * the open page's header the place in the tab bar for its buttons (useTabBarSlot). Until the dashboard knows who you
  * are the frame is empty, and it says so with a retry when that did not load. No page can be zoomed by pinching: iOS
- * Safari ignores a viewport that forbids it, so base.scss does it with touch-action.
+ * Safari ignores a viewport that forbids it, so its stylesheet does it with touch-action, and ToolBar's does the same
+ * for a full-screen tool, which has no frame.
  */
 const DashboardShell = (props: DashboardShellProps) => {
 	// The element at the top of the tab bar for the open page's buttons. The tab bar gives it once it is on screen, so on

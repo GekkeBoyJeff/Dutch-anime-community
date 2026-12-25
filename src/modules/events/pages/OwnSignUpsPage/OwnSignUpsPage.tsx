@@ -21,51 +21,50 @@ const OwnSignUpsPage = () => {
 	const events = useQuery(eventsQuery(own.id));
 
 	return (
-		<div className="own-signups">
-			<DashboardPage
-				isOwn
-				query={events}
-				failedText="Je aanmeldingen zijn niet geladen."
-			>
-				{(loadedEvents) => {
-					const ownEvents = loadedEvents.filter((loaded) => loaded.ownStatus !== undefined);
-					const coming = ownEvents.filter((loaded) => !loaded.isPast);
-					const past = ownEvents.filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
+		<DashboardPage
+			className="own-signups"
+			isOwn
+			query={events}
+			failedText="Je aanmeldingen zijn niet geladen."
+		>
+			{(loadedEvents) => {
+				const ownEvents = loadedEvents.filter((loaded) => loaded.ownStatus !== undefined);
+				const coming = ownEvents.filter((loaded) => !loaded.isPast);
+				const past = ownEvents.filter((loaded) => loaded.isPast && loaded.ownStatus === 'signed_up').toReversed();
 
-					return (
-						<>
-							{coming.length > 0 && (
-								<section className="own-signups-coming">
-									<Title
-										value="Komend"
-										size="part"
-										element="h2"
-									/>
-									<EventList items={coming.map((loaded) => toEventListItem(loaded, 'own'))} />
-								</section>
-							)}
+				return (
+					<>
+						{coming.length > 0 && (
+							<section className="own-signups-coming">
+								<Title
+									value="Komend"
+									size="part"
+									element="h2"
+								/>
+								<EventList items={coming.map((loaded) => toEventListItem(loaded, 'own'))} />
+							</section>
+						)}
 
-							{ownEvents.length === 0 && (
-								<Card variant="filled">
-									<EmptyState
-										amelia="waving"
-										title="Je bent nog nergens voor aangemeld"
-										text="Meld je aan voor een meetup of watchparty, dan staat hij hier en bovenaan Start."
-										action={{
-											value: 'Naar het overzicht',
-											url: EVENTS_URL,
-											variant: 'tertiary',
-										}}
-									/>
-								</Card>
-							)}
+						{ownEvents.length === 0 && (
+							<Card variant="filled">
+								<EmptyState
+									amelia="waving"
+									title="Je bent nog nergens voor aangemeld"
+									text="Meld je aan voor een meetup of watchparty, dan staat hij hier en bovenaan Start."
+									action={{
+										value: 'Naar het overzicht',
+										url: EVENTS_URL,
+										variant: 'tertiary',
+									}}
+								/>
+							</Card>
+						)}
 
-							{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, 'own'))} />}
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						{past.length > 0 && <PastEventList items={past.map((loaded) => toEventListItem(loaded, 'own'))} />}
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

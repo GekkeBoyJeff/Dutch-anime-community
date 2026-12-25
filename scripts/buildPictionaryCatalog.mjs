@@ -70,7 +70,7 @@ const MEDIA_QUERY = `
 				genres
 				synonyms
 				title { english romaji }
-				coverImage { extraLarge color }
+				coverImage { extraLarge }
 				relations {
 					edges {
 						relationType(version: 2)
@@ -161,7 +161,6 @@ const compactMedia = (media) => ({
 	synonyms: media.synonyms ?? [],
 	title_english: media.title?.english ?? null,
 	cover: media.coverImage?.extraLarge ?? null,
-	color: media.coverImage?.color ?? null,
 	prequel: pickPrequel(media),
 });
 
@@ -237,7 +236,6 @@ const buildCatalogEntry = (anime, malId, aniListMedia) => ({
 	year: anime.animeSeason?.year ?? null,
 	season: anime.animeSeason?.season ?? null,
 	picture: aniListMedia.cover ?? anime.picture ?? null,
-	color: aniListMedia.color,
 	genres: aniListMedia.genres,
 	popularity: aniListMedia.popularity,
 	prequel: aniListMedia.prequel,

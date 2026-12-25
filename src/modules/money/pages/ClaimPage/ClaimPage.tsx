@@ -102,51 +102,54 @@ type ClaimDetailsCardProps = {
 	isOwn: boolean;
 };
 
-// The card "Gegevens": who claimed it, what for, the date on the receipt and the account, with a line when there is no
-// account number or when it is the viewer's own claim.
+// The card "Gegevens": who claimed it, what for and the date on the receipt; while it is still to be paid also the
+// account, with a line when there is no account number; and a line when it is the viewer's own claim.
 const ClaimDetailsCard = ({
 	claim,
 	isOwn,
-}: ClaimDetailsCardProps) => (
-	<Card
-		variant="outline"
-		title="Gegevens"
-	>
-		<FactList
-			variant="end-value"
-			items={[
-				{
-					label: 'Wie',
-					value: claim.claimantName,
-				},
-				{
-					label: 'Waarvoor',
-					value: claim.eventName,
-				},
-				{
-					label: 'Datum op de bon',
-					value: formatDate(claim.receipt_date, 'day'),
-				},
-				{
-					label: 'Rekening',
-					value: formatClaimAccount(claim.iban),
-				},
-			]}
-		/>
-		{!claim.iban && claim.status !== 'paid' && (
-			<Hint
-				icon="info"
-				text={`${getFirstName(claim.claimantName)} gaf geen rekeningnummer. Spreek af hoe je betaalt, bijvoorbeeld contant op de stand.`}
+}: ClaimDetailsCardProps) => {
+	// A paid or rejected claim loses its account number in the nightly clean-up, so it shows no account at all:
+	// "Niet opgegeven" would be untrue for a claim that had one.
+	const isStillToPay = claim.status === 'open' || claim.status === 'approved';
+
+	return (
+		<Card
+			variant="outline"
+			title="Gegevens"
+		>
+			<FactList
+				variant="end-value"
+				items={[
+					{
+						label: 'Wie',
+						value: claim.claimantName,
+					},
+					{
+						label: 'Waarvoor',
+						value: claim.eventName,
+					},
+					{
+						label: 'Datum op de bon',
+						value: formatDate(claim.receipt_date, 'day'),
+					},
+					...(isStillToPay ? [{ label: 'Rekening', value: formatClaimAccount(claim.iban) }] : []),
+				]}
 			/>
-		)}
-		{isOwn && claim.status === 'open' && (
-			<Hint
-				icon="lock"
-				text={OWN_CLAIM_HINT}
-			/>
-		)}
-	</Card>
-);
+			{isStillToPay && !claim.iban && (
+				<Hint
+					icon="info"
+					text={`${getFirstName(claim.claimantName)} gaf geen rekeningnummer. Spreek af hoe je betaalt, bijvoorbeeld contant op de stand.`}
+				/>
+			)}
+			{isOwn && claim.status === 'open' && (
+				<Hint
+					icon="lock"
+					text={OWN_CLAIM_HINT}
+				/>
+			)}
+		</Card>
+	);
+};
 
 type ClaimReceiptCardProps = {
 	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.
@@ -208,71 +211,70 @@ const ClaimPage = () => {
 	});
 
 	return (
-		<div className="claim">
-			<DashboardPage
-				{...getClaimHeader(claim)}
-				actions={getClaimActions(claim, {
-					isOwn,
-					isApproving: approveClaim.isPending,
-					isPaying: payClaims.isPending,
-					onReject: () => setIsRejecting(true),
-					onApprove: handleApprove,
-					onPay: handlePay,
-				})}
-				query={loadedClaim}
-				failedText="Deze declaratie is niet geladen."
-				missing={{
-					title: 'Deze declaratie bestaat niet',
-					text: 'Of je mag hem niet zien.',
-					action: {
-						value: 'Naar Declaraties',
-						url: CLAIMS_URL,
-					},
-					size: 'page',
-				}}
-			>
-				{(claimData) => (
-					<>
-						<Columns>
-							<Column span={{ desktop: 5 }}>
-								<ClaimReceiptCard path={claimData.claim.receipt_path} />
-							</Column>
-							<Column span={{ desktop: 7 }}>
-								<div className="claim-stack">
-									<ClaimDetailsCard
-										claim={claimData.claim}
-										isOwn={isOwn}
-									/>
-									<Card
-										variant="outline"
-										title="Stappen"
-									>
-										<ol ref={animateListRows}>
-											{buildClaimSteps(claimData.claim, claimData.people, {
-												kind: 'money',
-												memberId: own.id,
-											}).map(({ key, ...step }) => (
-												<TimelineItem
-													key={key}
-													{...step}
-												/>
-											))}
-										</ol>
-									</Card>
-								</div>
-							</Column>
-						</Columns>
+		<DashboardPage
+			className="claim"
+			{...getClaimHeader(claim)}
+			actions={getClaimActions(claim, {
+				isOwn,
+				isApproving: approveClaim.isPending,
+				isPaying: payClaims.isPending,
+				onReject: () => setIsRejecting(true),
+				onApprove: handleApprove,
+				onPay: handlePay,
+			})}
+			query={loadedClaim}
+			failedText="Deze declaratie is niet geladen."
+			missing={{
+				title: 'Deze declaratie bestaat niet',
+				text: 'Of je mag hem niet zien.',
+				action: {
+					value: 'Naar Declaraties',
+					url: CLAIMS_URL,
+				},
+				size: 'page',
+			}}
+		>
+			{(claimData) => (
+				<>
+					<Columns>
+						<Column span={{ desktop: 5 }}>
+							<ClaimReceiptCard path={claimData.claim.receipt_path} />
+						</Column>
+						<Column span={{ desktop: 7 }}>
+							<div className="claim-stack">
+								<ClaimDetailsCard
+									claim={claimData.claim}
+									isOwn={isOwn}
+								/>
+								<Card
+									variant="outline"
+									title="Stappen"
+								>
+									<ol ref={animateListRows}>
+										{buildClaimSteps(claimData.claim, claimData.people, {
+											kind: 'money',
+											memberId: own.id,
+										}).map(({ key, ...step }) => (
+											<TimelineItem
+												key={key}
+												{...step}
+											/>
+										))}
+									</ol>
+								</Card>
+							</div>
+						</Column>
+					</Columns>
 
-						{isRejecting && (
-							<RejectClaimDialog
-								claim={claimData.claim}
-								onClose={() => setIsRejecting(false)}
-							/>
-						)}
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					{isRejecting && (
+						<RejectClaimDialog
+							claim={claimData.claim}
+							onClose={() => setIsRejecting(false)}
+						/>
+					)}
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

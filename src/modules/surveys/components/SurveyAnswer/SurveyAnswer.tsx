@@ -1,10 +1,4 @@
-export type SurveyAnswerProps = {
-	// What was written.
-	text: string;
-	// Who gave it, after the answer that opened it under a follow-up question that several answers open ("Gaf een 2 ·
-	// Anoniem").
-	caption: string;
-};
+import type { SurveyOpenAnswerItem } from '@/modules/surveys/data/surveyResults';
 
 /**
  * SurveyAnswer is one written answer to an open question of a survey: what was written, as typed, and under it who gave
@@ -13,12 +7,13 @@ export type SurveyAnswerProps = {
  */
 const SurveyAnswer = ({
 	text,
-	caption,
-}: SurveyAnswerProps) => {
+	answeredBy,
+	openingAnswer,
+}: SurveyOpenAnswerItem) => {
 	return (
 		<figure className="survey-answer">
 			<p className="survey-answer-text">{text}</p>
-			<figcaption className="survey-answer-caption">{caption}</figcaption>
+			<figcaption className="survey-answer-caption">{openingAnswer ? `${openingAnswer} · ${answeredBy}` : answeredBy}</figcaption>
 		</figure>
 	);
 };

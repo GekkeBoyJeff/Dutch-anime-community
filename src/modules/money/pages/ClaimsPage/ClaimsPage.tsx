@@ -100,7 +100,7 @@ type PayableClaimListProps = {
 	// The claims of "Te betalen" or "Uitbetaald", newest first.
 	items: MoneyClaim[];
 	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
-	// day it was paid.
+	// day it was paid. A paid claim shows no account at all: the nightly clean-up removes its account number.
 	isPayable: boolean;
 	// The ticked claims.
 	tickedIds: number[];
@@ -160,7 +160,7 @@ const PayableClaimList = ({
 						<span className="claims-text">
 							<span className="body">{claim.claimantName}</span>
 							<span className="claims-sub body is-caption">
-								{`${claim.description} · ${formatClaimAccount(claim.iban)}`}
+								{isPayable ? `${claim.description} · ${formatClaimAccount(claim.iban)}` : claim.description}
 							</span>
 						</span>
 					</span>
@@ -347,113 +347,112 @@ const ClaimsPage = () => {
 	});
 
 	return (
-		<div className="claims">
-			<DashboardPage
-				query={loadedClaims}
-				failedText="De declaraties zijn niet geladen."
-			>
-				{() => (
-					<>
-						<FilterBar
-							filters={{
-								items: TABS.map((option) => ({
-									value: option.value,
-									label: option.label,
-									count: claims.filter((claim) => claim.status === option.value).length,
-								})),
-								value: tab,
-								ariaLabel: 'Declaraties',
-								onValueChange: setTab,
-							}}
+		<DashboardPage
+			className="claims"
+			query={loadedClaims}
+			failedText="De declaraties zijn niet geladen."
+		>
+			{() => (
+				<>
+					<FilterBar
+						filters={{
+							items: TABS.map((option) => ({
+								value: option.value,
+								label: option.label,
+								count: claims.filter((claim) => claim.status === option.value).length,
+							})),
+							value: tab,
+							ariaLabel: 'Declaraties',
+							onValueChange: setTab,
+						}}
+					/>
+
+					{inTab.length === 0 && (
+						<EmptyState
+							amelia="waving"
+							text={tab === 'open' ? 'Geen declaraties die op je wachten.' : 'Hier staat nu niets.'}
 						/>
+					)}
 
-						{inTab.length === 0 && (
-							<EmptyState
-								amelia="waving"
-								text={tab === 'open' ? 'Geen declaraties die op je wachten.' : 'Hier staat nu niets.'}
-							/>
-						)}
-
-						{tab === 'open' && inTab.length > 0 && (
-							<Columns>
-								<Column span={{ desktop: 7 }}>
-									<OpenClaimList
-										items={inTab}
-										selectedId={selected?.id}
-										onSelect={(claim) => setSelectedId(claim.id)}
+					{tab === 'open' && inTab.length > 0 && (
+						<Columns>
+							<Column span={{ desktop: 7 }}>
+								<OpenClaimList
+									items={inTab}
+									selectedId={selected?.id}
+									onSelect={(claim) => setSelectedId(claim.id)}
+								/>
+							</Column>
+							{selected && !(isBelowDesktop && claimToReject) && (
+								<Column span={{ desktop: 5 }}>
+									<ClaimPanel
+										claim={selected}
+										people={people}
+										viewerMemberId={own.id}
+										isPending={approveClaim.isPending}
+										onApprove={() => handleApprove(selected)}
+										onReject={() => setClaimToReject(selected)}
+										isSheet={isBelowDesktop}
+										onClose={() => setSelectedId(undefined)}
 									/>
 								</Column>
-								{selected && !(isBelowDesktop && claimToReject) && (
-									<Column span={{ desktop: 5 }}>
-										<ClaimPanel
-											claim={selected}
-											people={people}
-											viewerMemberId={own.id}
-											isPending={approveClaim.isPending}
-											onApprove={() => handleApprove(selected)}
-											onReject={() => setClaimToReject(selected)}
-											isSheet={isBelowDesktop}
-											onClose={() => setSelectedId(undefined)}
-										/>
-									</Column>
-								)}
-							</Columns>
-						)}
+							)}
+						</Columns>
+					)}
 
-						{tab !== 'open' && inTab.length > 0 && (
-							<PayableClaimList
-								items={inTab}
-								isPayable={tab === 'approved'}
-								tickedIds={tickedIds}
-								onTick={handleTick}
-								onTickAll={(isTicked) => setTickedIds(isTicked ? inTab.map((claim) => claim.id) : [])}
-							/>
-						)}
-
-						{tab === 'approved' && inTab.length > 0 && (
-							<Hint
-								icon="info"
-								text="Betaal ze in de bank-app (of contant, zonder rekeningnummer) en zet ze hier op betaald. De website maakt zelf geen geld over."
-							/>
-						)}
-
-						{tab === 'approved' && ticked.length > 0 && (
-							<ClaimSelectionBar
-								count={ticked.length}
-								totalCents={tickedCents}
-								onExport={handleExport}
-								onPay={() => setIsPayDialogOpen(true)}
-							/>
-						)}
-
-						{claimToReject && (
-							<RejectClaimDialog
-								claim={claimToReject}
-								onClose={() => setClaimToReject(undefined)}
-							/>
-						)}
-
-						<PayClaimsDialog
-							open={isPayDialogOpen}
-							items={ticked}
-							isPending={payClaims.isPending}
-							onClose={() => setIsPayDialogOpen(false)}
-							onConfirm={handlePay}
+					{tab !== 'open' && inTab.length > 0 && (
+						<PayableClaimList
+							items={inTab}
+							isPayable={tab === 'approved'}
+							tickedIds={tickedIds}
+							onTick={handleTick}
+							onTickAll={(isTicked) => setTickedIds(isTicked ? inTab.map((claim) => claim.id) : [])}
 						/>
+					)}
 
-						{receiptUrls && (
-							<PrintSheet onDone={handlePrinted}>
-								<ClaimsPrint
-									items={ticked}
-									receiptUrls={receiptUrls}
-									makerName={own.name}
-								/>
-							</PrintSheet>
-						)}
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					{tab === 'approved' && inTab.length > 0 && (
+						<Hint
+							icon="info"
+							text="Betaal ze in de bank-app (of contant, zonder rekeningnummer) en zet ze hier op betaald. De website maakt zelf geen geld over."
+						/>
+					)}
+
+					{tab === 'approved' && ticked.length > 0 && (
+						<ClaimSelectionBar
+							count={ticked.length}
+							totalCents={tickedCents}
+							onExport={handleExport}
+							onPay={() => setIsPayDialogOpen(true)}
+						/>
+					)}
+
+					{claimToReject && (
+						<RejectClaimDialog
+							claim={claimToReject}
+							onClose={() => setClaimToReject(undefined)}
+						/>
+					)}
+
+					<PayClaimsDialog
+						open={isPayDialogOpen}
+						items={ticked}
+						isPending={payClaims.isPending}
+						onClose={() => setIsPayDialogOpen(false)}
+						onConfirm={handlePay}
+					/>
+
+					{receiptUrls && (
+						<PrintSheet onDone={handlePrinted}>
+							<ClaimsPrint
+								items={ticked}
+								receiptUrls={receiptUrls}
+								makerName={own.name}
+							/>
+						</PrintSheet>
+					)}
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

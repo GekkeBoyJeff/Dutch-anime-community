@@ -1,4 +1,4 @@
-@use '../fieldControl' as *;
+@use 'materials/forms/fieldControl' as *;
 
 .text-input {
 	@include field-control;

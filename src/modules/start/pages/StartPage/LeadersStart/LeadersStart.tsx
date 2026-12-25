@@ -23,7 +23,7 @@ import NextShiftCard from '@/modules/start/pages/StartPage/NextShiftCard/NextShi
 import type { UpcomingShift } from '@/modules/start/pages/StartPage/NextShiftCard/NextShiftCard';
 import type { AnswerBar } from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
-import type { MembersWish } from '@/modules/surveys/data/surveys';
+import type { MembersWish } from '@/modules/surveys/data/surveyResults';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 
 // How many rows the lists on "Start" show; the rest is one click away.

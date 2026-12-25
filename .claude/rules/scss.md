@@ -14,12 +14,12 @@ explained in Storybook, "For developers › Styling".
 1. **Nest as deep as the component's own markup.** Each class stands under the class of its nearest ancestor of the same
    component, so the indentation is the tree.
 2. **One root class per file**, the component's name (`.card-grid`); a page's is its name without "Page" (`PackingPage` →
-   `.packing`), on a wrapper with `display: contents`. Its own elements carry that name as a prefix. A page gets a root
-   class and a stylesheet only when it has something to style. What a component needs on `body` or `:root` (a frame's
-   background, a size that other parts read) stands at the top of its own stylesheet, as `body:has(.<its root>)` or
-   `:root`.
-3. **A component you place gets no class of its own.** Style it through its root class under yours (`.card-grid .media`), or through
-   a custom property it reads (`--media-radius`). Never reach for its inner classes.
+   `.packing`), given to `DashboardPage` as `className`; a page drawn in `PictionaryFrame` puts it on a wrapper with
+   `display: contents`. Its own elements carry that name as a prefix. A page gets a root class and a stylesheet only
+   when it has something to style. What a component needs on `body` or `:root` (a frame's background, a size that
+   other parts read) stands at the top of its own stylesheet, as `body:has(.<its root>)` or `:root`.
+3. **A component you place gets no class of its own**, except a page's root class (rule 2). Style it through its root class under
+   yours (`.card-grid .media`), or through a custom property it reads (`--media-radius`). Never reach for its inner classes.
 4. **A modifier stands on its element** (`&.is-open`, `&[aria-expanded='true']`), and a media query inside the rule it changes. A
    modifier that differs at one width goes inside the element's `bp()` for that width.
 5. An element selector only where there is no class, such as an editor's text.

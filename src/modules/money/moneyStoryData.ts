@@ -19,6 +19,7 @@ const OPEN_CLAIM: ClaimRow = {
 	decided_by: null,
 	paid_at: null,
 	paid_by: null,
+	paid_in_cash: null,
 	rejection_reason: null,
 	rejection_message: null,
 };
@@ -40,6 +41,7 @@ export const OWN_OPEN_CLAIM: ClaimRow = {
 	decided_by: null,
 	paid_at: null,
 	paid_by: null,
+	paid_in_cash: null,
 	rejection_reason: null,
 	rejection_message: null,
 };
@@ -61,6 +63,7 @@ export const APPROVED_CLAIM: ClaimRow = {
 	decided_by: 1,
 	paid_at: null,
 	paid_by: null,
+	paid_in_cash: null,
 	rejection_reason: null,
 	rejection_message: null,
 };

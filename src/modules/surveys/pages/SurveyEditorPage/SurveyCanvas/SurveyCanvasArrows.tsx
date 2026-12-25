@@ -233,9 +233,11 @@ const SurveyCanvasArrows = ({
 						wording="arrow"
 						problems={listRuleProblems(arrow.rulePage.key)}
 						before={befores.get(arrow.rulePage.key)}
-						open={openRuleKey === arrow.rulePage.key}
-						onOpenChange={(isOpen) => onOpenRuleChange(isOpen ? arrow.rulePage?.key : undefined)}
-						onItemsChange={onItemsChange}
+						editor={onItemsChange && {
+							open: openRuleKey === arrow.rulePage.key,
+							onOpenChange: (isOpen) => onOpenRuleChange(isOpen ? arrow.rulePage?.key : undefined),
+							onItemsChange,
+						}}
 					/>
 				</span>
 			))}

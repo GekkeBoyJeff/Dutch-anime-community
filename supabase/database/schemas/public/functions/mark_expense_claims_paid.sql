@@ -22,7 +22,7 @@ begin
 		end if;
 
 		update public.expense_claims
-		set status = 'paid', paid_by = private.current_member_id(), paid_at = now()
+		set status = 'paid', paid_by = private.current_member_id(), paid_at = now(), paid_in_cash = claim.iban is null
 		where id = claim.id;
 
 		insert into public.costs (event_id, description, amount_cents, spent_on, expense_claim_id, created_by)

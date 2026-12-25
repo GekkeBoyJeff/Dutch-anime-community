@@ -1,6 +1,6 @@
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
 import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
 import { describeSurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { findSurveyProblems } from '@/modules/surveys/lib/findSurveyProblems';
@@ -68,6 +68,113 @@ export const SCORE_QUESTION: SurveyQuestion = {
 	],
 };
 
+// Yes or no, on the first page; the second page shows only after Ja.
+export const STAND_QUESTION: SurveyQuestion = {
+	key: 'at-stand',
+	kind: 'yes_no',
+	title: 'Was je bij de stand van DAC?',
+	isRequired: true,
+	items: ['Ja', 'Nee'],
+	followUps: [],
+};
+
+// The open follow-up question of one line that "Iets anders" opens.
+export const DONE_MORE_QUESTION: SurveyFollowUp = {
+	key: 'stand-done-more',
+	kind: 'open',
+	title: 'Wat nog meer?',
+	isRequired: true,
+	items: [],
+	isLong: false,
+	maxLength: 200,
+	showWhen: {
+		operator: 'is',
+		values: [3],
+	},
+};
+
+// Several choices with "Iets anders", which need not be answered.
+export const DONE_QUESTION: SurveyQuestion = {
+	key: 'stand-done',
+	kind: 'multiple',
+	title: 'Wat heb je gedaan?',
+	isRequired: false,
+	items: ['De fotobooth', 'Pictionary', 'Merch gekocht'],
+	hasOther: true,
+	followUps: [DONE_MORE_QUESTION],
+};
+
+// A list of the twelve provinces with a search, which need not be answered.
+export const PROVINCE_QUESTION: SurveyQuestion = {
+	key: 'province',
+	kind: 'list',
+	title: 'Waar woon je?',
+	isRequired: false,
+	items: [
+		'Drenthe',
+		'Flevoland',
+		'Friesland',
+		'Gelderland',
+		'Groningen',
+		'Limburg',
+		'Noord-Brabant',
+		'Noord-Holland',
+		'Overijssel',
+		'Utrecht',
+		'Zeeland',
+		'Zuid-Holland',
+	],
+	hasSearch: true,
+	followUps: [],
+};
+
+// The page about the stand, which shows only to those who said Ja on the first page.
+export const STAND_PAGE: StoredSurveyPage = {
+	key: 'the-stand',
+	title: 'De stand',
+	rule: {
+		conditions: [
+			{
+				questionKey: 'at-stand',
+				operator: 'is',
+				values: [0],
+			},
+		],
+	},
+	questions: [SCORE_QUESTION, DONE_QUESTION],
+};
+
+// The last page, about next year: one choice with its follow-up question, the provinces and the open question.
+export const LAST_PAGE: StoredSurveyPage = {
+	key: 'next-year',
+	title: 'Volgend jaar',
+	questions: [
+		{
+			key: 'come-again',
+			kind: 'single',
+			title: 'Kom je volgend jaar weer?',
+			isRequired: true,
+			items: ['Ja', 'Misschien', 'Nee'],
+			followUps: [
+				{
+					key: 'why-not',
+					kind: 'open',
+					title: 'Waarom niet?',
+					isRequired: false,
+					items: [],
+					isLong: true,
+					showWhen: {
+						operator: 'is',
+						values: [2],
+					},
+				},
+			],
+		},
+		PROVINCE_QUESTION,
+		OPEN_QUESTION,
+	],
+};
+
 // The pages of the survey after a con, as surveys.pages stores them: "Over jou" with a yes-or-no question; "De stand",
 // which only those who said Ja see, with a score and more choices, each with a follow-up question; and "Volgend jaar"
 // with one choice and its follow-up question, a list of the twelve provinces and the open question.
@@ -75,106 +182,10 @@ export const PAGES: StoredSurveyPage[] = [
 	{
 		key: 'about-you',
 		title: 'Over jou',
-		questions: [
-			{
-				key: 'at-stand',
-				kind: 'yes_no',
-				title: 'Was je bij de stand van DAC?',
-				isRequired: true,
-				items: ['Ja', 'Nee'],
-				followUps: [],
-			},
-		],
+		questions: [STAND_QUESTION],
 	},
-	{
-		key: 'the-stand',
-		title: 'De stand',
-		rule: {
-			conditions: [
-				{
-					questionKey: 'at-stand',
-					operator: 'is',
-					values: [0],
-				},
-			],
-		},
-		questions: [
-			SCORE_QUESTION,
-			{
-				key: 'stand-done',
-				kind: 'multiple',
-				title: 'Wat heb je gedaan?',
-				isRequired: false,
-				items: ['De fotobooth', 'Pictionary', 'Merch gekocht'],
-				hasOther: true,
-				followUps: [
-					{
-						key: 'stand-done-more',
-						kind: 'open',
-						title: 'Wat nog meer?',
-						isRequired: true,
-						items: [],
-						isLong: false,
-						maxLength: 200,
-						showWhen: {
-							operator: 'is',
-							values: [3],
-						},
-					},
-				],
-			},
-		],
-	},
-	{
-		key: 'next-year',
-		title: 'Volgend jaar',
-		questions: [
-			{
-				key: 'come-again',
-				kind: 'single',
-				title: 'Kom je volgend jaar weer?',
-				isRequired: true,
-				items: ['Ja', 'Misschien', 'Nee'],
-				followUps: [
-					{
-						key: 'why-not',
-						kind: 'open',
-						title: 'Waarom niet?',
-						isRequired: false,
-						items: [],
-						isLong: true,
-						showWhen: {
-							operator: 'is',
-							values: [2],
-						},
-					},
-				],
-			},
-			{
-				key: 'province',
-				kind: 'list',
-				title: 'Waar woon je?',
-				isRequired: false,
-				items: [
-					'Drenthe',
-					'Flevoland',
-					'Friesland',
-					'Gelderland',
-					'Groningen',
-					'Limburg',
-					'Noord-Brabant',
-					'Noord-Holland',
-					'Overijssel',
-					'Utrecht',
-					'Zeeland',
-					'Zuid-Holland',
-				],
-				hasSearch: true,
-				followUps: [],
-			},
-			OPEN_QUESTION,
-		],
-	},
+	STAND_PAGE,
+	LAST_PAGE,
 ];
 
 // A sent survey that still takes answers (it closes far ahead), pushed to every member who has the app, as the surveys
@@ -377,173 +388,6 @@ export const EDITOR_SURVEY: Tables<'surveys'> = {
 	pages: PAGES,
 };
 
-// Yes or no, on the first page; the second page shows only after Ja.
-export const STAND_QUESTION: SurveyQuestion = {
-	key: 'stand',
-	kind: 'yes_no',
-	title: 'Was je bij de stand van DAC?',
-	isRequired: true,
-	items: ['Ja', 'Nee'],
-	followUps: [],
-};
-
-// The follow-up question a 1 or a 2 opens under the score.
-export const BETTER_QUESTION: SurveyFollowUp = {
-	key: 'score-better',
-	kind: 'open',
-	title: 'Wat kan beter?',
-	isRequired: true,
-	items: [],
-	maxLength: 500,
-	showWhen: {
-		operator: 'is',
-		values: [1, 2],
-	},
-};
-
-// A score from 1 to 5 with the words at its ends.
-export const RATING_QUESTION: SurveyQuestion = {
-	key: 'score',
-	kind: 'rating',
-	title: 'Hoe vond je de stand?',
-	isRequired: true,
-	items: [],
-	scaleMax: 5,
-	lowLabel: 'Niks aan',
-	highLabel: 'Geweldig',
-	followUps: [BETTER_QUESTION],
-};
-
-// Several choices with "Iets anders", which opens "Wat nog meer?".
-export const DONE_QUESTION: SurveyQuestion = {
-	key: 'done',
-	kind: 'multiple',
-	title: 'Wat heb je gedaan?',
-	isRequired: true,
-	items: ['De fotobooth', 'Pictionary', 'Merch gekocht'],
-	hasOther: true,
-	followUps: [
-		{
-			key: 'done-other',
-			kind: 'open',
-			title: 'Wat nog meer?',
-			isRequired: true,
-			items: [],
-			maxLength: 200,
-			showWhen: {
-				operator: 'is',
-				values: [3],
-			},
-		},
-	],
-};
-
-// One choice; Nee opens "Waarom niet?".
-const RETURN_QUESTION: SurveyQuestion = {
-	key: 'return',
-	kind: 'single',
-	title: 'Kom je volgend jaar weer?',
-	isRequired: true,
-	items: ['Ja', 'Misschien', 'Nee'],
-	followUps: [
-		{
-			key: 'return-why',
-			kind: 'open',
-			title: 'Waarom niet?',
-			isRequired: false,
-			items: [],
-			maxLength: 500,
-			showWhen: {
-				operator: 'is',
-				values: [2],
-			},
-		},
-	],
-};
-
-// A list of the twelve provinces with a search, which need not be answered.
-export const PROVINCE_QUESTION: SurveyQuestion = {
-	key: 'province',
-	kind: 'list',
-	title: 'Waar woon je?',
-	isRequired: false,
-	items: [
-		'Drenthe',
-		'Flevoland',
-		'Friesland',
-		'Gelderland',
-		'Groningen',
-		'Limburg',
-		'Noord-Brabant',
-		'Noord-Holland',
-		'Overijssel',
-		'Utrecht',
-		'Zeeland',
-		'Zuid-Holland',
-	],
-	hasSearch: true,
-	followUps: [],
-};
-
-// An open question of several lines, which need not be answered; filled in, it opens a yes or no.
-export const REMARK_QUESTION: SurveyQuestion = {
-	key: 'remark',
-	kind: 'open',
-	title: 'Nog iets kwijt?',
-	isRequired: false,
-	items: [],
-	isLong: true,
-	maxLength: 2000,
-	followUps: [
-		{
-			key: 'remark-mail',
-			kind: 'yes_no',
-			title: 'Mogen we je hierover mailen?',
-			isRequired: false,
-			items: ['Ja, graag', 'Liever niet'],
-			showWhen: {
-				operator: 'filled',
-				values: [],
-			},
-		},
-	],
-};
-
-// The page about the stand, which shows only after Ja on the first page; after Nee the member goes on to the last.
-export const STAND_PAGE: StoredSurveyPage = {
-	key: 'the-stand',
-	title: 'De stand',
-	rule: {
-		conditions: [
-			{
-				questionKey: 'stand',
-				operator: 'is',
-				values: [0],
-			},
-		],
-		otherwisePageKey: 'next-year',
-	},
-	questions: [RATING_QUESTION, DONE_QUESTION],
-};
-
-// The last page, about next year.
-export const LAST_PAGE: StoredSurveyPage = {
-	key: 'next-year',
-	title: 'Volgend jaar',
-	questions: [RETURN_QUESTION, PROVINCE_QUESTION, REMARK_QUESTION],
-};
-
-// The survey's three pages as surveys.pages stores them.
-export const SURVEY_PAGES: StoredSurveyPage[] = [
-	{
-		key: 'about-you',
-		title: 'Over jou',
-		questions: [STAND_QUESTION],
-	},
-	STAND_PAGE,
-	LAST_PAGE,
-];
-
 // The numbers of one question or follow-up question.
 const countAnswers = (key: string) => {
 	const numbers = NUMBERS.questions.find((entry) => entry.key === key);
@@ -558,11 +402,13 @@ const countAnswers = (key: string) => {
 const FOLLOW_UP_ANSWERS = [
 	{
 		text: 'Meer plek om te zitten, na een uur lopen wil je even zitten.',
-		caption: 'Gaf een 2 · Anoniem',
+		answeredBy: 'Anoniem',
+		openingAnswer: 'Gaf een 2',
 	},
 	{
 		text: 'Het was moeilijk te vinden, hang een bord hoger op.',
-		caption: 'Gaf een 1 · Anoniem',
+		answeredBy: 'Anoniem',
+		openingAnswer: 'Gaf een 1',
 	},
 ];
 
@@ -580,7 +426,7 @@ export const toResult = (question: SurveyQuestion): SurveyQuestionResult => {
 		firstAnswers: question.kind === 'open'
 			? OPEN_ANSWERS.slice(0, 6).map((answer) => ({
 				text: answer.text,
-				caption: describeFillMode(answer.mode, answer.name),
+				answeredBy: describeFillMode(answer.mode, answer.name),
 			}))
 			: [],
 		followUps: question.followUps.map((followUp) => ({

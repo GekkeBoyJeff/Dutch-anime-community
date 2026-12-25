@@ -1,6 +1,4 @@
 .post {
-	display: contents;
-
 	.post-step {
 		@include bp(desktop) {
 			display: none;
