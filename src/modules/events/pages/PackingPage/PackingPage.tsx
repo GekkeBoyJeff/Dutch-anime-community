@@ -306,78 +306,77 @@ const PackingPage = () => {
 	});
 
 	return (
-		<div className="packing">
-			<DashboardPage
-				title="Meenemen"
-				parent={eventName
-					? {
-						value: eventName,
-						url: buildEventPageUrl(eventId),
-					}
-					: undefined}
-				facts={eventName ? [{ text: `${eventName} · ${packedCount} van ${allItems.length} ingepakt` }] : []}
-				isOwn
-				query={packing}
-				failedText="Meenemen is niet geladen."
-				missing={{
-					title: 'Deze pagina bestaat niet',
-					text: 'Meenemen is voor de staff van een con.',
-					action: {
-						value: 'Naar het overzicht',
-						url: EVENTS_URL,
-					},
-				}}
-			>
-				{(edition) => {
-					const { packing: items, staff, ownStaffId } = edition;
-					const ownItems = items.filter((item) => item.staff_id === ownStaffId);
-					const others = items.filter((item) => item.staff_id !== ownStaffId);
+		<DashboardPage
+			className="packing"
+			title="Meenemen"
+			parent={eventName
+				? {
+					value: eventName,
+					url: buildEventPageUrl(eventId),
+				}
+				: undefined}
+			facts={eventName ? [{ text: `${eventName} · ${packedCount} van ${allItems.length} ingepakt` }] : []}
+			isOwn
+			query={packing}
+			failedText="Meenemen is niet geladen."
+			missing={{
+				title: 'Deze pagina bestaat niet',
+				text: 'Meenemen is voor de staff van een con.',
+				action: {
+					value: 'Naar het overzicht',
+					url: EVENTS_URL,
+				},
+			}}
+		>
+			{(edition) => {
+				const { packing: items, staff, ownStaffId } = edition;
+				const ownItems = items.filter((item) => item.staff_id === ownStaffId);
+				const others = items.filter((item) => item.staff_id !== ownStaffId);
 
-					return (
-						<div className="packing-list">
-							{items.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
+				return (
+					<div className="packing-list">
+						{items.length === 0 && <p className="body is-small">Er staat nog niets op de lijst.</p>}
 
-							{items.length > 0 && (
-								<PackingTable
-									items={items}
-									staff={staff}
-									ownStaffId={ownStaffId}
-									canEdit={canEdit}
-									onTick={handleTick}
-									onRemove={(itemId) => removeItem.mutate(itemId)}
-								/>
-							)}
-
-							{ownStaffId !== undefined && (
-								<OwnPackingCard
-									items={ownItems}
-									onTick={handleTick}
-								/>
-							)}
-
-							{others.length > 0 && (
-								<OthersPackingCard
-									items={others}
-									staff={staff}
-								/>
-							)}
-
-							<Hint
-								icon="lock"
-								text="Je vinkt alleen je eigen spullen af. De rest zie je, met een slot: dat doet wie het meeneemt."
+						{items.length > 0 && (
+							<PackingTable
+								items={items}
+								staff={staff}
+								ownStaffId={ownStaffId}
+								canEdit={canEdit}
+								onTick={handleTick}
+								onRemove={(itemId) => removeItem.mutate(itemId)}
 							/>
+						)}
 
-							{canEdit && (
-								<AddPackingItemCard
-									eventId={eventId}
-									staff={staff}
-								/>
-							)}
-						</div>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						{ownStaffId !== undefined && (
+							<OwnPackingCard
+								items={ownItems}
+								onTick={handleTick}
+							/>
+						)}
+
+						{others.length > 0 && (
+							<OthersPackingCard
+								items={others}
+								staff={staff}
+							/>
+						)}
+
+						<Hint
+							icon="lock"
+							text="Je vinkt alleen je eigen spullen af. De rest zie je, met een slot: dat doet wie het meeneemt."
+						/>
+
+						{canEdit && (
+							<AddPackingItemCard
+								eventId={eventId}
+								staff={staff}
+							/>
+						)}
+					</div>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

@@ -21,7 +21,6 @@ export const ATTACK_ON_TITAN: CatalogAnime = {
 	year: 2013,
 	season: 'SPRING',
 	picture: '/media/demo.png',
-	color: '#e4a15d',
 	genres: [
 		'Action',
 		'Drama',
@@ -43,7 +42,6 @@ const SPY_FAMILY: CatalogAnime = {
 	year: 2022,
 	season: 'SPRING',
 	picture: '/media/demo-photo.jpg',
-	color: '#e4c3a1',
 	genres: [
 		'Action',
 		'Comedy',
@@ -64,7 +62,6 @@ const HAIKYU: CatalogAnime = {
 	year: 2014,
 	season: 'SPRING',
 	picture: '/media/demo.png',
-	color: '#f1a43a',
 	genres: [
 		'Comedy',
 		'Drama',
@@ -85,7 +82,6 @@ const FRIEREN: CatalogAnime = {
 	year: 2023,
 	season: 'FALL',
 	picture: '/media/demo-photo.jpg',
-	color: '#a1c4e4',
 	genres: [
 		'Adventure',
 		'Drama',
@@ -107,7 +103,6 @@ export const ONE_PIECE: CatalogAnime = {
 	year: 1999,
 	season: 'FALL',
 	picture: '/media/demo.png',
-	color: '#e47850',
 	genres: [
 		'Action',
 		'Adventure',
@@ -130,7 +125,6 @@ export const YOUR_NAME: CatalogAnime = {
 	year: 2016,
 	season: 'SUMMER',
 	picture: '/media/demo-photo.jpg',
-	color: '#5d8be4',
 	genres: [
 		'Drama',
 		'Romance',

@@ -138,55 +138,54 @@ const MediaPage = () => {
 	});
 
 	return (
-		<div className="content-media">
-			<DashboardPage
-				query={library}
-				failedText="Media is niet geladen."
-			>
-				{(loaded) => {
-					const eventItems = buildEventItems([...loaded.events].map(([id, label]) => ({
-						id,
-						label,
-					})));
+		<DashboardPage
+			className="content-media"
+			query={library}
+			failedText="Media is niet geladen."
+		>
+			{(loaded) => {
+				const eventItems = buildEventItems([...loaded.events].map(([id, label]) => ({
+					id,
+					label,
+				})));
 
-					return (
-						<>
-							{canEdit && (
-								<MediaUploadCard
-									eventItems={eventItems}
-									eventId={uploadEventId}
-									isPending={upload.isPending}
-									onEventChange={setUploadEventId}
-									onFiles={handleFiles}
-								/>
-							)}
-
-							{loaded.media.length === 0 && (
-								<EmptyState
-									icon="image"
-									text="Nog geen foto’s in Media."
-								/>
-							)}
-
-							{loaded.media.length > 0 && (
-								<MediaTiles
-									items={loaded.media}
-									events={loaded.events}
-									onOpen={setOpened}
-								/>
-							)}
-
-							<MediaDrawer
-								media={opened}
+				return (
+					<>
+						{canEdit && (
+							<MediaUploadCard
 								eventItems={eventItems}
-								canEdit={canEdit}
-								onClose={() => setOpened(undefined)}
+								eventId={uploadEventId}
+								isPending={upload.isPending}
+								onEventChange={setUploadEventId}
+								onFiles={handleFiles}
 							/>
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						)}
+
+						{loaded.media.length === 0 && (
+							<EmptyState
+								icon="image"
+								text="Nog geen foto’s in Media."
+							/>
+						)}
+
+						{loaded.media.length > 0 && (
+							<MediaTiles
+								items={loaded.media}
+								events={loaded.events}
+								onOpen={setOpened}
+							/>
+						)}
+
+						<MediaDrawer
+							media={opened}
+							eventItems={eventItems}
+							canEdit={canEdit}
+							onClose={() => setOpened(undefined)}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

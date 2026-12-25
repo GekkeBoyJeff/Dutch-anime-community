@@ -75,42 +75,41 @@ const TILE_SPAN: ResponsiveSpan = {
  * an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
  */
 const AppsPage = () => (
-	<div className="apps">
-		<DashboardPage
-			facts={[
-				{
-					icon: 'layout-grid',
-					text: `${APPS.length} apps voor op de stand en het podium`,
-				},
-			]}
-		>
-			<Columns>
-				{APPS.map((app) => (
-					<Column
-						key={app.title}
-						span={TILE_SPAN}
-					>
-						<AppCard {...app} />
-					</Column>
-				))}
-				<Column span={TILE_SPAN}>
-					<div className="apps-more">
-						<span className="apps-more-icon">
-							<Icon name="plus" />
-						</span>
-						<div className="apps-more-body">
-							<Title
-								value="Meer apps volgen"
-								size={4}
-								element="h2"
-							/>
-							<p className="body is-small apps-more-text">Een idee voor de stand of het podium? Vraag het aan Beheer.</p>
-						</div>
-					</div>
+	<DashboardPage
+		className="apps"
+		facts={[
+			{
+				icon: 'layout-grid',
+				text: `${APPS.length} apps voor op de stand en het podium`,
+			},
+		]}
+	>
+		<Columns>
+			{APPS.map((app) => (
+				<Column
+					key={app.title}
+					span={TILE_SPAN}
+				>
+					<AppCard {...app} />
 				</Column>
-			</Columns>
-		</DashboardPage>
-	</div>
+			))}
+			<Column span={TILE_SPAN}>
+				<div className="apps-more">
+					<span className="apps-more-icon">
+						<Icon name="plus" />
+					</span>
+					<div className="apps-more-body">
+						<Title
+							value="Meer apps volgen"
+							size={4}
+							element="h2"
+						/>
+						<p className="body is-small apps-more-text">Een idee voor de stand of het podium? Vraag het aan Beheer.</p>
+					</div>
+				</div>
+			</Column>
+		</Columns>
+	</DashboardPage>
 );
 
 export default AppsPage;

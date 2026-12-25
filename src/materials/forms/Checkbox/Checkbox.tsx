@@ -23,10 +23,6 @@ export type CheckboxVariant = 'default' | 'row' | 'card';
 // type and less room around a row.
 export type CheckboxSize = 'default' | 'small';
 
-// On which side of its label the box of a card stands: before it, or at the end of the card, where the label and a face
-// come first, such as who to plan in a block.
-export type CheckboxControlPosition = 'start' | 'end';
-
 export type CheckboxProps = {
 	// The key the checkbox is submitted under in a form; a CheckboxGroup passes it.
 	name?: string;
@@ -47,8 +43,9 @@ export type CheckboxProps = {
 	variant?: CheckboxVariant;
 	// How large a checkbox with a label is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
-	// On which side of its label the box of a card stands (see CheckboxControlPosition). Defaults to start.
-	controlPosition?: CheckboxControlPosition;
+	// On which side of its label the box of a card stands: start (before it) or end (at the end of the card, where the
+	// label and a face come first, such as who to plan in a block). Defaults to start.
+	controlPosition?: 'start' | 'end';
 	// The text beside the box; leave it out for just the box.
 	label?: string;
 	// A member's face before the label, such as one of the people to choose.
