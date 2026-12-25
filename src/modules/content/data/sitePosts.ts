@@ -276,7 +276,7 @@ export const toArticle = (post: SitePostRow, publishedAt: string, authorName: st
 // because anon may not read the members table. A deleted account shows "Verwijderd lid", as the database names it.
 // cache() (from React) keeps the result for one render, so generateMetadata and the page share a single load.
 export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): Promise<SitePost[]> => {
-	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors').throwOnError()]);
+	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors', undefined, { get: true }).throwOnError()]);
 
 	const posts: SitePost[] = [];
 

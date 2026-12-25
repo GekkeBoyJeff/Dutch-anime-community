@@ -15,7 +15,7 @@ const selectMailboxes = () => getSupabase()
 	.select('id, address, last_synced_at, paused_until, last_error, holders:mailbox_holders (member_id)')
 	.order('address');
 
-const selectPossibleHolders = () => getSupabase().rpc('list_mailbox_holders');
+const selectPossibleHolders = () => getSupabase().rpc('list_mailbox_holders', undefined, { get: true });
 
 // The conversations in the inbox of every mailbox, each with the mails that came in to it and whether they were read,
 // the same conversations "Berichten › Mail" lists and its count in the menu counts: the inner join leaves out a

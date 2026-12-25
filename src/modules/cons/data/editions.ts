@@ -20,7 +20,7 @@ export type EditionNumbers = {
 // The numbers of each edition of a convention, by the edition's event id; loaded with the convention's page
 // (conventions.ts). Without Cons the database gives none.
 export const loadEditionNumbers = async (conventionId: number): Promise<Map<number, EditionNumbers>> => {
-	const { data } = await getSupabase().rpc('convention_edition_numbers', { target_convention: conventionId }).throwOnError();
+	const { data } = await getSupabase().rpc('convention_edition_numbers', { target_convention: conventionId }, { get: true }).throwOnError();
 
 	return new Map(data.map((row) => [
 		row.event_id,
