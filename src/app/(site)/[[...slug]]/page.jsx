@@ -20,8 +20,9 @@ export const dynamicParams = false;
 const getPath = (slug) => `/${(slug ?? []).join('/')}`;
 
 // The site is a static export, so the build makes one page per address that generateStaticParams returns: every page
-// that is on the site, Home as an address without parts. First the build lays the stored blocks of all of them beside
-// their editor files, here and not in livePage.ts, because the editors' preview takes livePage.ts into the browser.
+// that is on the site, Home as an address without parts. First the build lays the stored blocks, menu bars and footers
+// of all of them beside their editor files, here and not in livePage.ts, because the editors' preview takes livePage.ts
+// into the browser.
 // `next dev` calls this on every visit, with NODE_ENV set to development; `next build` sets it to production.
 export const generateStaticParams = async () => {
 	const pages = await loadStoredPages();

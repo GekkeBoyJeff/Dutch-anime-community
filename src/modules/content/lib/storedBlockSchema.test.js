@@ -1,7 +1,8 @@
 // Tests for the schema of the props a block stores (storedBlockSchema.js): the props every block starts with fit the
-// schema made from its own editor file, the schemas use only the words this test allows, and the build's check stops on
-// a stored block that does not fit when its workflow sets STORED_BLOCKS to stop, only reports it otherwise, and in both
-// cases writes it on the summary page of a run in GitHub.
+// schema made from its own editor file, the schemas use only the words this test allows, a page's own menu bar and
+// footer are laid beside theirs, and the build's check says how many it read, stops on a stored block that does not fit
+// when its workflow sets STORED_VALUES to stop, only reports it otherwise, and in both cases writes it on the summary
+// page of a run in GitHub.
 
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +11,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
+import { HOME_NAVIGATION } from '@/modules/content/contentStoryData';
 import { BLOCKS } from '@/modules/content/lib/blockDefinitions';
 
 import { buildStoredBlockSchema, checkStoredBlocks, findPropsWithoutField, findStoredBlockProblems, START_PROPS_WITHOUT_FIELD } from './storedBlockSchema';
@@ -119,33 +121,79 @@ describe('checkStoredBlocks', () => {
 		'/vragen, block 2: "QuestionList" is not a content block, so the site leaves it out.',
 	];
 
+	// A footer as the page editor stores one: every field of Footer.editor.js filled in.
+	const FOOTER = {
+		brand: {
+			title: 'Dutch Anime Community',
+			src: '/media/dac-logo.svg',
+		},
+		about: 'De community voor anime in Nederland.',
+		actions: [{ value: 'Steun DAC', url: '/steun-dac', variant: 'outline', icon: 'heart' }],
+		socials: [{ value: 'Discord', url: 'https://discord.gg/dac', icon: 'discord' }],
+		navColumns: [{ title: 'DAC', links: [{ value: 'Over DAC', url: '/over-dac' }] }],
+		legalLinks: [{ value: 'Privacy', url: '/privacy' }],
+	};
+
 	afterEach(() => {
 		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 	});
 
 	// Both variables the check reads, set every time, so that this test, run in GitHub's own checks, never takes those
-	// of that run: STORED_BLOCKS, which a workflow sets on its build step, and GITHUB_STEP_SUMMARY, which GitHub sets.
-	const stubBuild = (storedBlocks, summaryFile) => {
-		vi.stubEnv('STORED_BLOCKS', storedBlocks);
+	// of that run: STORED_VALUES, which a workflow sets on its build step, and GITHUB_STEP_SUMMARY, which GitHub sets.
+	// The line with the counts that every build writes is kept out of the test's output.
+	const stubBuild = (storedValues, summaryFile) => {
+		vi.stubEnv('STORED_VALUES', storedValues);
 		vi.stubEnv('GITHUB_STEP_SUMMARY', summaryFile);
+		vi.spyOn(console, 'info').mockImplementation(() => undefined);
 	};
 
 	it('names the page, the block and the prop of each problem', () => {
 		expect(findStoredBlockProblems([OLD_PAGE])).toEqual(PROBLEMS);
 	});
 
-	it('stops the build when its workflow sets STORED_BLOCKS to stop', () => {
+	it('lays a page\'s own menu bar and footer beside their editor files', () => {
+		const pages = [
+			{
+				path: '/',
+				blocks: [],
+				navigation: HOME_NAVIGATION,
+				footer: FOOTER,
+			},
+			{
+				path: '/oud',
+				blocks: [],
+				navigation: { ...HOME_NAVIGATION, logo: '/media/oud.svg' },
+				footer: { ...FOOTER, about: ['twee', 'regels'], socials: [{ value: 'Discord', url: '/discord', icon: 'mastodon' }] },
+			},
+		];
+
+		expect(findStoredBlockProblems(pages)).toEqual([
+			'/oud, navigation "Menubalk" (Navigation): logo ("/media/oud.svg") is stored, but no field of this block holds it.',
+			'/oud, footer "Footer" (Footer): about holds ["twee","regels"], but its field keeps text.',
+			'/oud, footer "Footer" (Footer): socials[0].icon holds "mastodon", which is not one of its field\'s choices (discord, instagram, tiktok).',
+		]);
+	});
+
+	it('says in the build\'s log how many stored values it read and how many do not fit', () => {
+		stubBuild('report');
+		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		checkStoredBlocks([OLD_PAGE, { path: '/', blocks: [], navigation: HOME_NAVIGATION, footer: FOOTER }]);
+
+		expect(console.info).toHaveBeenCalledWith('Laid 2 stored blocks and 2 menu bars and footers of 2 pages beside their editor files: 4 problems.');
+	});
+
+	it('stops the build when its workflow sets STORED_VALUES to stop', () => {
 		stubBuild('stop');
 
 		expect(() => checkStoredBlocks([OLD_PAGE])).toThrow(PROBLEMS.join('\n'));
 	});
 
 	it.each([
-		['without STORED_BLOCKS', undefined],
-		['with STORED_BLOCKS set to another value', 'report'],
-	])('only reports it %s', (_build, storedBlocks) => {
-		stubBuild(storedBlocks);
+		['without STORED_VALUES', undefined],
+		['with STORED_VALUES set to another value', 'report'],
+	])('only reports it %s', (_build, storedValues) => {
+		stubBuild(storedValues);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 		expect(() => checkStoredBlocks([OLD_PAGE])).not.toThrow();

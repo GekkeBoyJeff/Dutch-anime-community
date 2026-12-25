@@ -4,8 +4,9 @@
 // (staticDirs). Storybook and Vitest find the `@/` imports here, in src/ as jsconfig.json's paths say; an alias, because
 // Vite reads no jsconfig.json.
 //
-// Vitest runs two kinds of tests. `unit`: every *.test.js beside the file it tests (*.test.ts beside a data file). `stories`: opens every story once in
-// Chrome, and fails when one throws while it is drawn. It uses the Chrome that is already there, on a computer and in
+// Vitest runs two kinds of tests. `unit`: every *.test.js beside the file it tests (*.test.ts beside a data file, and
+// beside an Edge Function, where it tests the schema of what that function receives). `stories`: opens every story once
+// in Chrome, and fails when one throws while it is drawn. It uses the Chrome that is already there, on a computer and in
 // GitHub, so nothing has to be downloaded.
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +27,7 @@ export default defineConfig({
 				extends: true,
 				test: {
 					name: 'unit',
-					include: ['src/**/*.test.{js,ts}'],
+					include: ['src/**/*.test.{js,ts}', 'supabase/functions/**/*.test.ts'],
 				},
 			},
 			{

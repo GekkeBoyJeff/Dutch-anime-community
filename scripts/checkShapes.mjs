@@ -2,7 +2,8 @@
 // in the args of the shape's stories, a name the shape does not take, a required prop that is missing and a value
 // written out in the file that the schema does not allow. It also lays each schema beside its own component (the props
 // the component takes, which of them it gives a default, and where it passes the rest), checks every schema against the
-// closed list of words in schemaWords.mjs, and names a shape without a schema and a file that imports one.
+// closed list of words in schemaWords.mjs (also the schema of a message beside an Edge Function), and names a shape
+// without a schema and a file that imports one.
 // Why: a schema says what a shape takes; without this, nothing says which files still use a prop after it was renamed,
 // and nothing keeps a schema equal to its component. It runs the schemas (and the plain list a schema takes from beside
 // its component, such as icons.js for the names of the icons), and reads every other file as it is written without
@@ -624,6 +625,21 @@ const isShape = (file) => {
 
 for (const file of files.filter((candidate) => isShape(candidate) && !shapeByFile.has(candidate))) {
 	report(file, null, `${basename(file)} is a shape and has no ${shapeNameOf(file)}.schema.js beside it`);
+}
+
+// The schema of what an Edge Function receives, beside it (supabase/functions/kofi-webhook/kofiPayment.schema.js), uses
+// the same words. It describes no shape: it has no component and no title, and only its function and its test read it.
+const FUNCTIONS_FOLDER = resolve('supabase/functions');
+const functionSchemaFiles = readdirSync(FUNCTIONS_FOLDER, { recursive: true })
+	.filter((name) => name.endsWith('.schema.js'))
+	.map((name) => join(FUNCTIONS_FOLDER, name));
+
+for (const file of functionSchemaFiles) {
+	for (const [name, schema] of Object.entries(await import(pathToFileURL(file).href))) {
+		for (const mistake of listSchemaMistakes(schema, `${basename(file)} (${name})`)) {
+			report(file, null, mistake.text);
+		}
+	}
 }
 
 // 6. Every use of a shape in JSX.
