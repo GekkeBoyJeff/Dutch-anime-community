@@ -23,6 +23,10 @@
 		flex-direction: column;
 		min-block-size: 0;
 
+		@include bp(desktop, true) {
+			margin-block-end: calc(-1 * var(--dashboard-panel-padding-block-end));
+		}
+
 		@include bp(desktop) {
 			border-radius: $card-radius;
 			background-color: $card;
@@ -110,7 +114,6 @@
 				display: flex;
 				flex-direction: column;
 				gap: spacing(s);
-				margin-block-end: auto;
 
 				.message-conversation-item {
 					--message-conversation-indent: #{spacing(xl)};

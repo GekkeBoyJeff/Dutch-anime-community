@@ -191,7 +191,7 @@ export type ConversationItem = {
 	author: string;
 	// When it came in or was written, as ISO text.
 	at: string;
-	// The mailbox an answer went from, short ("info@"), on the line under its writer.
+	// The mailbox an answer went from, short ("info@"), which the reason of a refused answer names.
 	from?: string;
 	// The address it went to, on the line under its writer: of an answer who it is with, of a mail that came in DAC's
 	// mailbox, which below the desktop width shows short ("aan info@").

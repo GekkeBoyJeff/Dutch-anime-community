@@ -174,7 +174,7 @@ export const dashboardHeaderSchema = {
 			description: 'The buttons on the right, the main one last, or before one that stands beside it. They only show with edit access to the module (or on a page that is the viewer\'s own, see isOwn); with read access the header says "Alleen lezen" instead. Below the desktop width each goes where its mobilePlace says, by default in the row at the top of the tab bar.',
 			type: 'array',
 			items: {
-				description: 'One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the tab bar, the last that does not stand beside it, is wide unless its isWide is false: then it floats at the right above the tab bar, at its own width, without the card behind it.',
+				description: 'One button of the header: everything a Button takes, plus where it goes below the desktop width. The main one in the tab bar, the last that does not stand beside it, is wide unless its isWide is false: then on a phone it floats at the right above the tab bar, at its own width, without the card behind it, and on a tablet it stands beside the title, as with mobilePlace \'inline\'.',
 				type: 'object',
 				additionalProperties: false,
 				properties: {

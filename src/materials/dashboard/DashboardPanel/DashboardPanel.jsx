@@ -5,8 +5,9 @@
  * above it on the page colour. Nothing in it gets a
  * line around it: it marks itself data-cards="flat", so a card in it draws no surface of its own (Card), and a table
  * in it has no line around it (DataTable's --data-table-frame). It sets
- * --dashboard-panel-padding-inline to the room at its sides at each width, for a part that runs to its edges (the chat
- * of an open conversation in "Berichten" on a phone).
+ * --dashboard-panel-padding-inline to the room at its sides and --dashboard-panel-padding-block-end to the room at its
+ * foot at each width, for a part that runs to its edges (the chat of an open conversation in "Berichten" below the
+ * desktop width).
  */
 const DashboardPanel = ({ children }) => (
 	<div

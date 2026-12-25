@@ -61,8 +61,8 @@ const COSTS_HEADER = {
 	],
 };
 
-// The header of "Geld › Inkomsten" with one button that is not wide: below the desktop width "Inkomst toevoegen" floats
-// at the right above the tab bar.
+// The header of "Geld › Inkomsten" with one button that is not wide: on a phone "Inkomst toevoegen" floats at the right
+// above the tab bar.
 const INCOMES_HEADER = {
 	modules: DASHBOARD_MENU.modules,
 	ownModule: DASHBOARD_MENU.ownModule,

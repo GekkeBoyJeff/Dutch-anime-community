@@ -188,7 +188,8 @@ const MailPage = () => {
 		router.replace(MAIL_URL);
 	};
 
-	// Below the desktop width "Nieuwe mail" is a button of its own width that floats at the right above the tab bar.
+	// On a phone "Nieuwe mail" is a button of its own width that floats at the right above the tab bar; on a tablet it
+	// stands beside the title.
 	const newMailAction = {
 		value: 'Nieuwe mail',
 		icon: 'edit',

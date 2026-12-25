@@ -2,6 +2,8 @@
 
 import { createPortal } from 'react-dom';
 
+import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTabBarSlot } from '@/hooks/useTabBarSlot';
 import { classNames } from '@/lib/classNames';
 import { findPlace } from '@/lib/dashboardModules';
@@ -32,11 +34,21 @@ const getFilledButtonProps = (action) => {
 	};
 };
 
+// Off a phone an action that is not wide and goes to the tab bar stands beside the title instead, as an inline one
+// does: only a phone floats the main one above the tab bar, and a desktop shows every action in its row anyway.
+const placeBesideTitle = (action) => (action.isWide === false && (action.mobilePlace ?? 'bottom') === 'bottom'
+	? {
+		...action,
+		mobilePlace: 'inline',
+	}
+	: action);
+
 // Where each action goes. None shows for whoever may not change the page, and none goes to the tab bar while the header
 // stands only from the desktop width up. It gives the actions in each of their places: beside the title on a phone, in
 // the header's row of buttons (every other action on a desktop, below it only the inline ones) and in the tab bar below
 // the desktop width; and whether that row shows below the desktop width too, for its inline actions (hasInlineActions).
-const placeHeaderActions = (actions, hasActions, isDesktopOnly) => {
+// isPhone: whether the screen is a phone, the only width where a button that is not wide floats.
+const placeHeaderActions = (actions, hasActions, isDesktopOnly, isPhone) => {
 	if (!hasActions) {
 		return {
 			titleActions: [],
@@ -46,12 +58,13 @@ const placeHeaderActions = (actions, hasActions, isDesktopOnly) => {
 		};
 	}
 
-	const otherActions = actions.filter((action) => action.mobilePlace !== 'title');
+	const placedActions = isPhone ? actions : actions.map(placeBesideTitle);
+	const otherActions = placedActions.filter((action) => action.mobilePlace !== 'title');
 	const rowActions = otherActions.filter((action) => !action.isMobileOnly);
 	const bottomActions = otherActions.filter((action) => action.mobilePlace !== 'inline' && action.mobilePlace !== 'none');
 
 	return {
-		titleActions: actions.filter((action) => action.mobilePlace === 'title'),
+		titleActions: placedActions.filter((action) => action.mobilePlace === 'title'),
 		rowActions,
 		bottomActions: isDesktopOnly ? [] : bottomActions,
 		hasInlineActions: rowActions.some((action) => action.mobilePlace === 'inline'),
@@ -149,7 +162,8 @@ const StepProgress = ({
 // them. The main one, the last, is a wide button with its words, and one that asks to stand beside it shares the row
 // with it, in the order the page gives them; the others are in a ⋯ menu at the end, so the row stays one button high
 // however many there are. A main one that says it is not wide is a button of its own width that floats
-// at the right above the tabs, over the page, without the card: data-floating tells the tab bar (useTabBarSlot).
+// at the right above the tabs, over the page, without the card, on a phone only (placeBesideTitle): data-floating tells
+// the tab bar (useTabBarSlot).
 const BottomActions = ({
 	// The actions in the row at the top of the tab bar, the main one last.
 	actions,
@@ -213,6 +227,7 @@ const DashboardHeader = ({
 	isDesktopOnly = false,
 }) => {
 	const tabBarSlot = useTabBarSlot();
+	const isPhone = useMediaQuery(PHONE_QUERY);
 	const { module, page, isDetail } = findPlace([...modules, ownModule], currentPath);
 	const pages = module?.pages ?? [];
 	// The way back stands only on a detail, and leads one level up: to the detail a detail belongs to, else to the list.
@@ -221,9 +236,10 @@ const DashboardHeader = ({
 	// Buttons are only for those who may change the module, or the page. Hiding them protects nothing; the database
 	// does that.
 	const hasActions = (module?.access === 'edit' || isOwn) && actions.length > 0;
-	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly);
+	const { titleActions, rowActions, bottomActions, hasInlineActions } = placeHeaderActions(actions, hasActions, isDesktopOnly, isPhone);
 	const hasBottomActions = bottomActions.length > 0;
-	// A main button that is not wide floats over the foot of the page, which then keeps room for it (DashboardPage).
+	// A main button that is not wide floats over the foot of the page on a phone, which then keeps room for it
+	// (DashboardPage).
 	const hasFloatingAction = findMainAction(bottomActions)?.isWide === false;
 	// A module's pages are tabs under the title below the desktop width (the menu lists them on a desktop), except a
 	// page that is in the menu only: it has no tab to mark, so there it shows its own title, and the module in its
@@ -302,6 +318,7 @@ const DashboardHeader = ({
 			className={classNames(
 				'dashboard-header',
 				hasFloatingAction && 'has-floating-action',
+				rowActions.length > 0 && 'has-actions',
 				isDesktopOnly && 'is-hidden',
 				search && 'has-search',
 				hasModuleTitle && 'has-module-title',
