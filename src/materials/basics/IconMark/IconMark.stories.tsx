@@ -4,7 +4,7 @@ import IconMark, { ICON_MARK_TONES } from './IconMark';
 import type { IconMarkShape, IconMarkSize } from './IconMark';
 
 // The five sizes, smallest first, for the size control.
-const SIZES: IconMarkSize[] = ['xs', 's', 'm', 'l', 'xl'];
+const SIZES: IconMarkSize[] = [24, 32, 40, 48, 64];
 
 // The two outlines, for the shape control.
 const SHAPES: IconMarkShape[] = ['circle', 'square'];
@@ -35,7 +35,7 @@ type Story = StoryObj<typeof IconMark>;
 export const Default: Story = {
 	args: {
 		icon: 'check',
-		size: 'm',
+		size: 40,
 		tone: 'green',
 		shape: 'circle',
 	},
@@ -44,7 +44,7 @@ export const Default: Story = {
 export const Value: Story = {
 	args: {
 		value: 1,
-		size: 'xs',
+		size: 24,
 		tone: 'purple',
 		shape: 'square',
 	},

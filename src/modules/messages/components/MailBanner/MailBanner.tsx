@@ -17,16 +17,6 @@ export const MAIL_BANNER: MediaProps = {
  * MailBanner is the picture with DAC's leaves and name on yellow that mail-sync puts under every closing, at its size
  * in the mail or smaller where the space is narrower.
  */
-const MailBanner = () => (
-	<Media
-		variant={MAIL_BANNER.variant}
-		src={MAIL_BANNER.src}
-		alt={MAIL_BANNER.alt}
-		size={MAIL_BANNER.size}
-		ratio={MAIL_BANNER.ratio}
-		mode={MAIL_BANNER.mode}
-		className={MAIL_BANNER.className}
-	/>
-);
+const MailBanner = () => <Media {...MAIL_BANNER} />;
 
 export default MailBanner;

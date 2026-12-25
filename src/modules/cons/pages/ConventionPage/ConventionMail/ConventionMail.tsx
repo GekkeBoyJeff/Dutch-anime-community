@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import { splitLines } from '@/lib/splitLines';
 import Button from '@/materials/basics/Button/Button';
 import Stack from '@/materials/basics/Stack/Stack';
 import Tag from '@/materials/basics/Tag/Tag';
@@ -17,6 +16,12 @@ export type ConventionMailProps = {
 	// The convention with its addresses and its mail, as its page loaded it.
 	convention: LoadedConvention;
 };
+
+// Typed text as a list of its lines, without empty lines and without spaces around them.
+const splitLines = (typed: string): string[] => typed
+	.split('\n')
+	.map((line) => line.trim())
+	.filter((line) => line !== '');
 
 /**
  * ConventionMail is the tab "Mail" of a convention: a band with the addresses and domains whose mail belongs to the con

@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
 import { viewerQuery } from '@/data/viewer';
+import { getFirstName } from '@/lib/getFirstName';
 
 import SplashScreen from './SplashScreen';
 
@@ -44,7 +45,7 @@ const OpeningSplash = ({ children }: OpeningSplashProps) => {
 				<>
 					<script dangerouslySetInnerHTML={{ __html: SHOW_ONCE }} />
 					<SplashScreen
-						firstName={viewer?.own.name.split(' ')[0]}
+						firstName={viewer ? getFirstName(viewer.own.name) : undefined}
 						isSignedOut={viewer === null}
 					/>
 				</>

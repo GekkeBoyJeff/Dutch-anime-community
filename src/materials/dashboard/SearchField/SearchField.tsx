@@ -319,7 +319,7 @@ const SearchFieldList = ({
 							>
 								<IconMark
 									icon={item.icon}
-									size="s"
+									size={32}
 									tone="muted"
 									shape="square"
 								/>

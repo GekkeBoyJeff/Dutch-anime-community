@@ -78,7 +78,7 @@ $card-viewer-surface-change: $speed * 1.5;
 	.button {
 		background-color: $glass;
 		box-shadow: $shadow-small;
-		color: var(--color-on-light);
+		color: $color-on-light;
 		backdrop-filter: blur($glass-blur);
 
 		@include interactive {
@@ -490,7 +490,7 @@ $card-viewer-surface-change: $speed * 1.5;
 		.button {
 			background-color: $photo-fill;
 			box-shadow: inset 0 0 0 $line $photo-outline;
-			color: var(--color-on-dark);
+			color: $color-on-dark;
 
 			@include interactive {
 				background-color: $photo-fill-hover;

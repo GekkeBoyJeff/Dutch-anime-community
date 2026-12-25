@@ -27,6 +27,7 @@ import { formatConventionActivities, getConventionActivities } from '@/modules/c
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
 import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
+import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
 import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';
 
 export type ConventionOverviewProps = {
@@ -131,7 +132,7 @@ const buildPersonItem = (person: ConventionContact, conventionId: number): Keyed
 		key: String(person.id),
 		avatar: { name: person.name },
 		title: person.name,
-		sub: [person.role, person.organisation].filter(Boolean).join(' · '),
+		sub: formatContactLine(person),
 		url: buildConventionContactUrl(conventionId, person.id, 'overzicht'),
 		actions,
 	};

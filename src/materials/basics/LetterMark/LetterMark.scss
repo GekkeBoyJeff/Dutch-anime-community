@@ -8,7 +8,7 @@
 	block-size: var(--letter-mark-size);
 	padding-inline: spacing(xs);
 	border-radius: $rounded-xs;
-	color: var(--color-on-dark);
+	color: $color-on-dark;
 	@include type-size(caption);
 	font-weight: $weight-medium;
 	line-height: 1;

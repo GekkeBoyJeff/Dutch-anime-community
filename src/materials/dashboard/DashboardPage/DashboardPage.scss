@@ -1,3 +1,26 @@
+@mixin children-enter-in-turn($name, $first-child: 1) {
+	$last-turn: 7;
+
+	--#{$name}-enter-turn: var(--enter-turn, 0);
+
+	animation: none;
+
+	> :nth-child(n + #{$first-child}) {
+		--enter-animation: inherit;
+
+		:where(&) {
+			animation: var(--enter-animation, none);
+			animation-delay: calc(var(--enter-delay, 0s) + var(--enter-step, 0s) * min(var(--enter-turn, 0), #{$last-turn}));
+		}
+	}
+
+	@for $turn from 1 through $last-turn {
+		> :nth-child(n + #{$first-child + $turn}) {
+			--enter-turn: calc(var(--#{$name}-enter-turn) + #{$turn});
+		}
+	}
+}
+
 @property --enter-animation {
 	syntax: '*';
 	inherits: false;

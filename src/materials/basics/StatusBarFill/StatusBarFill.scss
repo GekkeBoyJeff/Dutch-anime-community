@@ -4,5 +4,5 @@
 	inset-inline: 0;
 	z-index: $z-sticky;
 	block-size: env(safe-area-inset-top);
-	background-color: var(--secondary);
+	background-color: $secondary;
 }

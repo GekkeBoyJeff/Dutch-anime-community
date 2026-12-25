@@ -47,7 +47,7 @@ const EventTicketLine = ({
 					{ticket.icon && (
 						<IconMark
 							icon={ticket.icon}
-							size="xs"
+							size={24}
 						/>
 					)}
 					{!ticket.icon && going && (

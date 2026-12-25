@@ -25,7 +25,7 @@ const SurveyCanvasBeginContent = ({
 	<>
 		<IconMark
 			icon="users"
-			size="s"
+			size={32}
 			shape="square"
 		/>
 		<Title

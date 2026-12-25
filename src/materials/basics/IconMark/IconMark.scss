@@ -12,25 +12,25 @@
 	color: var(--icon-mark-color, #{$color});
 	font-size: 1.25rem;
 
-	&.is-xs {
+	&.is-24 {
 		--icon-mark-size: 1.5rem;
 
 		font-size: 0.875rem;
 	}
 
-	&.is-s {
+	&.is-32 {
 		--icon-mark-size: 2rem;
 
 		font-size: 1rem;
 	}
 
-	&.is-l {
+	&.is-48 {
 		--icon-mark-size: 3rem;
 
 		font-size: 1.375rem;
 	}
 
-	&.is-xl {
+	&.is-64 {
 		--icon-mark-size: 4rem;
 
 		font-size: 1.5rem;
@@ -75,8 +75,8 @@
 	&.is-square {
 		border-radius: $rounded-s;
 
-		&.is-xs,
-		&.is-s {
+		&.is-24,
+		&.is-32 {
 			border-radius: $rounded-xs;
 		}
 	}

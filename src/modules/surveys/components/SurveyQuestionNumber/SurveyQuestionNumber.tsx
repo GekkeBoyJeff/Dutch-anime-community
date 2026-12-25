@@ -19,7 +19,7 @@ const SurveyQuestionNumber = ({
 }: SurveyQuestionNumberProps) => (
 	<IconMark
 		value={value}
-		size="xs"
+		size={24}
 		tone={getSurveyKindTone(kind)}
 		shape="square"
 	/>

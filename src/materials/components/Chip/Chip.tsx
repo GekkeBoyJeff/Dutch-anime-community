@@ -70,7 +70,7 @@ const Chip = ({
 		{mark && (
 			<IconMark
 				{...mark}
-				size="xs"
+				size={24}
 			/>
 		)}
 		<span className="chip-value">{value}</span>

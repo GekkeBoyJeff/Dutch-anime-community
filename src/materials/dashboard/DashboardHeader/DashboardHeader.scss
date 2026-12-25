@@ -197,7 +197,7 @@
 			margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
 
 			@include bp(tablet) {
-				margin-inline: var(--panel-radius);
+				margin-inline: $panel-radius;
 			}
 		}
 
