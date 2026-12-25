@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import type { DossierMember } from '@/modules/members/data/dossier';
@@ -20,6 +21,9 @@ const meta: Meta<typeof WarnDialog> = {
 	title: 'Dashboard/Members/WarnDialog',
 	component: WarnDialog,
 	parameters: {
+		msw: [
+			http.post('*/rest/v1/rpc/give_warn', () => HttpResponse.json([{ warn_id: 41, became_red: true, suggests_ban: false }])),
+		],
 		docs: {
 			story: {
 				inline: false,
@@ -34,9 +38,8 @@ const meta: Meta<typeof WarnDialog> = {
 			red: 0,
 			isBanned: false,
 		},
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
+		onBanSuggested: fn(),
 	},
 };
 
@@ -47,6 +50,11 @@ type Story = StoryObj<typeof WarnDialog>;
 export const Default: Story = {};
 
 export const BeforeABan: Story = {
+	parameters: {
+		msw: [
+			http.post('*/rest/v1/rpc/give_warn', () => HttpResponse.json([{ warn_id: 41, became_red: true, suggests_ban: true }])),
+		],
+	},
 	args: {
 		standing: {
 			yellow: 1,

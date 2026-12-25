@@ -24,7 +24,7 @@ export type RoleHolder = {
 };
 
 // A role to give: to whom, as the dialog found them, and which role.
-export type RoleGrant = {
+type RoleGrant = {
 	member: FoundMember;
 	role: InternalRole;
 };

@@ -27,6 +27,7 @@ const meta: Meta<typeof GiveRoleDialog> = {
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(FOUND_MEMBERS)),
+			http.post('*/rest/v1/member_internal_roles', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
 			story: {
@@ -37,9 +38,7 @@ const meta: Meta<typeof GiveRoleDialog> = {
 	},
 	args: {
 		isOyabun: true,
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
 	},
 };
 

@@ -44,6 +44,7 @@ const meta: Meta<typeof MemberLinkDialog> = {
 		dashboard: true,
 		msw: [
 			http.get('*/rest/v1/members', () => HttpResponse.json(FOUND_MEMBERS)),
+			http.post('*/rest/v1/member_links', () => new HttpResponse(null, { status: 201 })),
 		],
 		docs: {
 			story: {
@@ -54,9 +55,7 @@ const meta: Meta<typeof MemberLinkDialog> = {
 	},
 	args: {
 		member: MEMBER,
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
 	},
 };
 
