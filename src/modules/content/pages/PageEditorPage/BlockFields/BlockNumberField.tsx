@@ -11,7 +11,7 @@ type BlockNumberFieldProps = {
 	// Whether the field is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the new number, or undefined when the field is emptied.
-	onChange: (value: number | undefined) => void;
+	onValueChange: (value: number | undefined) => void;
 };
 
 /**
@@ -22,7 +22,7 @@ const BlockNumberField = ({
 	field,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockNumberFieldProps) => {
 	const error = findNumberProblem(field, value);
 
@@ -39,7 +39,7 @@ const BlockNumberField = ({
 				min={field.min}
 				max={field.max}
 				disabled={disabled}
-				onValueChange={(number) => onChange(number ?? undefined)}
+				onValueChange={(number) => onValueChange(number ?? undefined)}
 			/>
 		</Field>
 	);

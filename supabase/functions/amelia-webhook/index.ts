@@ -1,27 +1,16 @@
 // Edge Function amelia-webhook: where Amelia (the DAC bot, run by the owner) hands what happens in Discord to the
-// dashboard. One POST per event, as JSON with a `type`:
+// dashboard, one POST per event, as JSON with a `type` (the event types below): `members` saves her member file
+// (save_member_file), `unban` lifts a standing ban, and `role_change` sets a rank the way discord-sync does. The other
+// way round, Amelia reads public.discord_actions (DMs and bans the dashboard asks for) herself with the secret key.
 //
-//   members      Amelia's member file: the people in the server. Adds whoever is new and updates the known ones: name,
-//                handle, photo, whether they are in the server, when they joined and when they were last seen. A
-//                deleted account keeps its wiped name, handle and photo. Rank and profile fields stay as they are.
-//                { type, members: [{ discord_id, name, handle, avatar_url?, joined_at?, last_seen_at?, in_server }] }
-//   unban        Someone was unbanned (after the separate unban server). Lifts their standing ban here.
-//                { type, discord_id }
-//   role_change  Someone's roles changed in Discord. Sets their rank the same way discord-sync does: the highest rank
-//                of their roles in public.discord_rank_roles, or member without one.
-//                { type, discord_id, role_ids: [] }
-//
-// The other way round, Amelia reads public.discord_actions (DMs and bans the dashboard asks for) herself with the
-// secret key and fills in done_at.
-//
-// Answers, as JSON { status }:
-//   saved           written (also gives what: how many members, the new rank)
-//   unknown_member  unban or role_change for a Discord ID the dashboard does not know; nothing changed
-//   not_configured  role_change while public.discord_rank_roles is empty; nothing changed
-//   bad_request     the body is not one of the shapes above
-//   error           the database refused
+// Answers, as JSON { status }: saved (with how many members, or the new rank); unknown_member (unban or role_change
+// for a Discord ID the dashboard does not know) and not_configured (public.discord_rank_roles is empty), both changing
+// nothing; bad_request (the body is not one of the shapes below); error (the database refused).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+
+import { findRank, loadRankRoles } from '../_shared/discordRank.ts';
+import { errorResponse, statusResponse } from '../_shared/respond.ts';
 
 type MemberFileEntry = {
 	discord_id: string;
@@ -53,10 +42,6 @@ type AmeliaEvent = MembersEvent | UnbanEvent | RoleChangeEvent;
 
 // A Discord ID (a "snowflake"): 17 to 20 digits, as text.
 const isDiscordId = (value: unknown): value is string => typeof value === 'string' && /^[0-9]{17,20}$/.test(value);
-
-const errorResponse = (message: string): Response => Response.json({ status: 'error', message }, { status: 500 });
-
-const badRequest = (): Response => Response.json({ status: 'bad_request' }, { status: 400 });
 
 // Checks the shape of what Amelia sent, enough to keep a wrong body out of the database. The table checks do the rest
 // (lengths, the Discord ID format).
@@ -94,7 +79,7 @@ export default {
 		const body: unknown = await req.json().catch(() => undefined);
 
 		if (!isAmeliaEvent(body)) {
-			return badRequest();
+			return statusResponse('bad_request', 400);
 		}
 
 		const db = ctx.supabaseAdmin;
@@ -121,7 +106,7 @@ export default {
 		}
 
 		if (!member) {
-			return Response.json({ status: 'unknown_member' }, { status: 404 });
+			return statusResponse('unknown_member', 404);
 		}
 
 		if (body.type === 'unban') {
@@ -136,25 +121,20 @@ export default {
 				return errorResponse(error.message);
 			}
 
-			return Response.json({ status: 'saved' });
+			return statusResponse('saved', 200);
 		}
 
-		// Highest rank first (the order of the member_rank type), so the first role the member has wins.
-		const { data: rankRoles, error: rankRolesError } = await db
-			.from('discord_rank_roles')
-			.select('discord_role_id, rank')
-			.order('rank', { ascending: false });
+		const { data: rankRoles, error: rankRolesError } = await loadRankRoles(db);
 
 		if (rankRolesError) {
 			return errorResponse(rankRolesError.message);
 		}
 
-		// An empty table would make everyone a member, the Oyabun too. Better to change nothing.
 		if (rankRoles.length === 0) {
-			return Response.json({ status: 'not_configured' });
+			return statusResponse('not_configured', 200);
 		}
 
-		const rank = rankRoles.find((rankRole: { discord_role_id: string }) => body.role_ids.includes(rankRole.discord_role_id))?.rank ?? 'member';
+		const rank = findRank(rankRoles, body.role_ids);
 		const { error } = await db
 			.from('members')
 			.update({ rank, rank_synced_at: new Date().toISOString() })

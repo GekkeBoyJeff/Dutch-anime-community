@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import CostDrawer from './CostDrawer';
@@ -11,6 +12,9 @@ const meta: Meta<typeof CostDrawer> = {
 	},
 	parameters: {
 		layout: 'fullscreen',
+		msw: [
+			http.post('*/rest/v1/costs', () => new HttpResponse(null, { status: 201 })),
+		],
 		docs: {
 			// An open drawer covers the page, so the story gets its own frame on the docs page.
 			story: {

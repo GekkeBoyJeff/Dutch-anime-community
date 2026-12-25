@@ -11,7 +11,7 @@ type BlockIconFieldProps = {
 	// Whether the list is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the chosen icon, or undefined for "Geen".
-	onChange: (value: string | undefined) => void;
+	onValueChange: (value: string | undefined) => void;
 };
 
 // The value of "Geen" among the icons: every option of a Select needs a value, and this one takes the icon away.
@@ -24,7 +24,7 @@ const BlockIconField = ({
 	field,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockIconFieldProps) => {
 	return (
 		<Field
@@ -46,7 +46,7 @@ const BlockIconField = ({
 				]}
 				value={value || NO_ICON}
 				disabled={disabled}
-				onValueChange={(choice) => onChange(choice && choice !== NO_ICON ? choice : undefined)}
+				onValueChange={(choice) => onValueChange(choice && choice !== NO_ICON ? choice : undefined)}
 			/>
 		</Field>
 	);

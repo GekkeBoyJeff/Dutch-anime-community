@@ -16,7 +16,7 @@ type BlockFocusFieldProps = {
 	// Whether the point is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the new point, as "50% 30%".
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 };
 
 // How far an arrow key moves the point, in percent.
@@ -52,7 +52,7 @@ const BlockFocusField = ({
 	src,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockFocusFieldProps) => {
 	if (!src) {
 		return null;
@@ -67,7 +67,7 @@ const BlockFocusField = ({
 
 		const box = event.currentTarget.getBoundingClientRect();
 
-		onChange(`${clampPercent(((event.clientX - box.left) / box.width) * 100)}% ${clampPercent(((event.clientY - box.top) / box.height) * 100)}%`);
+		onValueChange(`${clampPercent(((event.clientX - box.left) / box.width) * 100)}% ${clampPercent(((event.clientY - box.top) / box.height) * 100)}%`);
 	};
 
 	const handleKey = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -78,7 +78,7 @@ const BlockFocusField = ({
 		}
 
 		event.preventDefault();
-		onChange(`${clampPercent(x + move[0])}% ${clampPercent(y + move[1])}%`);
+		onValueChange(`${clampPercent(x + move[0])}% ${clampPercent(y + move[1])}%`);
 	};
 	return (
 		<Field

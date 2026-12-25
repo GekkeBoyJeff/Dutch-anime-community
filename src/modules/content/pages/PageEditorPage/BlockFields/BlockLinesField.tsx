@@ -26,7 +26,7 @@ type BlockLinesFieldProps = {
 	// under "Feiten"). Defaults to false.
 	isLabelHidden?: boolean;
 	// Called with all lines after a line is typed in, added, removed or moved.
-	onChange: (value: string[]) => void;
+	onValueChange: (value: string[]) => void;
 };
 
 // What is wrong with one line, or nothing: empty, or longer than the most characters it may hold.
@@ -54,11 +54,11 @@ const BlockLinesField = ({
 	disabled,
 	focusRequest,
 	isLabelHidden = false,
-	onChange,
+	onValueChange,
 }: BlockLinesFieldProps) => {
 	const lines = Array.isArray(value) ? value.map(getTextValue) : [];
 	const drag = useDragOrder({
-		onMove: (from, to) => onChange(moveItem(lines, from, to)),
+		onMove: (from, to) => onValueChange(moveItem(lines, from, to)),
 	});
 	const noun = capitalize(field.noun[0]);
 
@@ -105,7 +105,7 @@ const BlockLinesField = ({
 											aria-label={`${noun} ${index + 1}`}
 											value={line}
 											disabled={disabled}
-											onValueChange={(text) => onChange(lines.with(index, text))}
+											onValueChange={(text) => onValueChange(lines.with(index, text))}
 										/>
 									</Field>
 								</span>
@@ -114,7 +114,7 @@ const BlockLinesField = ({
 										className="block-fields-line-remove"
 										icon="close"
 										ariaLabel={`${noun} ${index + 1} weghalen`}
-										onClick={() => onChange(lines.toSpliced(index, 1))}
+										onClick={() => onValueChange(lines.toSpliced(index, 1))}
 									/>
 								)}
 							</li>
@@ -128,7 +128,7 @@ const BlockLinesField = ({
 						icon="plus"
 						value={`${noun} toevoegen`}
 						isWide
-						onClick={() => onChange([...lines, ''])}
+						onClick={() => onValueChange([...lines, ''])}
 					/>
 				)}
 			</FieldSet>

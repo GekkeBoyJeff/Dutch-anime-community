@@ -12,7 +12,7 @@ type BlockChoiceFieldProps = {
 	// Whether the choices are locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the chosen value, or undefined for an option without one ("Geen").
-	onChange: (value: string | undefined) => void;
+	onValueChange: (value: string | undefined) => void;
 };
 
 /**
@@ -24,7 +24,7 @@ const BlockChoiceField = ({
 	field,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockChoiceFieldProps) => {
 	const chosen = getTextValue(value) || field.defaultValue || '';
 
@@ -36,7 +36,7 @@ const BlockChoiceField = ({
 					items={field.items}
 					value={chosen}
 					disabled={disabled}
-					onValueChange={(choice) => onChange(choice || undefined)}
+					onValueChange={(choice) => onValueChange(choice || undefined)}
 				/>
 			</Field>
 		);
@@ -52,7 +52,7 @@ const BlockChoiceField = ({
 			}))}
 			value={chosen}
 			disabled={disabled}
-			onValueChange={(choice) => onChange(choice || undefined)}
+			onValueChange={(choice) => onValueChange(choice || undefined)}
 		/>
 	);
 };

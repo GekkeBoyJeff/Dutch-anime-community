@@ -23,8 +23,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import type { AccessCell } from '@/modules/access/data/access';
-import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
-import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/modules/access/data/internalRoleHolders';
+import { internalRolesQuery, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
+import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
 
 import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
@@ -271,7 +271,6 @@ const RolePanel = ({
 const InternalRolesPage = () => {
 	const { access, own } = useDashboard();
 	const internalRoles = useQuery(internalRolesQuery());
-	const giveRole = useGiveRole();
 	const removeRole = useRemoveRole();
 	// The role whose panel is open beside the list, or none for the overview of the three roles.
 	const [openRole, setOpenRole] = useState<InternalRole>();
@@ -284,10 +283,6 @@ const InternalRolesPage = () => {
 	// "Web-developer" is given and taken only by the Oyabun.
 	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || own.isOyabun);
 
-	const handleGive = (grant: RoleGrant) => giveRole.mutate(grant, {
-		onSuccess: () => setGiving(undefined),
-	});
-
 	const handleRemove = () => {
 		if (!removing) {
 			return;
@@ -299,85 +294,82 @@ const InternalRolesPage = () => {
 	};
 
 	return (
-		<div className="internal-roles">
-			<DashboardPage
-				actions={[
-					{
-						value: 'Rol geven',
-						variant: 'primary',
-						icon: 'plus',
-						disabled: !internalRoles.data,
-						onClick: () => setGiving({}),
-					},
-				]}
-				query={internalRoles}
-				failedText="De interne rollen zijn niet geladen."
-			>
-				{(loaded) => {
-					const openHolders = loaded.holders.filter((held) => held.role === openRole);
-					const openCells = loaded.cells.filter((cell) => cell.internal_role === openRole);
+		<DashboardPage
+			className="internal-roles"
+			actions={[
+				{
+					value: 'Rol geven',
+					variant: 'primary',
+					icon: 'plus',
+					disabled: !internalRoles.data,
+					onClick: () => setGiving({}),
+				},
+			]}
+			query={internalRoles}
+			failedText="De interne rollen zijn niet geladen."
+		>
+			{(loaded) => {
+				const openHolders = loaded.holders.filter((held) => held.role === openRole);
+				const openCells = loaded.cells.filter((cell) => cell.internal_role === openRole);
 
-					return (
-						<>
-							<Columns>
-								<Column span={{ desktop: openRole ? 7 : 8 }}>
-									<div className="internal-roles-stack">
-										<RoleHoldersCard
-											items={loaded.holders}
-											canChange={canChange}
-											onRemove={setRemoving}
-										/>
-										<Hint
-											icon="lock"
-											text="Alleen de oyabun geeft iemand de rol web-developer."
-										/>
-									</div>
-								</Column>
+				return (
+					<>
+						<Columns>
+							<Column span={{ desktop: openRole ? 7 : 8 }}>
+								<div className="internal-roles-stack">
+									<RoleHoldersCard
+										items={loaded.holders}
+										canChange={canChange}
+										onRemove={setRemoving}
+									/>
+									<Hint
+										icon="lock"
+										text="Alleen de oyabun geeft iemand de rol web-developer."
+									/>
+								</div>
+							</Column>
 
-								<Column
-									span={{ desktop: openRole ? 5 : 4 }}
-									className="internal-roles-panel"
-								>
-									{!openRole && <RoleOverviewCard onOpen={setOpenRole} />}
+							<Column
+								span={{ desktop: openRole ? 5 : 4 }}
+								className="internal-roles-panel"
+							>
+								{!openRole && <RoleOverviewCard onOpen={setOpenRole} />}
 
-									{openRole && (
-										<RolePanel
-											role={openRole}
-											holders={openHolders}
-											cells={openCells}
-											canGive={canChange(openRole)}
-											onClose={() => setOpenRole(undefined)}
-											onGive={() => setGiving({ role: openRole })}
-										/>
-									)}
-								</Column>
-							</Columns>
+								{openRole && (
+									<RolePanel
+										role={openRole}
+										holders={openHolders}
+										cells={openCells}
+										canGive={canChange(openRole)}
+										onClose={() => setOpenRole(undefined)}
+										onGive={() => setGiving({ role: openRole })}
+									/>
+								)}
+							</Column>
+						</Columns>
 
-							{giving && (
-								<GiveRoleDialog
-									initialRole={giving.role}
-									isOyabun={own.isOyabun}
-									isPending={giveRole.isPending}
-									onClose={() => setGiving(undefined)}
-									onConfirm={handleGive}
-								/>
-							)}
-
-							<Modal
-								open={removing !== undefined}
-								onClose={() => setRemoving(undefined)}
-								variant="danger"
-								title={removing ? `${getRoleLabel(removing.role)} afhalen bij ${getFirstName(removing.name)}?` : ''}
-								text={removing ? describeRemoval(removing, loaded) : ''}
-								confirmLabel="Afhalen"
-								isConfirmPending={removeRole.isPending}
-								onConfirm={handleRemove}
+						{giving && (
+							<GiveRoleDialog
+								initialRole={giving.role}
+								isOyabun={own.isOyabun}
+								onClose={() => setGiving(undefined)}
 							/>
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						)}
+
+						<Modal
+							open={removing !== undefined}
+							onClose={() => setRemoving(undefined)}
+							variant="danger"
+							title={removing ? `${getRoleLabel(removing.role)} afhalen bij ${getFirstName(removing.name)}?` : ''}
+							text={removing ? describeRemoval(removing, loaded) : ''}
+							confirmLabel="Afhalen"
+							isConfirmPending={removeRole.isPending}
+							onConfirm={handleRemove}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

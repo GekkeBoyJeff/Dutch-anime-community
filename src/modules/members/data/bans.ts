@@ -8,7 +8,7 @@ import { useSave } from '@/data/useSave';
 import type { DossierMember } from '@/modules/members/data/dossier';
 
 // A ban as the dialog sends it.
-export type NewBan = {
+type NewBan = {
 	member: DossierMember;
 	reason: string;
 	// Whether Amelia bans them in Discord too.

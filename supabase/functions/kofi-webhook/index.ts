@@ -1,22 +1,16 @@
 // Edge Function kofi-webhook: Ko-fi calls it for every donation to DAC's Ko-fi page, and it stores the donation as an
-// income of kind 'kofi' with the donor's Ko-fi name (Geld › Inkomsten). When the treasurer links that Ko-fi name to a
-// member, the donation counts for the member's supporter tier.
+// income of kind 'kofi' with the donor's Ko-fi name (Geld › Inkomsten); once the treasurer links that name to a member,
+// it counts for the member's supporter tier. Ko-fi sends a form with one field, data, holding the payment as JSON, and
+// retries a webhook that did not get a 200: kofi_transaction_id is unique in public.incomes, so a second arrival of the
+// same payment is ignored.
 //
-// Ko-fi cannot send a Supabase key, so the function itself is open (auth: 'none') and checks Ko-fi's own proof instead:
-// the verification token from Ko-fi's webhook settings, which the request carries and which must equal the secret
-// KOFI_VERIFICATION_TOKEN. Ko-fi sends a form with one field, data, holding the payment as JSON.
-//
-// Ko-fi retries a webhook that did not get a 200, so the same payment can arrive more than once. The payment's
-// kofi_transaction_id is unique in public.incomes; a second arrival is ignored (on conflict do nothing).
-//
-// Answers, as JSON { status }:
-//   stored          the donation is in incomes (or was already)
-//   not_configured  the secret KOFI_VERIFICATION_TOKEN is missing; nothing stored
-//   unauthorized    the verification token does not match; nothing stored
-//   bad_request     the form has no readable payment
-//   error           the database refused
+// Answers, as JSON { status }: stored (also when it was already); not_configured (KOFI_VERIFICATION_TOKEN is
+// missing), unauthorized (the verification token does not match) and bad_request (no readable payment), storing
+// nothing; error (the database refused).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+
+import { errorResponse, statusResponse } from '../_shared/respond.ts';
 
 // The part of Ko-fi's payment that DAC keeps. Ko-fi also sends the e-mail address, the message and more: those are
 // not stored.
@@ -53,24 +47,24 @@ export default {
 		const expectedToken = Deno.env.get('KOFI_VERIFICATION_TOKEN');
 
 		if (!expectedToken) {
-			return Response.json({ status: 'not_configured' }, { status: 503 });
+			return statusResponse('not_configured', 503);
 		}
 
 		const payment = await readPayment(req);
 
 		if (!payment) {
-			return Response.json({ status: 'bad_request' }, { status: 400 });
+			return statusResponse('bad_request', 400);
 		}
 
 		if (payment.verification_token !== expectedToken) {
-			return Response.json({ status: 'unauthorized' }, { status: 401 });
+			return statusResponse('unauthorized', 401);
 		}
 
 		// Ko-fi writes the amount as text with a point ("7.50"); the database keeps whole cents.
 		const amountCents = Math.round(Number(payment.amount) * 100);
 
 		if (!payment.kofi_transaction_id || !payment.from_name || !payment.timestamp || !(amountCents > 0)) {
-			return Response.json({ status: 'bad_request' }, { status: 400 });
+			return statusResponse('bad_request', 400);
 		}
 
 		const { error } = await ctx.supabaseAdmin
@@ -93,9 +87,9 @@ export default {
 			);
 
 		if (error) {
-			return Response.json({ status: 'error', message: error.message }, { status: 500 });
+			return errorResponse(error.message);
 		}
 
-		return Response.json({ status: 'stored' });
+		return statusResponse('stored', 200);
 	}),
 };

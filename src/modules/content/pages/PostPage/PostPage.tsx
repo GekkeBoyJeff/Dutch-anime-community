@@ -121,117 +121,97 @@ const PostPage = () => {
 	};
 
 	return (
-		<div className="post">
-			<DashboardPage
-				{...getPostHeader(edited)}
-				actions={start && [
-					{
-						value: 'Voorbeeld',
-						variant: 'outline',
-						icon: 'eye',
-						onClick: async () => {
-							await flush();
-							setIsPreviewOpen(true);
-						},
+		<DashboardPage
+			className="post"
+			{...getPostHeader(edited)}
+			actions={start && [
+				{
+					value: 'Voorbeeld',
+					variant: 'outline',
+					icon: 'eye',
+					onClick: async () => {
+						await flush();
+						setIsPreviewOpen(true);
 					},
-					{
-						value: 'Instellingen',
-						variant: 'outline',
-						icon: 'list',
-						// A computer shows the settings beside the post; below the desktop width they open in a sheet.
-						isMobileOnly: true,
-						onClick: () => setIsSettingsOpen(true),
-					},
-					{
-						value: 'Publiceren',
-						icon: 'globe',
-						onClick: openPublish,
-					},
-				]}
-				query={loadedPost}
-				failedText="De post is niet geladen."
-				missing={{ text: 'Deze post bestaat niet (meer).' }}
-			>
-				{(loaded) => {
-					const { post, partnership } = getEditedPost(loaded);
-					const isPaid = partnership !== null;
-					const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
+				},
+				{
+					value: 'Instellingen',
+					variant: 'outline',
+					icon: 'list',
+					// A computer shows the settings beside the post; below the desktop width they open in a sheet.
+					isMobileOnly: true,
+					onClick: () => setIsSettingsOpen(true),
+				},
+				{
+					value: 'Publiceren',
+					icon: 'globe',
+					onClick: openPublish,
+				},
+			]}
+			query={loadedPost}
+			failedText="De post is niet geladen."
+			missing={{ text: 'Deze post bestaat niet (meer).' }}
+		>
+			{(loaded) => {
+				const { post, partnership } = getEditedPost(loaded);
+				const isPaid = partnership !== null;
+				const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
 
-					return (
-						<>
-							{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
+				return (
+					<>
+						{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
 
-							<p className="post-step">
-								<Tag
-									{...getPostStep(post)}
-									value={formatPostStepLine(post)}
-								/>
-							</p>
+						<p className="post-step">
+							<Tag
+								{...getPostStep(post)}
+								value={formatPostStepLine(post)}
+							/>
+						</p>
 
-							<Columns className="post-editor">
-								<Column span={{ desktop: 8 }}>
-									<Card variant="outline">
-										<PostCoverHead
-											photoPath={post.photo_path}
-											title={post.title}
-											intro={post.intro}
-											canEdit={canEdit}
-											onPick={() => setPickingPhotoFor('cover')}
-											onTitleChange={(title) => handleChangePost({ title })}
-											onIntroChange={(intro) => handleChangePost({ intro })}
+						<Columns className="post-editor">
+							<Column span={{ desktop: 8 }}>
+								<Card variant="outline">
+									<PostCoverHead
+										photoPath={post.photo_path}
+										title={post.title}
+										intro={post.intro}
+										canEdit={canEdit}
+										onPick={() => setPickingPhotoFor('cover')}
+										onTitleChange={(title) => handleChangePost({ title })}
+										onIntroChange={(intro) => handleChangePost({ intro })}
+									/>
+
+									<div className="post-editor-text">
+										<PostMeta
+											post={post}
+											events={loaded.events}
+											paidBy={isPaid ? post.partner_name ?? '' : null}
 										/>
 
-										<div className="post-editor-text">
-											<PostMeta
+										<PostBodyEditor
+											value={post.body}
+											isEditable={canEdit}
+											onChange={(body) => handleChangePost({ body })}
+										/>
+
+										{post.kind === 'thank_you' && (
+											<PostThanksSection
 												post={post}
-												events={loaded.events}
-												paidBy={isPaid ? post.partner_name ?? '' : null}
+												eventName={eventName}
+												staff={chosenStaff ?? loaded.staff}
+												canEdit={canEdit}
+												onChange={handleChangePost}
+												onAddPhoto={() => setPickingPhotoFor('thanks')}
 											/>
+										)}
 
-											<PostBodyEditor
-												value={post.body}
-												isEditable={canEdit}
-												onChange={(body) => handleChangePost({ body })}
-											/>
-
-											{post.kind === 'thank_you' && (
-												<PostThanksSection
-													post={post}
-													eventName={eventName}
-													staff={chosenStaff ?? loaded.staff}
-													canEdit={canEdit}
-													onChange={handleChangePost}
-													onAddPhoto={() => setPickingPhotoFor('thanks')}
-												/>
-											)}
-
-											<PostAuthor author={loaded.author} />
-										</div>
-									</Card>
-								</Column>
-								<Column
-									span={{ desktop: 4 }}
-									className="is-hidden"
-								>
-									<PostSettings
-										post={post}
-										partnership={partnership}
-										events={loaded.events}
-										canEdit={canEdit}
-										onChange={handleChangePost}
-										onPartnershipChange={handleChangePartnership}
-										onChooseEvent={handleChooseEvent}
-									/>
-								</Column>
-							</Columns>
-
-							<Modal
-								isDrawer
-								open={isSettingsOpen}
-								onClose={() => setIsSettingsOpen(false)}
-								title="Instellingen"
-								confirmLabel="Klaar"
-								onConfirm={() => setIsSettingsOpen(false)}
+										<PostAuthor author={loaded.author} />
+									</div>
+								</Card>
+							</Column>
+							<Column
+								span={{ desktop: 4 }}
+								className="is-hidden"
 							>
 								<PostSettings
 									post={post}
@@ -242,52 +222,71 @@ const PostPage = () => {
 									onPartnershipChange={handleChangePartnership}
 									onChooseEvent={handleChooseEvent}
 								/>
-							</Modal>
+							</Column>
+						</Columns>
 
-							<MediaPicker
-								open={pickingPhotoFor !== undefined}
-								onClose={() => setPickingPhotoFor(undefined)}
-								eventId={post.event_id ?? undefined}
-								onPick={(media) => {
-									if (pickingPhotoFor === 'cover') {
-										handleChangePost({ photo_path: media.path });
-
-										return;
-									}
-
-									if (!post.photo_paths.includes(media.path)) {
-										handleChangePost({ photo_paths: [...post.photo_paths, media.path] });
-									}
-								}}
-							/>
-
-							{isPreviewOpen && (
-								<PreviewScreen
-									src={buildPostPreviewUrl(post.id)}
-									title={post.title || 'Nieuwe post'}
-									action={canEdit
-										? {
-											value: 'Publiceren',
-											variant: 'secondary',
-											onClick: openPublish,
-										}
-										: undefined}
-									onClose={() => setIsPreviewOpen(false)}
-								/>
-							)}
-
-							<PublishPostDialog
-								open={isPublishOpen}
+						<Modal
+							isDrawer
+							open={isSettingsOpen}
+							onClose={() => setIsSettingsOpen(false)}
+							title="Instellingen"
+							confirmLabel="Klaar"
+							onConfirm={() => setIsSettingsOpen(false)}
+						>
+							<PostSettings
 								post={post}
 								partnership={partnership}
-								flush={flush}
-								onClose={() => setIsPublishOpen(false)}
+								events={loaded.events}
+								canEdit={canEdit}
+								onChange={handleChangePost}
+								onPartnershipChange={handleChangePartnership}
+								onChooseEvent={handleChooseEvent}
 							/>
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+						</Modal>
+
+						<MediaPicker
+							open={pickingPhotoFor !== undefined}
+							onClose={() => setPickingPhotoFor(undefined)}
+							eventId={post.event_id ?? undefined}
+							onPick={(media) => {
+								if (pickingPhotoFor === 'cover') {
+									handleChangePost({ photo_path: media.path });
+
+									return;
+								}
+
+								if (!post.photo_paths.includes(media.path)) {
+									handleChangePost({ photo_paths: [...post.photo_paths, media.path] });
+								}
+							}}
+						/>
+
+						{isPreviewOpen && (
+							<PreviewScreen
+								src={buildPostPreviewUrl(post.id)}
+								title={post.title || 'Nieuwe post'}
+								action={canEdit
+									? {
+										value: 'Publiceren',
+										variant: 'secondary',
+										onClick: openPublish,
+									}
+									: undefined}
+								onClose={() => setIsPreviewOpen(false)}
+							/>
+						)}
+
+						<PublishPostDialog
+							open={isPublishOpen}
+							post={post}
+							partnership={partnership}
+							flush={flush}
+							onClose={() => setIsPublishOpen(false)}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

@@ -23,7 +23,7 @@ export type Mailbox = {
 	old_mail_swept_on: string | null;
 };
 
-export type FolderRole = 'inbox' | 'archive' | 'sent' | 'trash';
+type FolderRole = 'inbox' | 'archive' | 'sent' | 'trash';
 
 // A row of mail_folders. UIDVALIDITY and HIGHESTMODSEQ are text: ImapFlow reads them as BigInt.
 export type MailFolder = {
@@ -39,7 +39,7 @@ export type MailFolder = {
 export type MailFolders = Record<FolderRole, MailFolder>;
 
 // What STATUS said about a folder at the start of the run.
-export type FolderStatus = {
+type FolderStatus = {
 	uidValidity: string;
 	uidNext: number;
 	messages: number;
@@ -157,11 +157,10 @@ const readStatus = async (client: ImapFlow, path: string): Promise<FolderStatus>
 };
 
 // Stores the version of a folder and where reading new mail starts, the first time a run reads it (a new folder, or
-// one the server rebuilt): from its newest mail on, so a new mailbox brings in no old mail. An inbox the deployed
-// mail-sync already read keeps how far it got.
-const storeStartingPoint = async (admin: SupabaseAdmin, folder: MailFolder, status: FolderStatus, isRebuilt: boolean) => {
+// one the server rebuilt): from its newest mail on, so a new mailbox brings in no old mail.
+const storeStartingPoint = async (admin: SupabaseAdmin, folder: MailFolder, status: FolderStatus) => {
 	folder.uid_validity = status.uidValidity;
-	folder.last_uid = isRebuilt || folder.last_uid === null ? status.uidNext - 1 : folder.last_uid;
+	folder.last_uid = status.uidNext - 1;
 
 	const { error } = await admin
 		.from('mail_folders')
@@ -200,7 +199,7 @@ export const findChangedFolders = async (admin: SupabaseAdmin, client: ImapFlow,
 		}
 
 		if (isRebuilt || folder.uid_validity === null || folder.last_uid === null) {
-			await storeStartingPoint(admin, folder, status, isRebuilt);
+			await storeStartingPoint(admin, folder, status);
 		}
 
 		const isUnchanged = folder.highest_modseq === status.highestModseq

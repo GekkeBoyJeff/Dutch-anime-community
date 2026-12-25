@@ -21,7 +21,6 @@ const buildAnime = (malId: number, title: string, more: Partial<CatalogAnime> = 
 	status: 'FINISHED',
 	season: null,
 	picture: null,
-	color: null,
 	genres: [],
 	prequel: null,
 	...more,

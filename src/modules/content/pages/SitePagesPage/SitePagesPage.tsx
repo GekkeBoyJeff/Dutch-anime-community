@@ -100,33 +100,45 @@ type DeleteSitePageDialogProps = {
 	page?: PageListRow;
 	// Whether a menu bar or footer links to the page, which then leads nowhere.
 	isLinked: boolean;
-	// Whether the page is being removed.
-	isPending: boolean;
-	// Called when it closes.
+	// Called when it closes: without removing, or once the page is removed and the pages have loaded again.
 	onClose: () => void;
-	// Called by "Verwijderen".
-	onConfirm: () => void;
 };
 
 // "<titel> verwijderen?": the address goes offline and its links go to Home; a menu bar or footer that links to it is
-// named, because that link would lead nowhere.
+// named, because that link would lead nowhere. It removes the page itself (useRemoveSitePage).
 const DeleteSitePageDialog = ({
 	page,
 	isLinked,
-	isPending,
 	onClose,
-	onConfirm,
 }: DeleteSitePageDialogProps) => {
+	const removePage = useRemoveSitePage();
+
+	// While the page is being removed the dialog stays open: closed, it could be opened for another page, which would
+	// show this removal as busy and close when it ends.
+	const handleClose = () => {
+		if (!removePage.isPending) {
+			onClose();
+		}
+	};
+
+	const handleDelete = () => {
+		if (!page) {
+			return;
+		}
+
+		removePage.mutate(page, { onSuccess: onClose });
+	};
+
 	return (
 		<Modal
 			open={page !== undefined}
-			onClose={onClose}
+			onClose={handleClose}
 			variant="danger"
 			title={`${page?.title ?? ''} verwijderen?`}
 			text={`${getSiteHost()}${page?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinked ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}
 			confirmLabel="Verwijderen"
-			isConfirmPending={isPending}
-			onConfirm={onConfirm}
+			isConfirmPending={removePage.isPending}
+			onConfirm={handleDelete}
 		/>
 	);
 };
@@ -142,24 +154,12 @@ const DeleteSitePageDialog = ({
 const SitePagesPage = () => {
 	const { own } = useDashboard();
 	const sitePages = useQuery(sitePagesQuery());
-	const removePage = useRemoveSitePage();
 	const { isWebDeveloper } = own;
 	const [filter, setFilter] = useState<PageFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);
 	const [pageToDelete, setPageToDelete] = useState<PageListRow>();
 	const siteHost = getSiteHost();
-
-	// The dialog closes once the page is removed and the pages have loaded again.
-	const handleDelete = () => {
-		if (!pageToDelete) {
-			return;
-		}
-
-		removePage.mutate(pageToDelete, {
-			onSuccess: () => setPageToDelete(undefined),
-		});
-	};
 
 	return (
 		<DashboardPage
@@ -260,9 +260,7 @@ const SitePagesPage = () => {
 						<DeleteSitePageDialog
 							page={pageToDelete}
 							isLinked={pageToDelete !== undefined && siteLinks.includes(pageToDelete.path)}
-							isPending={removePage.isPending}
 							onClose={() => setPageToDelete(undefined)}
-							onConfirm={handleDelete}
 						/>
 					</>
 				);

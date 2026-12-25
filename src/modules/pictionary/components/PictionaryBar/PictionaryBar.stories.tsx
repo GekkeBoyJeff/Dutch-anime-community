@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 
-import PictionaryBar, { BACK_TO_GAME } from './PictionaryBar';
+import PictionaryBar from './PictionaryBar';
 
 const meta: Meta<typeof PictionaryBar> = {
 	title: 'Dashboard/Pictionary/PictionaryBar',
@@ -51,7 +51,7 @@ export const Round: Story = {
 
 export const Library: Story = {
 	args: {
-		action: BACK_TO_GAME,
+		action: undefined,
 		libraryUrl: undefined,
 		onSettingsOpen: undefined,
 	},

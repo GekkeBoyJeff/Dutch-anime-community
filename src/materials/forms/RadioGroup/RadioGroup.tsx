@@ -57,9 +57,6 @@ export type RadioGroupOption = SelectOption & {
 	error?: string;
 };
 
-// On which side of its text the dot of a card stands: before it, or at the end of the card, where a logo comes first.
-export type RadioControlPosition = 'start' | 'end';
-
 export type RadioGroupProps = {
 	// The choices to show.
 	items: RadioGroupOption[];
@@ -72,8 +69,9 @@ export type RadioGroupProps = {
 	// Puts cards side by side, this many per row from a tablet up; on a phone three stand under each other. Defaults to
 	// one card per row.
 	columns?: 2 | 3;
-	// On which side of its text the dot of a card stands (see RadioControlPosition). Defaults to start.
-	controlPosition?: RadioControlPosition;
+	// On which side of its text the dot of a card stands: start (before it) or end (at the end of the card, where a logo
+	// comes first). Defaults to start.
+	controlPosition?: 'start' | 'end';
 	// Accessible name for the group; use this or aria-labelledby. The group needs one of the two.
 	ariaLabel?: string;
 	// The id of a visible heading that names the group; use this or ariaLabel.

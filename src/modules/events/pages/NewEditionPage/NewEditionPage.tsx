@@ -640,136 +640,135 @@ const NewEditionPage = () => {
 	// The first step asks nothing that has to load, so the frame waits for the draft and the newest edition only in the
 	// steps after it.
 	return (
-		<div className="new-edition">
-			<DashboardPage
-				{...header}
-				// Whoever plans may only read "Cons", but makes the edition here.
-				isOwn
-				actions={actions}
-				query={combineQueries(isWaiting ? [start] : [], isGone ? null : startData)}
-				failedText="De editie is niet geladen."
-				missing={{
-					title: 'Deze editie is er niet meer',
-					text: 'Ze is verwijderd, of de conventie bestaat niet meer.',
-					action: {
-						value: eventId === undefined ? 'Naar het begin' : 'Naar Concepten',
-						url: eventId === undefined ? NEW_EDITION_URL : DRAFT_EVENTS_URL,
-					},
-				}}
-			>
-				{() => (
-					<Columns className="new-edition-layout">
-						<Column
-							span={{ desktop: 3 }}
-							className="new-edition-side"
-						>
-							<StepList
-								step={step}
+		<DashboardPage
+			className="new-edition"
+			{...header}
+			// Whoever plans may only read "Cons", but makes the edition here.
+			isOwn
+			actions={actions}
+			query={combineQueries(isWaiting ? [start] : [], isGone ? null : startData)}
+			failedText="De editie is niet geladen."
+			missing={{
+				title: 'Deze editie is er niet meer',
+				text: 'Ze is verwijderd, of de conventie bestaat niet meer.',
+				action: {
+					value: eventId === undefined ? 'Naar het begin' : 'Naar Concepten',
+					url: eventId === undefined ? NEW_EDITION_URL : DRAFT_EVENTS_URL,
+				},
+			}}
+		>
+			{() => (
+				<Columns className="new-edition-layout">
+					<Column
+						span={{ desktop: 3 }}
+						className="new-edition-side"
+					>
+						<StepList
+							step={step}
+							form={current}
+							start={startData}
+							missing={missing}
+							buildStepUrl={buildStepUrl}
+						/>
+					</Column>
+					<Column
+						span={{ desktop: 9 }}
+						className="new-edition-step-content"
+					>
+						<StepHead
+							{...getStepHead(step, latest?.name, current.conDraft.team_fills_roster, isPublished)}
+							isDesktopOnly={!isPublished}
+						/>
+						{isCheck && isPublished && signupCount > 0 && (
+							<Alert
+								tone="info"
+								text={formatChangeNotice(signupCount)}
+							/>
+						)}
+						{step === 'conventie' && (
+							<div className="new-edition-convention">
+								<ConventionPicker
+									value={conventionId}
+									onValueChange={(id) => {
+										setPickedId(id);
+
+										// A new edition starts again from the convention picked; a saved con keeps what it has.
+										if (eventId === undefined) {
+											setForm(undefined);
+										}
+									}}
+								/>
+							</div>
+						)}
+						{step === 'naam' && (
+							<EditionNameStep
 								form={current}
+								onFormChange={changeForm}
+								start={startData}
+							/>
+						)}
+						{step === 'dagen' && (
+							<EditionDaysStep
+								items={current.conDraft.days}
+								blockMinutes={current.conDraft.block_minutes}
+								latestName={latest?.name}
+								onPick={handlePickDays}
+								onItemChange={(changed) => changeCon({ days: current.conDraft.days.map((day) => (day.day === changed.day ? changed : day)) })}
+								onRemove={handleRemoveDay}
+							/>
+						)}
+						{step === 'programma' && (
+							<EditionProgrammeStep
+								days={current.conDraft.days}
+								items={current.programme}
+								latest={latest && {
+									name: latest.name,
+									items: latest.programme,
+								}}
+								onItemsChange={(programme) => changeForm({
+									...current,
+									programme,
+								})}
+							/>
+						)}
+						{step === 'rooster' && (
+							<EditionRosterStep
+								form={current}
+								onFormChange={changeForm}
+								start={startData}
+							/>
+						)}
+						{step === 'staff' && (
+							<EditionStaffStep
+								value={current.conDraft.staff}
+								latest={latest && {
+									name: latest.name,
+									staff: latest.conDraft.staff.map(({ id, ...person }) => person),
+								}}
+								ownMemberId={own.id}
+								onValueChange={(staff) => changeCon({ staff })}
+							/>
+						)}
+						{step === 'controleren' && (
+							<EditionCheckStep
+								form={current}
+								onFormChange={changeForm}
 								start={startData}
 								missing={missing}
 								buildStepUrl={buildStepUrl}
 							/>
-						</Column>
-						<Column
-							span={{ desktop: 9 }}
-							className="new-edition-step-content"
-						>
-							<StepHead
-								{...getStepHead(step, latest?.name, current.conDraft.team_fills_roster, isPublished)}
-								isDesktopOnly={!isPublished}
+						)}
+						{(footNote || footAction) && (
+							<StepButtons
+								backUrl={previousStep && !isPublished ? buildStepUrl(previousStep.key) : undefined}
+								note={footNote}
+								action={footAction}
 							/>
-							{isCheck && isPublished && signupCount > 0 && (
-								<Alert
-									tone="info"
-									text={formatChangeNotice(signupCount)}
-								/>
-							)}
-							{step === 'conventie' && (
-								<div className="new-edition-convention">
-									<ConventionPicker
-										value={conventionId}
-										onValueChange={(id) => {
-											setPickedId(id);
-
-											// A new edition starts again from the convention picked; a saved con keeps what it has.
-											if (eventId === undefined) {
-												setForm(undefined);
-											}
-										}}
-									/>
-								</div>
-							)}
-							{step === 'naam' && (
-								<EditionNameStep
-									form={current}
-									onFormChange={changeForm}
-									start={startData}
-								/>
-							)}
-							{step === 'dagen' && (
-								<EditionDaysStep
-									items={current.conDraft.days}
-									blockMinutes={current.conDraft.block_minutes}
-									latestName={latest?.name}
-									onPick={handlePickDays}
-									onItemChange={(changed) => changeCon({ days: current.conDraft.days.map((day) => (day.day === changed.day ? changed : day)) })}
-									onRemove={handleRemoveDay}
-								/>
-							)}
-							{step === 'programma' && (
-								<EditionProgrammeStep
-									days={current.conDraft.days}
-									items={current.programme}
-									latest={latest && {
-										name: latest.name,
-										items: latest.programme,
-									}}
-									onItemsChange={(programme) => changeForm({
-										...current,
-										programme,
-									})}
-								/>
-							)}
-							{step === 'rooster' && (
-								<EditionRosterStep
-									form={current}
-									onFormChange={changeForm}
-									start={startData}
-								/>
-							)}
-							{step === 'staff' && (
-								<EditionStaffStep
-									value={current.conDraft.staff}
-									latest={latest && {
-										name: latest.name,
-										staff: latest.conDraft.staff.map(({ id, ...person }) => person),
-									}}
-									ownMemberId={own.id}
-									onValueChange={(staff) => changeCon({ staff })}
-								/>
-							)}
-							{step === 'controleren' && (
-								<EditionCheckStep
-									form={current}
-									onFormChange={changeForm}
-									start={startData}
-									missing={missing}
-									buildStepUrl={buildStepUrl}
-								/>
-							)}
-							{(footNote || footAction) && (
-								<StepButtons
-									backUrl={previousStep && !isPublished ? buildStepUrl(previousStep.key) : undefined}
-									note={footNote}
-									action={footAction}
-								/>
-							)}
-						</Column>
-					</Columns>
-				)}
-			</DashboardPage>
-		</div>
+						)}
+					</Column>
+				</Columns>
+			)}
+		</DashboardPage>
 	);
 };
 

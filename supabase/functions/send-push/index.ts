@@ -1,24 +1,17 @@
-// Edge Function send-push: sends one notification as a Web Push to every browser or phone where its member
-// installed the app (public.push_subscriptions). The database calls it for each new row in
-// public.notifications (the trigger in migration send_push), with the notification's id.
+// Edge Function send-push: sends one notification as a Web Push to every browser or phone where its member installed
+// the app (public.push_subscriptions). The database calls it for each new row in public.notifications (the trigger in
+// migration send_push), with the notification's id. Nothing is sent when the member switched this kind off in Jij ›
+// Meldingen (notification_preferences.push = false; no row means on), and a subscription whose push service answers
+// 404 or 410 (the app removed, permission taken back) is deleted, so the next push does not try it again.
 //
-// It respects Jij › Meldingen: when the member switched this kind of notification off
-// (notification_preferences.push = false), nothing is sent. No row for the kind means on.
-//
-// A push service answers 404 or 410 for an install that is gone (the app removed, permission taken back);
-// that subscription is deleted, so the next push does not try it again.
-//
-// Answers, as JSON { status }:
-//   sent            pushed to the member's installs (also gives sent and removed)
-//   muted           the member switched this kind off; nothing sent
-//   not_configured  the secrets VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT are missing (the local
-//                   state); nothing sent
-//   not_found       no notification with this id
-//   bad_request     the body has no numeric notification_id
-//   error           the database refused
+// Answers, as JSON { status }: sent (with sent and removed), muted, not_configured (the VAPID secrets are missing, as
+// on a local stack), not_found (no notification with this id), bad_request (no numeric notification_id) or error (the
+// database refused).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import webpush from 'npm:web-push@3.6.7';
+
+import { errorResponse, statusResponse } from '../_shared/respond.ts';
 
 type Notification = {
 	id: number;
@@ -50,8 +43,6 @@ const TIME_TO_LIVE_SECONDS = 24 * 60 * 60;
 // The answers of a push service that mean "this install no longer exists".
 const GONE_STATUSES = [404, 410];
 
-const errorResponse = (message: string): Response => Response.json({ status: 'error', message }, { status: 500 });
-
 export default {
 	// auth: 'secret': only a caller with the project's secret key gets in. That is the database trigger,
 	// which reads the key from Vault; the browser never has it.
@@ -61,13 +52,13 @@ export default {
 		const subject = Deno.env.get('VAPID_SUBJECT');
 
 		if (!publicKey || !privateKey || !subject) {
-			return Response.json({ status: 'not_configured' });
+			return statusResponse('not_configured', 200);
 		}
 
 		const { notification_id: notificationId } = await req.json().catch(() => ({}));
 
 		if (typeof notificationId !== 'number') {
-			return Response.json({ status: 'bad_request' }, { status: 400 });
+			return statusResponse('bad_request', 400);
 		}
 
 		const { data: notification, error: notificationError } = await ctx.supabaseAdmin
@@ -81,7 +72,7 @@ export default {
 		}
 
 		if (!notification) {
-			return Response.json({ status: 'not_found' }, { status: 404 });
+			return statusResponse('not_found', 404);
 		}
 
 		const { data: preference, error: preferenceError } = await ctx.supabaseAdmin
@@ -96,7 +87,7 @@ export default {
 		}
 
 		if (preference?.push === false) {
-			return Response.json({ status: 'muted' });
+			return statusResponse('muted', 200);
 		}
 
 		const { data: subscriptions, error: subscriptionsError } = await ctx.supabaseAdmin

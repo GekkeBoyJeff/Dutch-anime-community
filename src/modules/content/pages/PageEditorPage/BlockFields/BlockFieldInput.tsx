@@ -84,7 +84,7 @@ const BlockFieldInput = ({
 				field={field}
 				value={value}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -119,7 +119,7 @@ const BlockFieldInput = ({
 				hint={field.hint}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -133,7 +133,7 @@ const BlockFieldInput = ({
 				value={value}
 				disabled={disabled}
 				isLabelHidden={isLabelHidden}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -159,7 +159,7 @@ const BlockFieldInput = ({
 				hint={field.hint}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={handleImageChange}
+				onValueChange={handleImageChange}
 			/>
 		);
 	}
@@ -172,7 +172,7 @@ const BlockFieldInput = ({
 				src={getTextValue(getValueAt(holder, field.srcPath))}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -208,7 +208,7 @@ const BlockFieldInput = ({
 					}}
 					value={value}
 					disabled={disabled}
-					onChange={onChange}
+					onValueChange={onChange}
 				/>
 			</FieldLegend>
 		);
@@ -220,7 +220,7 @@ const BlockFieldInput = ({
 				field={field}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -230,7 +230,7 @@ const BlockFieldInput = ({
 			<BlockColorsetField
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -244,7 +244,7 @@ const BlockFieldInput = ({
 				disabled={disabled}
 				focusRequest={focusRequest}
 				isLabelHidden={isLabelHidden}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}

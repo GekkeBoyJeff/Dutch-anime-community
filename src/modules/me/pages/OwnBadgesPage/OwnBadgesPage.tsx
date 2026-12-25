@@ -199,15 +199,14 @@ const OwnBadgesPage = () => {
 	const badges = useQuery(ownBadgesQuery());
 
 	return (
-		<div className="own-badges">
-			<DashboardPage
-				{...getOwnBadgesHeader(badges.data)}
-				query={badges}
-				failedText="Je badges zijn niet geladen."
-			>
-				{(loaded) => <OwnBadgesContent badges={loaded} />}
-			</DashboardPage>
-		</div>
+		<DashboardPage
+			className="own-badges"
+			{...getOwnBadgesHeader(badges.data)}
+			query={badges}
+			failedText="Je badges zijn niet geladen."
+		>
+			{(loaded) => <OwnBadgesContent badges={loaded} />}
+		</DashboardPage>
 	);
 };
 
