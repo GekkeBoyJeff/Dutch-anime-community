@@ -205,7 +205,10 @@ const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	thanks_names: post.thanks_names,
 });
 
-// Saves the partnership when it is filled in, or removes it when it was switched off; one half filled in waits.
+// Saves the partnership when it is filled in, or removes it when it was switched off; one half filled in waits. A
+// member may change the amount and the last day, never post_id (the column grants), which an upsert that writes over a
+// row sets as well: so the upsert only adds a missing row, and the update sets the two values, which leaves one row
+// with the last values when two editors save at once.
 const savePartnership = async (postId: number, partnership: PartnershipDraft | null): Promise<void> => {
 	const partnerships = getSupabase().from('post_partnerships');
 
@@ -219,11 +222,16 @@ const savePartnership = async (postId: number, partnership: PartnershipDraft | n
 		return;
 	}
 
-	await partnerships.upsert({
-		post_id: postId,
+	const values = {
 		amount_cents: partnership.amountCents,
 		live_until: partnership.liveUntil,
-	}).throwOnError();
+	};
+
+	await partnerships.upsert({
+		post_id: postId,
+		...values,
+	}, { ignoreDuplicates: true }).throwOnError();
+	await partnerships.update(values).eq('post_id', postId).throwOnError();
 };
 
 // Saves the post and its partnership, and returns the moment the post was saved.

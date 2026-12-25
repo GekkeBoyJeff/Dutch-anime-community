@@ -1,5 +1,5 @@
-@use '../fieldControl' as *;
-@use '../optionList' as *;
+@use 'materials/forms/fieldControl' as *;
+@use 'materials/forms/optionList' as *;
 
 .combobox {
 	@include typed-search('.combobox-input');

@@ -12,9 +12,5 @@ export const dateTileSchema = {
 			description: 'The month, short: \'nov\'. It shows in capitals.',
 			type: 'string',
 		},
-		isMonthFirst: {
-			description: 'Puts the month above the day ("JAN 17"), as on the card of the next con in the Hero. Defaults to false: the day on top.',
-			type: 'boolean',
-		},
 	},
 };

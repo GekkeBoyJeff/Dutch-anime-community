@@ -18,7 +18,7 @@ export type BlockEventFieldProps = {
 	// Whether the choice is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the slug of the event that is chosen.
-	onChange: (slug: string) => void;
+	onValueChange: (slug: string) => void;
 };
 
 // One published event, as the choice shows it.
@@ -46,7 +46,7 @@ const BlockEventField = ({
 	hint,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockEventFieldProps) => {
 	const choices = useQuery({
 		...eventChoicesQuery(),
@@ -103,7 +103,7 @@ const BlockEventField = ({
 					]}
 					onValueChange={(slug) => {
 						if (slug) {
-							onChange(slug);
+							onValueChange(slug);
 						}
 					}}
 				/>

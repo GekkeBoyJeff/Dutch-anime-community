@@ -26,7 +26,7 @@ type BlockLinkFieldProps = {
 	// false.
 	isLabelHidden?: boolean;
 	// Called with the new link, or undefined when both its words and its address are emptied.
-	onChange: (value: unknown) => void;
+	onValueChange: (value: unknown) => void;
 };
 
 /**
@@ -42,7 +42,7 @@ const BlockLinkField = ({
 	disabled,
 	focusRequest,
 	isLabelHidden = false,
-	onChange,
+	onValueChange,
 }: BlockLinkFieldProps) => {
 	const words = getTextValue(getValueAt(value, 'value'));
 	const address = getTextValue(getValueAt(value, 'url'));
@@ -60,7 +60,7 @@ const BlockLinkField = ({
 	const handleChange = (key: string, text: string) => {
 		const link = copyWithValueAt(value ?? {}, key, text === '' ? undefined : text) as Record<string, unknown>;
 
-		onChange(Object.keys(link).length === 0 ? undefined : link);
+		onValueChange(Object.keys(link).length === 0 ? undefined : link);
 	};
 
 	return (

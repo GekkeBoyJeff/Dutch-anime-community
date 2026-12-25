@@ -127,112 +127,111 @@ const ConsPage = () => {
 
 	return (
 		<>
-			<div className="cons">
-				<DashboardPage
-					facts={[
-						isPhone
-							? { text: 'De conventies waar DAC heen gaat' }
-							: {
-								icon: 'ticket',
-								text: 'De conventies waar DAC heen gaat, met hun edities',
-							},
-					]}
-					actions={canEdit
-						? [
-							{
-								value: 'Nieuwe conventie',
-								icon: 'plus',
-								mobilePlace: 'inline',
-								onClick: () => setIsNewOpen(true),
-							},
-						]
-						: undefined}
-					query={conventions}
-					failedText="De conventies zijn niet geladen."
-				>
-					{(all) => {
-						if (all.length === 0) {
-							return (
-								<EmptyState
-									icon="ticket"
-									size="page"
-									title="Nog geen conventies"
-									text="Maak er een voor elke con waar DAC heen gaat. Bestaande cons onder Evenementen hang je er daarna aan als editie."
-								/>
-							);
-						}
-
-						const filtered = filter === 'all' || isPhone ? all : all.filter((convention) => convention.activities.includes(filter));
-						const visibleConventions = filtered.filter((convention) => matchesSearch([convention.name, convention.place], search));
-
+			<DashboardPage
+				className="cons"
+				facts={[
+					isPhone
+						? { text: 'De conventies waar DAC heen gaat' }
+						: {
+							icon: 'ticket',
+							text: 'De conventies waar DAC heen gaat, met hun edities',
+						},
+				]}
+				actions={canEdit
+					? [
+						{
+							value: 'Nieuwe conventie',
+							icon: 'plus',
+							mobilePlace: 'inline',
+							onClick: () => setIsNewOpen(true),
+						},
+					]
+					: undefined}
+				query={conventions}
+				failedText="De conventies zijn niet geladen."
+			>
+				{(all) => {
+					if (all.length === 0) {
 						return (
-							<>
-								<FilterBar
-									filters={isPhone ? undefined : {
-										items: [
-											{
-												value: 'all',
-												label: 'Alle',
-												count: all.length,
-											},
-											...CONVENTION_ACTIVITY_KEYS.map((activity) => ({
-												value: activity,
-												label: CONVENTION_ACTIVITIES[activity].label,
-												count: all.filter((convention) => convention.activities.includes(activity)).length,
-											})),
-										],
-										value: filter,
-										ariaLabel: 'Wat DAC doet',
-										onValueChange: setFilter,
-									}}
-									search={{
-										value: search,
-										placeholder: 'Zoek een conventie',
-										ariaLabel: 'Zoek een conventie',
-										onValueChange: setSearch,
-									}}
-								/>
-
-								{visibleConventions.length === 0 && (
-									<EmptyState
-										amelia="peeking"
-										text="Geen conventie gevonden."
-									/>
-								)}
-
-								{visibleConventions.length > 0 && (
-									<DataTable
-										columns={[
-											{
-												heading: 'Conventie',
-											},
-											{
-												heading: 'Wat DAC doet',
-												isDetail: true,
-											},
-											{
-												heading: 'Volgende editie',
-												isDetail: true,
-											},
-											{
-												heading: 'Edities',
-												isDetail: true,
-											},
-											{
-												heading: 'Bij DAC',
-												isDetail: true,
-											},
-										]}
-										items={visibleConventions.map(toConventionRow)}
-										trailingIcon="chevron-right"
-										phoneLook="cards"
-									/>
-								)}
-							</>
+							<EmptyState
+								icon="ticket"
+								size="page"
+								title="Nog geen conventies"
+								text="Maak er een voor elke con waar DAC heen gaat. Bestaande cons onder Evenementen hang je er daarna aan als editie."
+							/>
 						);
-					}}
-				</DashboardPage>
-			</div>
+					}
+
+					const filtered = filter === 'all' || isPhone ? all : all.filter((convention) => convention.activities.includes(filter));
+					const visibleConventions = filtered.filter((convention) => matchesSearch([convention.name, convention.place], search));
+
+					return (
+						<>
+							<FilterBar
+								filters={isPhone ? undefined : {
+									items: [
+										{
+											value: 'all',
+											label: 'Alle',
+											count: all.length,
+										},
+										...CONVENTION_ACTIVITY_KEYS.map((activity) => ({
+											value: activity,
+											label: CONVENTION_ACTIVITIES[activity].label,
+											count: all.filter((convention) => convention.activities.includes(activity)).length,
+										})),
+									],
+									value: filter,
+									ariaLabel: 'Wat DAC doet',
+									onValueChange: setFilter,
+								}}
+								search={{
+									value: search,
+									placeholder: 'Zoek een conventie',
+									ariaLabel: 'Zoek een conventie',
+									onValueChange: setSearch,
+								}}
+							/>
+
+							{visibleConventions.length === 0 && (
+								<EmptyState
+									amelia="peeking"
+									text="Geen conventie gevonden."
+								/>
+							)}
+
+							{visibleConventions.length > 0 && (
+								<DataTable
+									columns={[
+										{
+											heading: 'Conventie',
+										},
+										{
+											heading: 'Wat DAC doet',
+											isDetail: true,
+										},
+										{
+											heading: 'Volgende editie',
+											isDetail: true,
+										},
+										{
+											heading: 'Edities',
+											isDetail: true,
+										},
+										{
+											heading: 'Bij DAC',
+											isDetail: true,
+										},
+									]}
+									items={visibleConventions.map(toConventionRow)}
+									trailingIcon="chevron-right"
+									phoneLook="cards"
+								/>
+							)}
+						</>
+					);
+				}}
+			</DashboardPage>
 
 			{isNewOpen && (
 				<ConventionDialog

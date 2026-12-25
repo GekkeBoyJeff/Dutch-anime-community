@@ -14,6 +14,11 @@
 		"src/types/database.types.ts",
 		"supabase/functions/**"
 	],
+	"paths": {
+		"./*": [
+			"src/*"
+		]
+	},
 	"ignoreDependencies": [
 		"playwright-core"
 	],

@@ -1,10 +1,7 @@
-@use '../../../../materials/forms/fieldControl' as *;
+@use 'materials/forms/fieldControl' as *;
 
 .mailboxes {
 	--mailboxes-icon-size: 2.5rem;
-
-	display: contents;
-
 
 	.mailboxes-list {
 		.mailboxes-row {

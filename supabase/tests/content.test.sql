@@ -4,7 +4,7 @@
 begin;
 \ir test_people.psql
 
-select plan(119);
+select plan(145);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and Home, made as the database owner
@@ -15,6 +15,7 @@ select pg_temp.make_member('co_yakuza', 'yakuza');
 select pg_temp.make_member('co_editor', 'stand_staff', 'editor');
 select pg_temp.make_member('co_developer', 'stand_staff', 'web_developer');
 select pg_temp.make_member('co_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('co_oyabun', 'oyabun');
 
 -- Home, which may never be removed. A fresh database has no pages, so the test makes it unless it is already there.
 insert into public.pages (path, title)
@@ -74,6 +75,17 @@ language sql
 security definer
 as $$
 	select id from public.posts where title = post_title;
+$$;
+
+-- A post's paid partnership as the database holds it: "<amount> <last day>", or null.
+create function pg_temp.partnership_of(post_title text)
+returns text
+language sql
+security definer
+as $$
+	select partnership.amount_cents || ' ' || partnership.live_until
+	from public.post_partnerships as partnership join public.posts as post on post.id = partnership.post_id
+	where post.title = post_title;
 $$;
 
 create function pg_temp.notification_count(handle text, notification_title text)
@@ -409,6 +421,120 @@ select private.end_expired_posts();
 select is(
 	(select status::text from public.posts where title = 'Pgtap samenwerking'),
 	'ended', 'after its last day a partnership is offline'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Paid partnerships as the post editor saves them: who adds, changes and removes one, and what no member sets
+-- ---------------------------------------------------------------------------------------------------
+
+-- A post with a partner for each rank and role with edit access to Inhoud.
+insert into public.posts (kind, title, is_with_partner, partner_name)
+select 'news', 'Pgtap betaald ' || handle, true, 'Pgtap betaalde partner'
+from unnest(array['co_editor', 'co_developer', 'co_head_yakuza', 'co_oyabun']) as handle;
+
+-- The editor's save: an insert that does nothing when the post already has a partnership, then the update of the
+-- amount and the last day; switched off, a delete.
+select pg_temp.sign_in('co_editor');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'an editor adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'an editor changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), null, 'an editor removes a paid partnership');
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'the web developer adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'the web developer changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_developer'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_developer');
+select is(pg_temp.partnership_of('Pgtap betaald co_developer'), null, 'the web developer removes a paid partnership');
+
+select pg_temp.sign_in('co_head_yakuza');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_head_yakuza')),
+	'the hoofd yakuza adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_head_yakuza')),
+	'the hoofd yakuza changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_head_yakuza'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_head_yakuza');
+select is(pg_temp.partnership_of('Pgtap betaald co_head_yakuza'), null, 'the hoofd yakuza removes a paid partnership');
+
+select pg_temp.sign_in('co_oyabun');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_oyabun')),
+	'the oyabun adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_oyabun')),
+	'the oyabun changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_oyabun'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_oyabun');
+select is(pg_temp.partnership_of('Pgtap betaald co_oyabun'), null, 'the oyabun removes a paid partnership');
+
+-- When the post already has one, the insert leaves it alone and the update after it decides: two editors who save at
+-- once end in one row, with the values of the last.
+select pg_temp.sign_in('co_editor');
+insert into public.post_partnerships (post_id, amount_cents, live_until) values (pg_temp.post_id('Pgtap betaald co_editor'), 15000, '2027-01-31');
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 99900, '2027-12-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'a second insert for a post with a partnership does nothing'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'and leaves its amount and last day as they were');
+
+-- A reader and a member without Inhoud add, change and remove none.
+select pg_temp.sign_in('co_yakuza');
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'a yakuza (Inhoud read) adds no paid partnership'
+);
+update public.post_partnerships set amount_cents = 1, live_until = '2027-01-01' where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'nor changes or removes one');
+
+select pg_temp.sign_in('co_member');
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'a member without Inhoud adds no paid partnership'
+);
+update public.post_partnerships set amount_cents = 1, live_until = '2027-01-01' where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'nor changes or removes one');
+
+-- No member moves a partnership to another post or sets its income: the column grants are the same for every signed-in
+-- member, and only publish_post() books the income. So an upsert, which sets post_id again, is refused, also for a
+-- post that has no partnership yet.
+select pg_temp.sign_in('co_oyabun');
+select throws_ok(
+	format($$ update public.post_partnerships set post_id = %s where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_developer'), pg_temp.post_id('Pgtap betaald co_editor')),
+	'42501', null, 'no member moves a paid partnership to another post'
+);
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do update set post_id = excluded.post_id, amount_cents = excluded.amount_cents, live_until = excluded.live_until $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'an upsert of a paid partnership is refused, as it sets post_id'
+);
+select throws_ok(
+	format($$ update public.post_partnerships set income_id = null where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'42501', null, 'no member sets the income of a paid partnership'
+);
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until, income_id) values (%s, 15000, '2027-01-31', null) $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'nor adds one with an income'
 );
 
 -- ---------------------------------------------------------------------------------------------------

@@ -722,82 +722,81 @@ const OwnBlocksPage = () => {
 	}
 
 	return (
-		<div className="own-blocks">
-			<DashboardPage
-				title="Mijn blokken"
-				facts={factText ? [{ text: factText }] : []}
-				isOwn
-				query={ownBlocks}
-				failedText="Je blokken zijn niet geladen."
-				actions={actions}
-				missing={{
-					title: 'Je staat niet in de staff van deze con',
-					text: 'Wil je helpen op de stand? Vraag het de event manager.',
-					action: {
-						value: 'Naar het overzicht',
-						url: EVENTS_URL,
-					},
-				}}
-			>
-				{(loadedEdition) => (
-					<>
-						{(!current || !saved) && (
-							<EmptyState
-								amelia="peeking"
-								title="Nog geen dagen"
-								text="De event manager zet de dagen en de blokken klaar. Je krijgt een melding."
-							/>
-						)}
-						{current && saved && isDealtOut && (
-							<AvailabilityPart
-								edition={loadedEdition}
-								draft={shownAvailability}
-								contactName={findContactName(loadedEdition)}
-								onDraftChange={setAvailability}
-							/>
-						)}
-						{day && current && saved && !isDealtOut && (
-							<Columns>
-								<Column span={{ desktop: 8 }}>
-									<OwnBlocksDay
-										edition={loadedEdition}
-										dayIndex={dayIndex}
-										onDayIndexChange={(index) => {
-											setPickedDayIndex(index);
-											setDraft(undefined);
-										}}
-										current={current}
-										saved={saved}
-										onDraftChange={setDraft}
-									/>
-								</Column>
-								<Column
-									span={{ desktop: 4 }}
-									className="own-blocks-side"
-								>
-									<OwnBlocksPanel
-										edition={loadedEdition}
-										day={day}
-										current={current}
-										steps={steps}
-									/>
-								</Column>
-							</Columns>
-						)}
-						<WithdrawalDialog
-							open={isAskOpen}
-							stretches={findOwnStretches(loadedEdition)}
-							contactName={findContactName(loadedEdition)}
-							onClose={() => setIsAskOpen(false)}
-							onSent={() => {
-								setIsAskOpen(false);
-								setDraft(undefined);
-							}}
+		<DashboardPage
+			className="own-blocks"
+			title="Mijn blokken"
+			facts={factText ? [{ text: factText }] : []}
+			isOwn
+			query={ownBlocks}
+			failedText="Je blokken zijn niet geladen."
+			actions={actions}
+			missing={{
+				title: 'Je staat niet in de staff van deze con',
+				text: 'Wil je helpen op de stand? Vraag het de event manager.',
+				action: {
+					value: 'Naar het overzicht',
+					url: EVENTS_URL,
+				},
+			}}
+		>
+			{(loadedEdition) => (
+				<>
+					{(!current || !saved) && (
+						<EmptyState
+							amelia="peeking"
+							title="Nog geen dagen"
+							text="De event manager zet de dagen en de blokken klaar. Je krijgt een melding."
 						/>
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					)}
+					{current && saved && isDealtOut && (
+						<AvailabilityPart
+							edition={loadedEdition}
+							draft={shownAvailability}
+							contactName={findContactName(loadedEdition)}
+							onDraftChange={setAvailability}
+						/>
+					)}
+					{day && current && saved && !isDealtOut && (
+						<Columns>
+							<Column span={{ desktop: 8 }}>
+								<OwnBlocksDay
+									edition={loadedEdition}
+									dayIndex={dayIndex}
+									onDayIndexChange={(index) => {
+										setPickedDayIndex(index);
+										setDraft(undefined);
+									}}
+									current={current}
+									saved={saved}
+									onDraftChange={setDraft}
+								/>
+							</Column>
+							<Column
+								span={{ desktop: 4 }}
+								className="own-blocks-side"
+							>
+								<OwnBlocksPanel
+									edition={loadedEdition}
+									day={day}
+									current={current}
+									steps={steps}
+								/>
+							</Column>
+						</Columns>
+					)}
+					<WithdrawalDialog
+						open={isAskOpen}
+						stretches={findOwnStretches(loadedEdition)}
+						contactName={findContactName(loadedEdition)}
+						onClose={() => setIsAskOpen(false)}
+						onSent={() => {
+							setIsAskOpen(false);
+							setDraft(undefined);
+						}}
+					/>
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

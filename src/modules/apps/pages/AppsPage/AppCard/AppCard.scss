@@ -84,10 +84,7 @@
 			gap: spacing(m);
 
 			.app-card-title .interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
+				@include stretched-link {
 					border-radius: inherit;
 				}
 

@@ -1,11 +1,11 @@
 // What: lets a link of the dashboard open its page with a short transition: the page on screen leaves as a picture,
-// fading out, or sliding aside on the way to a page beside it in the same module, while the new page is already
-// there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card that was tapped grows
-// into the detail's header, its face or photo into the header's; out of it, the header shrinks back into that row when
-// the list shows it. Every move starts at the top of the page, also a link that only changes the query (?id=, a step),
-// unless the link keeps the scroll position (Interactive's isScrollKept); a page that changes only its own query
-// without a link (a filter it writes in the address) keeps it too, and the browser's back and forward bring back where
-// the page stood when it was left. The
+// fading out, or sliding aside on the way to a page beside it in the same module (usePageTransition.scss), while the
+// new page is already there underneath and enters with its wave (DashboardPage.scss). Into a detail, the row or card
+// that was tapped grows into the detail's header, its face or photo into the header's; out of it, the header shrinks
+// back into that row when the list shows it. Every move starts at the top of the page, also a link that only changes
+// the query (?id=, a step), unless the link keeps the scroll position (Interactive's isScrollKept); a page that changes
+// only its own query without a link (a filter it writes in the address) keeps it too, and the browser's back and
+// forward bring back where the page stood when it was left. The
 // dashboard's layout makes the function (useCreatePageTransition) and hands it to the links through
 // usePageMove; Interactive calls it when Next.js is about to navigate and the leave guard (useLeaveGuard)
 // lets the move go.
@@ -119,8 +119,8 @@ const markOldPage = (kind: PageTransition) => {
 };
 
 // The row or card a link opens. A link stretched over its row or card, as the titles of DataTable, EventList and the
-// cards are (an absolutely placed ::after, which covers the nearest ancestor that is placed), stands for that box; any
-// other link is the row itself, as in MessageList.
+// cards are (the mixin stretched-link: an absolutely placed ::after over the nearest placed ancestor), stands for that
+// box; any other link is the row itself, as in MessageList.
 const getLinkBox = (link: HTMLElement): HTMLElement => {
 	if (window.getComputedStyle(link, '::after').position !== 'absolute') {
 		return link;

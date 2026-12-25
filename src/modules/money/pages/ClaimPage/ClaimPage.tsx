@@ -211,71 +211,70 @@ const ClaimPage = () => {
 	});
 
 	return (
-		<div className="claim">
-			<DashboardPage
-				{...getClaimHeader(claim)}
-				actions={getClaimActions(claim, {
-					isOwn,
-					isApproving: approveClaim.isPending,
-					isPaying: payClaims.isPending,
-					onReject: () => setIsRejecting(true),
-					onApprove: handleApprove,
-					onPay: handlePay,
-				})}
-				query={loadedClaim}
-				failedText="Deze declaratie is niet geladen."
-				missing={{
-					title: 'Deze declaratie bestaat niet',
-					text: 'Of je mag hem niet zien.',
-					action: {
-						value: 'Naar Declaraties',
-						url: CLAIMS_URL,
-					},
-					size: 'page',
-				}}
-			>
-				{(claimData) => (
-					<>
-						<Columns>
-							<Column span={{ desktop: 5 }}>
-								<ClaimReceiptCard path={claimData.claim.receipt_path} />
-							</Column>
-							<Column span={{ desktop: 7 }}>
-								<div className="claim-stack">
-									<ClaimDetailsCard
-										claim={claimData.claim}
-										isOwn={isOwn}
-									/>
-									<Card
-										variant="outline"
-										title="Stappen"
-									>
-										<ol ref={animateListRows}>
-											{buildClaimSteps(claimData.claim, claimData.people, {
-												kind: 'money',
-												memberId: own.id,
-											}).map(({ key, ...step }) => (
-												<TimelineItem
-													key={key}
-													{...step}
-												/>
-											))}
-										</ol>
-									</Card>
-								</div>
-							</Column>
-						</Columns>
+		<DashboardPage
+			className="claim"
+			{...getClaimHeader(claim)}
+			actions={getClaimActions(claim, {
+				isOwn,
+				isApproving: approveClaim.isPending,
+				isPaying: payClaims.isPending,
+				onReject: () => setIsRejecting(true),
+				onApprove: handleApprove,
+				onPay: handlePay,
+			})}
+			query={loadedClaim}
+			failedText="Deze declaratie is niet geladen."
+			missing={{
+				title: 'Deze declaratie bestaat niet',
+				text: 'Of je mag hem niet zien.',
+				action: {
+					value: 'Naar Declaraties',
+					url: CLAIMS_URL,
+				},
+				size: 'page',
+			}}
+		>
+			{(claimData) => (
+				<>
+					<Columns>
+						<Column span={{ desktop: 5 }}>
+							<ClaimReceiptCard path={claimData.claim.receipt_path} />
+						</Column>
+						<Column span={{ desktop: 7 }}>
+							<div className="claim-stack">
+								<ClaimDetailsCard
+									claim={claimData.claim}
+									isOwn={isOwn}
+								/>
+								<Card
+									variant="outline"
+									title="Stappen"
+								>
+									<ol ref={animateListRows}>
+										{buildClaimSteps(claimData.claim, claimData.people, {
+											kind: 'money',
+											memberId: own.id,
+										}).map(({ key, ...step }) => (
+											<TimelineItem
+												key={key}
+												{...step}
+											/>
+										))}
+									</ol>
+								</Card>
+							</div>
+						</Column>
+					</Columns>
 
-						{isRejecting && (
-							<RejectClaimDialog
-								claim={claimData.claim}
-								onClose={() => setIsRejecting(false)}
-							/>
-						)}
-					</>
-				)}
-			</DashboardPage>
-		</div>
+					{isRejecting && (
+						<RejectClaimDialog
+							claim={claimData.claim}
+							onClose={() => setIsRejecting(false)}
+						/>
+					)}
+				</>
+			)}
+		</DashboardPage>
 	);
 };
 

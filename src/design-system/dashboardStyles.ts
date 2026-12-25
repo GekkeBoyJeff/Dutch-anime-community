@@ -1,7 +1,7 @@
-// The stylesheet of every shape in src/materials/dashboard and of every screen and part of the subjects, in the order
-// the browser reads them. The dashboard's layout imports it once (and Storybook's preview does), after the global
-// styles (design-system/globalStyles.ts), which hold the design system and the components the dashboard shares with the
-// site.
+// The stylesheet of every shape in src/materials/dashboard, of the page transition (beside its hook in src/hooks) and of
+// every screen and part of the subjects, in the order the browser reads them. The dashboard's layout imports it once
+// (and Storybook's preview does), after the global styles (design-system/globalStyles.ts), which hold the design system
+// and the components the dashboard shares with the site.
 
 // The order: a component after the components it uses, so its own rules win over theirs. A new dashboard component
 // adds its stylesheet here, after what it uses. A screen of the site that a dashboard part shows is listed here too,
@@ -16,6 +16,7 @@ import '@/modules/messages/components/MessageComposer/AddressField/AddressField.
 import '@/materials/dashboard/DashboardHeader/DashboardHeader.scss';
 import '@/materials/dashboard/DashboardPanel/DashboardPanel.scss';
 import '@/materials/dashboard/DashboardPage/DashboardPage.scss';
+import '@/hooks/usePageTransition.scss';
 import '@/materials/dashboard/DashboardMenu/UserChip/UserChip.scss';
 import '@/materials/dashboard/DashboardMenu/DashboardMenu.scss';
 import '@/materials/dashboard/DashboardShell/DashboardShell.scss';
