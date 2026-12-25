@@ -6,7 +6,7 @@
 	inset-inline: 0;
 	display: flex;
 	flex-direction: column;
-	padding-block-end: var(--page-margin);
+	padding-block-end: $page-margin;
 	padding-inline: page-margin(left) page-margin(right);
 	background-color: $background;
 	animation: menu-panel-unfold $speed $ease;
@@ -76,7 +76,7 @@
 		flex: 1;
 		flex-direction: column;
 		min-block-size: 0;
-		border-radius: var(--panel-radius);
+		border-radius: $panel-radius;
 		background-color: $background;
 		overflow: hidden;
 
@@ -363,20 +363,20 @@
 
 @keyframes menu-panel-unfold {
 	from {
-		clip-path: inset(0 0 100% 0 round var(--panel-radius));
+		clip-path: inset(0 0 100% 0 round $panel-radius);
 	}
 
 	to {
-		clip-path: inset(0 0 0 0 round var(--panel-radius));
+		clip-path: inset(0 0 0 0 round $panel-radius);
 	}
 }
 
 @keyframes menu-panel-fold {
 	from {
-		clip-path: inset(0 0 0 0 round var(--panel-radius));
+		clip-path: inset(0 0 0 0 round $panel-radius);
 	}
 
 	to {
-		clip-path: inset(0 0 100% 0 round var(--panel-radius));
+		clip-path: inset(0 0 100% 0 round $panel-radius);
 	}
 }

@@ -11,14 +11,14 @@ export type AvatarStackProps = {
 	// The sentence beside the faces, written out in full: 'Name Surname, Name Surname en 22 anderen gaan'. Defaults to
 	// none: what it sits in says it.
 	value?: string;
-	// How large a face is, in pixels: 32, or 24 beside small text. Defaults to 32.
-	size?: 24 | 32;
+	// How large a face is, in pixels: 32, 24 beside small text, or 40 in the featured block of a menu. Defaults to 32.
+	size?: 24 | 32 | 40;
 };
 
 /**
  * AvatarStack is a few overlapping faces and a line about them: who else is going to an event (it shows a newcomer that
- * they will not be alone), or who was just counted at the stand; only the faces where the names stand beside it
- * already. Each face lies over the one before it, and after them how many more there are, when the faces are not all.
+ * they will not be alone), or who was just counted at the stand; only the faces where the words beside it say who they
+ * are. Each face lies over the one before it, and after them how many more there are, when the faces are not all.
  */
 const AvatarStack = ({
 	items = [],
@@ -27,7 +27,7 @@ const AvatarStack = ({
 	size = 32,
 }: AvatarStackProps) => {
 	return (
-		<span className={classNames('avatar-stack', size === 24 && 'is-24')}>
+		<span className={classNames('avatar-stack', `is-${size}`)}>
 			{items.length > 0 && (
 				<span
 					className="avatar-stack-faces"

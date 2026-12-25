@@ -15,8 +15,8 @@ export const iconMarkSchema = {
 			type: 'number',
 		},
 		size: {
-			description: 'How large the mark is (see IconMarkSize). Defaults to \'m\'.\n\nHow large the mark is: \'xs\' 24 pixels, beside one line of text; \'s\' 32, beside a fact or a small row; \'m\' 40, beside a title with a line under it; \'l\' 48, beside a heading; \'xl\' 64, above a large text in an empty space.',
-			enum: ['xs', 's', 'm', 'l', 'xl'],
+			description: 'How large the mark is, in pixels (see IconMarkSize). Defaults to 40.\n\nHow large the mark is, in pixels: 24 beside one line of text, 32 beside a fact or a small row, 40 beside a title with a line under it, 48 beside a heading, 64 above a large text in an empty space.',
+			enum: [24, 32, 40, 48, 64],
 		},
 		tone: {
 			description: 'The tint and the icon\'s colour (see ICON_MARK_TONES). Defaults to \'default\'.',

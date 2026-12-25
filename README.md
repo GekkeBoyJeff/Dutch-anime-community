@@ -245,9 +245,11 @@ small part of one screen is one `.tsx` beside it. A shape in `src/materials` als
 
 ## Styling
 
-Stylesheets have no comments. Every `.scss` file gets `src/design-system/_tokens.scss` and `_interactions.scss` put in
-front of it by the build (`styles.config.mjs`), so no file writes `@use`. The tokens, the colorsets, the mixins and how
-a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained in Storybook, "For developers › Styling".
+Stylesheets have no comments. Every stylesheet that code imports gets `src/design-system/_tokens.scss` and
+`_interactions.scss` put in front of it by the build (`styles.config.mjs`), so it writes no `@use` for those two. A
+partial (`_name.scss`), which other stylesheets load with `@use`, writes `@use 'tokens' as *;` itself. The tokens, the
+colorsets, the mixins and how a stylesheet is nested and loaded are in `.claude/rules/scss.md`, and explained in
+Storybook, "For developers › Styling".
 
 ## `npm run check`, and what to do when it fails
 

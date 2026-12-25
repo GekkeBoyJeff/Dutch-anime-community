@@ -1,12 +1,13 @@
 // The posts of "Inhoud › Posts": the list, one post in its editor, adding, saving as you type and publishing. The
 // editors read and write every post (RLS); publish_post() sets the address, the date and who wrote it.
 
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
+import { useAutosave } from '@/data/useAutosave';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -240,79 +241,30 @@ const savePost = async ({ post, partnership }: PostDraft): Promise<string> => {
 	return data.updated_at;
 };
 
-// Saves a post as its editor holds it, with its paid partnership: usePostAutosave calls it after every pause in typing.
-// Its answer, the post's new updated_at, goes into the post's cache, so "Concept · opgeslagen 14:02" follows without
-// loading the post again; only the list loads again. A failed save shows as a line above the post, not as a toast.
-const useSavePost = (postId: number, ownMemberId: number) => {
+// Saves a post as its editor holds it, with its paid partnership, as it is typed (useAutosave): the editor has no save
+// button, and the preview and publishing call flush first. The answer, the post's new updated_at, goes into the post's
+// cache, so "Concept · opgeslagen om 10:42" follows without loading the post again; only the list loads again. A failed
+// save shows as a line above the post, not as a toast.
+export const usePostAutosave = (draft: PostDraft | undefined, ownMemberId: number) => {
 	const queryClient = useQueryClient();
 
-	return useMutation({
-		mutationFn: savePost,
-		onSuccess: (updatedAt) => {
-			queryClient.setQueryData(postQuery(postId, ownMemberId).queryKey, (loaded) => loaded && {
-				...loaded,
-				post: {
-					...loaded.post,
-					updated_at: updatedAt,
-				},
-			});
+	return useAutosave(draft, async (toSave) => {
+		const updatedAt = await savePost(toSave);
 
-			// Only the list (exact), not this post, which the editor holds.
-			return queryClient.invalidateQueries({
-				queryKey: postsQuery().queryKey,
-				exact: true,
-			});
-		},
+		queryClient.setQueryData(postQuery(toSave.post.id, ownMemberId).queryKey, (loaded) => loaded && {
+			...loaded,
+			post: {
+				...loaded.post,
+				updated_at: updatedAt,
+			},
+		});
+
+		// Only the list (exact), not this post, which the editor holds.
+		await queryClient.invalidateQueries({
+			queryKey: postsQuery().queryKey,
+			exact: true,
+		});
 	});
-};
-
-// How long after the last keystroke the post is saved.
-const SAVE_DELAY = 800;
-
-// Saves a post as you type: a change waits until the typing stops (SAVE_DELAY), then useSavePost saves it. The editor
-// has no save button, and the preview and publishing must read the post as it is on screen, so flushSave saves what
-// still waits at once.
-export const usePostAutosave = (postId: number, ownMemberId: number) => {
-	const save = useSavePost(postId, ownMemberId);
-	// Refs, not state: the timer and the waiting post must survive a render without causing one.
-	const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const pending = useRef<PostDraft>(undefined);
-
-	// Saves SAVE_DELAY after the last call; every new call starts the wait again.
-	const scheduleSave = (draft: PostDraft) => {
-		pending.current = draft;
-		clearTimeout(saveTimer.current);
-		saveTimer.current = setTimeout(() => {
-			pending.current = undefined;
-			save.mutate(draft);
-		}, SAVE_DELAY);
-	};
-
-	// Saves what still waits for its timer, before the preview or publishing reads the post.
-	const flushSave = async () => {
-		clearTimeout(saveTimer.current);
-
-		if (!pending.current) {
-			return;
-		}
-
-		const waiting = pending.current;
-
-		pending.current = undefined;
-
-		try {
-			await save.mutateAsync(waiting);
-		} catch {
-			// A failed save shows in the line above the post (hasSaveFailed); the preview and publishing go on with the post
-			// as it was saved last.
-		}
-	};
-
-	return {
-		hasSaveFailed: save.isError,
-		scheduleSave,
-		flushSave,
-	};
 };
 
 // Which post, and the last part of its address on the site ("/nieuws/<slug>").
@@ -334,6 +286,6 @@ export const usePublishPost = () => useSave({
 	save: publishPost,
 	success: 'Gepubliceerd. Hij staat op Nieuws en op Home.',
 	// 23505: another post already has this address.
-	failure: (error) => ('code' in error && error.code === '23505' ? 'Dit adres bestaat al. Pas de titel aan.' : 'De post is niet gepubliceerd. Probeer het nog eens.'),
+	failure: (error) => (hasErrorCode(error, '23505') ? 'Dit adres bestaat al. Pas de titel aan.' : 'De post is niet gepubliceerd. Probeer het nog eens.'),
 	refresh: [postsQuery().queryKey, ['money']],
 });

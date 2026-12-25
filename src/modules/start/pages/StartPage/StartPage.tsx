@@ -22,6 +22,7 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
+import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -30,11 +31,10 @@ import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
 import OwnStatus from '@/modules/me/components/OwnStatus/OwnStatus';
 import SupporterTier from '@/modules/me/components/SupporterTier/SupporterTier';
-import type { OwnSupport } from '@/modules/me/data/ownCard';
+import type { OwnCard } from '@/modules/me/data/ownCard';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
-import type { LeadersAccess } from '@/modules/start/data/leadersStart';
-import type { StartFrame } from '@/modules/start/data/start';
+import type { LeadersAccess, StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
 import type { MembersWish } from '@/modules/surveys/data/surveys';
 
@@ -322,25 +322,30 @@ const NewForYouCard = ({ items }: NewForYouCardProps) => (
 );
 
 type MemberStatusRowProps = {
-	// What the member gave on Ko-fi, for "Supporter". Defaults to none while their card has not loaded, or when it
-	// failed, which "Je status" beside it says.
-	support?: OwnSupport;
+	// The member's card, for "Je status" and "Supporter". While it loads "Supporter" shows nothing, and when it failed
+	// "Je status" says so.
+	ownCard: QueryContentQuery<OwnCard>;
 };
 
 // The member's status, supporter tier and badges, side by side on a computer and under each other on a tablet; on a
 // phone only their status.
-const MemberStatusRow = ({ support }: MemberStatusRowProps) => (
+const MemberStatusRow = ({ ownCard }: MemberStatusRowProps) => (
 	<Columns className="start-own">
 		<Column span={{ desktop: 4 }}>
-			<OwnStatus />
+			<QueryContent
+				query={ownCard}
+				failedText="Je status is niet geladen."
+			>
+				{(card) => <OwnStatus ownCard={card} />}
+			</QueryContent>
 		</Column>
 		<Column
 			span={{ desktop: 4 }}
 			className="is-hidden"
 		>
-			{support && (
+			{ownCard.data && (
 				<SupporterTier
-					support={support}
+					support={ownCard.data.support}
 					layout="row"
 				/>
 			)}
@@ -359,8 +364,8 @@ type OwnStartProps = {
 	upcoming?: UpcomingShift;
 	// The moment the page shows.
 	now: Date;
-	// What the member gave on Ko-fi, for "Supporter" (MemberStatusRow).
-	support?: OwnSupport;
+	// The member's card, for "Je status" and "Supporter" (MemberStatusRow).
+	ownCard: QueryContentQuery<OwnCard>;
 };
 
 // The panel of a member and of the event team: with a shift coming, that shift beside what to do before it ("Te
@@ -368,7 +373,7 @@ type OwnStartProps = {
 const OwnStart = ({
 	upcoming,
 	now,
-	support,
+	ownCard,
 }: OwnStartProps) => {
 	if (upcoming) {
 		return (
@@ -388,7 +393,7 @@ const OwnStart = ({
 
 	return (
 		<>
-			<MemberStatusRow support={support} />
+			<MemberStatusRow ownCard={ownCard} />
 			<TodoCard />
 		</>
 	);
@@ -429,7 +434,7 @@ const StartPage = () => {
 		}
 		: undefined;
 	const frame = useStartFrame(own, leadersAccess);
-	// The card "Jij" shows, which "Je status" reads too, for the name in the header and the member's "Supporter".
+	// The card "Jij" shows, for the name in the header and the member's "Je status" and "Supporter".
 	const ownCard = useQuery(ownCardQuery(own));
 	const isInTeam = own.teamGroup !== undefined;
 	// The steps of their card a member still has to do; none while the card loads.
@@ -552,7 +557,7 @@ const StartPage = () => {
 								<OwnStart
 									upcoming={upcoming}
 									now={now}
-									support={ownCard.data?.support}
+									ownCard={ownCard}
 								/>
 							)}
 						</>

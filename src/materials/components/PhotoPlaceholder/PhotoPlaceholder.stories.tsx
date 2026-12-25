@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { demoImage } from '@/materials/materialsStoryData';
+
 import PhotoPlaceholder from './PhotoPlaceholder';
 
 const meta: Meta<typeof PhotoPlaceholder> = {
@@ -28,5 +30,13 @@ export const Online: Story = {
 	args: {
 		name: 'online',
 		ratio: '1by1',
+	},
+};
+
+export const WithPhoto: Story = {
+	args: {
+		media: demoImage,
+		name: 'dusk',
+		ratio: '16by10',
 	},
 };

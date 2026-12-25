@@ -1,3 +1,5 @@
+@use '../choiceCard' as *;
+
 .checkbox {
 	display: inline-flex;
 	align-items: center;
@@ -46,7 +48,7 @@
 	}
 
 	&.is-locked {
-		background-color: var(--secondary);
+		background-color: $secondary;
 		box-shadow: none;
 		color: $color-tertiary;
 		cursor: default;

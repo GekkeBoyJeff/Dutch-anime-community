@@ -51,7 +51,7 @@
 						background-color: $tint-purple;
 
 						&.is-busiest {
-							background-color: var(--tint-purple-text);
+							background-color: $tint-purple-text;
 						}
 					}
 				}

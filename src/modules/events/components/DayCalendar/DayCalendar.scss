@@ -427,7 +427,7 @@
 				border-radius: $rounded-full;
 				background-color: $tint-red-text;
 				font-weight: $weight-semibold;
-				color: var(--background-white);
+				color: $background-white;
 			}
 		}
 	}

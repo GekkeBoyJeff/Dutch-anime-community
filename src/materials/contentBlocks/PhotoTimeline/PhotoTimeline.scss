@@ -151,7 +151,7 @@ $photo-timeline-tilts: -4deg, 3.5deg, -2.5deg, 4deg;
 					position: relative;
 					inset: auto;
 					background-color: $action;
-					box-shadow: 0 0 0 spacing(xs) color-mix(in srgb, var(--action) 30%, transparent);
+					box-shadow: 0 0 0 spacing(xs) color-mix(in srgb, $action 30%, transparent);
 				}
 			}
 		}

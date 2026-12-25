@@ -2,14 +2,14 @@
 // function that turns it into CSS classes, and the one that fills in every screen width.
 // Why: Column, MemberCard, UserChip and Media all take such a prop, and their stylesheets read the classes in the same
 // order as `bp()` in _tokens.scss, so every component writes them the same way.
-// Use: className={buildResponsiveClasses('is', span)} with span = { default: 12, desktop: 6 } → 'is-12 is-6-desktop'
+// Use: className={buildResponsiveClasses('is', span)} with span = { tablet: 6, desktop: 4 } → 'is-6-tablet is-4-desktop'
 //      const ratios = getBreakpointValues(ratio, '16by10'); ratios.tablet
 
 // The screen widths a responsive value can name, from the phone up.
 export type Breakpoint = 'default' | 'tablet' | 'desktop';
 
-// One value for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`. `default` is
-// the phone; each value holds from that width up, until a wider one sets another.
+// One value for every screen width, or one per screen such as `{ default: x, desktop: y }`: x on a phone and a
+// tablet, y on a desktop. `default` is the phone; each value holds from that width up, until a wider one sets another.
 export type Responsive<Value> = Value | {
 	default?: Value;
 	tablet?: Value;
@@ -19,8 +19,8 @@ export type Responsive<Value> = Value | {
 // A responsive value with every screen width filled in.
 export type BreakpointValues<Value> = Record<Breakpoint, Value>;
 
-// Turns a responsive value into its CSS classes: ('is', 6) becomes 'is-6', and ('is', { default: 12, desktop: 6 })
-// becomes 'is-12 is-6-desktop'.
+// Turns a responsive value into its CSS classes: ('is', 6) becomes 'is-6', and ('is', { default: 6, desktop: 4 })
+// becomes 'is-6 is-4-desktop'.
 export const buildResponsiveClasses = (prefix: string, value: Responsive<string | number> | undefined): string => {
 	if (value === undefined) {
 		return '';

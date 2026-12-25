@@ -4,11 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { useDashboard } from '@/hooks/useDashboard';
 import { findModule, MODULES } from '@/lib/dashboardModules';
 import type { ModuleEntry } from '@/lib/dashboardModules';
 import { formatWhen } from '@/lib/formatDates';
-import { notify } from '@/lib/notify';
 import { ACCESS_LABELS } from '@/lib/ranksAndRoles';
 import type { Access } from '@/lib/ranksAndRoles';
 import { AUDIT_LOG_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
@@ -297,25 +297,18 @@ const RolePage = () => {
 			return;
 		}
 
-		try {
-			const changes = await Promise.all(changedCells.map(async (cell) => {
-				const to = getCellAccess(cell);
+		const loadChanges = () => Promise.all(changedCells.map(async (cell) => {
+			const to = getCellAccess(cell);
 
-				return {
-					cell,
-					name: loaded.name,
-					to,
-					affected: await loadAffectedMembers(cell, to, loaded),
-				};
-			}));
+			return {
+				cell,
+				name: loaded.name,
+				to,
+				affected: await loadAffectedMembers(cell, to, loaded),
+			};
+		}));
 
-			setPendingChanges(changes);
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen wie dit raakt. Probeer het opnieuw.',
-			});
-		}
+		await loadForDialog(loadChanges, setPendingChanges, 'Niet geladen wie dit raakt. Probeer het opnieuw.');
 	};
 
 	const handleSave = () => {

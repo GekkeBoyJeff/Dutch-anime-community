@@ -1,6 +1,5 @@
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import Media from '@/materials/basics/Media/Media';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
@@ -121,19 +120,11 @@ const MemberEventOverview = ({
 				span={{ desktop: 8 }}
 				className="member-event-overview-main"
 			>
-				{loaded.photoUrl ? (
-					<Media
-						src={loaded.photoUrl}
-						alt=""
-						ratio="16by10"
-						isEager
-					/>
-				) : (
-					<PhotoPlaceholder
-						name={getEventPlaceholder(event.kind)}
-						ratio="16by10"
-					/>
-				)}
+				<PhotoPlaceholder
+					media={loaded.photoUrl ? { src: loaded.photoUrl, isEager: true } : undefined}
+					name={getEventPlaceholder(event.kind)}
+					ratio="16by10"
+				/>
 				{(event.description ?? event.short_description) && (
 					<p className="body is-large">{event.description ?? event.short_description}</p>
 				)}

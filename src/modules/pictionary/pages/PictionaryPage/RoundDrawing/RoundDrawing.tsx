@@ -11,7 +11,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -113,7 +112,7 @@ const RoundStart = ({
 	<div className="round-drawing-start">
 		<IconMark
 			icon={idea ? 'edit' : 'eye'}
-			size="xl"
+			size={64}
 			tone={idea ? 'yellow' : 'muted'}
 		/>
 		<Title
@@ -185,19 +184,11 @@ const RoundAnime = ({
 	onSkip,
 }: RoundAnimeProps) => (
 	<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
-		{anime.picture ? (
-			<Media
-				src={anime.picture}
-				alt=""
-				ratio="2by3"
-				size={COVER_SIZE}
-			/>
-		) : (
-			<PhotoPlaceholder
-				ratio="2by3"
-				size={COVER_SIZE}
-			/>
-		)}
+		<PhotoPlaceholder
+			media={anime.picture ? { src: anime.picture } : undefined}
+			ratio="2by3"
+			size={COVER_SIZE}
+		/>
 		<div className="round-drawing-head-text">
 			<p className="body is-caption round-drawing-head-label">Jij tekent</p>
 			<Title
@@ -249,7 +240,7 @@ const RoundOwnIdea = ({
 		<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
 			<IconMark
 				icon="edit"
-				size="l"
+				size={48}
 				shape="square"
 			/>
 			<div className="round-drawing-head-text">

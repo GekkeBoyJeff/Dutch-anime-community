@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
-import { notify } from '@/lib/notify';
 import { buildConventionContactUrl } from '@/lib/urls/buildConsUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -29,7 +29,9 @@ import {
 } from '@/modules/cons/data/contacts';
 import type { ConventionContact, ConventionMember, LoadedConvention } from '@/modules/cons/data/conventions';
 import { loadConsEditors } from '@/modules/cons/data/conventions';
+import { buildValueCell } from '@/modules/cons/pages/ConventionPage/buildValueCell';
 import ConventionAgreements from '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements';
+import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
 
 import ConventionContactDialog from './ConventionContactDialog/ConventionContactDialog';
 
@@ -49,26 +51,10 @@ export const buildContactKeeperItem = (keeper: Person) => ({
 	sub: 'Contact met de organisatie',
 });
 
-// A detail of someone at the con in its column, or "—" in the quiet colour when it is not known.
-const buildDetailCell = (value: string | undefined) => {
-	if (!value) {
-		return {
-			kind: 'text' as const,
-			value: '—',
-			tone: 'quiet' as const,
-		};
-	}
-
-	return {
-		kind: 'text' as const,
-		value,
-	};
-};
-
 // The e-mail address of someone at the con as a link that writes to them, or "—" when it is not known.
 const buildEmailCell = (email: string | undefined) => {
 	if (!email) {
-		return buildDetailCell(email);
+		return buildValueCell(email);
 	}
 
 	return {
@@ -88,7 +74,7 @@ const buildContactRow = (contact: ConventionContact, conventionId: number, actio
 			value: contact.name,
 			url: buildConventionContactUrl(conventionId, contact.id),
 			sub: contact.organisation,
-			summary: [contact.role, contact.organisation].filter(Boolean).join(' · '),
+			summary: formatContactLine(contact),
 			avatar: { name: contact.name },
 		},
 		{
@@ -96,7 +82,7 @@ const buildContactRow = (contact: ConventionContact, conventionId: number, actio
 			value: contact.role,
 		},
 		buildEmailCell(contact.email),
-		buildDetailCell(contact.phone),
+		buildValueCell(contact.phone),
 		{
 			kind: 'text',
 			value: contact.note ?? '—',
@@ -329,19 +315,11 @@ const ConventionMembersBand = ({
 	const [memberRequest, setMemberRequest] = useState<MemberRequest>();
 	const { id, name, contact_member_id: keeperId } = convention.convention;
 
-	const handleAdd = async () => {
-		try {
-			const editors = await loadConsEditors();
-			const listedIds = [keeperId, ...convention.members.map((member) => member.memberId)];
+	const handleAdd = () => loadForDialog(loadConsEditors, (editors) => {
+		const listedIds = [keeperId, ...convention.members.map((member) => member.memberId)];
 
-			setMemberRequest({ editors: editors.filter((editor) => !listedIds.includes(editor.memberId)) });
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen wie je kunt kiezen. Probeer het opnieuw.',
-			});
-		}
-	};
+		setMemberRequest({ editors: editors.filter((editor) => !listedIds.includes(editor.memberId)) });
+	}, 'Niet geladen wie je kunt kiezen. Probeer het opnieuw.');
 
 	const handleSave = (draft: ConventionMemberDraft) => {
 		const close = { onSuccess: () => setMemberRequest(undefined) };
