@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { TEAM_FEATURED, WATCH_PARTY_FEATURED } from '@/materials/materialsStoryData';
+
 import Navigation from './Navigation';
 
 const meta: Meta<typeof Navigation> = {
@@ -54,16 +56,7 @@ const meta: Meta<typeof Navigation> = {
 							url: '/help-mee',
 						},
 					],
-					featured: {
-						imageUrl: '/media/amelia-knuffel.webp',
-						caption: 'Elke vrijdag · 20:00',
-						title: 'Watchparty in #cinema',
-						text: 'Drie afleveringen, samen kijken en kletsen in de chat.',
-						action: {
-							value: 'Naar de agenda',
-							url: '/agenda',
-						},
-					},
+					featured: WATCH_PARTY_FEATURED,
 				},
 			},
 			{
@@ -98,30 +91,7 @@ const meta: Meta<typeof Navigation> = {
 							url: '/contact',
 						},
 					],
-					featured: {
-						faces: [
-							{
-								src: '/media/demo-avatar.jpg',
-							},
-							{
-							},
-							{
-								src: '/media/demo-avatar.jpg',
-							},
-							{
-							},
-							{
-								src: '/media/demo-avatar.jpg',
-							},
-						],
-						caption: 'Het team',
-						title: 'Iedereen met een rol',
-						text: 'Leiding, yakuza, standcrew en events. Allemaal vrijwilligers.',
-						action: {
-							value: 'Bekijk het team',
-							url: '/over-dac',
-						},
-					},
+					featured: TEAM_FEATURED,
 				},
 			},
 		],

@@ -1,20 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { DossierMember } from '@/modules/members/data/dossier';
+import { DOSSIER_MEMBER } from '@/modules/members/membersStoryData';
 
 import BanDialog from './BanDialog';
-
-const MEMBER: DossierMember = {
-	id: 3,
-	discordId: '300000000000000003',
-	name: 'Third Member',
-	handle: '@thirdmember',
-	rank: 'member',
-	isInServer: true,
-	memberSince: new Date('2023-01-20T12:00:00Z'),
-	lastSeenAt: '2026-12-09T20:15:00Z',
-};
 
 const meta: Meta<typeof BanDialog> = {
 	title: 'Dashboard/Members/BanDialog',
@@ -28,7 +17,7 @@ const meta: Meta<typeof BanDialog> = {
 		},
 	},
 	args: {
-		member: MEMBER,
+		member: DOSSIER_MEMBER,
 		isPending: false,
 		onClose: fn(),
 		onConfirm: fn(),

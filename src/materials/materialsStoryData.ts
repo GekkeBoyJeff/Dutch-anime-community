@@ -1,7 +1,31 @@
 import { fn } from 'storybook/test';
 
+import { buildViewerMap } from '@/lib/dashboardModules';
+import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
+import type { NextConCardProps } from '@/materials/contentBlocks/Hero/NextConCard/NextConCard';
 import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+
+// The dashboard as the Oyabun sees it, with edit access to every module and no internal role, worked out as the
+// dashboard does for a real member.
+export const OYABUN_VIEWER_MAP = buildViewerMap({
+	access: {
+		start: 'edit',
+		events: 'edit',
+		cons: 'edit',
+		apps: 'edit',
+		members: 'edit',
+		money: 'edit',
+		content: 'edit',
+		messages: 'edit',
+		manage: 'edit',
+		me: 'edit',
+	},
+	rank: 'oyabun',
+	hasInternalRole: false,
+	isWebDeveloper: false,
+});
 
 // The menu of a yakuza who is also the treasurer, on "Geld › Declaraties", with a few modules, "Jij", "Help" and the
 // bell.
@@ -177,3 +201,69 @@ export const demoVideo = {
 	src: '/media/demo.mp4',
 	alt: 'Demo video',
 } satisfies MediaProps;
+
+// A row of faces: five, and three, every other one without a photo.
+export const FACES: AvatarProps[] = [
+	{
+		src: '/media/demo-avatar.jpg',
+	},
+	{
+	},
+	{
+		src: '/media/demo-avatar.jpg',
+	},
+	{
+	},
+	{
+		src: '/media/demo-avatar.jpg',
+	},
+];
+export const THREE_FACES: AvatarProps[] = [
+	{
+		src: '/media/demo-avatar.jpg',
+	},
+	{
+	},
+	{
+		src: '/media/demo-avatar.jpg',
+	},
+];
+
+// What the menus of "Community" (the watch party) and "Over DAC" (the team) show beside their pages.
+export const WATCH_PARTY_FEATURED: MenuFeaturedProps = {
+	imageUrl: '/media/amelia-knuffel.webp',
+	caption: 'Elke vrijdag · 20:00',
+	title: 'Watchparty in #cinema',
+	text: 'Drie afleveringen, samen kijken en kletsen in de chat.',
+	action: {
+		value: 'Naar de agenda',
+		url: '/agenda',
+	},
+};
+export const TEAM_FEATURED: MenuFeaturedProps = {
+	faces: FACES,
+	caption: 'Het team',
+	title: 'Iedereen met een rol',
+	text: 'Leiding, yakuza, standcrew en events. Allemaal vrijwilligers.',
+	action: {
+		value: 'Bekijk het team',
+		url: '/over-dac',
+	},
+};
+
+// The next con as the Hero of "Agenda" shows it.
+export const NEXT_CON: NextConCardProps = {
+	day: '21',
+	month: 'nov',
+	title: 'Volgende: Dutch Comic Con winter',
+	sub: 'Za 21 en zo 22 november · Jaarbeurs Utrecht',
+	tags: [
+		'Fan Village, hal 7',
+		'DAC Meet za 15:00',
+	],
+	action: {
+		value: 'Ik ga ook',
+		url: '/events/dutch-comic-con-winter/',
+		icon: 'arrow-up-right',
+	},
+};
