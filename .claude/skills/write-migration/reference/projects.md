@@ -32,21 +32,17 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 
 - **Discord sign-in** is switched on by hand in the test project (see the `config push` trap in
   `.claude/rules/database.md`).
-- **Edge Functions** with their secrets (the list of secrets is in `supabase/functions/.env.example`):
-  - `trigger-deploy` starts the deploy workflow after something is published: test builds from `develop`, live from
-    `main` (`DEPLOY_SITE`). Publishing and the nightly job build the site this way.
-  - `send-push` sends the push notifications.
-  - `mail-sync` keeps every mailbox in its secrets and "Berichten › Mail" in step every minute, both ways: new mail,
-    read, archive (the server's Archive folder) and deleted (the server's Trash); it sends the answers and puts them in
-    Sent. It writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
+- **Edge Functions** with their secrets (the list of secrets is in `supabase/functions/.env.example`): every folder of
+  `supabase/functions/` except `_shared`. What each one does, who calls it and what it answers stands at the top of its
+  `index.ts`. Besides that:
+  - The nightly build also goes through `trigger-deploy`.
+  - `mail-sync` writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
     mail-sync is deployed there; mail-attachment, mail-sync and mail-image are deployed together, after the migration.
-  - `mail-attachment` fetches a file of a mail from its mailbox when someone opens it; it reads mail-sync's secrets.
-    It also fetches the pictures inside a mail's text (`cid:`), when the mail is shown.
-  - `mail-image` fetches a picture from the web that a mail shows, so the member's browser never asks its sender's
-    server; it needs no secrets.
+  - `mail-attachment` also fetches the pictures inside a mail's text (`cid:`), when the mail is shown.
+  - `mail-image` needs no secrets.
   - `discord-sync`, `kofi-webhook` and `amelia-webhook` exist in the repository; check which project runs them.
-- **The Vault** of a project holds `supabase_url` and `supabase_secret_key`, so the database can call `trigger-deploy`
-  and `send-push`. Without them the scheduled jobs and publishing do nothing there.
+- **The Vault** of a project holds `supabase_url` and `supabase_secret_key`, so the database can call `trigger-deploy`,
+  `send-push`, `mail-sync` and `remove-expired-files`. Without them the scheduled jobs and publishing do nothing there.
 - **Live before go-live:** live gets its pages in its own editor, Home first (with its menu bar and footer), then the
   rest. A migration never brings them from test.
 

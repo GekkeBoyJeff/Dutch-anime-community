@@ -1,6 +1,7 @@
 // What: compares two captures of capture.mjs element by element and prints every computed style, class path, box or
-// text that differs, counted per kind of difference. What only the clock changes is printed apart, as known noise: a
-// time that counts on by itself, the greeting of the time of day, and the width and place of what grew with such a text.
+// text that differs, every property only one of the two holds, and the elements past the end of the shorter capture,
+// counted per kind of difference. What only the clock changes is printed apart, as known noise: a time that counts on
+// by itself, the greeting of the time of day, and the width and place of what grew with such a text.
 // Why: a restructure must change nothing a visitor sees; this lists what did change, so every difference is either
 // explained or fixed.
 // Use: node diff.mjs <before.json> <after.json>   the earlier capture first, both of one day
@@ -199,7 +200,7 @@ for (let index = 0; index < length; index++) {
 		changes.push(['text', `text: ${JSON.stringify(old.text)} -> ${JSON.stringify(now.text)}`]);
 	}
 
-	for (const property of Object.keys(old.props)) {
+	for (const property of new Set([...Object.keys(old.props), ...Object.keys(now.props)])) {
 		if (old.props[property] !== now.props[property]) {
 			changes.push([property, `${property}: ${old.props[property]} -> ${now.props[property]}`]);
 		}
@@ -207,6 +208,14 @@ for (let index = 0; index < length; index++) {
 
 	for (const [kind, change] of changes) {
 		add(isClockNoise(kind, old, now, index) ? noise : counts, `${now.path} | ${change}`);
+	}
+}
+
+// The elements after the last one the shorter capture holds. The rows are compared in order, so these are the last
+// rows of the longer capture, not always the element that was added or removed.
+for (const [side, rows] of [['before', before], ['after', after]]) {
+	for (const row of rows.slice(length)) {
+		add(counts, `${row.path} | past the end, in ${side}${row.text ? `: ${JSON.stringify(row.text)}` : ''}`);
 	}
 }
 

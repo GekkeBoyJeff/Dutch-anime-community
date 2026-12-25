@@ -511,41 +511,40 @@ const AnimeLibraryPage = () => {
 	};
 
 	return (
-		<div className="anime-library">
-			<PictionaryFrame
-				bar={{
-					screenStatus: screen.status,
-					onScreenOpen: screen.onOpen,
-				}}
-			>
-				<main className="anime-library-main">
-					<AnimeLibraryHead items={libraryAnime} />
-					<AnimeLibraryTools
-						choices={choices}
-						counts={loaded ? groupCounts : undefined}
-						onChoicesChange={changeChoices}
+		<PictionaryFrame
+			className="anime-library"
+			bar={{
+				screenStatus: screen.status,
+				onScreenOpen: screen.onOpen,
+			}}
+		>
+			<main className="anime-library-main">
+				<AnimeLibraryHead items={libraryAnime} />
+				<AnimeLibraryTools
+					choices={choices}
+					counts={loaded ? groupCounts : undefined}
+					onChoicesChange={changeChoices}
+				/>
+				{hasFailed && <EmptyState {...getCatalogFailedState(catalogAndHints.refetch)} />}
+				{!loaded && !hasFailed && <Spinner ariaLabel="De bibliotheek laadt" />}
+				{loaded && items.length === 0 && <EmptyState {...getEmptyState(choices.group, searchedText, found.length)} />}
+				{items.length > 0 && (
+					<AnimeLibraryItems
+						items={items.slice(0, visibleCount)}
+						view={choices.view}
+						canEdit={canEdit}
+						libraryParams={searchParams}
 					/>
-					{hasFailed && <EmptyState {...getCatalogFailedState(catalogAndHints.refetch)} />}
-					{!loaded && !hasFailed && <Spinner ariaLabel="De bibliotheek laadt" />}
-					{loaded && items.length === 0 && <EmptyState {...getEmptyState(choices.group, searchedText, found.length)} />}
-					{items.length > 0 && (
-						<AnimeLibraryItems
-							items={items.slice(0, visibleCount)}
-							view={choices.view}
-							canEdit={canEdit}
-							libraryParams={searchParams}
-						/>
-					)}
-					{visibleCount < items.length && (
-						<Button
-							variant="outline"
-							value="Meer laden"
-							onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
-						/>
-					)}
-				</main>
-			</PictionaryFrame>
-		</div>
+				)}
+				{visibleCount < items.length && (
+					<Button
+						variant="outline"
+						value="Meer laden"
+						onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}
+					/>
+				)}
+			</main>
+		</PictionaryFrame>
 	);
 };
 

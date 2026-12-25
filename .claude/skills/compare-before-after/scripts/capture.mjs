@@ -1,6 +1,7 @@
 // What: opens pages in Chrome at three widths and saves, per page and width, the computed style, the box and the text of
 // every element, and a screenshot of the whole page. It also captures what opens over a story in a portal (a dialog, a
 // choice list), can take steps on a page first to open it, and can sign in to the dashboard as the route tests do.
+// Every page opens in a browser context of its own, and the address it came from is written as <origin>.
 // Why: "it should look the same" is no proof. Two captures, one before and one after a change, show exactly which
 // element changed and how (diff.mjs), and the screenshots show it to the eye (side-by-side.mjs).
 // Use: node capture.mjs <out folder> [--sign-in <rank> [--role <internal role>]…] <url> [<step>…] [<url> [<step>…]]…
@@ -217,6 +218,9 @@ const readElements = (page) => page.evaluate((storybookOwn) => {
 		: [...document.body.children].filter((child) => child !== root && !child.matches(storybookOwn));
 	const rows = [];
 	const rowOf = new Map();
+	// A computed url() is absolute ("url(\"http://localhost:9801/media/dac-logo.svg\")"). Without the address the page
+	// came from, a build served on another port captures the same.
+	const withoutOrigin = (value) => value.replaceAll(`${location.origin}/`, '<origin>/');
 
 	for (const element of [...root.querySelectorAll('*'), ...portals.flatMap((portal) => [portal, ...portal.querySelectorAll('*')])]) {
 		// The badge of the dev server (next dev) is no part of the page.
@@ -230,7 +234,7 @@ const readElements = (page) => page.evaluate((storybookOwn) => {
 		const props = {};
 
 		for (const property of computed) {
-			props[property] = computed.getPropertyValue(property);
+			props[property] = withoutOrigin(computed.getPropertyValue(property));
 		}
 
 		// Its own words, not those of its children, and what a field shows; the code of a script is no text.
@@ -245,7 +249,7 @@ const readElements = (page) => page.evaluate((storybookOwn) => {
 			// The row of the element that holds it, -1 for none: diff.mjs follows a text up to what takes its size from it.
 			parent: rowOf.get(element.parentElement) ?? -1,
 			box: [box.x, box.y, box.width, box.height].map(Math.round).join(','),
-			text: [...words, ...(isField ? [element.value, element.placeholder] : [])].join(' ').replace(/\s+/g, ' ').trim(),
+			text: withoutOrigin([...words, ...(isField ? [element.value, element.placeholder] : [])].join(' ').replace(/\s+/g, ' ').trim()),
 			props,
 		});
 	}
@@ -342,22 +346,24 @@ try {
 	signedIn = member ? await signInLikeTheRouteTests(browser, member) : undefined;
 
 	for (const width of WIDTHS) {
-		// Reduced motion: moving parts stand still, so two captures can be compared. The mouse stays in the corner, so no
-		// hover shows up as a change.
-		const context = await browser.newContext({
-			...signedIn?.contextOptions,
-			viewport: { width, height: 900 },
-			reducedMotion: 'reduce',
-		});
-		const page = await context.newPage();
-
-		if (signedIn) {
-			// A dev server may still be building a page the first time.
-			page.setDefaultTimeout(120_000);
-		}
-
 		for (const { url, steps, name = getPageName(url) } of pages) {
-			// A simple server can drop a request when many come at once, so a page that did not load gets one more try.
+			// A browser context of its own for every page, so nothing a page left behind (localStorage, sessionStorage,
+			// cookies, IndexedDB) changes the next one. Reduced motion: moving parts stand still, so two captures can be
+			// compared. The mouse stays in the corner, so no hover shows up as a change.
+			const context = await browser.newContext({
+				...signedIn?.contextOptions,
+				viewport: { width, height: 900 },
+				reducedMotion: 'reduce',
+			});
+			const page = await context.newPage();
+
+			if (signedIn) {
+				// A dev server may still be building a page the first time.
+				page.setDefaultTimeout(120_000);
+			}
+
+			// A server other than serve.mjs (python3 -m http.server) can drop a request when many come at once, so a page that
+			// did not load gets one more try.
 			const tryCapture = () => capturePage(page, url, steps, signedIn?.supabaseOrigin)
 				.catch((error) => ({ problem: error.message }));
 			let { elements, problem } = await tryCapture();
@@ -382,9 +388,8 @@ try {
 				fullPage: true,
 			});
 			console.log(`captured ${name} at ${width}: ${elements.length} elements`);
+			await context.close();
 		}
-
-		await context.close();
 	}
 } catch (error) {
 	console.error(error.message);
