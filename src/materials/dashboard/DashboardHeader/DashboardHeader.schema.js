@@ -84,7 +84,7 @@ const dashboardModuleSchema = {
 			items: modulePageSchema,
 		},
 		hasNews: {
-			description: 'Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts). Defaults to false.',
+			description: 'Whether something new waits in it for the viewer: a red dot on its row and on its tab, or on the menu\'s tab when it has no tab of its own. Defaults to false.',
 			type: 'boolean',
 		},
 		buttonIconPosition: {

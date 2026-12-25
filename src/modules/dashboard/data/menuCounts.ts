@@ -19,8 +19,9 @@ import { CLAIMS_URL } from '@/lib/urls/buildMoneyUrls';
 type MenuCount = {
 	url: string;
 	count: number;
-	// Whether the menu shows it as a dot on the page's module instead of a number beside the page.
-	isDot: boolean;
+	// Whether the menu shows a red dot on the page's module: 'instead' of the number beside the page, or 'also', with
+	// that number. Left out: the number alone.
+	dot?: 'instead' | 'also';
 };
 
 // What one page counts: the key of the data it counts (that page's own, or the notifications), and a count without
@@ -29,9 +30,11 @@ type MenuCountSource = {
 	url: string;
 	queryKey: string[];
 	countRows: () => PromiseLike<{ count: number | null }>;
-	// Shows the count as a red dot on the module that holds the page, without the number, instead of beside the page.
-	// Only a viewer without the bell gets these: a member, who hears of news this way. Defaults to false.
-	isDot?: boolean;
+	// Shows the count as a red dot on the module that holds the page. 'instead': without the number beside the page;
+	// only a viewer without the bell gets these: a member, who hears of news this way. 'also': with that number, for a
+	// count of what nobody has opened yet: the pages of a module are out of sight while another module is open, or
+	// behind the menu's tab on a phone or tablet. Left out: the number alone.
+	dot?: 'instead' | 'also';
 };
 
 // The counts as the menu takes them: the numbers by the address of their page, and the addresses of the pages whose
@@ -73,6 +76,7 @@ const SOURCES: MenuCountSource[] = [
 			count: 'exact',
 			head: true,
 		}).is('read_at', null).is('archived_at', null).throwOnError(),
+		dot: 'also',
 	},
 	// Conversations still in the inbox (not archived) with a mail that came in and is not opened yet; not those of a
 	// form, which "Formulieren" counts as its form.
@@ -83,6 +87,7 @@ const SOURCES: MenuCountSource[] = [
 			count: 'exact',
 			head: true,
 		}).is('archived_at', null).is('form_message_id', null).eq('mail_messages.direction', 'in').is('mail_messages.read_at', null).throwOnError(),
+		dot: 'also',
 	},
 	// Mailboxes that mail-sync skips for now because signing in failed: paused_until lies ahead, as isMailboxPaused reads
 	// it for "Mailboxen", which says "lukt niet".
@@ -106,18 +111,21 @@ const SOURCES: MenuCountSource[] = [
 			count: 'exact',
 			head: true,
 		}).is('read_at', null).throwOnError(),
-		isDot: true,
+		dot: 'instead',
 	},
 ];
 
-// One query per page in the viewer's menu that counts something, for the layout's useQueries; a dot only for a viewer
-// without the bell. Each count's key starts with the key of the data it counts (['messages', 'mail', …]), so a save that
-// refreshes that data refreshes its count too: a mail you open leaves the count at once. Besides that it loads again
-// every minute, not while the tab is in the background. A count that fails is left out.
+// One query per page in the viewer's menu that counts something, for the layout's useQueries; one shown as a dot
+// instead of a number (dot: 'instead') only for a viewer without the bell. Each count's key starts with the key of the
+// data it counts (['messages', 'mail', …]), so a save that refreshes that data refreshes its count too: a mail you open
+// leaves the count at once. Besides that it loads again every minute, not while the tab is in the background. A count
+// that fails is left out.
 export const menuCountQueries = (map: ViewerMap) => {
 	const menuModules = map.modules.filter((module) => module.access !== 'none');
 	const inMenu = new Set(menuModules.flatMap((module) => module.pages).map((page) => page.url));
-	const counted = SOURCES.filter((source) => inMenu.has(source.url) && (!source.isDot || !map.hasNotificationList));
+	const counted = SOURCES.filter(
+		(source) => inMenu.has(source.url) && (source.dot !== 'instead' || !map.hasNotificationList),
+	);
 
 	return counted.map((source) => queryOptions({
 		queryKey: [...source.queryKey, MENU_COUNT],
@@ -128,7 +136,7 @@ export const menuCountQueries = (map: ViewerMap) => {
 			return {
 				url: source.url,
 				count: count ?? 0,
-				isDot: source.isDot ?? false,
+				dot: source.dot,
 			};
 		},
 	}));
@@ -147,9 +155,11 @@ export const getMenuCounts = (results: UseQueryResult<MenuCount>[]): MenuCounts 
 			continue;
 		}
 
-		if (result.data.isDot) {
+		if (result.data.dot) {
 			counts.dots.push(result.data.url);
-		} else {
+		}
+
+		if (result.data.dot !== 'instead') {
 			counts.numbers[result.data.url] = result.data.count;
 		}
 	}
