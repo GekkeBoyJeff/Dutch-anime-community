@@ -2,6 +2,7 @@ export const stepPictureSchema = {
 	title: 'StepPicture',
 	anyOf: [
 		{
+			description: 'Step 1: the invite to the Discord server.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['step', 'server', 'online', 'members', 'button'],
@@ -29,6 +30,7 @@ export const stepPictureSchema = {
 			},
 		},
 		{
+			description: 'Step 2: the rules, the box to tick and the roles to pick.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['step', 'channel', 'rules', 'agreement', 'question', 'roles'],
@@ -78,6 +80,7 @@ export const stepPictureSchema = {
 			},
 		},
 		{
+			description: 'Step 3: a chat in #general, someone asks and a newcomer answers.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['step', 'channel', 'messages'],
@@ -112,6 +115,7 @@ export const stepPictureSchema = {
 			},
 		},
 		{
+			description: 'Step 4: logging in on the site for your member card.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['step', 'address', 'title', 'text', 'button'],

@@ -1,3 +1,5 @@
+import { LETTER_MARK_TONES } from '@/materials/basics/LetterMark/letterMarkTones';
+
 export const letterMarkSchema = {
 	title: 'LetterMark',
 	type: 'object',
@@ -10,14 +12,14 @@ export const letterMarkSchema = {
 		},
 		tone: {
 			description: 'The colour of the square (see LETTER_MARK_TONES).',
-			enum: ['plum', 'purple', 'blue', 'teal', 'green', 'yellow', 'orange', 'red'],
+			enum: LETTER_MARK_TONES,
 		},
 		src: {
 			description: 'The address of its logo, which stands in place of the letters. Defaults to none: the letters show.',
 			type: 'string',
 		},
 		size: {
-			description: 'The width and height in pixels. Defaults to 40.\n\nThe widths a letter mark comes in, in pixels: 32 in a row of search results, 40 in a table row, 48 in a preview and a card of a list, 52 beside a text field, as high as that field, and 56 in a page\'s header.',
+			description: 'The width and height in pixels: 32 in a row of search results, 40 in a table row, 48 in a preview and a card of a list, 52 beside a text field, as high as that field, and 56 in a page\'s header.',
 			enum: [32, 40, 48, 52, 56],
 		},
 	},

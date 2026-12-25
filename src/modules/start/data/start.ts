@@ -34,7 +34,7 @@ import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { isPaidLately } from '@/modules/start/lib/isPaidLately';
 import type { MembersWish } from '@/modules/surveys/data/surveyResults';
 import { membersWishQuery } from '@/modules/surveys/data/surveyResults';
-import type { QueryContentQuery } from '@/types/shapes';
+import type { QueryContentQuery } from '@/types/shapeNames';
 
 // How long "Nieuw voor jou" shows the modules a new internal role opened: two weeks after the role was given.
 const NEW_ROLE_DAYS = 14;

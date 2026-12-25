@@ -22,7 +22,7 @@ export const checkboxSchema = {
 			type: 'boolean',
 		},
 		isLocked: {
-			description: 'Shows a lock and keeps the box as it is: it belongs to someone else, or the roster is fixed. Ticked or not, it still shows which. Defaults to false.',
+			description: 'Shows a lock and keeps the box as it is: it belongs to someone else, or the roster is fixed. Ticked or not, it still shows which.',
 			type: 'boolean',
 		},
 		value: {
@@ -34,15 +34,15 @@ export const checkboxSchema = {
 			type: 'boolean',
 		},
 		variant: {
-			description: 'The look of a checkbox with a label (see CheckboxVariant). Defaults to default.\n\nHow a checkbox with a label looks: default: the box with its label beside it, and an optional detail such as a count at the end, small and grey. row: a selectable row in a list, for doing many at once (paying out several declarations): the box, a title with a line under it, and an optional detail such as an amount at the end. A row that cannot be selected is disabled and says why in its line ("Je eigen declaratie. Iemand anders betaalt hem uit."). card: an option card, one of a few choices to tick ("Wat heb je gedaan?"): the box and its label in a card with a line around it, a firm ink line once it is ticked, like RadioGroup\'s card. The whole card can be tapped.',
+			description: 'How a checkbox with a label looks: default: the box with its label beside it, and an optional detail such as a count at the end, small and grey. row: a selectable row in a list, for doing many at once (paying out several declarations): the box, a title with a line under it, and an optional detail such as an amount at the end. A row that cannot be selected is disabled and says why in its line ("Je eigen declaratie. Iemand anders betaalt hem uit."). card: an option card, one of a few choices to tick ("Wat heb je gedaan?"): the box and its label in a card with a line around it, a firm ink line once it is ticked, like RadioGroup\'s card. The whole card can be tapped.',
 			enum: ['default', 'row', 'card'],
 		},
 		size: {
-			description: 'How large a checkbox with a label is (see CheckboxSize). Defaults to default.\n\nHow large a checkbox with a label is: default, or small for a dense popup such as the Filter of a list, with smaller type and less room around a row.',
+			description: 'How large a checkbox with a label is: default, or small for a dense popup such as the Filter of a list, with smaller type and less room around a row.',
 			enum: ['default', 'small'],
 		},
 		controlPosition: {
-			description: 'On which side of its label the box of a card stands: start (before it) or end (at the end of the card, where the label and a face come first, such as who to plan in a block). Defaults to start.',
+			description: 'On which side of its label the box of a card stands: start (before it) or end (at the end of the card, where the label and a face come first, such as who to plan in a block).',
 			enum: ['start', 'end'],
 		},
 		label: {

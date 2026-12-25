@@ -1,0 +1,173 @@
+import Title from '@/materials/basics/Title/Title';
+import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHeader';
+import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
+import { DASHBOARD_MENU } from '@/materials/materialsStoryData';
+
+import DashboardShell from './DashboardShell';
+
+const meta = {
+	title: 'Dashboard/DashboardShell',
+	component: DashboardShell,
+	parameters: {
+		layout: 'fullscreen',
+		// The dashboard's frame stands on its own, not in the site's frame.
+		siteFrame: false,
+		docs: {
+			// In its own frame on the Docs page: the frame is as high as the screen it stands in.
+			story: {
+				inline: false,
+				height: '40rem',
+			},
+		},
+	},
+	args: {
+		status: 'success',
+		menu: DASHBOARD_MENU,
+		isOnline: true,
+		isClosed: false,
+	},
+	// The frame holds the page, which is JSX, so the render puts a title in a page's white panel; everything else comes
+	// from args.
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};
+
+export default meta;
+
+// The header of "Geld › Kosten" with two buttons: below the desktop width "Kosten toevoegen" is the wide one in the tab
+// bar, with "Exporteren" in the ⋯ menu beside it.
+const COSTS_HEADER = {
+	modules: DASHBOARD_MENU.modules,
+	ownModule: DASHBOARD_MENU.ownModule,
+	currentPath: '/dashboard/geld/kosten/',
+	actions: [
+		{
+			value: 'Exporteren',
+			variant: 'outline',
+			icon: 'download',
+		},
+		{
+			value: 'Kosten toevoegen',
+			icon: 'plus',
+		},
+	],
+};
+
+// The header of "Geld › Inkomsten" with one button that is not wide: below the desktop width "Inkomst toevoegen" floats
+// at the right above the tab bar.
+const INCOMES_HEADER = {
+	modules: DASHBOARD_MENU.modules,
+	ownModule: DASHBOARD_MENU.ownModule,
+	currentPath: '/dashboard/geld/inkomsten/',
+	actions: [
+		{
+			value: 'Inkomst toevoegen',
+			icon: 'plus',
+			isWide: false,
+		},
+	],
+};
+
+// The header of someone at a con on a phone: "Bellen" and "Mailen" share the row in the tab bar.
+const CONTACT_HEADER = {
+	modules: DASHBOARD_MENU.modules,
+	ownModule: DASHBOARD_MENU.ownModule,
+	currentPath: '/dashboard/geld/kosten/',
+	title: 'Name Surname',
+	avatar: {
+		name: 'Name Surname',
+	},
+	facts: [
+		{
+			text: 'Programma en panels',
+		},
+	],
+	actions: [
+		{
+			value: 'Bellen',
+			icon: 'phone',
+		},
+		{
+			value: 'Mailen',
+			variant: 'outline',
+			icon: 'mail',
+			mobilePlace: 'beside',
+		},
+	],
+};
+
+export const Default = {};
+
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
+export const WithActions = {
+	args: {
+		menu: {
+			...DASHBOARD_MENU,
+			currentPath: COSTS_HEADER.currentPath,
+		},
+	},
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardHeader {...COSTS_HEADER} />
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};
+
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
+export const WithActionBeside = {
+	args: {
+		menu: {
+			...DASHBOARD_MENU,
+			currentPath: CONTACT_HEADER.currentPath,
+		},
+	},
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardHeader {...CONTACT_HEADER} />
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};
+
+// The frame holds a page, so the render puts its header on the page colour above an empty white panel, as
+// DashboardPage places them; the menu marks the same page.
+export const WithFloatingAction = {
+	args: {
+		menu: {
+			...DASHBOARD_MENU,
+			currentPath: INCOMES_HEADER.currentPath,
+		},
+	},
+	render: (args) => (
+		<DashboardShell {...args}>
+			<DashboardHeader {...INCOMES_HEADER} />
+			<DashboardPanel>
+				<Title
+					value="Een pagina in het witte paneel"
+					size={2}
+				/>
+			</DashboardPanel>
+		</DashboardShell>
+	),
+};

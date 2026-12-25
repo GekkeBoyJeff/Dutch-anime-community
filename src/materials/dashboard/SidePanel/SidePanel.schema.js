@@ -28,11 +28,11 @@ export const sidePanelSchema = {
 			type: 'string',
 		},
 		isConfirmDisabled: {
-			description: 'Keeps the main button from being pressed until something is chosen. Defaults to false.',
+			description: 'Keeps the main button from being pressed until something is chosen.',
 			type: 'boolean',
 		},
 		isConfirmPending: {
-			description: 'Shows a spinner on the main button while its save runs. Defaults to false.',
+			description: 'Shows a spinner on the main button while its save runs.',
 			type: 'boolean',
 		},
 		onConfirm: {
@@ -44,7 +44,7 @@ export const sidePanelSchema = {
 			description: 'The other way to decide, beside the main button ("Laten staan").',
 		},
 		isSheet: {
-			description: 'Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list. Defaults to false.',
+			description: 'Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list.',
 			type: 'boolean',
 		},
 		onClose: {

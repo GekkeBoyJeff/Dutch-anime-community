@@ -23,7 +23,7 @@ export const navigationSchema = {
 	required: ['brand'],
 	properties: {
 		brand: {
-			description: 'The logo and name on the left.\n\nThe logo and name on the left of the bar. Both link to the home page.',
+			description: 'The logo and name on the left of the bar. Both link to the home page.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['title', 'src'],
@@ -45,19 +45,19 @@ export const navigationSchema = {
 		},
 		login: {
 			...navLinkSchema,
-			description: 'The sign-in link: on the desktop beside the buttons, in the phone and tablet menu at the foot.\n\nA link: its text and where it goes.',
+			description: 'The sign-in link: on the desktop beside the buttons, in the phone and tablet menu at the foot.',
 		},
 		dashboard: {
 			...navLinkSchema,
-			description: 'The link in the place of the sign-in link for whoever is signed in, e.g. "Dashboard".\n\nA link: its text and where it goes.',
+			description: 'The link in the place of the sign-in link for whoever is signed in, e.g. "Dashboard".',
 		},
 		support: {
 			...navLinkSchema,
-			description: 'The outline button beside the main one, e.g. "Steun DAC"; on a phone it moves to the foot of the menu. Defaults to none.\n\nA link: its text and where it goes.',
+			description: 'The outline button beside the main one, e.g. "Steun DAC"; on a phone it moves to the foot of the menu. Defaults to none.',
 		},
 		action: {
 			...navLinkSchema,
-			description: 'The main button, e.g. "Word lid".\n\nA link: its text and where it goes.',
+			description: 'The main button, e.g. "Word lid".',
 		},
 	},
 };

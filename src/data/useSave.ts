@@ -13,7 +13,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import { notify } from '@/lib/notify';
 
 // A toast: a short line at the bottom of the screen that confirms what happened or says that something went wrong,
-// with "Ongedaan maken" when it can be undone. notify() (notify.ts) shows it; the success of a save may give one.
+// with "Ongedaan maken" when it can be undone. notify() (notify.js) shows it; the success of a save may give one.
 export type NotificationItem = {
 	// The short sentence that confirms what happened ("Gepubliceerd. Het staat op de site en in de agenda.").
 	title: string;

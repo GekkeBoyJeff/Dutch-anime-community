@@ -4,7 +4,7 @@ export const cookieConsentSchema = {
 	additionalProperties: false,
 	properties: {
 		items: {
-			description: 'The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the bar only offers accept and reject.',
+			description: 'The kinds of cookie the visitor can switch on or off in the preferences panel. Without any, the bar only offers accept and reject. Essential cookies are always on and need no entry.',
 			type: 'array',
 			items: {
 				type: 'object',

@@ -9,7 +9,7 @@ export const quoteCardSchema = {
 			type: 'string',
 		},
 		member: {
-			description: 'Who said it.\n\nThe member who said it.',
+			description: 'The member who said it.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['name'],

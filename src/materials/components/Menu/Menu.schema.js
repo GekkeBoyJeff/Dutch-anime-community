@@ -85,7 +85,7 @@ export const menuSchema = {
 			kind: 'node',
 		},
 		triggerLabel: {
-			description: 'The screen-reader name of the round ⋯ button. Defaults to \'Meer acties\'.',
+			description: 'The screen-reader name of the round ⋯ button.',
 			type: 'string',
 		},
 		open: {
@@ -101,11 +101,11 @@ export const menuSchema = {
 			kind: 'function',
 		},
 		isAtPointer: {
-			description: 'Opens the list with its top-left corner on the trigger, without a gap, like the menu of a right-click: for a menu at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room. Defaults to false.',
+			description: 'Opens the list with its top-left corner on the trigger, without a gap, like the menu of a right-click: for a menu at the pointer, whose trigger is an empty point there. It turns left or upwards only where there is no room.',
 			type: 'boolean',
 		},
 		isSheet: {
-			description: 'Opens the menu as a sheet from the bottom instead of a list under its trigger: the same heading, items, actions and caption, each item a larger row, and "Annuleren" under them. For a menu on a phone, whose page passes whether it is on one, such as the ⋯ of an open conversation or the choice of a closing. Defaults to false.',
+			description: 'Opens the menu as a sheet from the bottom instead of a list under its trigger: the same heading, items, actions and caption, each item a larger row, and "Annuleren" under them. For a menu on a phone, whose page passes whether it is on one, such as the ⋯ of an open conversation or the choice of a closing.',
 			type: 'boolean',
 		},
 	},

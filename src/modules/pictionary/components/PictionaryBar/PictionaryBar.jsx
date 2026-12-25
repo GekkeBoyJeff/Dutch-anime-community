@@ -1,0 +1,160 @@
+import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
+import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
+import ToolBar from '@/materials/dashboard/ToolBar/ToolBar';
+import { ADD_TIME_BUTTON } from '@/modules/pictionary/lib/savedRound';
+
+// The pill for each status: green while a screen is ready, red while the audience sees the round, grey otherwise. A
+// status is what the "Publieksscherm" does now: 'closed' while no screen answers; 'connected' while one waits between
+// rounds; 'chosen' while a round is chosen and the screen waits for its time to start; 'drawing' while it shows the
+// drawing as it is made; 'answer' while it shows how the round ended.
+const SCREEN_PILLS = {
+	closed: {
+		value: 'Publieksscherm niet verbonden',
+		tone: 'expired',
+	},
+	connected: {
+		value: 'Publieksscherm verbonden',
+		tone: 'good',
+	},
+	chosen: {
+		value: 'Publieksscherm wacht',
+		tone: 'expired',
+	},
+	drawing: {
+		value: 'Live op het publieksscherm',
+		tone: 'red',
+	},
+	answer: {
+		value: 'Het publiek ziet het antwoord',
+		tone: 'red',
+	},
+};
+
+// The round button at the start of the bar of the library and of one anime's hints: the way back to the game.
+const BACK_TO_GAME = {
+	icon: 'arrow-left',
+	ariaLabel: 'Terug naar het spel',
+	url: PICTIONARY_URL,
+};
+
+// The settings, and opening the "Publieksscherm" again, out of the way under ⋯ during a round.
+const getRoundMenu = (onSettingsOpen, onScreenOpen) => {
+	const items = [
+		{
+			label: 'Instellingen',
+			icon: 'sliders',
+			onClick: onSettingsOpen,
+		},
+	];
+
+	if (onScreenOpen) {
+		items.push({
+			label: 'Publieksscherm opnieuw openen',
+			icon: 'monitor',
+			onClick: onScreenOpen,
+		});
+	}
+
+	return items;
+};
+
+// The round's clock, with "+ 30 sec" beside it while time can be added.
+const attachTimeButton = (clock, onTimeAdd) => {
+	if (!clock || !onTimeAdd) {
+		return clock;
+	}
+
+	return {
+		...clock,
+		action: {
+			...ADD_TIME_BUTTON,
+			onClick: onTimeAdd,
+		},
+	};
+};
+
+// The library and the settings, each when there is one, at the end of the bar off a round.
+const getAppActions = (libraryUrl, onSettingsOpen) => {
+	const actions = [];
+
+	if (libraryUrl) {
+		actions.push({
+			value: 'Bibliotheek',
+			icon: 'book',
+			iconPosition: 'start',
+			ariaLabel: 'Bibliotheek',
+			url: libraryUrl,
+		});
+	}
+
+	if (onSettingsOpen) {
+		actions.push({
+			icon: 'sliders',
+			ariaLabel: 'Instellingen',
+			onClick: onSettingsOpen,
+		});
+	}
+
+	return actions;
+};
+
+/**
+ * PictionaryBar is the bar on top of Anime Pictionary (a ToolBar). Off a round it shows the way back, DAC's logo with
+ * the app's name, a pill about the "Publieksscherm" that opens it, the link to the library (for whoever may change
+ * "Apps") and the settings; in a round the button that stops it, the clock with "+ 30 sec", what the "Publieksscherm"
+ * shows, and the settings under ⋯. In the library and on the page of one anime's hints the way back to the game, the
+ * app's name and the pill. With it comes the strip behind a phone's status bar, as these screens have no
+ * DashboardShell.
+ */
+const PictionaryBar = ({
+	// The round button at the start, with its icon, its name for a screen reader and a url or an onClick: ← "Terug naar
+	// het dashboard" on the stack, × "Ronde stoppen" in a round and × "Terug naar Anime Pictionary" on its result.
+	// Defaults to ← "Terug naar het spel" (BACK_TO_GAME), as in the library and on the page of one anime's hints.
+	action = BACK_TO_GAME,
+	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
+	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.
+	isRound = false,
+	// The round's clock, while the player draws on this screen.
+	clock,
+	// Adds ADD_SECONDS to the round: "+ 30 sec" beside the clock, so only with a clock.
+	onTimeAdd,
+	// What the "Publieksscherm" does now, for the pill, as getScreenStatus (publicScreen.js) says it.
+	screenStatus,
+	// Opens the "Publieksscherm", or brings it to the front: the pill off a round, an item under ⋯ in one. Defaults to
+	// none.
+	onScreenOpen,
+	// The address of the library of hints; without it the bar shows no link to it.
+	libraryUrl,
+	// Opens the settings: a button off a round, an item under ⋯ in one. Defaults to none: off a round no button, as in
+	// the library and on the page of one anime's hints, which have no round.
+	onSettingsOpen,
+}) => {
+	const pill = SCREEN_PILLS[screenStatus];
+	// Off a round the pill opens the "Publieksscherm"; its name says the state and what a tap does.
+	const canOpenFromPill = onScreenOpen && !isRound;
+
+	return (
+		<>
+			<StatusBarFill />
+			<ToolBar
+				action={action}
+				title={isRound ? undefined : 'Anime Pictionary'}
+				clock={attachTimeButton(clock, onTimeAdd)}
+				tag={{
+					...pill,
+					look: 'control',
+				}}
+				tagAction={canOpenFromPill
+					? {
+						ariaLabel: `${pill.value}, openen`,
+						onClick: onScreenOpen,
+					}
+					: undefined}
+				actions={isRound ? [] : getAppActions(libraryUrl, onSettingsOpen)}
+				menuItems={isRound ? getRoundMenu(onSettingsOpen, onScreenOpen) : undefined}
+			/>
+		</>
+	);
+};
+
+export default PictionaryBar;

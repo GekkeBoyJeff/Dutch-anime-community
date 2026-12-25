@@ -1,0 +1,24 @@
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+
+/**
+ * Spinner is a small spinning ring that shows something is loading.
+ * A consumer that draws it on a surface of its own colour, such as a Button, sets --spinner-color (the part that turns)
+ * and --spinner-track (the ring under it); not set, they are the text colour and the line colour.
+ */
+const Spinner = ({ ariaLabel }) => {
+	return (
+		// role="status" makes a screen reader say the hidden text once it appears; the ring itself is only seen.
+		<span
+			role="status"
+			className="spinner"
+		>
+			<span
+				className="spinner-ring"
+				aria-hidden="true"
+			/>
+			<VisuallyHidden value={ariaLabel} />
+		</span>
+	);
+};
+
+export default Spinner;

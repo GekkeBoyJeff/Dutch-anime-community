@@ -1,4 +1,4 @@
-import { COLORSETS } from '@/materials/basics/Section/Section';
+import { COLORSETS } from '@/materials/basics/Section/colorsets';
 
 export const sectionSchema = {
 	title: 'Section',
@@ -6,7 +6,7 @@ export const sectionSchema = {
 	additionalProperties: false,
 	properties: {
 		element: {
-			description: 'The HTML element to render, e.g. \'header\' or \'footer\'. Defaults to \'section\'.',
+			description: 'The HTML element to render, e.g. \'header\' or \'footer\'.',
 			anyOf: [
 				{
 					type: 'string',
@@ -21,7 +21,7 @@ export const sectionSchema = {
 			enum: COLORSETS,
 		},
 		size: {
-			description: 'How much space the section has above and below its content, chosen by what the block is, never by its colour: s for strips (numbers) and page headers, m for most blocks, l for the hero and the closing section. Defaults to m.',
+			description: 'How much space the section has above and below its content, chosen by what the block is, never by its colour: s for strips (numbers) and page headers, m for most blocks, l for the hero and the closing section.',
 			enum: ['s', 'm', 'l'],
 		},
 		id: {

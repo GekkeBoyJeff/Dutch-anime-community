@@ -20,7 +20,7 @@ export const sectionHeadSchema = {
 			type: 'string',
 		},
 		link: {
-			description: 'A text link with an arrow under the intro.\n\nA text link with an arrow to more of the subject ("Al het nieuws").',
+			description: 'A text link with an arrow under the intro, to more of the subject ("Al het nieuws").',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value', 'url'],
@@ -40,12 +40,12 @@ export const sectionHeadSchema = {
 			description: 'One button under the intro, only in the head of a page that leads somewhere at once (\'Naar de Discord-server\' on "Word lid"). Buttons without a variant are \'primary\'.',
 		},
 		level: {
-			description: 'The heading level of the title: 2 for a section on a page, 1 for the head of the page itself. Defaults to 2.',
+			description: 'The heading level of the title: 2 for a section on a page, 1 for the head of the page itself.',
 			enum: [1, 2],
 		},
 		size: {
 			...titleSchema.properties.size,
-			description: 'How big the title looks (see Title): 2 for a block of photos, 3 inside the text of a post. Defaults to 1.',
+			description: 'How big the title looks (see Title): 2 for a block of photos, 3 inside the text of a post.',
 		},
 		className: {
 			description: 'Extra class names on the root element, for the consumer\'s own styling.',

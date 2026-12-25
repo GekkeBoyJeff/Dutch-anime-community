@@ -9,7 +9,10 @@ import { getSupabase } from '@/data/supabase';
 import { buildViewerMap } from '@/lib/dashboardModules';
 import { getRoleLabel, getTeamGroup, RANK_LABELS } from '@/lib/ranksAndRoles';
 import type { Database } from '@/types/database.types';
-import type { ButtonProps, DashboardMember, IconName } from '@/types/shapes';
+import type { IconName } from '@/types/shapeNames';
+import type { ButtonProps, DashboardMenuProps } from '@/types/shapes';
+
+type DashboardMember = DashboardMenuProps['member'];
 
 // A link at the foot of the menu, under Help.
 export type DashboardLink = {
@@ -187,7 +190,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			roles,
 			isOyabun: row.rank === 'oyabun',
 			isWebDeveloper,
-			teamGroup: getTeamGroup(row.rank, roles),
+			teamGroup: getTeamGroup(row.rank, roles) as TeamGroup | undefined,
 			avatarUrl,
 		},
 		map: buildViewerMap({
@@ -195,7 +198,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			rank: row.rank,
 			hasInternalRole: roles.length > 0,
 			isWebDeveloper,
-		}),
+		}) as ViewerMap,
 	};
 };
 

@@ -18,7 +18,7 @@ import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { buildPageFrame, loadFramePages, type PageFrame } from '@/modules/content/data/pageFrame';
-import type { FillBlock, PageBlock, PageSettings } from '@/modules/content/data/sitePages';
+import type { BlockLoader, FillBlock, PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
 import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
@@ -127,13 +127,13 @@ const loadPageFromDatabase = async (pagePath: string): Promise<SitePage> => {
 };
 
 // What the blocks of these kinds show from other modules (events, posts, the team, the supporters): each kind with a
-// loader (its `load` in contentBlocks.ts) reads once with the given client, and gives how to fill every block of that
+// loader (its `load` in contentBlocks.js) reads once with the given client, and gives how to fill every block of that
 // kind. The build reads signed out (getBuildSupabase), the editors' preview with the signed-in client.
 export const loadBlockFills = async (blockNames: string[], supabase: SupabaseClient<Database>): Promise<Record<string, FillBlock>> => {
 	const fills: Record<string, FillBlock> = {};
 
 	await Promise.all(blockNames.map(async (kind) => {
-		const load = CONTENT_BLOCKS[kind]?.load;
+		const load = (CONTENT_BLOCKS as Record<string, { load?: BlockLoader }>)[kind]?.load;
 
 		if (load) {
 			fills[kind] = await load(supabase);

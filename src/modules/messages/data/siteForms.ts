@@ -5,7 +5,9 @@
 import { getSupabase } from '@/data/supabase';
 import type { PageBlock } from '@/modules/content/data/sitePages';
 import { listAddedQuestions } from '@/modules/messages/lib/contactFormFields';
-import type { SelectOption } from '@/types/shapes';
+import type { SelectProps } from '@/types/shapes';
+
+type SelectOption = Extract<NonNullable<SelectProps['items']>[number], { value: string }>;
 
 // What the form holds: its name for Berichten, its fields as data, the line about your data, and the button. The form
 // sends itself to the Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose

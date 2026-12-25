@@ -1,0 +1,34 @@
+'use client';
+
+import { useCopied } from '@/hooks/useCopied';
+import { classNames } from '@/lib/classNames';
+import Button from '@/materials/basics/Button/Button';
+import Icon from '@/materials/basics/Icon/Icon';
+
+/**
+ * CopyLink is a link to share with a button that copies it, such as the page of a new event or a survey. The dashboard
+ * never posts in Discord itself, so you share the link yourself.
+ */
+const CopyLink = ({
+	url,
+	className,
+}) => {
+	const { isCopied, copy } = useCopied();
+
+	return (
+		<div className={classNames('copy-link', className)}>
+			<span className="copy-link-address">
+				<Icon name="arrow-up-right" />
+				<span className="copy-link-text">{url.replace(/^https?:\/\//, '')}</span>
+			</span>
+			<Button
+				variant="secondary"
+				value={isCopied ? 'Gekopieerd' : 'Kopiëren'}
+				icon={isCopied ? 'check' : 'copy'}
+				onClick={() => copy(url)}
+			/>
+		</div>
+	);
+};
+
+export default CopyLink;

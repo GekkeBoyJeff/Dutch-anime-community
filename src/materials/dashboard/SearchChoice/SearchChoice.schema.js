@@ -37,7 +37,7 @@ export const searchChoiceSchema = {
 			description: 'A row above the choices that makes what is not there yet ("Nieuwe conventie").',
 		},
 		status: {
-			description: '\'none\' says nothing was found; \'failed\' shows an error with a retry. Defaults to nothing to say.\n\nHow the last search went.',
+			description: 'How the last search went: \'none\' says nothing was found; \'failed\' shows an error with a retry. Defaults to nothing to say.',
 			enum: ['none', 'failed'],
 		},
 		noneText: {

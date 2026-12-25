@@ -64,22 +64,22 @@ export const checkboxGroupSchema = {
 		},
 		variant: {
 			...checkboxSchema.properties.variant,
-			description: 'The look of every checkbox: boxes with a label, or selectable rows (see CheckboxVariant). Defaults to default.',
+			description: 'The look of every checkbox: boxes with a label, or selectable rows.',
 		},
 		size: {
 			...checkboxSchema.properties.size,
-			description: 'How large every checkbox is (see CheckboxSize). Defaults to default.',
+			description: 'How large every checkbox is.',
 		},
 		controlPosition: {
 			...checkboxSchema.properties.controlPosition,
-			description: 'On which side of its label the box of every card stands: start (before it) or end (at the end of the card). Defaults to start.',
+			description: 'On which side of its label the box of every card stands: start (before it) or end (at the end of the card).',
 		},
 		columns: {
 			description: 'Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under the other.',
 			enum: [2],
 		},
 		isDivided: {
-			description: 'Draws a line above, between and below the checkboxes, so they read as one list of rows. Defaults to false.',
+			description: 'Draws a line above, between and below the checkboxes, so they read as one list of rows.',
 			type: 'boolean',
 		},
 		ariaLabel: {

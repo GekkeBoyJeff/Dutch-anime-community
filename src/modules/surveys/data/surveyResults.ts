@@ -16,7 +16,9 @@ import { describeOpeningAnswer, describeSurveySkip, listOpeningAnswers } from '@
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { Enums, Tables } from '@/types/database.types';
-import type { SegmentedControlItem } from '@/types/shapes';
+import type { SegmentedControlProps } from '@/types/shapes';
+
+type SegmentedControlItem = SegmentedControlProps['items'][number];
 
 // A follow-up question with how many answered it, which SurveyQuestionChart writes as a note on the bars of the
 // answers that open it. SurveyFollowUpResult adds its own numbers to it.
@@ -167,7 +169,7 @@ export type QuestionAnswers = {
 	answered: number;
 	// "Alles", then each answer that opens the follow-up question, each with how many answers it opened ("Bij een 2 ·
 	// 7"); none for a question of its own, or a follow-up question that one answer opens.
-	openings: SegmentedControlItem<string>[];
+	openings: SegmentedControlItem[];
 };
 
 // The numbers of a survey, for its results, the page of one open question, a con's "Enquête" page and "Wat leden
@@ -408,7 +410,7 @@ const loadQuestionAnswers = async (surveyId: number, questionKey: string, filter
 		client.query(surveyQuery(surveyId)),
 		loadSurveyNumbers(surveyId, [...filters, answeredIt]),
 	]);
-	const listed = loaded ? listSurveyQuestions(loaded.pages).find((each) => each.asked.key === questionKey) : undefined;
+	const listed = loaded ? listSurveyQuestions(loaded.pages).find((each: { asked: SurveyAsked }) => each.asked.key === questionKey) : undefined;
 
 	if (!loaded || !listed || listed.asked.kind !== 'open') {
 		return null;
@@ -421,10 +423,10 @@ const loadQuestionAnswers = async (surveyId: number, questionKey: string, filter
 	// survey_results() counts the answers of the question above in the order listSurveyAnswers() gives them.
 	const parentAnswers = parent ? listSurveyAnswers(parent) : [];
 	const parentCounts = parent ? numbersByKey.get(parent.key)?.counts ?? [] : [];
-	const openings = openingAnswers.map((answer) => ({
+	const openings = openingAnswers.map((answer: { place: number; label: string }) => ({
 		value: String(answer.place),
 		label: answer.label,
-		count: parentCounts[parentAnswers.findIndex((each) => each.place === answer.place)] ?? 0,
+		count: parentCounts[parentAnswers.findIndex((each: { place: number }) => each.place === answer.place)] ?? 0,
 	}));
 
 	return {
@@ -501,8 +503,8 @@ export type SurveyReportAnswers = {
 // Anoniem"); with filters, only of the responses that gave those answers. The pages come from the survey's own query.
 const loadReportAnswers = async (surveyId: number, filters: SurveyCondition[], client: QueryClient): Promise<SurveyReportAnswers[]> => {
 	const loaded = await client.query(surveyQuery(surveyId));
-	const openQuestions = listSurveyQuestions(loaded?.pages ?? []).filter(({ asked }) => asked.kind === 'open');
-	const groups = await Promise.all(openQuestions.map(async ({ asked, parent }) => {
+	const openQuestions = listSurveyQuestions(loaded?.pages ?? []).filter(({ asked }: { asked: SurveyAsked }) => asked.kind === 'open');
+	const groups = await Promise.all(openQuestions.map(async ({ asked, parent }: { asked: SurveyAsked; parent?: SurveyQuestion }) => {
 		const answers = await loadAllOpenAnswers(surveyId, asked.key, {
 			...EVERY_ANSWER,
 			filters,

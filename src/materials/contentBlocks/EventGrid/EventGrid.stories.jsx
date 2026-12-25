@@ -1,0 +1,68 @@
+import EventGrid from './EventGrid';
+import { eventGridEditor } from './EventGrid.editor';
+
+const meta = {
+	title: 'ContentBlocks/Agenda en nieuws/EventGrid',
+	component: EventGrid,
+	parameters: {
+		layout: 'fullscreen',
+	},
+};
+
+export default meta;
+
+export const Default = {
+	args: {
+		...eventGridEditor.startProps,
+		items: [
+			{
+				title: 'Dutch Comic Con',
+				dateLabel: '21 november',
+				weekdayLabel: 'zaterdag',
+				text: 'De DAC-stand staat in de Fan Village. Zaterdag om 15:00 is de DAC Meet, de grote groepsfoto.',
+				timeLabel: 'Za en zo, hele dag',
+				placeLabel: 'Jaarbeurs Utrecht',
+				tag: 'Eigen conticket',
+				media: {
+					src: '/media/dac-stand.webp',
+					alt: '',
+				},
+				hostLabel: 'Het standteam',
+				hostAvatarUrl: '/media/dac-logo.svg',
+				url: '/agenda/',
+				calendarUrl: '/agenda/',
+			},
+			{
+				title: 'Samen naar de bios',
+				dateLabel: '6 december',
+				weekdayLabel: 'zaterdag',
+				text: 'Een anime-film op het grote scherm, daarna nog wat drinken in de stad.',
+				timeLabel: '19:30',
+				placeLabel: 'Leiden',
+				tag: 'Eigen kaartje',
+				media: {
+					src: '/media/hmia-2024-groep.webp',
+					alt: '',
+				},
+				hostLabel: 'Name Surname organiseert',
+				hostAvatarUrl: '/media/demo-avatar.jpg',
+				url: '/agenda/',
+				calendarUrl: '/agenda/',
+			},
+			{
+				title: 'Kerst-watchparty',
+				dateLabel: '19 december',
+				weekdayLabel: 'vrijdag',
+				text: 'Drie kerstafleveringen, samen kijken en kletsen in de chat.',
+				timeLabel: '20:00',
+				placeLabel: 'Discord, #cinema',
+				tag: 'Gratis',
+				placeholder: 'online',
+				hostLabel: 'Name Surname organiseert',
+				hostAvatarUrl: '/media/demo-avatar.jpg',
+				url: '/agenda/',
+				calendarUrl: '/agenda/',
+			},
+		],
+	},
+};

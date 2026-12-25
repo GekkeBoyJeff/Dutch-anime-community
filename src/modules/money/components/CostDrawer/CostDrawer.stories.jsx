@@ -1,0 +1,55 @@
+import { http, HttpResponse } from 'msw/http';
+import { fn } from 'storybook/test';
+
+import CostDrawer from './CostDrawer';
+
+const meta = {
+	title: 'Dashboard/Money/CostDrawer',
+	component: CostDrawer,
+	args: {
+		onClose: fn(),
+	},
+	parameters: {
+		layout: 'fullscreen',
+		msw: [
+			http.post('*/rest/v1/costs', () => new HttpResponse(null, { status: 201 })),
+		],
+		docs: {
+			// An open drawer covers the page, so the story gets its own frame on the docs page.
+			story: {
+				inline: false,
+				iframeHeight: 720,
+			},
+		},
+	},
+};
+
+export default meta;
+
+export const Default = {
+	args: {
+		open: true,
+		defaultEventId: 1,
+		events: new Map([
+			[
+				1,
+				{
+					id: 1,
+					name: 'Dutch Comic Con winter',
+					kind: 'con',
+					startsAt: new Date('2026-11-21'),
+					endsAt: new Date('2026-11-22'),
+				},
+			],
+			[
+				2,
+				{
+					id: 2,
+					name: 'Meetup Utrecht',
+					kind: 'meetup',
+					startsAt: new Date('2026-12-06'),
+				},
+			],
+		]),
+	},
+};

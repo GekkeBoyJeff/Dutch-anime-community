@@ -8,7 +8,7 @@ export const progressSchema = {
 			type: 'number',
 		},
 		max: {
-			description: 'The value that means "done". Defaults to 100.',
+			description: 'The value that means "done".',
 			type: 'number',
 		},
 		ariaLabel: {

@@ -1,7 +1,7 @@
 // Push notifications for the signed-in member, on "Jij › Meldingen" and in "Kaart afmaken": a switch per kind of
 // notification, whether this device gets pushes, and turning push on for it. RLS lets a member read and change only their
 // own choices and subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored
-// subscription; the service worker (src/sw.ts) shows the pushes.
+// subscription; the service worker (src/sw.js) shows the pushes.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 

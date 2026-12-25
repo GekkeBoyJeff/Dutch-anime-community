@@ -16,7 +16,7 @@ export const fieldSchema = {
 			type: 'string',
 		},
 		count: {
-			description: 'How many characters the field holds against the most it may, at the end of the label\'s line and in red when it is over.\n\nHow much a field holds against the most it may (\'25 / 60\').',
+			description: 'How many characters the field holds against the most it may (\'25 / 60\'), at the end of the label\'s line and in red when it is over.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['value', 'max'],
@@ -44,7 +44,7 @@ export const fieldSchema = {
 			type: 'boolean',
 		},
 		layout: {
-			description: 'How the field is laid out (see FieldLayout). Defaults to stacked.\n\nHow a field is laid out: \'stacked\', the label above the control and the hint or error under it; or \'row\', a settings row with the label and the hint on the left and the control on the right, between two hairlines, as Switch draws an on/off setting.',
+			description: 'How a field is laid out: \'stacked\', the label above the control and the hint or error under it; or \'row\', a settings row with the label and the hint on the left and the control on the right, between two hairlines, as Switch draws an on/off setting.',
 			enum: ['stacked', 'row'],
 		},
 		className: {

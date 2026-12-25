@@ -14,7 +14,7 @@ import type { MessageTopic } from '@/modules/messages/data/forms';
 import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, sortConversationMails, toConversationItem } from '@/modules/messages/data/messages';
 import type { ConversationItem, ConversationMailRow, ConversationMember, MessageDraft } from '@/modules/messages/data/messages';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
-import type { IconName } from '@/types/shapes';
+import type { IconName } from '@/types/shapeNames';
 
 // A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
 export type ComposerMailbox = {

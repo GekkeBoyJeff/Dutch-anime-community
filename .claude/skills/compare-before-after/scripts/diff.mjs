@@ -53,7 +53,7 @@ const UNIT = '(?:seconden?|minuut|minuten|uren|uur|dagen|dag|weken|week|maanden|
 const AMOUNT = `\\d+\\s+${UNIT}(?:\\s+(?:en\\s+)?\\d+(?:\\s+${UNIT})?)?`;
 const AMOUNT_PARTS = new RegExp(`^(\\d+)\\s+(${UNIT})(?:\\s+(?:en\\s+)?(\\d+)(?:\\s+(${UNIT}))?)?$`, 'i');
 const COUNTING = new RegExp(`\\b(over|nog)\\s+(\\d+:\\d\\d|${AMOUNT})\\b|\\b(${AMOUNT})\\s+geleden\\b`, 'gi');
-// The greeting of Start, which changes at 12:00 and 18:00 (getGreeting in StartPage.tsx).
+// The greeting of Start, which changes at 12:00 and 18:00 (getGreeting in StartPage.jsx).
 const GREETING = /\bGoede(?:morgen|middag|navond)\b/g;
 
 // "2:05" and "2 uur 55" are 125 minutes; a number without a unit after "uur" is minutes.

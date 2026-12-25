@@ -1,0 +1,36 @@
+import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
+import Footer from '@/materials/structures/Footer/Footer';
+import Navigation from '@/materials/structures/Navigation/Navigation';
+
+import SiteFrameScroll from './SiteFrameScroll';
+
+/**
+ * SiteFrame is the frame around every public page: the menu bar on top, the page in a white panel, and the footer below
+ * it. The frame only draws them; what the menu bar and the footer show comes in as props.
+ *
+ * The menu bar stands at the top of the part that scrolls: it goes up with the page, and SiteFrameScroll brings it back
+ * as soon as the visitor scrolls up. The `<main>` is here, so a page returns only its blocks.
+ */
+const SiteFrame = ({
+	navigation,
+	footer,
+	children,
+}) => {
+	return (
+		<div className="site-frame">
+			<StatusBarFill />
+			<SiteFrameScroll>
+				{navigation && <Navigation {...navigation} />}
+				<div
+					className="site-frame-panel"
+					data-colorset="white"
+				>
+					<main className="site-frame-main">{children}</main>
+				</div>
+				{footer && <Footer {...footer} />}
+			</SiteFrameScroll>
+		</div>
+	);
+};
+
+export default SiteFrame;

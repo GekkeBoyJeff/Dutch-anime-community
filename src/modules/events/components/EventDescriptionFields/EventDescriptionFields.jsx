@@ -1,0 +1,40 @@
+import Field from '@/materials/forms/Field/Field';
+import TextArea from '@/materials/forms/TextArea/TextArea';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+
+/**
+ * EventDescriptionFields are the two texts of an event: the short description for lists and the description for its
+ * page. The plan form and the steps of a con both ask for them.
+ */
+const EventDescriptionFields = ({
+	// The event as it is filled in now.
+	value,
+	// Called with what changed.
+	onChange,
+}) => (
+	<>
+		<Field
+			label="Korte beschrijving"
+			description="In de agenda, in lijsten en op Start. Hooguit 120 tekens."
+		>
+			<TextInput
+				maxLength={120}
+				value={value.shortDescription}
+				onValueChange={(shortDescription) => onChange({ shortDescription })}
+			/>
+		</Field>
+		<Field
+			label="Beschrijving"
+			description="Op de eventpagina."
+		>
+			<TextArea
+				rows={4}
+				maxLength={4000}
+				value={value.description}
+				onValueChange={(description) => onChange({ description })}
+			/>
+		</Field>
+	</>
+);
+
+export default EventDescriptionFields;

@@ -8,7 +8,7 @@ export const contentSchema = {
 			type: 'string',
 		},
 		element: {
-			description: 'The HTML element to render. Defaults to \'div\'.',
+			description: 'The HTML element to render.',
 			anyOf: [
 				{
 					type: 'string',

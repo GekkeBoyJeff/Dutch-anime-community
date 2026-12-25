@@ -8,7 +8,7 @@ export const columnsSchema = {
 			kind: 'node',
 		},
 		scroll: {
-			description: 'Makes the row one line of cells that scrolls sideways on a phone (and a tablet), with the next cell peeking in at the edge of the section, e.g. `{ default: 74, tablet: 39 }` for a row of photos. Leave it out for the grid.\n\nHow wide each cell is while the row scrolls sideways, as a percentage of the row: on a phone (`default`) and, when given, on a tablet. From the first width without a value up, the row is the normal grid again.',
+			description: 'Makes the row one line of cells that scrolls sideways on a phone (and a tablet), with the next cell peeking in at the edge of the section: how wide each cell is while it scrolls, as a percentage of the row, on a phone (`default`) and, when given, on a tablet, e.g. `{ default: 74, tablet: 39 }` for a row of photos. From the first width without a value up, the row is the normal grid again. Leave it out for the grid.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['default'],

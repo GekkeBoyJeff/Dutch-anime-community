@@ -1,7 +1,7 @@
 // Anime Pictionary's hand-written hints, from the table pictionary_anime: loading them, keeping the last list that
 // loaded on the device, and saving one anime's hints from the library. The people at the stand add and change hints
 // themselves (the "Bibliotheek"), so the hints live in the database instead of a file; the database refuses a save from
-// anyone without edit access to "Apps", and a hint that does not keep the rules of hintShape.ts. A failing wifi at a
+// anyone without edit access to "Apps", and a hint that does not keep the rules of hintShape.js. A failing wifi at a
 // convention must not take them away, so the game falls back to the copy on the device; the service worker cannot keep
 // it, because it sends every Supabase request to the network on purpose, so no member data ends up in a cache.
 
@@ -18,7 +18,7 @@ import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 const STORAGE_KEY = 'dac-pictionary:hints';
 
 // What sort of thing a hint is: a character, an object, a place, a moment, a creature, or a technique or power. Each
-// shows with its word and icon from HINT_KINDS (hintShape.ts).
+// shows with its word and icon from HINT_KINDS (hintShape.js).
 export type HintKind = 'character' | 'object' | 'place' | 'moment' | 'creature' | 'power';
 
 // One hint, as the column pictionary_anime.hints holds it: what sort of thing it is, and what to draw, in Dutch.
@@ -76,7 +76,7 @@ const loadAnimeHints = async (): Promise<AnimeHintList> => {
 			const key = String(row.mal_id);
 
 			if (row.hints) {
-				// The database's check holds every row to this shape (hintShape.ts).
+				// The database's check holds every row to this shape (hintShape.js).
 				hintList.hints[key] = row.hints as AnimeHint[];
 			}
 

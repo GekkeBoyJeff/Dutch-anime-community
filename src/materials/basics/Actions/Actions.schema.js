@@ -38,7 +38,7 @@ export const actionsSchema = {
 			},
 		},
 		defaultVariant: {
-			description: 'The look of every button that does not set its own variant. Defaults to primary.',
+			description: 'The look of every button that does not set its own variant.',
 			enum: ['primary', 'secondary', 'outline'],
 		},
 	},

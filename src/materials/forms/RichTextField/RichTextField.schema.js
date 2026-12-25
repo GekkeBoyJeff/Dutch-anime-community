@@ -42,7 +42,7 @@ export const richTextFieldSchema = {
 			type: 'string',
 		},
 		variant: {
-			description: '\'field\': the text with its own bar, from the tablet up in a box with the bar inside, on a phone flat under it. \'plain\': only the text, without a box, inside a box its consumer draws; the bar stands just above words while they are selected, on a phone on the keyboard. Defaults to \'field\'.',
+			description: '\'field\': the text with its own bar, from the tablet up in a box with the bar inside, on a phone flat under it. \'plain\': only the text, without a box, inside a box its consumer draws; the bar stands just above words while they are selected, on a phone on the keyboard.',
 			enum: ['field', 'plain'],
 		},
 		barTarget: {
@@ -57,7 +57,7 @@ export const richTextFieldSchema = {
 			],
 		},
 		isReadOnly: {
-			description: 'Shows the text and its chips without a bar and without typing, on a filled surface, for someone who may only read it. Defaults to false.',
+			description: 'Shows the text and its chips without a bar and without typing, on a filled surface, for someone who may only read it.',
 			type: 'boolean',
 		},
 		media: {

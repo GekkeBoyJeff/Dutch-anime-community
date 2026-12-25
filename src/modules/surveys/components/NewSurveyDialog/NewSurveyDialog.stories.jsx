@@ -1,0 +1,53 @@
+import { fn } from 'storybook/test';
+
+import { EDITOR_SURVEY, PAGES, SURVEY } from '@/modules/surveys/surveysStoryData';
+
+import NewSurveyDialog from './NewSurveyDialog';
+
+const meta = {
+	title: 'Dashboard/Surveys/NewSurveyDialog',
+	component: NewSurveyDialog,
+	parameters: {
+		docs: {
+			story: {
+				inline: false,
+				height: '52rem',
+			},
+		},
+	},
+	args: {
+		items: [
+			{
+				survey: {
+					...EDITOR_SURVEY,
+					title: 'Hoe was Dutch Comic Con winter?',
+					status: 'open',
+					response_count: 86,
+					event_id: 4,
+					sent_at: '2026-12-08T18:00:00Z',
+				},
+				pages: PAGES,
+			},
+			{
+				survey: {
+					...SURVEY,
+					id: 9,
+					title: 'Hoe was Heroes Made in Asia?',
+					closes_on: '2026-03-22',
+					response_count: 97,
+					event_id: 3,
+				},
+				pages: PAGES,
+			},
+			{
+				survey: SURVEY,
+				pages: PAGES,
+			},
+		],
+		onClose: fn(),
+	},
+};
+
+export default meta;
+
+export const Default = {};

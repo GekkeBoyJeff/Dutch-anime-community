@@ -42,15 +42,11 @@ yarn-error.log*
 /blob-report
 /playwright/.cache
 
-# typescript / sass caches
-*.tsbuildinfo
+# sass caches
 .sass-cache
 
 # The working area for plans and notes; none of it is in git.
 docs/*
-
-#next-env
-next-env.d.ts
 
 # Local tooling, not part of the app.
 .superpowers/

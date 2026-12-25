@@ -44,13 +44,14 @@ const modulePageSchema = {
 };
 
 const dashboardModuleSchema = {
+	description: 'One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).',
 	type: 'object',
 	additionalProperties: false,
 	required: ['key', 'label', 'icon', 'url', 'access', 'pages'],
 	properties: {
 		key: {
 			...moduleKeySchema,
-			description: 'The module as the database names it (\'money\'), to find it by.\n\nA module as the database names it (\'money\' for Geld).',
+			description: 'The module as the database names it (\'money\' for Geld), to find it by.',
 		},
 		label: {
 			description: 'The name in the menu ("Geld").',
@@ -66,7 +67,7 @@ const dashboardModuleSchema = {
 		},
 		access: {
 			...accessSchema,
-			description: 'What the signed-in member may do in it (see Access). A module with \'none\' is left out of the menu.\n\nWhat the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes from their rank and internal roles; the database enforces it, the menu only follows it.',
+			description: 'What the signed-in member may do in it: change things (edit), only look (read), or nothing (none). It comes from their rank and internal roles; the database enforces it, the menu only follows it. A module with \'none\' is left out of the menu.',
 		},
 		pages: {
 			description: 'Its pages, in menu order. Start, Cons and Apps have none: an empty list.',
@@ -108,10 +109,10 @@ export const dashboardMenuSchema = {
 		},
 		ownModule: {
 			...dashboardModuleSchema,
-			description: '"Jij", the member\'s own module: their card, declarations, notifications and details. It opens from their name.\n\nOne module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).',
+			description: '"Jij", the member\'s own module: their card, declarations, notifications and details. It opens from their name.',
 		},
 		member: {
-			description: 'Who is signed in.\n\nWho is signed in, shown at the foot of the menu.',
+			description: 'Who is signed in, shown at the foot of the menu.',
 			type: 'object',
 			additionalProperties: false,
 			required: ['name', 'role'],

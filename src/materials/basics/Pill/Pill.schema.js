@@ -1,10 +1,10 @@
 import { interactiveSchema } from '@/materials/basics/Interactive/Interactive.schema';
 
-// A Pill takes what Interactive takes (InteractiveProps), but no content of its own and no ref.
 const { children, ref, ...clickableProperties } = interactiveSchema.properties;
 
 export const pillSchema = {
 	title: 'Pill',
+	description: 'The props of Interactive, but no content of its own (`children`) and no `ref`, plus the props below.',
 	type: 'object',
 	additionalProperties: false,
 	required: ['value'],
@@ -27,7 +27,7 @@ export const pillSchema = {
 			type: 'boolean',
 		},
 		isActive: {
-			description: 'Marks the pill as the chosen filter: it fills in with the surface\'s selected colour. Defaults to false.',
+			description: 'Marks the pill as the chosen filter: it fills in with the surface\'s selected colour.',
 			type: 'boolean',
 		},
 	},

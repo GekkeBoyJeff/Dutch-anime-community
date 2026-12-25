@@ -1,7 +1,7 @@
 // The closing under every answer from "Berichten": DAC's, the one for everyone, and each member's own. RLS gives DAC's
 // closing to everyone who may open Berichten and lets only the web developers change it; each of them reads and writes
 // only their own. "Berichten › Afsluiting" changes them, and the answer field puts the one that applies under every
-// answer, with the name of who answers filled in (src/modules/messages/lib/fillClosing.ts).
+// answer, with the name of who answers filled in (src/modules/messages/lib/fillClosing.js).
 // list_own_mail_closing_members() tells the web developers who uses a closing of their own, and list_mailbox_holders()
 // gives them and the Oyabun the members whose name the preview can show.
 

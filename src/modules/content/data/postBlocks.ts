@@ -1,6 +1,6 @@
 // The posts the site's content blocks show, each as a card, and the events that took place with their reports. A
 // block's loader runs once per page: with the signed-out client in the build, so it reads only what is published, and
-// with the signed-in client in the page editor's preview. contentBlocks.ts gives each block its loader.
+// with the signed-in client in the page editor's preview. contentBlocks.js gives each block its loader.
 
 import type { BlockLoader } from '@/modules/content/data/sitePages';
 import { findEventReport, loadSitePosts } from '@/modules/content/data/sitePosts';

@@ -6,7 +6,7 @@
 // reads the same in the browser. team_members() gives the people, because the build (anon) may not read the members
 // table. What a person wrote about themselves under "Jij › Gegevens" comes with them; what each role does is written
 // in the page editor, in TeamList.
-// Use: `load: loadTeam` in contentBlocks.ts. Once per page, the site and the preview run
+// Use: `load: loadTeam` in contentBlocks.js. Once per page, the site and the preview run
 // `const fill = await loadTeam(supabase);`, then `fill(block.props)` for each block that shows the team.
 // `const team = await loadTeamPeople(supabase);` for the people alone;
 // `const teamFaces = await loadTeamFaces(supabase);` with the menu bar, at the build and in the preview.
@@ -131,7 +131,7 @@ const getRoleKey = (row: TeamRow, group: TeamGroup): RoleKey => {
 
 // One person of the team as the blocks show them, in their group (getTeamGroup).
 const toTeamPerson = (row: TeamRow): TeamPerson | undefined => {
-	const group = getTeamGroup(row.rank, row.site_roles);
+	const group = getTeamGroup(row.rank, row.site_roles) as TeamGroup | undefined;
 
 	// team_members() gives only people who are in the team, and they all have a group; this keeps TypeScript sure of it.
 	if (!group) {

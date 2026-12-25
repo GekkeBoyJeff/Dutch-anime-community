@@ -1,0 +1,53 @@
+import PostGrid from './PostGrid';
+import { postGridEditor } from './PostGrid.editor';
+
+const meta = {
+	title: 'ContentBlocks/Agenda en nieuws/PostGrid',
+	component: PostGrid,
+	parameters: {
+		layout: 'fullscreen',
+	},
+};
+
+export default meta;
+
+export const Default = {
+	args: {
+		...postGridEditor.startProps,
+		items: [
+			{
+				title: 'Kom langs bij de stand op Dutch Comic Con',
+				label: 'Nieuws',
+				date: '12 november',
+				intro: 'Zaterdag en zondag staan we in de Fan Village, plek F12. Kom even zitten, doe mee met de quiz of laat je kaart scannen.',
+				media: {
+					src: '/media/dac-stand.webp',
+					alt: '',
+				},
+				url: '/nieuws/kom-langs-bij-de-stand/',
+			},
+			{
+				title: 'Cosplay Collective zoekt fotografen voor de winterwandeling',
+				label: 'Nieuws',
+				date: '8 november',
+				intro: 'Op 13 december lopen ze door het Wilhelminapark. Ervaring is niet nodig.',
+				media: {
+					src: '/media/dcc-2023-collage.webp',
+					alt: '',
+				},
+				url: '/nieuws/fotografen-gezocht/',
+			},
+			{
+				title: 'Early bird-tickets voor Dutch Comic Con zomer',
+				label: 'Samenwerking',
+				date: '5 november',
+				intro: 'De early bird-tickets voor Dutch Comic Con zomer zijn er, tot en met 30 november voor de laagste prijs.',
+				media: {
+					src: '/media/dcc-2024-groep.webp',
+					alt: '',
+				},
+				url: '/nieuws/early-bird-tickets/',
+			},
+		],
+	},
+};

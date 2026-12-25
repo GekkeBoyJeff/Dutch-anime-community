@@ -3,7 +3,7 @@
 // Why: the site is built ahead of time, so the block shows who is on the list at the build; the page editor's preview
 // reads the same in the browser. Who did not turn their own name on under Jij comes without a name, and is only
 // counted.
-// Use: `load: loadSupporters` in contentBlocks.ts. Once per page, the site and the preview run
+// Use: `load: loadSupporters` in contentBlocks.js. Once per page, the site and the preview run
 // `const fill = await loadSupporters(supabase);`, then `fill(block.props)` for each SupporterList block.
 
 import type { BlockLoader } from '@/modules/content/data/sitePages';

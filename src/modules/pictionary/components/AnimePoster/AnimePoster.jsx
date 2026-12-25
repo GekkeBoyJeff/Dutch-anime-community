@@ -1,0 +1,90 @@
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
+import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import HintCount from '@/modules/pictionary/components/HintCount/HintCount';
+import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+
+// The widest a cover is drawn: two in a row on a phone, three on a tablet, five on a computer.
+const COVER_SIZE = {
+	default: 180,
+	tablet: 240,
+	desktop: 260,
+};
+
+// The cover, the title and what stands under it; the same whether the poster can be pressed or not.
+const AnimePosterContent = ({
+	// The anime the poster shows.
+	anime,
+	// The label on the cover: its place on AniList, or how many hints it has.
+	tag,
+	// The line under the title, such as its year and kind.
+	text,
+	// How many of its own hand-written hints it has, from 0 to 3, as dots under the title. Defaults to none: no dots.
+	hintCount,
+	// Labels under the dots.
+	tags = [],
+}) => (
+	<>
+		<span className="anime-poster-cover">
+			<PhotoPlaceholder
+				media={anime.picture ? { src: anime.picture } : undefined}
+				ratio="2by3"
+				size={COVER_SIZE}
+			/>
+			<Tag
+				{...tag}
+				isPill
+			/>
+		</span>
+		<Title
+			text={getDisplayTitle(anime)}
+			size="card"
+			element="span"
+		/>
+		{text && <span className="body is-small anime-poster-text">{text}</span>}
+		{hintCount !== undefined && <HintCount value={hintCount} />}
+		{tags.map((item) => (
+			<Tag
+				key={item.value}
+				{...item}
+			/>
+		))}
+	</>
+);
+
+/**
+ * AnimePoster is one anime in a grid of covers, such as the library or what a search found: its cover with a label on
+ * it, its title, and under it its facts, how many of its hints are written, or labels. With a url or onClick the whole
+ * poster can be pressed.
+ */
+const AnimePoster = ({
+	// Where the poster goes.
+	url,
+	// What pressing the poster does, when it goes nowhere.
+	onClick,
+	// Shows it in grey, for an anime that cannot be chosen yet. Defaults to false.
+	disabled = false,
+	...content
+}) => {
+	if (url || onClick) {
+		return (
+			<Interactive
+				url={url}
+				onClick={onClick}
+				disabled={disabled}
+				className="anime-poster"
+			>
+				<AnimePosterContent {...content} />
+			</Interactive>
+		);
+	}
+
+	return (
+		<div className="anime-poster">
+			<AnimePosterContent {...content} />
+		</div>
+	);
+};
+
+export default AnimePoster;

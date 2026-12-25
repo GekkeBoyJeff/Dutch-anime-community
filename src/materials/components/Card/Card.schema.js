@@ -7,7 +7,7 @@ export const cardSchema = {
 	additionalProperties: false,
 	properties: {
 		variant: {
-			description: 'The surface. Leave it out for the standard card, on the colorset\'s background with a thin line around it and the colorset\'s card shadow; \'outline\' is only a thin line around it, with no fill or shadow of its own; \'filled\' fills it with the colorset\'s card colour (cream on white), with no line or shadow, for a part that stands apart from the cards around it (a preview, a sign-up, the end of a list); \'inset\' puts the head above the surface instead of in it, its title semibold, and fills the surface with the colorset\'s card colour, with a thin line around it; \'plain\' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a phone, over what it holds.\n\nThe surfaces a card can have (see CardProps).',
+			description: 'The surface. Leave it out for the standard card, on the colorset\'s background with a thin line around it and the colorset\'s card shadow; \'outline\' is only a thin line around it, with no fill or shadow of its own; \'filled\' fills it with the colorset\'s card colour (cream on white), with no line or shadow, for a part that stands apart from the cards around it (a preview, a sign-up, the end of a list); \'inset\' puts the head above the surface instead of in it, its title semibold, and fills the surface with the colorset\'s card colour, with a thin line around it; \'plain\' has no surface at all, for a page that is drawn without cards: a small heading, in grey capitals on a phone, over what it holds.',
 			enum: ['outline', 'filled', 'inset', 'plain'],
 		},
 		title: {

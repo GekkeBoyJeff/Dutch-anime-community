@@ -50,8 +50,8 @@ the README and the rule of their topic; Storybook shows what exists, with three 
   | --- | --- |
   | a text, a style, a prop | 0 |
   | a function of a few lines that two screens use | 0: in the file of its topic in `lib/`; 1 when its topic has none |
-  | a small part of one screen | 1: `<Part>.tsx` beside the screen, styled in the screen's stylesheet |
-  | a shape in `src/materials` | 5: `.tsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
+  | a small part of one screen | 1: `<Part>.jsx` beside the screen, styled in the screen's stylesheet |
+  | a shape in `src/materials` | 5: `.jsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
 
   A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
   `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
@@ -77,6 +77,11 @@ the README and the rule of their topic; Storybook shows what exists, with three 
 `src/modules/<subject>/` holds everything of one subject; `src/materials/` the shapes any screen can fill; `src/data`, `src/hooks` and
 `src/lib` what every subject shares; `src/app` the addresses. Which file goes where: `placing-code.md`.
 
+The code is JavaScript. The data files (`src/data`, `src/modules/<subject>/data`) are TypeScript, because they read and
+write the database through its generated types, and so is `src/types`, which holds the types they read;
+`npm run typecheck` (`tsconfig.data.json`) checks them. The Edge Functions (`supabase/functions`) are TypeScript too:
+Supabase runs them in Deno.
+
 ## Tests
 
 Run what your change touches; everything together runs once, in GitHub, on every pull request (the database tests when
@@ -85,9 +90,9 @@ it changes what they read).
 | You change | You run |
 | --- | --- |
 | a text or a style | look at it once, at one width; at two when the layout changes |
-| something of one subject | `npx tsc --noEmit`, and its story; a screen, or a part that loads, has none: `npm run test:routes -- addresses -g '<address of the screen> opens'` opens that screen on the local Supabase |
+| something of one subject | `npm run typecheck`, `npm run shapes` and `npm run lint`, and its story; a screen, or a part that loads, has none: `npm run test:routes -- addresses -g '<address of the screen> opens'` opens that screen on the local Supabase |
 | a shape others use | the same, and two screens that use it |
-| loading or saving | `npx tsc --noEmit`, its test, and one real save |
+| loading or saving | `npm run typecheck`, its test, and one real save |
 | a migration | every pgTAP test, which takes a few seconds: `supabase test db` |
 | who may do what, or money | everything about it, for every role |
 
@@ -106,7 +111,7 @@ beside its file), a route nobody may lose (`e2e/`). Not for a label or a date.
 
 ```bash
 npm run dev            # dev server on :3000
-npm run check          # tsc + shapes + eslint + knip + names
+npm run check          # shapes + shape types + tsc on the data files + eslint + knip + names
 npm test               # the Vitest tests
 npm run test:stories   # every story once in Chrome
 npm run storybook      # the component library on :6006
