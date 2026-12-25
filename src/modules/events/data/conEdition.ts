@@ -9,7 +9,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { parseDutchDateTime } from '@/lib/formatDates';
-import { loadEvents } from '@/modules/events/data/events';
+import { loadEventsFromRows, loadSignUps } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { loadProgramme } from '@/modules/events/data/programme';
 import type { Enums, Tables } from '@/types/database.types';
@@ -140,9 +140,9 @@ export type LoadedConEdition = {
 // the viewer's member id, from useDashboard().own.
 export const loadConEdition = async (eventId: number, ownMemberId: number): Promise<LoadedConEdition | undefined> => {
 	const supabase = getSupabase();
-	const [events, settingsResult, daysResult, programme, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
-		loadEvents(ownMemberId, eventId),
-		supabase.from('con_editions').select('*, conventions (name)').eq('event_id', eventId).maybeSingle().throwOnError(),
+	const [settingsResult, signUps, daysResult, programme, staffResult, staffDaysResult, passedResult, entriesResult, withdrawalsResult, lateResult, asksResult, packingResult, nightsResult, phaseResult] = await Promise.all([
+		supabase.from('con_editions').select('*, conventions (name), events (*)').eq('event_id', eventId).maybeSingle().throwOnError(),
+		loadSignUps(eventId),
 		supabase.from('con_edition_days').select('*, blocks (*)').eq('event_id', eventId).order('day').throwOnError(),
 		loadProgramme(eventId),
 		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
@@ -175,14 +175,26 @@ export const loadConEdition = async (eventId: number, ownMemberId: number): Prom
 		supabase.from('packing_nights').select('item_id, day_id, staff_id, packing_list!inner (event_id)').eq('packing_list.event_id', eventId).throwOnError(),
 		supabase.rpc('roster_phase', { target_event: eventId }).throwOnError(),
 	]);
-	const loaded = events[0];
 
-	if (!loaded || loaded.event.kind !== 'con' || !settingsResult.data) {
+	if (!settingsResult.data) {
 		return undefined;
 	}
 
-	// The convention comes back beside the settings, so the settings are the row without it.
-	const { conventions: convention, ...settings } = settingsResult.data;
+	// The convention and the event come back beside the settings, so the settings are the row without them.
+	const { conventions: convention, events: event, ...settings } = settingsResult.data;
+
+	// Only a draft of a con is without a date: it is still in the steps of "Nieuwe editie", and its pages do not show it.
+	if (event.kind !== 'con' || event.starts_at === null) {
+		return undefined;
+	}
+
+	// starts_at is written out again so the type knows what the check above found: the event has a date.
+	const [loaded] = await loadEventsFromRows([{ ...event, starts_at: event.starts_at }], signUps, ownMemberId);
+
+	if (!loaded) {
+		return undefined;
+	}
+
 	const now = new Date();
 	const staffByBlock = new Map<number, number[]>();
 

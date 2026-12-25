@@ -91,9 +91,9 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
  * comes in through a claim instead.
  *
  * "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
- * claim only what it was for, its category and its date can change, because the money already went to someone. The
- * pages give it a React `key` per cost, so the form starts fresh for each one. It saves the cost itself (useSaveCost)
- * or removes it (useRemoveCost), and closes once that is done.
+ * claim only what it was for, its category and its date can change, because the money already went to someone.
+ * Whoever places it gives it a React `key` per cost, so the form starts fresh for each one. It saves the cost itself
+ * (useSaveCost) or removes it (useRemoveCost), and closes once that is done.
  */
 const CostDrawer = ({
 	open,

@@ -77,6 +77,11 @@ export const GENERAL = 'general';
 // GENERAL as the screen says it.
 export const GENERAL_LABEL = 'Algemeen';
 
+// The name of the event a cost or claim is for, or "Algemeen" for none or for one the viewer may not see.
+export const getEventName = (eventId: number | null, events: Map<number, MoneyEvent>): string => (
+	eventId === null ? GENERAL_LABEL : events.get(eventId)?.name ?? GENERAL_LABEL
+);
+
 export type CostGroupKey = typeof GENERAL | 'meetups' | `con-${string}`;
 
 // One line: its key and its name on the screen.

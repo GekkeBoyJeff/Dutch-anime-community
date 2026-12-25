@@ -6,17 +6,12 @@ import { useState } from 'react';
 
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { COSTS_URL } from '@/lib/urls/buildMoneyUrls';
-import Card from '@/materials/components/Card/Card';
-import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
-import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
-import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
-import { toCostAndClaimRows } from '@/modules/money/data/costs';
+import EventCostList from '@/modules/money/components/EventCostList/EventCostList';
 import type { CostRow } from '@/modules/money/data/costs';
 import type { LoadedMoneyEventCosts } from '@/modules/money/data/costsOfYear';
 import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
@@ -103,54 +98,33 @@ const EventMoneyPage = () => {
 				};
 				const costs = costsData.costs.filter((cost) => isPaidBy(cost.expense_claim_id !== null, payer));
 				const pendingClaims = isPaidBy(true, payer) ? costsData.pendingClaims : [];
-				const rows = toCostAndClaimRows(costs, pendingClaims, costsData.events, costsData.people, false, setCostInPanel);
 				const hasRows = costsData.costs.length + costsData.pendingClaims.length > 0;
 
 				return (
 					<>
-						<Card variant="outline">
-							{hasRows && (
-								<FilterBar
-									filters={{
-										items: COST_PAYER_FILTERS.map((choice) => ({
-											...choice,
-											count: countRows(choice.value),
-										})),
-										value: payer,
-										variant: 'track',
-										ariaLabel: 'Wie betaalde',
-										onValueChange: setPayer,
-									}}
-								/>
-							)}
-							{rows.length > 0 && (
-								<MoneyList
-									items={rows}
-									total={`Samen · ${costs.length} ${costs.length === 1 ? 'kost' : 'kosten'}`}
-								/>
-							)}
-							{rows.length === 0 && (
-								<EmptyState
-									icon="euro"
-									text={hasRows ? 'Geen kosten die hierbij passen.' : 'Nog geen kosten voor dit evenement.'}
-								/>
-							)}
-						</Card>
+						<EventCostList
+							eventId={costsData.event.id}
+							costs={costs}
+							claims={pendingClaims}
+							people={costsData.people}
+							events={costsData.events}
+							filters={hasRows ? {
+								items: COST_PAYER_FILTERS.map((choice) => ({
+									...choice,
+									count: countRows(choice.value),
+								})),
+								value: payer,
+								variant: 'track',
+								ariaLabel: 'Wie betaalde',
+								onValueChange: setPayer,
+							} : undefined}
+							costInPanel={costInPanel}
+							onCostInPanelChange={setCostInPanel}
+						/>
 						<Hint
 							icon="info"
 							text="Een declaratie staat hier vanaf het indienen en telt mee in Samen zodra hij betaald is."
 						/>
-
-						{costInPanel !== undefined && (
-							<CostDrawer
-								key={costInPanel?.id ?? 'new'}
-								open
-								cost={costInPanel ?? undefined}
-								events={costsData.events}
-								defaultEventId={costsData.event.id}
-								onClose={() => setCostInPanel(undefined)}
-							/>
-						)}
 					</>
 				);
 			}}

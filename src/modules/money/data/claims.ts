@@ -19,7 +19,7 @@ import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson, PeopleNames } from '@/modules/money/data/moneyPeople';
 import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
-import { GENERAL_LABEL } from '@/modules/money/lib/describeCost';
+import { GENERAL_LABEL, getEventName } from '@/modules/money/lib/describeCost';
 import type { Tables } from '@/types/database.types';
 
 export type ClaimRow = Tables<'expense_claims'>;
@@ -49,7 +49,7 @@ export const toClaimRow = (
 	const parts: string[] = [];
 
 	if (isEventShown) {
-		parts.push(claim.event_id === null ? GENERAL_LABEL : events.get(claim.event_id)?.name ?? GENERAL_LABEL);
+		parts.push(getEventName(claim.event_id, events));
 	}
 
 	if (claimant) {
