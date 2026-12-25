@@ -61,7 +61,8 @@ const NewSitePageDialog = ({
 		}
 	}
 
-	// While the page is being made the dialog stays open: closed and opened again, "Maken" would make a second one.
+	// While the page is being made the dialog stays open: closed and opened again, it would show "Maken" as busy and
+	// leave for the editor once that page is made.
 	const handleClose = () => {
 		if (!addPage.isPending) {
 			onClose();

@@ -23,8 +23,8 @@ import Modal from '@/materials/components/Modal/Modal';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import type { AccessCell } from '@/modules/access/data/access';
-import { internalRolesQuery, useGiveRole, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
-import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/modules/access/data/internalRoleHolders';
+import { internalRolesQuery, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
+import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
 
 import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
@@ -271,7 +271,6 @@ const RolePanel = ({
 const InternalRolesPage = () => {
 	const { access, own } = useDashboard();
 	const internalRoles = useQuery(internalRolesQuery());
-	const giveRole = useGiveRole();
 	const removeRole = useRemoveRole();
 	// The role whose panel is open beside the list, or none for the overview of the three roles.
 	const [openRole, setOpenRole] = useState<InternalRole>();
@@ -283,10 +282,6 @@ const InternalRolesPage = () => {
 	const canEdit = access.manage === 'edit';
 	// "Web-developer" is given and taken only by the Oyabun.
 	const canChange = (role: InternalRole) => canEdit && (role !== 'web_developer' || own.isOyabun);
-
-	const handleGive = (grant: RoleGrant) => giveRole.mutate(grant, {
-		onSuccess: () => setGiving(undefined),
-	});
 
 	const handleRemove = () => {
 		if (!removing) {
@@ -357,9 +352,7 @@ const InternalRolesPage = () => {
 								<GiveRoleDialog
 									initialRole={giving.role}
 									isOyabun={own.isOyabun}
-									isPending={giveRole.isPending}
 									onClose={() => setGiving(undefined)}
-									onConfirm={handleGive}
 								/>
 							)}
 
