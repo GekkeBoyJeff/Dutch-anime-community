@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { MEMBER_CARD } from '@/modules/members/membersStoryData';
+
 import MemberCard from './MemberCard';
 
 const meta: Meta<typeof MemberCard> = {
@@ -8,16 +10,7 @@ const meta: Meta<typeof MemberCard> = {
 	parameters: {
 		layout: 'centered',
 	},
-	args: {
-		rank: 'member',
-		rankLabel: 'Lid',
-		name: 'Name Surname',
-		handle: '@name.surname',
-		favoriteAnime: 'Frieren: Beyond Journey’s End',
-		visits: 3,
-		photoUrl: '/media/demo-avatar.jpg',
-		cardToken: 'dac-demo-7f3k9q2m',
-	},
+	args: MEMBER_CARD,
 };
 
 export default meta;

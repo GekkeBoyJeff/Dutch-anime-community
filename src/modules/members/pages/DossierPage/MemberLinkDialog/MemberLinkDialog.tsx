@@ -7,7 +7,8 @@ import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember, NewLink } from '@/modules/members/data/dossier';
+import type { DossierMember } from '@/modules/members/data/dossier';
+import { useAddLink } from '@/modules/members/data/dossier';
 import { linkedMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
@@ -17,12 +18,8 @@ import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDisco
 export type MemberLinkDialogProps = {
 	// The member whose dossier it opens from; the search leaves them out.
 	member: DossierMember;
-	// Shows a spinner on "Toevoegen" while the link is saved.
-	isPending: boolean;
-	// Closes the dialog without a link.
+	// Closes the dialog: without a link, or once the link is added.
 	onClose: () => void;
-	// Adds the link: the other member, the kind and the note.
-	onConfirm: (link: NewLink) => void;
 };
 
 // The kinds of link as pills, in the order LINK_KIND_LABELS lists them.
@@ -31,14 +28,19 @@ const KINDS = Object.keys(LINK_KIND_LABELS) as LinkKind[];
 /**
  * MemberLinkDialog is the dialog "Koppeling toevoegen", from the tab "Koppelingen" of a dossier: with whom (searched by
  * name), what kind, a note, and the message in Discord it is about when there is one. The link then stands in both
- * members' dossiers.
+ * members' dossiers. The dialog adds the link itself (useAddLink) and closes once that is done.
  */
 const MemberLinkDialog = ({
 	member,
-	isPending,
 	onClose,
-	onConfirm,
 }: MemberLinkDialogProps) => {
+	const addLink = useAddLink();
+	// While the link is being added the dialog stays open: closed and opened again, "Toevoegen" would add a second one.
+	const handleClose = () => {
+		if (!addLink.isPending) {
+			onClose();
+		}
+	};
 	const search = useMemberSearch((text) => linkedMemberSearchQuery(text, member.id), (result) => ({
 		value: String(result.id),
 		label: result.name,
@@ -55,23 +57,23 @@ const MemberLinkDialog = ({
 			return;
 		}
 
-		onConfirm({
+		addLink.mutate({
 			member,
 			other,
 			kind,
 			note: note.trim(),
 			messageUrl: messageUrl.trim() || undefined,
-		});
+		}, { onSuccess: onClose });
 	};
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title="Koppeling toevoegen"
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === '' || isMessageUrlWrong}
-			isConfirmPending={isPending}
+			isConfirmPending={addLink.isPending}
 			onConfirm={handleConfirm}
 			className="member-link-dialog"
 		>

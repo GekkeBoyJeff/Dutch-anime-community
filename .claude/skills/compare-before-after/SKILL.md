@@ -15,8 +15,8 @@ same" is not proof: a rule nested one level deeper wins where it used to lose, w
 - **Moving and rewriting are separate steps.** First move or rename (TypeScript then checks every import), then change
   the logic in a step of its own, so a bug can always be traced to one step.
 - **Every difference gets a reason** in the report: intended (say why) or a mistake (fix it).
-- **Your own Storybook** when port 6006 is taken (CLAUDE.md, Environment): `npx storybook dev -p 6007 --ci --no-open`,
-  and stop only that one afterwards.
+- **Your own Storybook**, never a second dev Storybook beside one that runs (it rewrites the cache the first one reads):
+  build one, `npx storybook build -o <scratchpad>/sb`, serve it with `serve.mjs`, and stop only that server afterwards.
 
 ## The scripts
 
@@ -26,8 +26,9 @@ make to the scratchpad. Each ends with exit code 0 only when it proved its point
 
 | Script | What it does | Exit 0 |
 | --- | --- | --- |
-| `capture.mjs <out> <url> [<step>…] …` | saves the computed style, box and text of every element, and a screenshot, at 390, 1024 and 1440 | every page loaded |
-| `diff.mjs <before.json> <after.json>` | compares two captures element by element, the earlier one first | `IDENTICAL`, also "apart from known noise" |
+| `serve.mjs <folder> <port>` | serves a built Storybook or `out/` on 127.0.0.1, a folder as its `index.html` | |
+| `capture.mjs <out> <url> [<step>…] …` | saves the computed style, box and text of every element, and a screenshot, at 390, 1024 and 1440; each page in a browser context of its own, so nothing an earlier page stored or cached changes it, and the address it was served from as `<origin>` | every page loaded |
+| `diff.mjs <before.json> <after.json>` | compares two captures element by element, the earlier one first, also a property only one of them has, and lists the elements past the end of the shorter one | `IDENTICAL`, also "apart from known noise" |
 | `side-by-side.mjs <before.png> <after.png> <out.png>` | puts two screenshots in one image | |
 | `compareBuilds.mjs <before-out> <after-out> [--all]` | compares two builds of the site | `EQUAL` |
 | `onlyPathsChanged.mjs [<base>]` | checks that a move changed only paths | `ONLY PATHS` |
@@ -49,8 +50,9 @@ make to the scratchpad. Each ends with exit code 0 only when it proved its point
 5. **Report:** what changed (files), the output of each check, what you could not check, and every remaining difference
    with its reason.
 
-**A built Storybook or `out/`** is served from its folder: `python3 -m http.server <port> --bind 127.0.0.1 --directory
-<folder>`. It drops a request now and then when a story loads many files at once; the second try then loads it.
+**A built Storybook or `out/`** is served from its folder with `node serve.mjs <folder> <port>`, in the background;
+stop it by its process id when the captures are done. Not `python3 -m http.server`: it drops requests when two
+browsers ask at once.
 
 ## A dashboard screen, signed in
 
@@ -73,18 +75,31 @@ for the pgTAP tests. Never stop that database: start a stack of your own beside 
 3. From the repository: `node capture.mjs <out> --sign-in <rank> [--role <internal role>] /dashboard/<screen>/ …`. It
    works as the route tests do: Home and a member of that rank in the stack, their dev server on port 3200, the login
    form; the next capture signs in as the same member. Nothing else may run on 3200, and no other dev server on the
-   same `.next`: where one runs, work in a copy. When the dev server does not build a page, the reason is in
-   `<out>/dev-server.log`. Capture every rank and role the screen differs for.
+   same `.next`: where one runs, work in a copy of the working tree as it is at that capture, without what git ignores
+   (`rsync -a --exclude .git --filter=':- .gitignore' ./ <copy>/`), then the link to `.env.local` and the packages as in
+   "The built site". When 3200 is taken, change the port where it stands twice in that copy's `playwright.config.ts`,
+   never in the working copy. When the dev server does not build a page, the reason is in `<out>/dev-server.log`.
+   Capture every rank and role the screen differs for.
 4. `supabase stop --project-id compare --no-backup`, then `unset SUPABASE_WORKDIR`, and `docker ps` shows the other
    database still runs.
+
+From a working copy under `/private/tmp` this stack starts, but its containers see none of the copy's files
+(`database.md`, "Tests"): `supabase test db` finds no tests, `npm run db:files` does not work, and `supabase functions
+serve` works only with its folder and `TMPDIR` under the home folder. Run the tests as `supabase test db` does:
+first `create extension if not exists pgtap with schema extensions` in the stack's database (drop it again afterwards
+when it was not there), then its `pg_prove` image with `pg_prove --ext .pg --ext .sql -r <folder>`, in a container on
+the stack's network with the tests copied in (`docker cp`) instead of mounted. Leave `supabase/database/` to the
+workflow of the pull request, and give `functions serve` a folder under the home folder that you remove afterwards.
 
 ## The built site
 
 `npm run build` with `LOCAL_DEV=true`, and copy `out/` to the scratchpad. Build before, after, and before again: the
 build reads the content of the test project and the clock, so a difference that is also between the two "before"
 builds is content or time, not code. The old code builds again after the change from an export of the last commit,
-which touches no git index: `mkdir <scratchpad>/before && git archive HEAD | tar -x -C <scratchpad>/before`, then
-`npm ci` there and a link to `.env.local`.
+which touches no git index: `mkdir <scratchpad>/before && git archive HEAD | tar -x -C <scratchpad>/before`, then a
+link to `.env.local` and the packages as a clone, `cp -c -R node_modules <scratchpad>/before/` (or `npm ci` there).
+Never a link to `node_modules`: the build reads no package outside its own folder and stops ("Could not find the
+Next.js package").
 
 `node compareBuilds.mjs <before-out> <after-out>` ends in `EQUAL` or lists the first differences per file (`--all`:
 every one), in 2 to 3 seconds. It takes out what every build changes by itself, and only that:
@@ -135,7 +150,8 @@ the year in the footer.
   so such a screen shows its empty state, and Start says "Maak je kaart af".
 - A picture or a data request of the page's own server that failed: only what the page is made of counts, because a
   story's mock answers some data with an error on purpose. Signed in, every request to the local Supabase counts.
-- An element more or less: `diff.mjs` compares in order, so everything after it differs ("element count differs").
+- An element more or less: `diff.mjs` compares in order, so everything after it differs ("element count differs"), and
+  the last rows of the longer capture are listed as "past the end", not always the element that was added or removed.
 - What a built page draws after it loads: `compareBuilds.mjs` compares the files, `capture.mjs` the screen.
 - In the build: a short variable that only got another name, CSS that a script loads later (it is compared as a file,
   not in the load order of the page), and a number given to a call that happens to be the number of a module.

@@ -1,4 +1,31 @@
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { DossierMember } from '@/modules/members/data/dossier';
 import type { TeamPerson } from '@/modules/members/data/team';
+
+// A member as their dossier loads them, in the server and without a photo: the one the dialogs of the dossier (a warn,
+// a ban, a link) and its overview are about.
+export const DOSSIER_MEMBER: DossierMember = {
+	id: 3,
+	discordId: '300000000000000003',
+	name: 'Third Member',
+	handle: '@thirdmember',
+	rank: 'member',
+	isInServer: true,
+	memberSince: new Date('2023-01-20T12:00:00Z'),
+	lastSeenAt: '2026-12-09T20:15:00Z',
+};
+
+// The card of a member who has been at the stand three times, as the card itself and the open view of a card show it.
+export const MEMBER_CARD: MemberCardProps = {
+	rank: 'member',
+	rankLabel: 'Lid',
+	name: 'Name Surname',
+	handle: '@name.surname',
+	favoriteAnime: 'Frieren: Beyond Journey’s End',
+	visits: 3,
+	photoUrl: '/media/demo-avatar.jpg',
+	cardToken: 'dac-demo-7f3k9q2m',
+};
 
 // An example team, as loadTeam gives it: the highest rank first, one person with a site role besides their rank, one
 // without a photo and one who wrote nothing about themselves. The head of Het team shows the same people.

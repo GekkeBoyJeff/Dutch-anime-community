@@ -49,8 +49,8 @@ the chosen block's fields on the right. A page is published after the web develo
 
 ![The page editor: the list of blocks on the left, the page in the middle, the fields of the chosen block on the right](.github/readme/editor.webp)
 
-**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every shape, and
-every part that gets its data as props, on its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
+**Storybook** ([storybook.dutchanimecommunity.nl](https://storybook.dutchanimecommunity.nl)) shows every shape you can
+see, and every part that gets its data as props, on its own with made-up data, beside "Start here", "For designers" and three reference pages "For developers".
 
 ![Storybook: the "Start here" page, with its pages and the components on the left](.github/readme/storybook.webp)
 
@@ -178,7 +178,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `npm run lint`, `typecheck`, `shapes`, `unused`, `names` | one of those five alone |
 | `npm test` | the Vitest tests, each `*.test.ts` beside the file it tests |
 | `npm run test:stories` | every story once in Chrome, in about half a minute; `npm run test:stories -- RosterTab` only the stories of one file |
-| `npm run test:routes` | five routes a member walks through the real app, and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
+| `npm run test:routes` | the routes a member walks through the real app (`routes.spec.ts`), and every address of the dashboard opened once (`addresses.spec.ts`), on the local Supabase (`supabase start` first) |
 | `npm run storybook` | Storybook on http://localhost:6006 |
 | `npm run build-storybook` | Storybook as a static site, as it is deployed |
 | `npm run images` | the widths of the photos in `public/media`, after adding or replacing one |
@@ -205,7 +205,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `src/materials/dashboard/` | shapes for any screen of the dashboard, which know no subject: DashboardPage (its frame), DashboardMenu, DataTable, FilterBar … |
 | `src/lib/` | plain functions, constants and settings every subject shares: dates, amounts, `dashboardModules.ts` (the dashboard's menu), and every address in `urls/` |
 | `src/hooks/` | React hooks every subject shares, without markup and without loading |
-| `e2e/` | five routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
+| `e2e/` | the routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.ts`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.ts`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
 | `supabase/migrations/` | the database, one change per file, in date order |
@@ -302,7 +302,7 @@ checks on a pull request still catch the names.
 ## Checks and deploy
 
 - **On every pull request** (`.github/workflows/checks.yml`): `npm run check`, the Vitest tests beside the files they
-  test (`npm test`), every story once in Chrome, a build against the test project, five routes through the real app
+  test (`npm test`), every story once in Chrome, a build against the test project, the routes through the real app
   and every address of the dashboard on a local Supabase, and the pgTAP tests in a fresh local database. The pgTAP
   tests run only when the pull request changes a file they read, such as one in `supabase/` (the job "database" lists
   them); otherwise that job skips its steps and still reports green.
@@ -366,8 +366,8 @@ its own. Without `SUPABASE_ACCESS_TOKEN` a run deploys no function and says so o
 
 ## Read further
 
-Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every shape, every part that gets its
-data as props, and the reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
+Storybook ([online](https://storybook.dutchanimecommunity.nl), or `npm run storybook`) for every shape you can see, every part that
+gets its data as props, and the reference pages; `CLAUDE.md` and `.claude/` for the rules, the skills and the agent (see "Rules" above).
 
 ## License
 

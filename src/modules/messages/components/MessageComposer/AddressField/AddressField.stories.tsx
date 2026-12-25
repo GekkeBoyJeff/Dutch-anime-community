@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 import AddressField from './AddressField';
 
 const meta = {
-	title: 'Dashboard/AddressField',
+	title: 'Dashboard/Messages/AddressField',
 	component: AddressField,
 	args: {
 		value: [],

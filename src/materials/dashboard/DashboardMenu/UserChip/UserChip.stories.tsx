@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import UserChip from './UserChip';
 
 const meta: Meta<typeof UserChip> = {
-	title: 'Components/UserChip',
+	title: 'Dashboard/UserChip',
 	component: UserChip,
 };
 

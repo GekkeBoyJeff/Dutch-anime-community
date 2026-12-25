@@ -257,7 +257,7 @@ export const dossierQuery = (memberId: number) => queryOptions({
 
 // A warn as the dialog sends it: who gets it, its colour, the reason, and the link to the message in Discord it is
 // about, or none.
-export type NewWarn = {
+type NewWarn = {
 	member: DossierMember;
 	colour: Enums<'warn_colour'>;
 	reason: string;
@@ -331,7 +331,7 @@ export const useRemoveNote = () => useSave({
 
 // A link as the dialog sends it: from the member of the dossier to the other member, with the link to the message in
 // Discord it is about, or none.
-export type NewLink = {
+type NewLink = {
 	member: DossierMember;
 	other: LinkedMember;
 	kind: LinkKind;
