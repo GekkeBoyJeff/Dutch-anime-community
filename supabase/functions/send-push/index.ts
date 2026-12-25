@@ -2,11 +2,15 @@
 // the app (public.push_subscriptions). The database calls it for each new row in public.notifications (the trigger in
 // migration send_push), with the notification's id. Nothing is sent when the member switched this kind off in Jij ›
 // Meldingen (notification_preferences.push = false; no row means on), and a subscription whose push service answers
-// 404 or 410 (the app removed, permission taken back) is deleted, so the next push does not try it again.
+// 404 or 410 (the app removed, permission taken back) is deleted, so the next push does not try it again. Every push a
+// push service did not accept gets one line in the function's log with that service's own reason, such as Apple's
+// VapidPkHashMismatch when this function signs with another key pair than the one the phone subscribed with.
 //
-// Answers, as JSON { status }: sent (with sent and removed), muted, not_configured (the VAPID secrets are missing, as
-// on a local stack), not_found (no notification with this id), bad_request (no numeric notification_id) or error (the
-// database refused).
+// Answers, as JSON { status }: sent (with how many pushes were accepted, refused and removed), refused (the same
+// counts, with HTTP 502: pushes were refused and not one was accepted, so the call shows as failed in the function's
+// log), muted, not_configured (the VAPID secrets are missing, as on a local stack), not_found (no notification with
+// this id), bad_request (no numeric notification_id) or error (the database refused). The trigger does not wait for
+// the answer: pg_net keeps it in net._http_response for six hours, and nothing reads it there.
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import webpush from 'npm:web-push@3.6.7';
@@ -29,7 +33,7 @@ type Subscription = {
 	auth_secret: string;
 };
 
-// What the service worker (src/sw.ts) reads from a push.
+// What the service worker (src/sw.js) reads from a push.
 type PushPayload = {
 	title: string;
 	body: string | null;
@@ -42,6 +46,64 @@ const TIME_TO_LIVE_SECONDS = 24 * 60 * 60;
 
 // The answers of a push service that mean "this install no longer exists".
 const GONE_STATUSES = [404, 410];
+
+// How long a push service may take to answer, reading its answer included. pg_net stops waiting for this function
+// after 5 seconds, so a push without an answer still ends in a log line, and in this function's answer unless the
+// function was slow to start.
+const PUSH_TIMEOUT_MS = 4000;
+
+// How much of a push service's answer goes in the log: enough for its reason.
+const ANSWER_LENGTH = 200;
+
+// A push as web-push's generateRequestDetails prepares it: encrypted for one install and signed, ready for fetch.
+type PushRequest = {
+	endpoint: string;
+	method: string;
+	headers: HeadersInit;
+	body: Uint8Array | null;
+};
+
+// What a push service answered: its status and the start of what it said. Status 0 means no answer in time or no
+// connection. The text is the kind of error (TimeoutError, TypeError), never its message, which holds the endpoint,
+// both then and when the status came but the rest of the answer broke off.
+type PushAnswer = {
+	status: number;
+	text: string;
+};
+
+// What became of one push:
+//   accepted  the push service took it (an answer of 2xx)
+//   removed   the push service says the install is gone (GONE_STATUSES), so its subscription is deleted
+//   refused   any other answer, or none in time: a key pair or subject it does not accept, too many pushes at once, a
+//             service that is down
+type PushOutcome = 'accepted' | 'removed' | 'refused';
+
+// Sends one push and gives what its push service answered.
+const sendPushRequest = async (request: PushRequest): Promise<PushAnswer> => {
+	try {
+		const response = await fetch(request.endpoint, {
+			method: request.method,
+			headers: request.headers,
+			body: request.body,
+			signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
+		});
+		// A status without the rest of its answer still counts: a 410 whose answer broke off is gone all the same.
+		const text = response.ok ? '' : await response.text().catch((error: Error) => error.name);
+
+		return { status: response.status, text: text.slice(0, ANSWER_LENGTH) };
+	} catch (error) {
+		return { status: 0, text: (error as Error).name };
+	}
+};
+
+// What a push service's status means for the push and its subscription.
+const getOutcome = (status: number): PushOutcome => {
+	if (status >= 200 && status < 300) {
+		return 'accepted';
+	}
+
+	return GONE_STATUSES.includes(status) ? 'removed' : 'refused';
+};
 
 export default {
 	// auth: 'secret': only a caller with the project's secret key gets in. That is the database trigger,
@@ -121,18 +183,30 @@ export default {
 						TTL: TIME_TO_LIVE_SECONDS,
 					},
 				);
+				const answer = await sendPushRequest(request);
+				const outcome = getOutcome(answer.status);
 
-				const response = await fetch(request.endpoint, {
-					method: request.method,
-					headers: request.headers,
-					body: request.body,
-				}).catch(() => null);
+				// Only the service's host and answer: never the full endpoint, a key or what the notification says.
+				if (outcome !== 'accepted') {
+					const host = new URL(subscription.endpoint).host;
 
-				return { id: subscription.id, status: response?.status ?? 0 };
+					console.error(
+						`push not accepted (${outcome}): notification ${notification.id}, subscription ${subscription.id}, `
+						+ `${host}, status ${answer.status}, answer ${JSON.stringify(answer.text)}`,
+					);
+				}
+
+				return { id: subscription.id, outcome };
 			}),
 		);
 
-		const goneIds = results.filter((result) => GONE_STATUSES.includes(result.status)).map((result) => result.id);
+		const counts: Record<PushOutcome, number> = { accepted: 0, refused: 0, removed: 0 };
+
+		for (const result of results) {
+			counts[result.outcome] += 1;
+		}
+
+		const goneIds = results.filter((result) => result.outcome === 'removed').map((result) => result.id);
 
 		if (goneIds.length > 0) {
 			const { error } = await ctx.supabaseAdmin.from('push_subscriptions').delete().in('id', goneIds);
@@ -142,10 +216,12 @@ export default {
 			}
 		}
 
-		return Response.json({
-			status: 'sent',
-			sent: results.filter((result) => result.status >= 200 && result.status < 300).length,
-			removed: goneIds.length,
-		});
+		// Some pushes refused and not one accepted: most likely a key pair or subject the push services do not accept,
+		// which refuses every push to every phone.
+		if (counts.refused > 0 && counts.accepted === 0) {
+			return Response.json({ status: 'refused', ...counts }, { status: 502 });
+		}
+
+		return Response.json({ status: 'sent', ...counts });
 	}),
 };

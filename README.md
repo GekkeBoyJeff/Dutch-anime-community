@@ -361,6 +361,21 @@ The workflows read these repository secrets (Settings › Secrets and variables 
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | the public half of the push key pair | deploy |
 | `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` | the web host | deploy |
 
+Push notifications use one VAPID key pair, the same for the test site and the live one. Its parts are set in three
+places:
+
+1. The public half: the repository secret `NEXT_PUBLIC_VAPID_PUBLIC_KEY` above, which both builds read, and on your
+   computer `.env.local`. Phones subscribe with it.
+2. Both halves and a contact address: the secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` of the
+   test project, set by hand as `supabase/functions/.env.example` says. The Edge Function `send-push` signs every push
+   with them.
+3. The same three secrets of the live project.
+
+When `send-push` signs with another pair than the one a phone subscribed with, Apple and Google refuse every push to
+that phone, and the function's log names their reason. After a new pair, put its public half in 1 and deploy both
+sites again (the build writes it into the site's script), and put both halves in 2 and 3. Then, on each device, open
+Jij › Meldingen once and press "Meldingen aanzetten op dit apparaat": that replaces its old subscription.
+
 The site's own address, `NEXT_PUBLIC_SITE_URL`, is no secret: the deploy writes it in per site (the test site or the
 live one), and on your computer it is `http://localhost:3000` from `.env.local`. Signing in with Discord sends you back
 to its `/login/`, which must be listed under the allowed redirect URLs of that Supabase project, and the dashboard's

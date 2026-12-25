@@ -74,7 +74,7 @@ const HOME_SCREEN = {
 
 const BLOCKED_PHONE = {
 	title: 'Je telefoon houdt meldingen tegen',
-	text: 'Je zei ja, maar je telefoon staat ze niet toe. Dat zet je in je instellingen.',
+	text: 'Je zet ze aan in je instellingen.',
 	decline: 'Verder zonder meldingen',
 	howTo: [
 		{
@@ -89,7 +89,7 @@ const BLOCKED_PHONE = {
 
 const BLOCKED_COMPUTER = {
 	title: 'Je browser houdt meldingen tegen',
-	text: 'Je zei ja, maar je browser staat ze niet toe. Klik op het slotje naast het webadres en zet Meldingen aan.',
+	text: 'Klik op het slotje naast het webadres en zet Meldingen aan.',
 	decline: 'Verder zonder meldingen',
 };
 
@@ -99,10 +99,11 @@ const UNSUPPORTED = {
 	decline: 'Verder zonder meldingen',
 };
 
-// Where the question stands: 'ask', before an answer; 'home_screen', an iPhone or iPad in the browser; 'blocked', after
-// a yes that the phone or the browser refused; 'unsupported', a browser without notifications.
+// Where the question stands: 'ask', before an answer; 'home_screen', an iPhone or iPad in the browser; 'blocked', when
+// the phone or the browser blocks notifications, from before or after a yes here; 'unsupported', a browser without
+// notifications.
 const getView = (device, isBlocked) => {
-	if (isBlocked) {
+	if (isBlocked || device === 'denied') {
 		return 'blocked';
 	}
 
@@ -144,7 +145,8 @@ const getExample = (view, isInTeam) => {
 /**
  * NotificationsStep is the last step of "Kaart afmaken": whether someone wants notifications on this device, with what
  * DAC sends them for. Where a device cannot give them yet it says how, step by step: an iPhone or iPad in the browser
- * gives them only to the app on the home screen, and a phone may refuse after a yes. Every answer ends the steps.
+ * gives them only to the app on the home screen, and a phone may block them, from before or after a yes. Every answer
+ * ends the steps.
  */
 const NotificationsStep = ({
 	// What every step has alike: the card, where they are in the steps and the way back.

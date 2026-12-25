@@ -87,6 +87,12 @@ const NotificationSettingsPage = () => {
 											text="Dit apparaat krijgt meldingen."
 										/>
 									)}
+									{state === 'denied' && (
+										<Hint
+											icon="bell-off"
+											text="Dit apparaat houdt meldingen tegen. Op een iPhone zet je ze aan in Instellingen › Meldingen › DAC, in een browser via het slotje naast het webadres."
+										/>
+									)}
 									{(state === 'unsupported' || state === 'home_screen') && (
 										<Hint
 											icon="smartphone"
