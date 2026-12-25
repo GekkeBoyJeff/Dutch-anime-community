@@ -1,11 +1,15 @@
 -- pgTAP tests for the hints of Anime Pictionary: who reads and writes them, and the shape of a row and of its one to
 -- three hints, whose words are counted with the same cases as countHintWords in
--- src/modules/pictionary/lib/hintShape.test.ts.
+-- src/modules/pictionary/lib/hintShape.test.ts. Also: the limit of 60 characters and six words holds for new saves
+-- only, the bucket pictionary-pictures is closed and emptied, and only a signed-in member calls the helpers of the
+-- checks.
 
 begin;
 \ir test_people.psql
 
-select plan(28);
+select plan(34);
+
+savepoint shared_setup;
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people, and two rows, created as the database owner so RLS does not get in the way here.
@@ -212,6 +216,77 @@ select throws_ok(
 	'42501', null, 'an editor with read access to Apps cannot save hints'
 );
 reset role;
+
+rollback to savepoint shared_setup;
+
+insert into storage.objects (bucket_id, name)
+values ('pictionary-pictures', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- The length of a text, for new saves only (2)
+-- ---------------------------------------------------------------------------------------------------
+
+select ok(
+	private.are_pictionary_hints_valid(jsonb_build_array(jsonb_build_object(
+		'kind', 'object',
+		'text', 'Een tekst van veel meer dan zes woorden en ook langer dan zestig tekens'
+	))),
+	'the shape check takes a text of any length, so a long text stored before passes it'
+);
+select is(
+	(
+		select convalidated
+		from pg_constraint
+		where conrelid = 'public.pictionary_anime'::regclass and conname = 'pictionary_anime_hint_texts_short'
+	),
+	false,
+	'the check on 60 characters and six words is not validated, so a longer text stays until its anime is saved again'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- What is gone (2)
+-- ---------------------------------------------------------------------------------------------------
+
+select is_empty(
+	$$
+		select policyname
+		from pg_policies
+		where schemaname = 'storage'
+			and tablename = 'objects'
+			and (coalesce(qual, '') like '%pictionary-pictures%' or coalesce(with_check, '') like '%pictionary-pictures%')
+	$$,
+	'no policy lets anyone upload, list or remove a file in pictionary-pictures'
+);
+select hasnt_function('private', 'is_pictionary_picture_used', 'the helper of the removing policy is gone');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- The files left in the bucket (1)
+-- ---------------------------------------------------------------------------------------------------
+
+select results_eq(
+	$$ select bucket, path from public.list_expired_files() where bucket = 'pictionary-pictures' $$,
+	$$ values ('pictionary-pictures'::text, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp'::text) $$,
+	'list_expired_files names every file left in pictionary-pictures'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Who may call the helpers (1)
+-- ---------------------------------------------------------------------------------------------------
+
+select results_eq(
+	$$
+		select role, has_function_privilege(role, 'private.are_pictionary_hints_valid(jsonb)', 'execute'),
+			has_function_privilege(role, 'private.are_pictionary_hint_texts_short(jsonb)', 'execute')
+		from (values ('anon'), ('authenticated'), ('service_role')) as caller (role)
+		order by role
+	$$,
+	$$values ('anon', false, false), ('authenticated', true, true), ('service_role', false, false)$$,
+	'only a signed-in member calls the helpers, which the checks on a save run as that member'
+);
 
 select * from finish();
 

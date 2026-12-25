@@ -1,3 +1,5 @@
+@use '../fieldControl' as *;
+
 .number-field {
 	.number-field-group {
 		@include field-control;

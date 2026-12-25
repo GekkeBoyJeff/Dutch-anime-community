@@ -4,6 +4,7 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { useTickTakeHomeItem } from '@/modules/events/data/packing';
+import { findNextConDay } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import ShiftCard from '@/modules/start/pages/StartPage/ConDay/ShiftCard/ShiftCard';
@@ -100,7 +101,7 @@ const DoneShiftCard = ({
 	const ownDay = buildStaffDay(edition, edition.ownStaffId ?? -1, today);
 	const first = ownDay.stretches[0];
 	const last = ownDay.stretches.at(-1);
-	const nextDay = edition.days.find((day) => day.day > today.day);
+	const nextDay = findNextConDay(edition.days, today);
 	const tonightIds = edition.packingNights.filter((night) => night.day_id === today.id && night.staff_id === edition.ownStaffId).map((night) => night.item_id);
 	const tonightItems = edition.packing.filter((item) => tonightIds.includes(item.id));
 	// Whoever is back on a later day leaves their own things at the stand until then.

@@ -9,7 +9,7 @@
 
 	@include bp(desktop) {
 		padding: spacing(m);
-		background-color: var(--secondary);
+		background-color: $secondary;
 		background-image: none;
 	}
 
@@ -29,7 +29,7 @@
 		@include bp(desktop) {
 			gap: spacing(l);
 			padding: spacing(l) spacing(xl) spacing(xl);
-			border-radius: var(--panel-radius);
+			border-radius: $panel-radius;
 		}
 
 		> .tool-bar {

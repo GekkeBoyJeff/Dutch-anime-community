@@ -14,7 +14,7 @@ type TimeChoicesOptions = {
 	after?: string;
 	// Only the times before this one, such as when the doors close. Defaults to every time of the day.
 	before?: string;
-	// The time chosen now, which is in the list too when it is not on a half hour. Defaults to none.
+	// The time chosen now, which is in the list too when it is not on a half hour.
 	value?: string;
 	// Whether the list goes on into the night. Defaults to true.
 	hasNight?: boolean;

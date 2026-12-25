@@ -8,7 +8,7 @@
 
 import type { SupporterPerson } from '@/materials/contentBlocks/SupporterList/SupporterList';
 import type { BlockLoader } from '@/modules/content/lib/pageVersion';
-import type { MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
+import type { Enums } from '@/types/database.types';
 
 export const loadSupporters: BlockLoader = async (supabase) => {
 	const { data } = await supabase.rpc('thank_you_wall').throwOnError();
@@ -20,7 +20,7 @@ export const loadSupporters: BlockLoader = async (supabase) => {
 	for (const supporter of data) {
 		// The generated type cannot know that a column of a function's result can be empty; here both can be.
 		const name: string | null = supporter.name;
-		const tier: MemberCardTier | null = supporter.tier;
+		const tier: Enums<'supporter_tier'> | null = supporter.tier;
 
 		if (name === null) {
 			anonymousCount += 1;

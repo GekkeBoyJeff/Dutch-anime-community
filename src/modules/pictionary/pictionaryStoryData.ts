@@ -1,9 +1,10 @@
 import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 
 // Anime as the catalog file holds them. Every cover is a picture Storybook serves, so no cover is asked from AniList.
 export const ATTACK_ON_TITAN: CatalogAnime = {
@@ -203,23 +204,25 @@ export const STORY_DRAWING: PictionaryDrawing = {
 	live: null,
 };
 
+// The three hints of Attack on Titan: a place, an object and a character.
+export const ANIME_HINTS: AnimeHint[] = [
+	{
+		kind: 'place',
+		text: 'De muren rond de stad',
+	},
+	{
+		kind: 'object',
+		text: 'Het 3D-manoeuvreertuig',
+	},
+	{
+		kind: 'character',
+		text: 'Mikasa met haar rode sjaal',
+	},
+];
+
 // The hand-written hints of the four series of the stack, by MAL id, as the column pictionary_anime.hints holds them.
-// The third of Attack on Titan has more than six words, as a hint written before that rule may.
 export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
-	16498: [
-		{
-			kind: 'place',
-			text: 'De muren rond de stad',
-		},
-		{
-			kind: 'object',
-			text: 'Het 3D-manoeuvreertuig',
-		},
-		{
-			kind: 'character',
-			text: 'Mikasa met haar rode sjaal om haar nek',
-		},
-	],
+	16498: ANIME_HINTS,
 	50265: [
 		{
 			kind: 'character',
@@ -264,30 +267,34 @@ export const PICTIONARY_HINTS: Record<string, AnimeHint[]> = {
 	],
 };
 
-// The three hints of Attack on Titan: a place, an object and a character.
-export const ANIME_HINTS: AnimeHint[] = [
-	{
-		kind: 'place',
-		text: 'De muren rond de stad',
-	},
-	{
-		kind: 'object',
-		text: 'Het 3D-manoeuvreertuig',
-	},
-	{
-		kind: 'character',
-		text: 'Mikasa met haar rode sjaal',
-	},
-];
-
-// How the round of the stories ended: Attack on Titan, guessed in 0:42 at Story Con. The "Publieksscherm" and the stamp
-// show the same answer.
-export const STORY_ROUND_ANSWER: RoundAnswer = {
-	title: getDisplayTitle(ATTACK_ON_TITAN),
-	guessedAfterSeconds: 42,
-	eventName: 'Story Con',
-	day: 'Zaterdag 7 maart 2099',
+// The round of the stories: Attack on Titan, chosen from the stack, before a hint is opened and its time starts.
+export const STORY_ROUND: PictionaryRound = {
+	isOwnIdea: false,
+	malId: ATTACK_ON_TITAN.mal_id,
+	drawnHints: [],
+	number: null,
+	startedAt: null,
+	extraSeconds: 0,
+	hasNoLimit: false,
 };
+
+// How that round ended, as round 12 of Saturday 7 March 2099: guessed in 0:42 with its second hint drawn. The last
+// screen, the "Publieksscherm" and the stamp show it.
+export const STORY_ENDED_ROUND: EndedRound = {
+	number: 12,
+	isOwnIdea: false,
+	malId: ATTACK_ON_TITAN.mal_id,
+	title: getDisplayTitle(ATTACK_ON_TITAN),
+	picture: ATTACK_ON_TITAN.picture,
+	drawnHints: [1],
+	guessedAfterSeconds: 42,
+	drawnSeconds: 42,
+	isTimeUp: false,
+	endedAt: new Date('2099-03-07T13:00:42Z'),
+};
+
+// The event in DAC's stamp of that round.
+export const STORY_EVENT_NAME = 'Story Con';
 
 // A drawing as the game keeps it, on its white paper in the shape 4 by 3, with lines in ink: as a data address, the way
 // a picture made in the browser is shown.

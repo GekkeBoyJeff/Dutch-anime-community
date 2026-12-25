@@ -1,7 +1,3 @@
-'use client';
-
-// 'use client' makes this component also run in the browser: useMediaQuery reads the width of the screen there.
-
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { animateListRows } from '@/lib/animateListRows';
@@ -19,9 +15,7 @@ import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/modules/events/lib/eventKinds';
-
-// The kind of an event: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
-export type EventKind = 'online' | 'meetup' | 'con';
+import type { Enums } from '@/types/database.types';
 
 // How a status reads: plain, good news (green, "Je bent aangemeld"), something to watch (warm yellow, "Vol"), or not
 // there yet (muted, "Concept").
@@ -48,8 +42,8 @@ export type EventListItem = {
 	id: string;
 	// The name of the event.
 	title: string;
-	// The kind (see EventKind).
-	kind: EventKind;
+	// The kind: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
+	kind: Enums<'event_kind'>;
 	// When it starts, as an ISO date and time. For a weekly event: the next time it happens. Leave it out for a draft
 	// whose days are not chosen yet: it stands under "Nog geen datum".
 	startsAt?: string;

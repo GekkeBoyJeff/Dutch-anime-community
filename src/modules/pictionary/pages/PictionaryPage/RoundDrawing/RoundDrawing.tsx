@@ -333,120 +333,6 @@ const RoundHints = ({
 	);
 };
 
-type RoundPanelProps = {
-	// The anime the player draws, or null in a round without a card while they named none.
-	anime: CatalogAnime | null;
-	// Every anime, to name the one drawn in a round without a card; null while they load.
-	catalog: AnimeCatalog | null;
-	// Its hints, each a kind and its words.
-	hints: AnimeHint[];
-	// The round: the hints opened, whether it is one without a card, and whether its time runs.
-	round: PictionaryRound;
-	// The seconds per round from the settings, on the start button of a phone.
-	roundSeconds: number;
-	// Whether the time can start, for the start button of a phone.
-	canStart: boolean;
-	// Opens a hint.
-	onOpen: (hintIndex: number) => void;
-	// Names the anime of a round without a card, or lets it go.
-	onAnimeChange: (anime: CatalogAnime | null) => void;
-	// Leaves the card for an idea of the player's own ("Liever iets van jezelf tekenen").
-	onOwnIdea: () => void;
-	// Starts the time.
-	onStart: () => void;
-	// Takes another anime.
-	onSkip: () => void;
-	// Ends the round as not guessed.
-	onNotGuessed: () => void;
-	// Ends the round as guessed.
-	onGuessed: () => void;
-};
-
-// The panel beside the sheet, which only the drawer sees: the anime and its hints, or in a round without a card the
-// player's own idea with the field to name its anime, and at its foot "Niet geraden" and "Geraden!" while the time
-// runs. Before that it offers to draw an idea of one's own instead of the card, and on a phone it holds "Start de tijd".
-const RoundPanel = ({
-	anime,
-	catalog,
-	hints,
-	round,
-	roundSeconds,
-	canStart,
-	onOpen,
-	onAnimeChange,
-	onOwnIdea,
-	onStart,
-	onSkip,
-	onNotGuessed,
-	onGuessed,
-}: RoundPanelProps) => {
-	const isStarted = round.startedAt !== null;
-
-	return (
-		<Card className="round-drawing-panel">
-			{round.isOwnIdea && (
-				<RoundOwnIdea
-					catalog={catalog}
-					anime={anime}
-					isStarted={isStarted}
-					onAnimeChange={onAnimeChange}
-				/>
-			)}
-			{!round.isOwnIdea && anime && (
-				<RoundAnime
-					anime={anime}
-					isStarted={isStarted}
-					onSkip={onSkip}
-				/>
-			)}
-			{!round.isOwnIdea && (
-				<RoundHints
-					hints={hints}
-					round={round}
-					onOpen={onOpen}
-				/>
-			)}
-			{isStarted ? (
-				<div className="round-drawing-actions">
-					<Button
-						variant="outline"
-						value="Niet geraden"
-						onClick={onNotGuessed}
-					/>
-					<Button
-						value="Geraden!"
-						icon="check"
-						iconPosition="start"
-						className="round-drawing-guessed"
-						onClick={onGuessed}
-					/>
-				</div>
-			) : (
-				<div className="round-drawing-foot">
-					<Button
-						value={`Start de tijd · ${formatRoundTime(roundSeconds)}`}
-						icon="play"
-						iconPosition="start"
-						isWide
-						disabled={!canStart}
-						className="is-hidden"
-						onClick={onStart}
-					/>
-					{!round.isOwnIdea && (
-						<Button
-							variant="text"
-							value="Liever iets van jezelf tekenen"
-							icon="edit"
-							iconPosition="start"
-							onClick={onOwnIdea}
-						/>
-					)}
-				</div>
-			)}
-		</Card>
-	);
-};
-
 type TimeUpDialogProps = {
 	// Whether the dialog is open: while the time is up.
 	open: boolean;
@@ -614,21 +500,67 @@ const RoundDrawing = ({
 					)}
 				</Column>
 				<Column span={{ desktop: 4 }}>
-					<RoundPanel
-						anime={anime}
-						catalog={catalog}
-						hints={hints}
-						round={round}
-						roundSeconds={roundSeconds}
-						canStart={canStart}
-						onOpen={handleOpen}
-						onAnimeChange={handleAnimeChange}
-						onOwnIdea={onOwnIdea}
-						onStart={onStart}
-						onSkip={onSkip}
-						onNotGuessed={handleNotGuessed}
-						onGuessed={handleGuessed}
-					/>
+					<Card className="round-drawing-panel">
+						{round.isOwnIdea && (
+							<RoundOwnIdea
+								catalog={catalog}
+								anime={anime}
+								isStarted={isStarted}
+								onAnimeChange={handleAnimeChange}
+							/>
+						)}
+						{!round.isOwnIdea && anime && (
+							<RoundAnime
+								anime={anime}
+								isStarted={isStarted}
+								onSkip={onSkip}
+							/>
+						)}
+						{!round.isOwnIdea && (
+							<RoundHints
+								hints={hints}
+								round={round}
+								onOpen={handleOpen}
+							/>
+						)}
+						{isStarted ? (
+							<div className="round-drawing-actions">
+								<Button
+									variant="outline"
+									value="Niet geraden"
+									onClick={handleNotGuessed}
+								/>
+								<Button
+									value="Geraden!"
+									icon="check"
+									iconPosition="start"
+									className="round-drawing-guessed"
+									onClick={handleGuessed}
+								/>
+							</div>
+						) : (
+							<div className="round-drawing-foot">
+								<Button
+									value={`Start de tijd · ${formatRoundTime(roundSeconds)}`}
+									icon="play"
+									iconPosition="start"
+									isWide
+									disabled={!canStart}
+									className="is-hidden"
+									onClick={onStart}
+								/>
+								{!round.isOwnIdea && (
+									<Button
+										variant="text"
+										value="Liever iets van jezelf tekenen"
+										icon="edit"
+										iconPosition="start"
+										onClick={onOwnIdea}
+									/>
+								)}
+							</div>
+						)}
+					</Card>
 				</Column>
 			</Columns>
 			<TimeUpDialog

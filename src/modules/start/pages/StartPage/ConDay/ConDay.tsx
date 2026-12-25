@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
-import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
+import { formatDate, formatDateTitle } from '@/lib/formatDates';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
 import Column from '@/materials/basics/Column/Column';
@@ -14,6 +14,7 @@ import ProgrammeItemDialog from '@/modules/events/components/ProgrammeItemDialog
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
+import { findNextConDay, getBlockHours, isTomorrow } from '@/modules/events/lib/calculateConDay';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { findNextOwnShift, isOwnDayDone, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/describeRoster';
@@ -56,7 +57,7 @@ const formatShiftLabel = (shift: OwnShift, today: ConEditionDay, now: Date): str
 			: `Jouw shift · over ${formatDuration(countMinutesBetween(now, shift.startsAt))}`;
 	}
 
-	return countDaysBetween(today.day, shift.day.day) === 1 ? `Morgen · ${formatDate(shift.day.date, 'weekdayDay')}` : formatDateTitle(shift.day.date, 'weekdayDay');
+	return isTomorrow(today, shift.day) ? `Morgen · ${formatDate(shift.day.date, 'weekdayDay')}` : formatDateTitle(shift.day.date, 'weekdayDay');
 };
 
 type DayCardProps = {
@@ -167,8 +168,8 @@ const ConDay = ({
 	// Nobody has a shift until the event team sends the roster it deals out; only the team sees it before.
 	const isSent = !isRosterHidden(edition.settings);
 	const nextShift = isSent ? findNextOwnShift(edition, now) : undefined;
-	const tomorrow = edition.days.find((day) => day.day > today.day);
-	const closesAt = today.blocks.at(-1)?.endsAt;
+	const tomorrow = findNextConDay(edition.days, today);
+	const { closesAt } = getBlockHours(today);
 	// For the event team the day is done once the con closes.
 	const isClosed = canEditEvents && closesAt !== undefined && now >= closesAt;
 	// After their own shift the event team goes on with the day, so for them it is over once the con closes.
@@ -193,7 +194,7 @@ const ConDay = ({
 	let dayTitle = 'Vandaag';
 
 	if (shownDay !== today) {
-		dayTitle = countDaysBetween(today.day, shownDay.day) === 1 ? `Morgen · ${formatDate(shownDay.date, 'weekday')}` : formatDateTitle(shownDay.date, 'weekday');
+		dayTitle = isTomorrow(today, shownDay) ? `Morgen · ${formatDate(shownDay.date, 'weekday')}` : formatDateTitle(shownDay.date, 'weekday');
 	}
 
 	return (

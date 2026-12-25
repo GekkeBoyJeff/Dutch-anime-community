@@ -14,8 +14,8 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
-import type { IncomeFields, IncomeRow, KofiLink } from '@/modules/money/data/incomes';
-import { formatIncomeSub, incomesQuery, toIncomeRow, useLinkKofiName, useRemoveIncome, useSaveIncome } from '@/modules/money/data/incomes';
+import type { IncomeRow } from '@/modules/money/data/incomes';
+import { formatIncomeSub, incomesQuery, toIncomeRow } from '@/modules/money/data/incomes';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
 
@@ -125,29 +125,10 @@ const IncomeTiles = ({
  */
 const IncomesPage = () => {
 	const loadedIncomes = useQuery(incomesQuery());
-	const saveIncome = useSaveIncome();
-	const removeIncome = useRemoveIncome();
-	const linkKofiName = useLinkKofiName();
 	const [filter, setFilter] = useState<KindFilter>('all');
 	const [query, setQuery] = useState('');
 	const [dialog, setDialog] = useState<OpenDialog>();
 	const thisYear = new Date().getFullYear();
-
-	// Each dialog closes once its save is done and the incomes have loaded again.
-	const handleSave = (income: IncomeRow | undefined, fields: IncomeFields) => saveIncome.mutate({
-		id: income?.id,
-		fields,
-	}, {
-		onSuccess: () => setDialog(undefined),
-	});
-
-	const handleRemove = (income: IncomeRow) => removeIncome.mutate(income, {
-		onSuccess: () => setDialog(undefined),
-	});
-
-	const handleLink = (link: KofiLink) => linkKofiName.mutate(link, {
-		onSuccess: () => setDialog(undefined),
-	});
 
 	// A Ko-fi donation opens "Ko-fi-naam koppelen"; any other income opens to be changed.
 	const handleOpenIncome = (income: IncomeRow) => setDialog(income.kind === 'kofi'
@@ -246,23 +227,15 @@ const IncomesPage = () => {
 								<IncomeDialog
 									income={dialog.income}
 									events={incomesData.events}
-									isPending={saveIncome.isPending}
 									onClose={() => setDialog(undefined)}
-									onConfirm={(fields) => handleSave(dialog.income, fields)}
-									onRemove={handleRemove}
 								/>
 							)}
 
 							{dialog?.kind === 'kofi' && (
 								<KofiLinkDialog
 									income={dialog.income}
-									isPending={linkKofiName.isPending}
+									hasLink={incomesData.kofiLinks.has(dialog.income.source)}
 									onClose={() => setDialog(undefined)}
-									onConfirm={(member) => handleLink({
-										name: dialog.income.source,
-										member,
-										hasLink: incomesData.kofiLinks.has(dialog.income.source),
-									})}
 								/>
 							)}
 						</>

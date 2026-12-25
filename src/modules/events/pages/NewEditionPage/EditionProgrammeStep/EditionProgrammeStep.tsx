@@ -15,8 +15,9 @@ import Modal from '@/materials/components/Modal/Modal';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import ProgrammePartFields, { DEFAULT_PART_MINUTES } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
-import type { ConDayDraft, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
+import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { addMinutes, isLaterOnDay } from '@/modules/events/lib/calculateConDay';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 
 // The newest edition, whose programme can be taken over.
 type LatestProgramme = {
@@ -27,7 +28,7 @@ type LatestProgramme = {
 
 export type EditionProgrammeStepProps = {
 	// The days of the edition with their opening hours, in their order.
-	days: ConDayDraft[];
+	days: ConDayTimes[];
 	// The parts of every day.
 	items: ProgrammePartDraft[];
 	// The newest edition. Defaults to none: there is no programme to take over.
@@ -37,7 +38,7 @@ export type EditionProgrammeStepProps = {
 };
 
 // A new part starts when the last one on its day ends, else when the doors open, and takes an hour.
-const buildNewPart = (day: ConDayDraft, dayIndex: number, dayParts: ProgrammePartDraft[]): ProgrammePartDraft => {
+const buildNewPart = (day: ConDayTimes, dayIndex: number, dayParts: ProgrammePartDraft[]): ProgrammePartDraft => {
 	const startsAt = dayParts.at(-1)?.endsAt || day.opensAt;
 
 	return {
@@ -63,7 +64,7 @@ type ProgrammeLine = {
 };
 
 // The lines of a day in the order they happen: the doors first among things at the same time, closing last.
-const buildDayLines = (day: ConDayDraft, dayParts: ProgrammePartDraft[]): ProgrammeLine[] => {
+const buildDayLines = (day: ConDayTimes, dayParts: ProgrammePartDraft[]): ProgrammeLine[] => {
 	const lines: ProgrammeLine[] = dayParts.map((part) => ({
 		key: part.key,
 		startsAt: part.startsAt,

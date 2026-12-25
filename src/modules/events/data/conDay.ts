@@ -16,7 +16,7 @@ type LateReport = {
 	shiftStartsAt: Date;
 	// From when they are there. Defaults to none: on time after all, which takes back what they said before.
 	arrivesAt?: Date;
-	// A line for who hears it. Defaults to none.
+	// A line for who hears it.
 	note?: string;
 	// Who hears it, for the toast. Defaults to none: the viewer made the con, so only the roster says it.
 	contactName?: string;

@@ -4,9 +4,9 @@
 	z-index: $z-sticky;
 	flex-shrink: 0;
 	inline-size: 100%;
-	max-inline-size: var(--page-size);
+	max-inline-size: $page-size;
 	margin-inline: auto;
-	padding-block-end: var(--section-gap);
+	padding-block-end: $section-gap;
 	background-color: $background;
 
 	.navigation-bar {

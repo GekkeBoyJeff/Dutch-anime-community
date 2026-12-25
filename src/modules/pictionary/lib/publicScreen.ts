@@ -7,11 +7,11 @@
 // openPublicScreen() from a button; getScreenStatus(isConnected, state, round) for the pill.
 
 import { PICTIONARY_SCREEN_URL } from '@/lib/urls/buildPictionaryUrls';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import type { PublicScreenStatus } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
 import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { PictionaryRound, RoundAnswer } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 
 export const PUBLIC_SCREEN_CHANNEL = 'dac-pictionary-screen';
 
@@ -44,11 +44,11 @@ export type PublicScreenState =
 	| {
 		phase: 'answer';
 		drawing: PictionaryDrawing | null;
-		// The anime it was, how fast it was guessed, and the event and the day for the stamp.
-		answer: RoundAnswer;
-		// The anime's cover. Defaults to none: an anime without one, or a round without a card whose anime is not named.
-		media?: MediaProps;
-		// The hints that were drawn, the first one opened first; empty for a round without a card.
+		// How the round ended: the anime it was and its cover, how fast it was guessed, and the day for the stamp.
+		round: EndedRound;
+		// The event in that stamp, or null for none.
+		eventName: string | null;
+		// The hints that were drawn, by their words, the first one opened first; empty for a round without a card.
 		drawnHints: AnimeHint[];
 	};
 

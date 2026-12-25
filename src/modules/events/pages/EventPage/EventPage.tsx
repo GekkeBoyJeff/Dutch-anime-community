@@ -21,10 +21,12 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
 import PublishEventDialog from '@/modules/events/components/PublishEventDialog/PublishEventDialog';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import { toEventDraft } from '@/modules/events/data/eventDraft';
 import type { EventDetails, EventRow, LoadedEvent } from '@/modules/events/data/events';
 import { eventDetailsQuery, usePublishEvent } from '@/modules/events/data/events';
 import { findRosterGaps, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine } from '@/modules/events/lib/describeEvent';
+import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { formatEventPlace } from '@/modules/events/lib/eventKinds';
 import { useMarkEventNotificationsRead } from '@/modules/notifications/data/notifications';
 import ConSurvey from '@/modules/surveys/components/ConSurvey/ConSurvey';
@@ -39,7 +41,7 @@ import ProgrammeCard from './ProgrammeCard/ProgrammeCard';
 import RosterTab from './RosterTab/RosterTab';
 import { getSignUpState } from './SignUpCard/SignUpCard';
 import type { SignUpSheet } from './SignUpCard/SignUpCard';
-import SignupList from './SignupList/SignupList';
+import SignUpList from './SignUpList/SignUpList';
 import StaffTab from './StaffTab/StaffTab';
 
 // The parts &deel= can name; without one the page shows "Overzicht". A con has "Staff", "Rooster" and "Na afloop"
@@ -320,9 +322,7 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 	const actions: HeaderAction[] = [];
 	const hasSignUpCard = part === 'overzicht' && !(edition && canEdit);
 	const signUpAction = hasSignUpCard ? buildSignUpAction(loaded, onSignUpSheetChange) : undefined;
-	// A draft can be published once it says when and where it is; a meetup or con also needs its photo, which is
-	// the first thing people see in the agenda. An online event without a photo shows Amelia.
-	const isReadyToPublish = Boolean(event.place) && (event.kind === 'online' || Boolean(event.photo_path));
+	const missing = findMissingEventFields(toEventDraft({ event }));
 
 	// A con that is still a draft is finished and published in its steps, which know what it still misses.
 	if (canEdit && event.kind === 'con' && event.status === 'concept') {
@@ -356,7 +356,7 @@ const buildActions = ({ loaded, edition }: EventDetails, {
 		actions.push({
 			value: 'Publiceren',
 			icon: 'globe',
-			disabled: !isReadyToPublish,
+			disabled: missing.whenAndWhere || missing.photo,
 			onClick: onPublishOpen,
 		});
 	}
@@ -430,8 +430,7 @@ const ProgrammeTab = ({ details }: ProgrammeTabProps) => {
 			<Column span={{ desktop: 4 }}>
 				<EventPublishChecklist
 					kind={event.kind}
-					hasWhenAndWhere={Boolean(event.place)}
-					hasPhoto={Boolean(event.photo_path)}
+					missing={findMissingEventFields(toEventDraft({ event }))}
 					photoName={event.photo_path?.split('/').at(-1)}
 					spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
 				/>
@@ -550,7 +549,7 @@ const EventPage = () => {
 						)}
 
 						{part === 'aanmeldingen' && canEdit && (
-							<SignupList
+							<SignUpList
 								eventName={event.name}
 								limit={event.signup_limit}
 								items={people}

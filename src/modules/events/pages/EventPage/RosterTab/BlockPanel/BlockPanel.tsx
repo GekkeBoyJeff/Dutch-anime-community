@@ -128,8 +128,8 @@ export type BlockPanelProps = {
 	block: ConEditionBlock;
 	// The day it is on.
 	day: ConEditionDay;
-	// What ticking someone does (see BlockPanelWay). Defaults to 'plan'.
-	way?: BlockPanelWay;
+	// What ticking someone does (see BlockPanelWay).
+	way: BlockPanelWay;
 	// The ids of the staff ticked, as text.
 	chosenIds: string[];
 	// Whether they are being put in, or asked.
@@ -158,7 +158,7 @@ const BlockPanel = ({
 	edition,
 	block,
 	day,
-	way = 'plan',
+	way,
 	chosenIds,
 	isPending,
 	onChosenIdsChange,

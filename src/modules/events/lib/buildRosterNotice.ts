@@ -12,7 +12,7 @@ import { formatList } from '@/lib/formatList';
 import type { AlertProps } from '@/materials/basics/Alert/Alert';
 import type { ConEditionWithdrawal, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, findOwnRequest } from '@/modules/events/lib/calculateRoster';
-import { formatRequestTime, formatSignupDeadline } from '@/modules/events/lib/describeRoster';
+import { formatRequestTime, formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
 
 // The viewer's own stretches still to come, over every day: "zaterdag 10:00 – 14:00". `blockIds` keeps only those blocks.
 const listOwnStretches = (edition: LoadedConEdition, blockIds?: Set<number>): string[] => edition.days.flatMap((day) => {
@@ -70,7 +70,7 @@ const buildPassingNotice = (edition: LoadedConEdition, contactName: string): Ale
 	return {
 		icon: 'clock',
 		title: `${capitalize(contactName)} deelt het rooster in`,
-		text: `Geef ${formatSignupDeadline(settings)} door wanneer je kunt. Je hoort het als je blokken er zijn.`,
+		text: `Geef ${formatSignUpDeadline(settings)} door wanneer je kunt. Je hoort het als je blokken er zijn.`,
 		tone: 'open',
 	};
 };
@@ -101,7 +101,7 @@ export const buildRosterNotice = (edition: LoadedConEdition, contactName: string
 		return {
 			icon: 'check',
 			title: `${capitalize(contactName)} zette je erbij`,
-			text: `${capitalize(formatList(listOwnStretches(edition, ownPlannedBlockIds)))}. Kun je toch niet? ${phase === 'open' ? `Wijzigen kan ${formatSignupDeadline(settings)}.` : 'Dat vraag je hier.'}`,
+			text: `${capitalize(formatList(listOwnStretches(edition, ownPlannedBlockIds)))}. Kun je toch niet? ${phase === 'open' ? `Wijzigen kan ${formatSignUpDeadline(settings)}.` : 'Dat vraag je hier.'}`,
 			tone: 'good',
 		};
 	}
@@ -109,7 +109,7 @@ export const buildRosterNotice = (edition: LoadedConEdition, contactName: string
 	if (phase === 'open') {
 		return {
 			icon: 'clock',
-			title: `Inschrijven kan ${formatSignupDeadline(settings)}`,
+			title: `Inschrijven kan ${formatSignUpDeadline(settings)}`,
 			text: `Kies blokken van ${formatHours(settings.block_minutes)}. Tot dan wijzig je ze zelf; daarna staat het rooster vast.`,
 			tone: 'open',
 		};

@@ -4,7 +4,7 @@
 	min-block-size: 100dvh;
 	padding-block-start: env(safe-area-inset-top);
 	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-	background-color: var(--secondary);
+	background-color: $secondary;
 
 	> .interactive {
 		display: flex;
@@ -34,21 +34,21 @@
 		flex-direction: column;
 		margin-inline: spacing(s);
 		padding: spacing(xl) var(--survey-form-frame-padding) 0;
-		border-start-start-radius: var(--panel-radius);
-		border-start-end-radius: var(--panel-radius);
+		border-start-start-radius: $panel-radius;
+		border-start-end-radius: $panel-radius;
 		background-color: $background;
 		color: $color;
 
 		@include bp(tablet) {
 			--survey-form-frame-padding: #{spacing(2xl)};
-			--survey-form-frame-radius: var(--panel-radius);
+			--survey-form-frame-radius: #{$panel-radius};
 
 			flex: none;
 			inline-size: calc(100% - #{spacing(2xl)});
 			max-inline-size: panel-width(m);
 			margin: 0 auto spacing(3xl);
 			padding-block-start: spacing(2xl);
-			border-radius: var(--panel-radius);
+			border-radius: $panel-radius;
 		}
 	}
 }

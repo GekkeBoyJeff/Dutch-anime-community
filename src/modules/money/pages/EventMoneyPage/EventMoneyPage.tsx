@@ -16,8 +16,7 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
-import { toClaimRow } from '@/modules/money/data/claims';
-import { toCostRow, useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
+import { toCostAndClaimRows } from '@/modules/money/data/costs';
 import type { CostRow } from '@/modules/money/data/costs';
 import type { LoadedMoneyEventCosts } from '@/modules/money/data/costsOfYear';
 import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
@@ -76,8 +75,6 @@ const EventMoneyPage = () => {
 	const searchParams = useSearchParams();
 	const eventId = Number(searchParams.get('id'));
 	const eventCosts = useQuery(moneyEventCostsQuery(eventId));
-	const saveCost = useSaveCost();
-	const removeCost = useRemoveCost();
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
 	const [payer, setPayer] = useState<CostPayerFilter>('all');
@@ -106,10 +103,7 @@ const EventMoneyPage = () => {
 				};
 				const costs = costsData.costs.filter((cost) => isPaidBy(cost.expense_claim_id !== null, payer));
 				const pendingClaims = isPaidBy(true, payer) ? costsData.pendingClaims : [];
-				// The costs and the claims still on their way, newest first; on the same day the costs come first.
-				const costRows = costs.map((cost) => toCostRow(cost, costsData.events, costsData.people, false, () => setCostInPanel(cost)));
-				const claimRows = pendingClaims.map((claim) => toClaimRow(claim, costsData.events, costsData.people, false));
-				const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
+				const rows = toCostAndClaimRows(costs, pendingClaims, costsData.events, costsData.people, false, setCostInPanel);
 				const hasRows = costsData.costs.length + costsData.pendingClaims.length > 0;
 
 				return (
@@ -154,11 +148,7 @@ const EventMoneyPage = () => {
 								cost={costInPanel ?? undefined}
 								events={costsData.events}
 								defaultEventId={costsData.event.id}
-								isSaving={saveCost.isPending}
-								isRemoving={removeCost.isPending}
 								onClose={() => setCostInPanel(undefined)}
-								onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
-								onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
 							/>
 						)}
 					</>

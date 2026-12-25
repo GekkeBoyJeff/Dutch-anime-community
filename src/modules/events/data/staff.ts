@@ -19,7 +19,7 @@ export type PickedStaff = {
 };
 
 // A person picked in "Staff toevoegen" as a row of the staff table: a member by their id, or someone without an account
-// by their name. The plan form adds staff this way too.
+// by their name.
 export const toStaffRow = (eventId: number, person: PickedStaff) => ({
 	event_id: eventId,
 	member_id: person.memberId ?? null,

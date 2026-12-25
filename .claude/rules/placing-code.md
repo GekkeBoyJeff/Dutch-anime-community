@@ -104,7 +104,7 @@ subject it is about.
 
 ## Names of files
 
-- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`. A data file after its topic: `notes.ts`. A
+- After the one thing it exports or does: `getStanding.ts`, `useSave.ts`. A data file after its topic: `bans.ts`. A
   file in `lib/` with the functions of one topic: after that topic or what they do with it (`eventKinds.ts`,
   `describeRoster.ts`).
 - Unique in all of `src`, because a file is found by its name (`npm run names`). A component carries its subject word:

@@ -4,6 +4,7 @@ import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import type { NumberTileProps } from '@/materials/dashboard/NumberTile/NumberTile';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import type { TodayScans } from '@/modules/events/data/scan';
+import { findNextConDay, getBlockHours } from '@/modules/events/lib/calculateConDay';
 import { countShortBy } from '@/modules/events/lib/calculateRoster';
 
 export type ConDayNumbersProps = {
@@ -28,8 +29,7 @@ const DAY_PROGRESS_LABEL = 'Hoe ver de dag is';
 // The tile with the time: before the doors open how long until they do, while open how long it still is, with a bar
 // for how far the day is. Nothing once the day is over.
 const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undefined => {
-	const opensAt = today.blocks[0]?.startsAt;
-	const closesAt = today.blocks.at(-1)?.endsAt;
+	const { opensAt, closesAt } = getBlockHours(today);
 
 	if (!opensAt || !closesAt || now >= closesAt) {
 		return undefined;
@@ -60,8 +60,8 @@ const buildTimeTile = (today: ConEditionDay, now: Date): NumberTileProps | undef
 // The last number: who stands there now by the roster ("4 van 6"), or once the day is over how many open places the
 // next day has. Undefined after the last day.
 const buildRosterTile = (edition: LoadedConEdition, today: ConEditionDay, now: Date): NumberTileProps | undefined => {
-	const closesAt = today.blocks.at(-1)?.endsAt;
-	const nextDay = edition.days.find((day) => day.day > today.day);
+	const { closesAt } = getBlockHours(today);
+	const nextDay = findNextConDay(edition.days, today);
 
 	if (closesAt && now >= closesAt) {
 		return nextDay

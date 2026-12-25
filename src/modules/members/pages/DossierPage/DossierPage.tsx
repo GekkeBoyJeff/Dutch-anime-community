@@ -12,12 +12,8 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { useBanMember } from '@/modules/members/data/bans';
 import type { NewBan } from '@/modules/members/data/bans';
-import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
-import { dossierQuery } from '@/modules/members/data/dossier';
-import { useAddLink } from '@/modules/members/data/links';
-import type { NewLink } from '@/modules/members/data/links';
-import { useGiveWarn, useRevokeWarn } from '@/modules/members/data/warns';
-import type { NewWarn } from '@/modules/members/data/warns';
+import type { Dossier, DossierWarn, NewLink, NewWarn } from '@/modules/members/data/dossier';
+import { dossierQuery, useAddLink, useGiveWarn, useRevokeWarn } from '@/modules/members/data/dossier';
 
 import BanDialog from './BanDialog/BanDialog';
 import MemberLinkDialog from './MemberLinkDialog/MemberLinkDialog';
