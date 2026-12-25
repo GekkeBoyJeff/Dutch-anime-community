@@ -8,8 +8,8 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
-import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
+import type { SurveyOpenAnswerItem } from '@/modules/surveys/data/surveyResults';
 import type { SurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
@@ -25,7 +25,7 @@ export type SurveyFollowUpResult = SurveyFollowUpCount & {
 	// How many gave each answer it can have, in order; none when it is open.
 	counts: number[];
 	// Its first answers with who gave them, when it is open; none otherwise.
-	firstAnswers: SurveyAnswerProps[];
+	firstAnswers: SurveyOpenAnswerItem[];
 	// The page of all its answers, for "Alle 11" when it is open. Defaults to none: no link, as on paper.
 	answersUrl?: string;
 };
@@ -45,7 +45,7 @@ export type SurveyQuestionResult = {
 	// question.
 	counts: number[];
 	// The first answers to an open question with who gave them; none for any other question.
-	firstAnswers: SurveyAnswerProps[];
+	firstAnswers: SurveyOpenAnswerItem[];
 	followUps: SurveyFollowUpResult[];
 	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page.
 	skip?: SurveySkip;
@@ -104,7 +104,8 @@ const SurveyFollowUpPart = ({
 						<SurveyAnswer
 							key={place}
 							text={answer.text}
-							caption={answer.caption}
+							answeredBy={answer.answeredBy}
+							openingAnswer={answer.openingAnswer}
 						/>
 					))}
 				</div>
@@ -131,7 +132,7 @@ const SurveyFollowUpPart = ({
 type SurveyOpenQuestionPartProps = {
 	// The open question, for when its follow-up questions show ("Als ingevuld").
 	question: SurveyQuestion;
-	firstAnswers: SurveyAnswerProps[];
+	firstAnswers: SurveyOpenAnswerItem[];
 	followUps: SurveyFollowUpResult[];
 };
 
@@ -157,7 +158,8 @@ const SurveyOpenQuestionPart = ({
 							<Card variant="filled">
 								<SurveyAnswer
 									text={answer.text}
-									caption={answer.caption}
+									answeredBy={answer.answeredBy}
+									openingAnswer={answer.openingAnswer}
 								/>
 							</Card>
 						</Column>

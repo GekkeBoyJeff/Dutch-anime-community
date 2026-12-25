@@ -24,7 +24,6 @@ import {
 	MAX_SURVEY_SCALE_WORD,
 	MAX_SURVEY_TITLE,
 	OTHER_ANSWER,
-	SURVEY_CHOICE_COUNTS,
 } from '@/modules/surveys/lib/surveyPages';
 
 // What the fields hand back on every change.
@@ -148,7 +147,7 @@ const SurveyChoiceFields = ({
 						variant="text"
 						icon="close"
 						ariaLabel={`Keuze ${place + 1} weghalen`}
-						disabled={items.length <= SURVEY_CHOICE_COUNTS[question.kind].min}
+						disabled={items.length <= getQuestionKind(question.kind).choiceCount.min}
 						onClick={() => onChange({ items: items.toSpliced(place, 1) }, 'items', moveAfterRemoved(place))}
 					/>
 				</div>

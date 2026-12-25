@@ -1,13 +1,16 @@
+import { useState } from 'react';
+
 import Modal from '@/materials/components/Modal/Modal';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Field from '@/materials/forms/Field/Field';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import { TITLE_MAX_LENGTH, useSaveSurveySettings } from '@/modules/surveys/data/surveys';
 import { FILL_MODES } from '@/modules/surveys/lib/fillModes';
-import type { Enums } from '@/types/database.types';
+import type { Enums, Tables } from '@/types/database.types';
 
 // What the dialog holds while the settings are changed.
-export type SurveySettingsDraft = {
+type SurveySettingsDraft = {
 	// The survey's title.
 	title: string;
 	// The ways it can be filled in.
@@ -17,13 +20,11 @@ export type SurveySettingsDraft = {
 };
 
 export type SurveySettingsDialogProps = {
-	// The settings in the dialog. Defaults to none: the dialog is closed.
-	draft?: SurveySettingsDraft;
-	// Called on every change in the dialog.
-	onDraftChange: (draft: SurveySettingsDraft) => void;
-	// Called by "Opslaan".
-	onSave: () => void;
-	// Called when it closes.
+	// Whether the dialog is open.
+	open: boolean;
+	// The draft whose settings it changes, kept up to date by its query.
+	survey: Tables<'surveys'>;
+	// Called when it closes, also once the settings are saved.
 	onClose: () => void;
 };
 
@@ -34,36 +35,75 @@ const isFillMode = (value: string): value is Enums<'survey_fill_mode'> => FILL_M
 
 /**
  * SurveySettingsDialog is "Instellingen" of a survey draft in one dialog: its title, the ways it can be filled in (at
- * least one) and the last day answers come in. The "Instellingen" card of the editor opens it.
+ * least one) and the last day answers come in. The "Instellingen" card of the editor opens it, and "Opslaan" saves
+ * them.
  */
 const SurveySettingsDialog = ({
-	draft,
-	onDraftChange,
-	onSave,
+	open,
+	survey,
 	onClose,
 }: SurveySettingsDialogProps) => {
-	const isComplete = draft !== undefined && draft.title.trim() !== '' && draft.fillModes.length > 0 && draft.closesOn !== '';
+	const saveSettings = useSaveSurveySettings();
+	const [draft, setDraft] = useState<SurveySettingsDraft>();
+	// What is typed over the survey's own settings; none while the dialog is closed.
+	const settings = open
+		? draft ?? {
+			title: survey.title,
+			fillModes: survey.fill_modes,
+			closesOn: survey.closes_on,
+		}
+		: undefined;
+	const isComplete = settings !== undefined && settings.title.trim() !== '' && settings.fillModes.length > 0 && settings.closesOn !== '';
+
+	// Clears what was typed, so the dialog opens with the survey's own settings next time.
+	const close = () => {
+		setDraft(undefined);
+		onClose();
+	};
+
+	// While its own save runs the dialog stays open: closed and opened again it would show the settings from before that
+	// save, and saving those would undo it.
+	const handleClose = () => {
+		if (!saveSettings.isPending) {
+			close();
+		}
+	};
+
+	const handleSave = () => {
+		if (!settings) {
+			return;
+		}
+
+		saveSettings.mutate({
+			surveyId: survey.id,
+			change: {
+				title: settings.title.trim(),
+				fill_modes: settings.fillModes,
+				closes_on: settings.closesOn,
+			},
+		}, { onSuccess: close });
+	};
 
 	return (
 		<Modal
-			open={draft !== undefined}
+			open={open}
 			className="survey-settings-dialog"
-			onClose={onClose}
+			onClose={handleClose}
 			title="Instellingen"
 			text="Tot je hem verstuurt, kun je alles nog aanpassen."
 			confirmLabel="Opslaan"
 			isConfirmDisabled={!isComplete}
-			onConfirm={onSave}
+			onConfirm={handleSave}
 		>
-			{draft && (
+			{settings && (
 				<>
 					<Field label="Titel">
 						<TextInput
 							required
-							maxLength={120}
-							value={draft.title}
-							onValueChange={(value) => onDraftChange({
-								...draft,
+							maxLength={TITLE_MAX_LENGTH}
+							value={settings.title}
+							onValueChange={(value) => setDraft({
+								...settings,
 								title: value,
 							})}
 						/>
@@ -72,9 +112,9 @@ const SurveySettingsDialog = ({
 						<CheckboxGroup
 							ariaLabel="Invullen"
 							variant="row"
-							value={draft.fillModes}
-							onValueChange={(values) => onDraftChange({
-								...draft,
+							value={settings.fillModes}
+							onValueChange={(values) => setDraft({
+								...settings,
 								fillModes: values.filter(isFillMode),
 							})}
 							items={FILL_MODES}
@@ -88,9 +128,9 @@ const SurveySettingsDialog = ({
 							type="date"
 							icon="calendar"
 							required
-							value={draft.closesOn}
-							onValueChange={(value) => onDraftChange({
-								...draft,
+							value={settings.closesOn}
+							onValueChange={(value) => setDraft({
+								...settings,
 								closesOn: value,
 							})}
 						/>

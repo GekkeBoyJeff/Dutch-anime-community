@@ -37,7 +37,7 @@ import { ownCardQuery } from '@/modules/me/data/ownCard';
 import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
 import type { LeadersAccess, StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
-import type { MembersWish } from '@/modules/surveys/data/surveys';
+import type { MembersWish } from '@/modules/surveys/data/surveyResults';
 
 import ConDay from './ConDay/ConDay';
 import ConDayNumbers from './ConDayNumbers/ConDayNumbers';

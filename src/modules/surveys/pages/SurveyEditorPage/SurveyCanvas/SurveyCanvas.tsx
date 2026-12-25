@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
+import { TransformComponent, TransformWrapper, useControls, useTransformComponent } from 'react-zoom-pan-pinch';
+import type { ReactZoomPanPinchContextState } from 'react-zoom-pan-pinch';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatDate } from '@/lib/formatDates';
+import Button from '@/materials/basics/Button/Button';
+import IconMark from '@/materials/basics/IconMark/IconMark';
+import Interactive from '@/materials/basics/Interactive/Interactive';
+import Media from '@/materials/basics/Media/Media';
+import Title from '@/materials/basics/Title/Title';
+import type { MenuItem } from '@/materials/components/Menu/Menu';
+import Menu from '@/materials/components/Menu/Menu';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { addSurveyFollowUp, addSurveyPage, addSurveyQuestion, findSurveyRulesBefore } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
@@ -17,11 +25,7 @@ import type { Enums } from '@/types/database.types';
 
 import type { SurveyCanvasLayout } from './SurveyCanvasArrows';
 import SurveyCanvasArrows, { measureLayout } from './SurveyCanvasArrows';
-import SurveyCanvasBegin from './SurveyCanvasBegin';
-import SurveyCanvasEnd from './SurveyCanvasEnd';
 import SurveyCanvasPage from './SurveyCanvasPage';
-import { listProblemKeys } from './SurveyCanvasQuestion';
-import SurveyCanvasToolbar from './SurveyCanvasToolbar';
 
 export type SurveyCanvasProps = {
 	// The pages of the draft, left to right, as its editor holds them.
@@ -113,6 +117,202 @@ const useSurveyCanvasChoice = (items: StoredSurveyPage[], onItemsChange: SurveyP
 		handleAddPage,
 	};
 };
+
+// The keys of the questions and follow-up questions that show in red: the one a problem is in, and the one a rule that
+// no longer holds looks at.
+const listProblemKeys = (problems: SurveyProblem[]): Set<string | undefined> => new Set(problems.map((problem) => (isSurveyRuleProblem(problem) ? problem.targetKey : problem.questionKey)));
+
+// The scale of the plane, for the percentage in the bar. Outside the component, so the package's hook keeps one
+// function to compare.
+const getScale = ({ state }: ReactZoomPanPinchContextState): number => state.scale;
+
+type SurveyCanvasToolbarProps = {
+	// "Toevoegen aan pagina 3".
+	heading: string;
+	// The six kinds, which add a question to the chosen page.
+	kindItems: MenuItem[];
+	// "Pagina" and "Vervolgvraag".
+	moreItems: MenuItem[];
+	// Whether "Toevoegen" and the arrows back and forth show.
+	canEdit: boolean;
+	// Whether there is a change to take back.
+	canUndo: boolean;
+	// Whether there is a change to do again.
+	canRedo: boolean;
+	// How long zooming glides, in milliseconds: 0 under "reduce motion". Defaults to the package's own.
+	animationTime?: number;
+	onUndo: () => void;
+	onRedo: () => void;
+};
+
+// The bar at the bottom: "Toevoegen", zooming out and in with the zoom in between, fitting every card in view, and the
+// arrows back and forth. The package's controls work only inside its wrapper, so this is a part of its own. Undo and
+// redo stay without a fill while there is nothing to take back or do again, as on the design (SurveyCanvas.scss).
+const SurveyCanvasToolbar = ({
+	heading,
+	kindItems,
+	moreItems,
+	canEdit,
+	canUndo,
+	canRedo,
+	animationTime,
+	onUndo,
+	onRedo,
+}: SurveyCanvasToolbarProps) => {
+	const { zoomIn, zoomOut, fitToView } = useControls();
+	const scale = useTransformComponent(getScale);
+
+	return (
+		<div className="survey-canvas-toolbar">
+			{canEdit && (
+				<Menu
+					heading={heading}
+					items={kindItems}
+					actions={moreItems}
+				>
+					<Button
+						icon="plus"
+						value="Toevoegen"
+					/>
+				</Menu>
+			)}
+			<span className="survey-canvas-toolbar-group">
+				<Button
+					variant="text"
+					icon="minus"
+					ariaLabel="Uitzoomen"
+					onClick={() => zoomOut(undefined, animationTime)}
+				/>
+				<span className="body is-small survey-canvas-toolbar-zoom">{`${Math.round(scale * 100)}%`}</span>
+				<Button
+					variant="text"
+					icon="plus"
+					ariaLabel="Inzoomen"
+					onClick={() => zoomIn(undefined, animationTime)}
+				/>
+				<Button
+					variant="text"
+					icon="expand"
+					ariaLabel="Passend"
+					onClick={() => fitToView({
+						maxScale: 1,
+						animationTime,
+					})}
+				/>
+			</span>
+			{canEdit && (
+				<span className="survey-canvas-toolbar-group">
+					<Button
+						variant="text"
+						icon="undo"
+						ariaLabel="Ongedaan maken"
+						disabled={!canUndo}
+						onClick={onUndo}
+					/>
+					<Button
+						variant="text"
+						icon="redo"
+						ariaLabel="Opnieuw"
+						disabled={!canRedo}
+						onClick={onRedo}
+					/>
+				</span>
+			)}
+		</div>
+	);
+};
+
+type SurveyCanvasBeginProps = {
+	// "Anoniem, Discord-naam of ingelogd".
+	fillModes: string;
+	// "30 november".
+	closingDay: string;
+	// Whether a click opens the settings.
+	canEdit: boolean;
+	onOpenSettings: () => void;
+};
+
+type SurveyCanvasBeginContentProps = {
+	fillModes: string;
+	closingDay: string;
+};
+
+// What "Begin" shows: how the survey is filled in and when it closes.
+const SurveyCanvasBeginContent = ({
+	fillModes,
+	closingDay,
+}: SurveyCanvasBeginContentProps) => (
+	<>
+		<IconMark
+			icon="users"
+			size={32}
+			shape="square"
+		/>
+		<Title
+			value="Begin"
+			size="card"
+			element="span"
+		/>
+		<span className="body is-small survey-canvas-begin-text">{fillModes}</span>
+		<span className="body is-small survey-canvas-begin-text">{`Sluit ${closingDay}`}</span>
+	</>
+);
+
+// "Begin": with edit access a button that opens the settings, otherwise only shown.
+const SurveyCanvasBegin = ({
+	fillModes,
+	closingDay,
+	canEdit,
+	onOpenSettings,
+}: SurveyCanvasBeginProps) => (
+	<>
+		{canEdit && (
+			<Interactive
+				className="survey-canvas-begin"
+				data-key="begin"
+				onClick={onOpenSettings}
+			>
+				<SurveyCanvasBeginContent
+					fillModes={fillModes}
+					closingDay={closingDay}
+				/>
+			</Interactive>
+		)}
+		{!canEdit && (
+			<div
+				className="survey-canvas-begin"
+				data-key="begin"
+			>
+				<SurveyCanvasBeginContent
+					fillModes={fillModes}
+					closingDay={closingDay}
+				/>
+			</div>
+		)}
+	</>
+);
+
+// "Bedankt!": where every member ends.
+const SurveyCanvasEnd = () => (
+	<div
+		className="survey-canvas-end"
+		data-key="end"
+	>
+		<Media
+			variant="plain"
+			src="/media/amelia-zwaait.webp"
+			alt=""
+			size={44}
+			ratio="1by1"
+		/>
+		<Title
+			value="Bedankt!"
+			size="card"
+			element="span"
+		/>
+		<span className="body is-small survey-canvas-end-text">Resultaten voor de redactie</span>
+	</div>
+);
 
 /**
  * SurveyCanvas is a survey draft on a plane with dots, from the desktop width up: "Begin", the pages from left to right

@@ -14,6 +14,7 @@ type Story = StoryObj<typeof SurveyAnswer>;
 export const Default: Story = {
 	args: {
 		text: 'Meer plek om te zitten, na een uur lopen wil je even zitten.',
-		caption: 'Gaf een 2 · Anoniem',
+		answeredBy: 'Anoniem',
+		openingAnswer: 'Gaf een 2',
 	},
 };

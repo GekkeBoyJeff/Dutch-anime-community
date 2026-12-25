@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import type { SurveyFillData } from '@/modules/surveys/data/surveyFill';
-import { SURVEY_PAGES } from '@/modules/surveys/surveysStoryData';
+import { PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SurveyForm from './SurveyForm';
 
@@ -19,17 +19,17 @@ const FILL: SurveyFillData = {
 		fill_modes: ['anonymous', 'discord_name', 'account'],
 		closes_on: '2099-01-31',
 	},
-	pages: SURVEY_PAGES,
+	pages: PAGES,
 	hasAnswered: false,
 	ownAnswers: {},
 };
 
 // Ja at the stand, a 2 for it with what can be better, and two things done there.
 const STAND_ANSWERS = {
-	stand: 0,
-	score: 2,
-	'score-better': 'Meer plek om te zitten',
-	done: [0, 1],
+	'at-stand': 0,
+	'stand-score': 2,
+	'stand-better': 'Meer plek om te zitten',
+	'stand-done': [0, 1],
 };
 
 const meta: Meta<typeof SurveyForm> = {

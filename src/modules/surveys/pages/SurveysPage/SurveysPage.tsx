@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
@@ -12,8 +11,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import NewSurveyDialog from '@/modules/surveys/components/NewSurveyDialog/NewSurveyDialog';
-import type { LoadedSurvey } from '@/modules/surveys/data/surveys';
-import { surveysQuery, useCreateSurvey } from '@/modules/surveys/data/surveys';
+import { surveysQuery } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getSurveyStatusTag } from '@/modules/surveys/lib/surveyStatus';
 import type { Tables } from '@/types/database.types';
@@ -72,12 +70,8 @@ const toSurveyRow = (survey: Tables<'surveys'>): DataTableItem => {
  * The surveys after a con are listed here too; they start from the con's "Na afloop" tab.
  */
 const SurveysPage = () => {
-	const router = useRouter();
 	const surveys = useQuery(surveysQuery());
-	const create = useCreateSurvey();
 	const [isCreating, setIsCreating] = useState(false);
-
-	const handleCreate = (source?: LoadedSurvey) => create.mutate({ source }, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
 
 	return (
 		<DashboardPage
@@ -125,9 +119,7 @@ const SurveysPage = () => {
 					{isCreating && (
 						<NewSurveyDialog
 							items={items}
-							isPending={create.isPending}
 							onClose={() => setIsCreating(false)}
-							onConfirm={handleCreate}
 						/>
 					)}
 				</>

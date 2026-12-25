@@ -21,11 +21,11 @@ import Select from '@/materials/forms/Select/Select';
 import AnswerBars from '@/modules/surveys/components/AnswerBars/AnswerBars';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
-import { surveyResultsQuery } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
+import { NO_FILTERS, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
-import { getSurveyKindTone } from '@/modules/surveys/lib/questionKinds';
+import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveyCounts } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
@@ -50,9 +50,6 @@ export type SurveyResultsProps = {
 
 // The choice in the page picker that shows every page.
 const ALL_PAGES = 'all';
-
-// "Wie" always counts everyone, whatever "Resultaten" is narrowed to.
-const NO_FILTERS: SurveyCondition[] = [];
 
 // The filters with one more; a filter on a question that has one already takes its place.
 const addFilter = (filters: SurveyCondition[], added: SurveyCondition): SurveyCondition[] => [
@@ -253,7 +250,7 @@ const SurveyResultsBar = ({
 								? undefined
 								: {
 									value: number,
-									tone: getSurveyKindTone(asked.kind),
+									tone: getQuestionKind(asked.kind).tone,
 									shape: 'square',
 								}}
 							value={getSurveyQuestionTitle(asked)}

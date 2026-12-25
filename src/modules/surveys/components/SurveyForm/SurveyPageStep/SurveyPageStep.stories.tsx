@@ -18,9 +18,9 @@ const meta: Meta<typeof SurveyPageStep> = {
 	args: {
 		page: STAND_PAGE,
 		answers: {
-			score: 2,
-			'score-better': 'Meer plek om te zitten',
-			done: [0, 1],
+			'stand-score': 2,
+			'stand-better': 'Meer plek om te zitten',
+			'stand-done': [0, 1],
 		},
 		choiceOrders: {},
 		onAnswerChange: fn(),
@@ -37,9 +37,9 @@ export const LastPage: Story = {
 	args: {
 		page: LAST_PAGE,
 		answers: {
-			return: 2,
+			'come-again': 2,
 			province: 3,
-			remark: 'De stand was super gezellig!',
+			'anything-else': 'De stand was super gezellig!',
 		},
 	},
 };

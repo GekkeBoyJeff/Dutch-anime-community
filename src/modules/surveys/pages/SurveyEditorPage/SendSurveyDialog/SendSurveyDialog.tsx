@@ -1,39 +1,36 @@
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { formatDate } from '@/lib/formatDates';
+import { notify } from '@/lib/notify';
+import { buildSurveyFillUrl, buildSurveyPageUrl } from '@/lib/urls/buildSurveyUrls';
 import Icon from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
+import { useSendSurvey } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
 import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveySize } from '@/modules/surveys/lib/surveyPages';
-import type { Database } from '@/types/database.types';
-
-type SurveyAudience = Database['public']['Enums']['survey_audience'];
-type SurveyFillMode = Database['public']['Enums']['survey_fill_mode'];
+import type { Enums, Tables } from '@/types/database.types';
 
 export type SendSurveyDialogProps = {
-	// The survey's title.
-	title: string;
-	// Its pages, for the line under the title: '6 vragen · 3 pagina’s'.
+	// The draft: its title, its id for the link to its fill-in page, the ways it can be filled in, and the day it closes
+	// ('2026-11-30'), at the end of that day.
+	survey: Tables<'surveys'>;
+	// Its pages as they are on screen, for the line under the title: '6 vragen · 3 pagina’s'.
 	pages: StoredSurveyPage[];
 	// Who can get the push, as cards, in the order they show. The first is chosen when the dialog opens.
 	items: SendSurveyAudience[];
-	// The address of the fill-in page, to copy and share.
-	url: string;
-	// The ways it can be filled in, for the line under the link.
-	fillModes: SurveyFillMode[];
-	// The day it closes, as the surveys table holds it ('2026-11-30'); it closes at the end of that day.
-	closesOn: string;
-	// Whether the survey is being sent: "Versturen" shows a spinner then. Defaults to false.
-	isPending?: boolean;
-	// Called when it closes.
+	// Whether the pages are being saved, which "Versturen" waits for: it shows a spinner then, as while it sends.
+	isSaving: boolean;
+	// Called when it closes without sending.
 	onClose: () => void;
-	// Called with who gets the push, when "Versturen" is pressed.
-	onSend?: (audience: SurveyAudience) => void;
+	// Saves what is on screen, and says whether it is saved.
+	onFlush: () => Promise<boolean>;
 };
 
 /**
@@ -43,24 +40,39 @@ export type SendSurveyDialogProps = {
  * After it is sent nobody can change it, so everyone answers the same questions. How many get the push nobody can know
  * (only those with the dashboard as an app on their phone do), so the dialog says so instead of a number. "Niet
  * versturen" keeps the survey as a draft. The page opens it by drawing it, with the groups it loaded for it.
+ *
+ * It sends the survey itself: send_survey() checks the saved pages, so "Versturen" saves what is on screen first, and
+ * once sent the survey opens at its results.
  */
 const SendSurveyDialog = ({
-	title,
+	survey,
 	pages,
 	items,
-	url,
-	fillModes,
-	closesOn,
-	isPending = false,
+	isSaving,
 	onClose,
-	onSend,
+	onFlush,
 }: SendSurveyDialogProps) => {
+	const router = useRouter();
+	const send = useSendSurvey();
 	const [audience, setAudience] = useState(items[0]?.value);
 
-	const handleConfirm = () => {
-		if (audience) {
-			onSend?.(audience);
+	const handleConfirm = async () => {
+		if (!audience) {
+			return;
 		}
+
+		if (!(await onFlush())) {
+			notify({
+				title: 'Je laatste wijziging is niet opgeslagen. Probeer het opnieuw.',
+				type: 'error',
+			});
+			return;
+		}
+
+		send.mutate({
+			surveyId: survey.id,
+			audience,
+		}, { onSuccess: () => router.push(buildSurveyPageUrl(survey.id)) });
 	};
 
 	return (
@@ -71,7 +83,7 @@ const SendSurveyDialog = ({
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
 			confirmLabel="Versturen"
 			cancelLabel="Niet versturen"
-			isConfirmPending={isPending}
+			isConfirmPending={send.isPending || isSaving}
 			onConfirm={handleConfirm}
 			size="wide"
 			className="send-survey-dialog"
@@ -82,7 +94,7 @@ const SendSurveyDialog = ({
 						icon: 'list',
 						tone: 'muted',
 					}}
-					title={title}
+					title={survey.title}
 					sub={describeSurveySize(pages)}
 				/>
 			</ul>
@@ -94,7 +106,7 @@ const SendSurveyDialog = ({
 					variant="card"
 					columns={3}
 					value={audience ?? ''}
-					onValueChange={(value) => setAudience(value as SurveyAudience)}
+					onValueChange={(value) => setAudience(value as Enums<'survey_audience'>)}
 					items={items}
 				/>
 				<p className="body is-small">
@@ -104,15 +116,15 @@ const SendSurveyDialog = ({
 
 			<div className="send-survey-dialog-part">
 				<p className="send-survey-dialog-label">De link</p>
-				<CopyLink url={url} />
+				<CopyLink url={buildSiteUrl(buildSurveyFillUrl(survey.id))} />
 				<p className="body is-small">
-					{`${describeFillModes(fillModes, 'phrase')}. Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
+					{`${describeFillModes(survey.fill_modes, 'phrase')}. Deel hem zelf, bijvoorbeeld in #aankondigingen of op de site.`}
 				</p>
 			</div>
 
 			<p className="send-survey-dialog-closing body is-small">
 				<Icon name="clock" />
-				{`Sluit ${formatDate(closesOn, 'day')} om 23:59.`}
+				{`Sluit ${formatDate(survey.closes_on, 'day')} om 23:59.`}
 			</p>
 		</Modal>
 	);

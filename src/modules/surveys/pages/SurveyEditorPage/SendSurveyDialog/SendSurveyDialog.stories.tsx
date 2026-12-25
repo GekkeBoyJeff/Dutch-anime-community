@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import { PAGES } from '@/modules/surveys/surveysStoryData';
+import { EDITOR_SURVEY, PAGES } from '@/modules/surveys/surveysStoryData';
 
 import SendSurveyDialog from './SendSurveyDialog';
 
@@ -10,7 +10,7 @@ const meta: Meta<typeof SendSurveyDialog> = {
 	component: SendSurveyDialog,
 	args: {
 		onClose: fn(),
-		onSend: fn(),
+		onFlush: fn(),
 	},
 	parameters: {
 		layout: 'fullscreen',
@@ -30,7 +30,7 @@ type Story = StoryObj<typeof SendSurveyDialog>;
 
 export const Default: Story = {
 	args: {
-		title: 'Hoe was Dutch Comic Con zomer?',
+		survey: EDITOR_SURVEY,
 		pages: PAGES,
 		items: [
 			{
@@ -52,9 +52,6 @@ export const Default: Story = {
 				icon: 'users',
 			},
 		],
-		url: 'https://dutchanimecommunity.nl/enquete/?id=14',
-		fillModes: ['anonymous', 'discord_name', 'account'],
-		closesOn: '2099-11-30',
-		isPending: false,
+		isSaving: false,
 	},
 };

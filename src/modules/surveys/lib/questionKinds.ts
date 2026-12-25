@@ -1,6 +1,6 @@
-// What: the six kinds of survey question, each with its name, the line that says what a member gets, its icon, how its
-// choices are written and the settings it has; the colour of a kind; what a new question or follow-up question starts
-// with; and changing a question to another kind.
+// What: the six kinds of survey question, each with its name, the line that says what a member gets, its icon, its
+// colour, how its choices are written, how many it takes and the settings it has; what a new question or follow-up
+// question starts with; and changing a question to another kind.
 // Why: "Toevoegen", the kind under an open question, the cards on the canvas and the list on a phone name and treat the
 // kinds the same way, and a question keeps only the settings its kind has, as find_survey_problem() checks before a
 // survey is sent.
@@ -24,87 +24,97 @@ export type SurveyQuestionKindDetails = {
 	// What a member gets, under the name in "Toevoegen": "Rondjes, één antwoord".
 	line: string;
 	icon: IconName;
+	// Its colour: yellow for a score, green for an open question and purple for the other kinds. The number before a
+	// question and the filter on its answers show the same kind in the same colour.
+	tone: IconMarkTone;
 	// How its choices are written: a list to add to and take from (one choice, more choices, a list), two words (yes or
 	// no), or none (a score, open text).
 	choices: 'list' | 'pair' | 'none';
+	// How many choices it takes, as the database counts them: 2 to 30 for one or more choices, two for yes or no, 2 to 200
+	// for a list, none for a score or open text.
+	choiceCount: { min: number; max: number };
 	// The settings it has beside its title, its choices and whether it is required.
 	settings: SurveyQuestionSetting[];
 	// The word for one of its answers, in "Vervolgvraag bij een ander cijfer".
 	answerWord: string;
 };
 
-// The kinds in the order "Toevoegen" lists them.
-export const QUESTION_KINDS: SurveyQuestionKindDetails[] = [
-	{
+// Every kind by its name, so the type check fails for a kind of question without its details here. They stand in the
+// order "Toevoegen" lists them.
+const KIND_DETAILS: Record<SurveyQuestionKind, SurveyQuestionKindDetails> = {
+	single: {
 		kind: 'single',
 		label: 'Eén keuze',
 		line: 'Rondjes, één antwoord',
 		icon: 'circle-dot',
+		tone: 'purple',
 		choices: 'list',
+		choiceCount: { min: 2, max: 30 },
 		settings: ['hasOther', 'isShuffled'],
 		answerWord: 'antwoord',
 	},
-	{
+	multiple: {
 		kind: 'multiple',
 		label: 'Meer keuzes',
 		line: 'Vinkjes, meer antwoorden',
 		icon: 'square-check',
+		tone: 'purple',
 		choices: 'list',
+		choiceCount: { min: 2, max: 30 },
 		settings: ['hasOther', 'maxChoices'],
 		answerWord: 'antwoord',
 	},
-	{
+	yes_no: {
 		kind: 'yes_no',
 		label: 'Ja of nee',
 		line: 'Twee knoppen',
 		icon: 'toggle',
+		tone: 'purple',
 		choices: 'pair',
+		choiceCount: { min: 2, max: 2 },
 		settings: [],
 		answerWord: 'antwoord',
 	},
-	{
+	rating: {
 		kind: 'rating',
 		label: 'Cijfer',
 		line: 'Van 1 tot 5 of 1 tot 10',
 		icon: 'star',
+		tone: 'yellow',
 		choices: 'none',
+		choiceCount: { min: 0, max: 0 },
 		settings: ['scaleMax', 'lowLabel', 'highLabel'],
 		answerWord: 'cijfer',
 	},
-	{
+	list: {
 		kind: 'list',
 		label: 'Keuzelijst',
 		line: 'Een lange lijst, zoals provincies',
 		icon: 'list',
+		tone: 'purple',
 		choices: 'list',
+		choiceCount: { min: 2, max: 200 },
 		settings: ['hasSearch'],
 		answerWord: 'antwoord',
 	},
-	{
+	open: {
 		kind: 'open',
 		label: 'Open vraag',
 		line: 'Een tekstvak, kort of lang',
 		icon: 'text-cursor',
+		tone: 'green',
 		choices: 'none',
+		choiceCount: { min: 0, max: 0 },
 		settings: ['isLong', 'maxLength'],
 		answerWord: 'antwoord',
 	},
-];
-
-// The details of one kind. Every kind the database takes is in QUESTION_KINDS, so the first one is never needed.
-export const getQuestionKind = (kind: SurveyQuestionKind): SurveyQuestionKindDetails => (
-	QUESTION_KINDS.find((each) => each.kind === kind) ?? QUESTION_KINDS[0] as SurveyQuestionKindDetails
-);
-
-// The colour of a kind of question: yellow for a score, green for an open question and purple for the other kinds. The
-// number before a question and the filter on its answers show the same kind in the same colour.
-export const getSurveyKindTone = (kind: SurveyQuestionKind): IconMarkTone => {
-	if (kind === 'rating') {
-		return 'yellow';
-	}
-
-	return kind === 'open' ? 'green' : 'purple';
 };
+
+// The kinds in the order "Toevoegen" lists them.
+export const QUESTION_KINDS = Object.values(KIND_DETAILS);
+
+// The details of one kind.
+export const getQuestionKind = (kind: SurveyQuestionKind): SurveyQuestionKindDetails => KIND_DETAILS[kind];
 
 // The choices and settings a new question of a kind starts with.
 type SurveyStartFields = {
