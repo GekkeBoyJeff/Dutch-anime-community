@@ -6,14 +6,14 @@ import { formatDate } from '@/lib/formatDates';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { LoadedConSurvey } from '@/modules/surveys/data/conSurvey';
-import { conSurveyQuery } from '@/modules/surveys/data/conSurvey';
+import type { LoadedConSurvey } from '@/modules/surveys/data/surveyResults';
+import { conSurveyQuery } from '@/modules/surveys/data/surveyResults';
+import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 
 export type ConSurveyProps = {
 	// The con the survey is about; its page is where the breadcrumb leads.
@@ -24,21 +24,6 @@ export type ConSurveyProps = {
 
 // How many single-choice questions get a NumberTile, with the share of their first choice.
 const CHOICE_TILES = 2;
-
-// The tag beside the title: whether the survey still takes answers.
-const buildSurveyTag = (isOpen: boolean): TagProps => {
-	if (isOpen) {
-		return {
-			value: 'Loopt',
-			tone: 'good',
-		};
-	}
-
-	return {
-		value: 'Gesloten',
-		tone: 'expired',
-	};
-};
 
 // The header: "Enquête" under the con until the survey has loaded, then its title, whether it runs, and when it closes.
 const getConSurveyHeader = (
@@ -61,10 +46,10 @@ const getConSurveyHeader = (
 	return {
 		...header,
 		title: loaded.survey.title,
-		tag: buildSurveyTag(loaded.isOpen),
+		tag: getSurveyStatusTag(loaded.survey),
 		facts: [
 			{
-				text: `${loaded.isOpen ? 'Sluit' : 'Sloot'} ${formatDate(loaded.survey.closes_on, 'weekdayShortDay')} 23:59`,
+				text: `${isSurveyOpen(loaded.survey) ? 'Sluit' : 'Sloot'} ${formatDate(loaded.survey.closes_on, 'weekdayShortDay')} 23:59`,
 				icon: 'clock',
 			},
 		],

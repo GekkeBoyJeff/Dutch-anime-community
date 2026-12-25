@@ -19,11 +19,10 @@ import FactList from '@/materials/components/FactList/FactList';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
-import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
 import SurveyResultCard from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyReportAnswers, SurveyResultPageItem } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers, SurveyOpenAnswerItem, SurveyReportAnswers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
@@ -85,7 +84,7 @@ type SurveyReportBlock =
 	| { kind: 'page'; key: string; pageName: string; item: SurveyResultPageItem }
 	| { kind: 'question'; key: string; pageName: string; result: SurveyQuestionResult }
 	| { kind: 'answers'; key: string; group: SurveyReportAnswers }
-	| { kind: 'answer'; key: string; answer: SurveyAnswerProps };
+	| { kind: 'answer'; key: string; answer: SurveyOpenAnswerItem };
 
 // The name of a page in a sheet's caption: its own, or "Pagina 2".
 const getPageName = (page: StoredSurveyPage, place: number): string => page.title || `Pagina ${place + 1}`;
@@ -293,7 +292,8 @@ const SurveyReportBlockView = ({
 		<div className="survey-report-block is-answer">
 			<SurveyAnswer
 				text={block.answer.text}
-				caption={block.answer.caption}
+				answeredBy={block.answer.answeredBy}
+				openingAnswer={block.answer.openingAnswer}
 			/>
 		</div>
 	);
@@ -553,8 +553,15 @@ const SurveyReport = ({
 	const sheets = isMeasured ? [...measured.resultSheets, ...(hasAnswerSheets ? measured.answerSheets : [])] : [];
 	const firstNumber = hasCover ? 2 : 1;
 	const sheetCount = sheets.length + firstNumber - 1;
-	const sheetsBesideCover = hasCover ? sheets.slice(0, 2) : [];
-	const sheetsBelow = sheets.slice(sheetsBesideCover.length);
+	const numberedSheets = sheets.map((blocks, index) => ({
+		blocks,
+		number: index + firstNumber,
+	}));
+	// The cells of the preview after the cover: with a cover the next two sheets stand together beside it, and every other
+	// sheet has a cell of its own.
+	const sheetCells = hasCover && numberedSheets.length > 0
+		? [numberedSheets.slice(0, 2), ...numberedSheets.slice(2).map((sheet) => [sheet])]
+		: numberedSheets.map((sheet) => [sheet]);
 
 	// Measured in a layout effect, which runs after the hidden column is on the page and before the screen shows it, so
 	// the sheets appear at once; the new state renders them in the same moment.
@@ -628,58 +635,33 @@ const SurveyReport = ({
 							</SurveyReportThumbnail>
 						</Column>
 					)}
-					{sheetsBesideCover.length > 0 && (
+					{sheetCells.map((cell, cellIndex) => (
 						<Column
+							key={cell[0]?.blocks[0]?.key ?? cellIndex}
 							span={{
 								default: 6,
 								desktop: 4,
 							}}
 						>
 							<Stack>
-								{sheetsBesideCover.map((blocks, index) => (
+								{cell.map(({ blocks, number }) => (
 									<SurveyReportThumbnail
-										key={blocks[0]?.key ?? index}
-										caption={`${index + firstNumber} · ${describeSheet(blocks)}`}
+										key={blocks[0]?.key ?? number}
+										caption={`${number} · ${describeSheet(blocks)}`}
 										isCover={false}
 									>
 										<SurveyReportSheet
 											survey={survey}
 											pages={pages}
 											blocks={blocks}
-											place={`${index + firstNumber} van ${sheetCount}`}
+											place={`${number} van ${sheetCount}`}
 											madeOn={madeOn}
 										/>
 									</SurveyReportThumbnail>
 								))}
 							</Stack>
 						</Column>
-					)}
-					{sheetsBelow.map((blocks, index) => {
-						const number = index + firstNumber + sheetsBesideCover.length;
-
-						return (
-							<Column
-								key={blocks[0]?.key ?? index}
-								span={{
-									default: 6,
-									desktop: 4,
-								}}
-							>
-								<SurveyReportThumbnail
-									caption={`${number} · ${describeSheet(blocks)}`}
-									isCover={false}
-								>
-									<SurveyReportSheet
-										survey={survey}
-										pages={pages}
-										blocks={blocks}
-										place={`${number} van ${sheetCount}`}
-										madeOn={madeOn}
-									/>
-								</SurveyReportThumbnail>
-							</Column>
-						);
-					})}
+					))}
 				</Columns>
 			)}
 		</div>

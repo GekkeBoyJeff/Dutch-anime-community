@@ -22,8 +22,6 @@ export type SurveyFormProgress =
 	| { name: 'choose' }
 	| { name: 'page'; place: number };
 
-type FillMode = Enums<'survey_fill_mode'>;
-
 export type SurveyFormProps = {
 	// The survey with its pages, and the signed-in member with their own answers, when there is one.
 	fill: SurveyFillData;
@@ -37,7 +35,7 @@ export type SurveyFormProps = {
 	onAnswersChange: (answers: SurveyAnswers) => void;
 	// Called by "Versturen" on the last page that shows, with how it was filled in and, in discord_name mode, the typed
 	// name. The page around it draws what follows.
-	onSend: (mode: FillMode, discordName: string | undefined) => void;
+	onSend: (mode: Enums<'survey_fill_mode'>, discordName: string | undefined) => void;
 	// Whether the answers are being sent: "Versturen" shows a spinner then. Defaults to false.
 	isPending?: boolean;
 	// Why sending went wrong, under the page.
@@ -80,7 +78,7 @@ const shuffleChoiceOrders = (pages: StoredSurveyPage[]): Record<string, number[]
 };
 
 // Who the answers are from, in the line above a question: "anoniem", "als <typed name>" or "als <member's name>".
-const getWhoLine = (mode: FillMode | undefined, discordName: string, memberName: string | undefined): string => {
+const getWhoLine = (mode: Enums<'survey_fill_mode'> | undefined, discordName: string, memberName: string | undefined): string => {
 	if (mode === 'discord_name') {
 		return `als ${discordName.trim()}`;
 	}
@@ -95,8 +93,8 @@ const getWhoLine = (mode: FillMode | undefined, discordName: string, memberName:
 type SurveyFormStartProps = {
 	// The survey, its pages, and the signed-in member with their own answers.
 	fill: SurveyFillData;
-	mode: FillMode | undefined;
-	onModeChange: (mode: FillMode) => void;
+	mode: Enums<'survey_fill_mode'> | undefined;
+	onModeChange: (mode: Enums<'survey_fill_mode'>) => void;
 	discordName: string;
 	onDiscordNameChange: (discordName: string) => void;
 	onStart: () => void;
@@ -165,7 +163,7 @@ const SurveyFormStart = ({
 							aria-labelledby="survey-form-how"
 							variant="card"
 							value={mode ?? ''}
-							onValueChange={(value) => onModeChange(value as FillMode)}
+							onValueChange={(value) => onModeChange(value as Enums<'survey_fill_mode'>)}
 							items={FILL_MODES.filter((fillMode) => survey.fill_modes.includes(fillMode.value))}
 						/>
 						{mode === 'discord_name' && (
@@ -318,7 +316,7 @@ const SurveyForm = ({
 	removeError,
 }: SurveyFormProps) => {
 	// What the member chose and typed: until they change it, the first way to fill it in and their Discord handle.
-	const [modeDraft, setModeDraft] = useState<FillMode>();
+	const [modeDraft, setModeDraft] = useState<Enums<'survey_fill_mode'>>();
 	const [discordNameDraft, setDiscordNameDraft] = useState<string>();
 	// The order of the shuffled choices, made once when the member starts, so it holds as they go back and forth.
 	const [choiceOrders, setChoiceOrders] = useState<Record<string, number[]>>();

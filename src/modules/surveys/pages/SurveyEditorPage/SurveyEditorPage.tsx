@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { loadForDialog } from '@/data/loadForDialog';
@@ -9,9 +9,8 @@ import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useEditHistory } from '@/hooks/useEditHistory';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { buildSiteUrl } from '@/lib/buildSiteUrl';
 import { notify } from '@/lib/notify';
-import { buildSurveyFillUrl, buildSurveyPageUrl, SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
+import { buildSurveyPageUrl, SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -21,13 +20,7 @@ import InlineError from '@/materials/components/InlineError/InlineError';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
-import {
-	loadSurveyAudiences,
-	surveyEditorQuery,
-	useSaveSurveySettings,
-	useSendSurvey,
-	useSurveyPagesAutosave,
-} from '@/modules/surveys/data/surveys';
+import { loadSurveyAudiences, surveyEditorQuery, useSurveyPagesAutosave } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { findSurveyProblems, isSurveyRuleProblem } from '@/modules/surveys/lib/findSurveyProblems';
@@ -36,7 +29,6 @@ import type { Enums, Tables } from '@/types/database.types';
 
 import SendSurveyDialog from './SendSurveyDialog/SendSurveyDialog';
 import SurveyCanvas from './SurveyCanvas/SurveyCanvas';
-import type { SurveySettingsDraft } from './SurveySettingsDialog/SurveySettingsDialog';
 import SurveySettingsDialog from './SurveySettingsDialog/SurveySettingsDialog';
 import SurveyWalkthrough from './SurveyWalkthrough/SurveyWalkthrough';
 
@@ -203,64 +195,6 @@ const SurveyEditorBegin = ({
 	</Interactive>
 );
 
-type SurveyEditorSendDialogProps = {
-	// The draft.
-	survey: Tables<'surveys'>;
-	// Its pages as they are on screen.
-	pages: StoredSurveyPage[];
-	// Who can get the push, as loaded when "Versturen" was pressed.
-	items: SendSurveyAudience[];
-	// Whether the pages are being saved, which "Versturen" waits for.
-	isSaving: boolean;
-	// Called when it closes without sending.
-	onClose: () => void;
-	// Saves what is on screen, and says whether it is saved.
-	onFlush: () => Promise<boolean>;
-};
-
-// "Enquête versturen" for a draft: who gets the push, and the link. send_survey() checks the saved pages, so what is on
-// screen is saved first; once sent, the survey opens at its results.
-const SurveyEditorSendDialog = ({
-	survey,
-	pages,
-	items,
-	isSaving,
-	onClose,
-	onFlush,
-}: SurveyEditorSendDialogProps) => {
-	const router = useRouter();
-	const send = useSendSurvey();
-
-	const handleSend = async (audience: Enums<'survey_audience'>) => {
-		if (!(await onFlush())) {
-			notify({
-				title: 'Je laatste wijziging is niet opgeslagen. Probeer het opnieuw.',
-				type: 'error',
-			});
-			return;
-		}
-
-		send.mutate({
-			surveyId: survey.id,
-			audience,
-		}, { onSuccess: () => router.push(buildSurveyPageUrl(survey.id)) });
-	};
-
-	return (
-		<SendSurveyDialog
-			title={survey.title}
-			pages={pages}
-			items={items}
-			url={buildSiteUrl(buildSurveyFillUrl(survey.id))}
-			fillModes={survey.fill_modes}
-			closesOn={survey.closes_on}
-			isPending={send.isPending || isSaving}
-			onClose={onClose}
-			onSend={handleSend}
-		/>
-	);
-};
-
 type SurveyEditorProps = {
 	// The draft, kept up to date by its query: its title, ways to fill in and closing day change in its settings.
 	survey: Tables<'surveys'>;
@@ -285,31 +219,11 @@ const SurveyEditor = ({
 	const [isWalkingThrough, setIsWalkingThrough] = useState(false);
 	// Who can get the push, loaded by "Versturen": while it is set, "Enquête versturen" is open.
 	const [audiences, setAudiences] = useState<SendSurveyAudience[]>();
-	const [settingsDraft, setSettingsDraft] = useState<SurveySettingsDraft>();
-	const saveSettings = useSaveSurveySettings();
+	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const problems = findSurveyProblems(pages);
 	const problem = describeSurveyProblems(problems);
 
-	const handleOpenSettings = () => setSettingsDraft({
-		title: survey.title,
-		fillModes: survey.fill_modes,
-		closesOn: survey.closes_on,
-	});
-
-	const handleSaveSettings = () => {
-		if (!settingsDraft) {
-			return;
-		}
-
-		saveSettings.mutate({
-			surveyId: survey.id,
-			change: {
-				title: settingsDraft.title.trim(),
-				fill_modes: settingsDraft.fillModes,
-				closes_on: settingsDraft.closesOn,
-			},
-		}, { onSuccess: () => setSettingsDraft(undefined) });
-	};
+	const handleOpenSettings = () => setIsSettingsOpen(true);
 
 	// Sending needs pages that send_survey() takes (findSurveyProblems), so "Versturen" in the bar waits for that. Who
 	// can get the push is loaded by the click, so the dialog does not change while it is open.
@@ -377,14 +291,13 @@ const SurveyEditor = ({
 			)}
 
 			<SurveySettingsDialog
-				draft={settingsDraft}
-				onDraftChange={setSettingsDraft}
-				onSave={handleSaveSettings}
-				onClose={() => setSettingsDraft(undefined)}
+				open={isSettingsOpen}
+				survey={survey}
+				onClose={() => setIsSettingsOpen(false)}
 			/>
 
 			{audiences && (
-				<SurveyEditorSendDialog
+				<SendSurveyDialog
 					survey={survey}
 					pages={pages}
 					items={audiences}

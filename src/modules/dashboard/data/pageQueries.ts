@@ -79,7 +79,8 @@ import { moneyEventCostsQuery } from '@/modules/money/data/costsOfYear';
 import { incomesQuery } from '@/modules/money/data/incomes';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { notificationsQuery } from '@/modules/notifications/data/notifications';
-import { questionAnswersQuery, surveyQuery, surveyResultsQuery, surveysQuery } from '@/modules/surveys/data/surveys';
+import { questionAnswersQuery, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
+import { surveyQuery, surveysQuery } from '@/modules/surveys/data/surveys';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 
 // Fetches a page's query ahead into the cache, from the address's search parameters and the signed-in member.

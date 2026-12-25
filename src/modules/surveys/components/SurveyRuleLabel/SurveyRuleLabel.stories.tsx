@@ -24,9 +24,11 @@ const meta: Meta<typeof SurveyRuleLabel> = {
 		pages: PAGES,
 		wording: 'arrow',
 		problems: [],
-		open: true,
-		onOpenChange: fn(),
-		onItemsChange: fn(),
+		editor: {
+			open: true,
+			onOpenChange: fn(),
+			onItemsChange: fn(),
+		},
 	},
 };
 
@@ -48,7 +50,6 @@ export const NoLongerHolds: Story = {
 export const Sent: Story = {
 	args: {
 		wording: 'only',
-		open: false,
-		onItemsChange: undefined,
+		editor: undefined,
 	},
 };

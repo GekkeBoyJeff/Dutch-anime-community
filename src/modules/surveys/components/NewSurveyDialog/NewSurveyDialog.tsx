@@ -1,5 +1,7 @@
+import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 
+import { buildSurveyEditorUrl } from '@/lib/urls/buildSurveyUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
@@ -7,6 +9,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPageList';
 import type { LoadedSurvey } from '@/modules/surveys/data/surveys';
+import { useCreateSurvey } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { describeSurveySize, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
@@ -17,12 +20,10 @@ export type NewSurveyDialogProps = {
 	// The survey chosen to copy when the dialog opens: after a con, the one about its previous edition. Defaults to the
 	// newest that can be copied.
 	chosenId?: number;
-	// Shows a spinner on the main button while the survey is made.
-	isPending: boolean;
+	// The con the new survey is about, when it is made from that con's "Na afloop". Defaults to none.
+	eventId?: number;
 	// Closes the dialog without making anything.
 	onClose: () => void;
-	// Makes the survey: a copy of the survey it is given, or a blank one when it is given none.
-	onConfirm: (source?: LoadedSurvey) => void;
 };
 
 // How the new survey starts: as a copy of an earlier one, or blank.
@@ -43,15 +44,16 @@ const describeSurvey = (loaded: LoadedSurvey): string => `${describeSurveySize(l
 
 /**
  * NewSurveyDialog is "Nieuwe enquête": a copy of an earlier survey, shown with the pages, questions, follow-up
- * questions and rules it takes over, or a blank survey. This dialog only asks; the page makes the survey.
+ * questions and rules it takes over, or a blank survey. It makes the survey itself and opens it in its editor.
  */
 const NewSurveyDialog = ({
 	items,
 	chosenId,
-	isPending,
+	eventId,
 	onClose,
-	onConfirm,
 }: NewSurveyDialogProps) => {
+	const router = useRouter();
+	const createSurvey = useCreateSurvey();
 	const copyable = items.filter((loaded) => numberSurveyQuestions(loaded.pages).size > 0);
 	const [start, setStart] = useState<NewSurveyStart>(copyable.length > 0 ? 'copy' : 'blank');
 	const chosen = copyable.find((loaded) => loaded.survey.id === chosenId) ?? copyable[0];
@@ -60,6 +62,19 @@ const NewSurveyDialog = ({
 	const copySource = start === 'copy' ? source : undefined;
 	const whichId = useId();
 
+	// While the survey is being made the dialog stays open: closed, it would not open the new survey in its editor, and
+	// opened again it could make a second one.
+	const handleClose = () => {
+		if (!createSurvey.isPending) {
+			onClose();
+		}
+	};
+
+	const handleConfirm = () => createSurvey.mutate({
+		source: copySource,
+		eventId,
+	}, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
+
 	return (
 		<Modal
 			open
@@ -67,9 +82,9 @@ const NewSurveyDialog = ({
 			className="new-survey-dialog"
 			title="Nieuwe enquête"
 			confirmLabel={copySource ? 'Kopie maken' : 'Leeg beginnen'}
-			isConfirmPending={isPending}
-			onConfirm={() => onConfirm(copySource)}
-			onClose={onClose}
+			isConfirmPending={createSurvey.isPending}
+			onConfirm={handleConfirm}
+			onClose={handleClose}
 		>
 			<RadioGroup
 				ariaLabel="Hoe begin je?"

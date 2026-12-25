@@ -119,35 +119,6 @@ export const MAX_SURVEY_CHOICE = 100;
 export const MAX_SURVEY_SCALE_WORD = 40;
 export const MAX_SURVEY_ANSWER_LENGTH = 2000;
 
-// How many choices each kind of question takes, as the database counts them: 2 to 30 for one or more choices, two for
-// yes or no, 2 to 200 for a list, none for a score or open text.
-export const SURVEY_CHOICE_COUNTS: Record<SurveyQuestionKind, { min: number; max: number }> = {
-	single: {
-		min: 2,
-		max: 30,
-	},
-	multiple: {
-		min: 2,
-		max: 30,
-	},
-	yes_no: {
-		min: 2,
-		max: 2,
-	},
-	list: {
-		min: 2,
-		max: 200,
-	},
-	rating: {
-		min: 0,
-		max: 0,
-	},
-	open: {
-		min: 0,
-		max: 0,
-	},
-};
-
 // Text without the spaces around it, as btrim() leaves it in the database: spaces only, not other white space.
 export const trimSpaces = (text: string): string => text.replace(/^ +| +$/g, '');
 

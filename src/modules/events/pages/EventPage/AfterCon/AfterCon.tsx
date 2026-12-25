@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { loadForDialog } from '@/data/loadForDialog';
@@ -26,10 +25,8 @@ import type { LoadedAfterCon } from '@/modules/events/data/afterCon';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { getConDayHours } from '@/modules/events/lib/calculateConDay';
 import NewSurveyDialog from '@/modules/surveys/components/NewSurveyDialog/NewSurveyDialog';
-import type { NewConSurvey } from '@/modules/surveys/data/conSurvey';
-import { loadNewConSurvey } from '@/modules/surveys/data/conSurvey';
-import type { LoadedSurvey } from '@/modules/surveys/data/surveys';
-import { useCreateSurvey } from '@/modules/surveys/data/surveys';
+import type { NewConSurvey } from '@/modules/surveys/data/surveys';
+import { loadNewConSurvey } from '@/modules/surveys/data/surveys';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 
 export type AfterConProps = {
@@ -380,19 +377,12 @@ const AfterCon = ({
 }: AfterConProps) => {
 	const { days } = edition;
 	const { event } = edition.loaded;
-	const router = useRouter();
 	const queryClient = useQueryClient();
 	const afterCon = useQuery(afterConQuery(event));
-	const createSurvey = useCreateSurvey();
 	const [newSurvey, setNewSurvey] = useState<NewConSurvey>();
 
 	// What the dialog offers is loaded by the click, so it does not change while the dialog is open.
 	const handleOpenSurvey = () => loadForDialog(() => loadNewConSurvey(queryClient, event, edition.settings.convention_id), setNewSurvey, 'De enquêtes zijn niet geladen. Probeer het opnieuw.');
-
-	const handleCreateSurvey = (source?: LoadedSurvey) => createSurvey.mutate({
-		source,
-		eventId: event.id,
-	}, { onSuccess: (surveyId) => router.push(buildSurveyEditorUrl(surveyId)) });
 
 	return (
 		<>
@@ -416,9 +406,8 @@ const AfterCon = ({
 				<NewSurveyDialog
 					items={newSurvey.items}
 					chosenId={newSurvey.chosenId}
-					isPending={createSurvey.isPending}
+					eventId={event.id}
 					onClose={() => setNewSurvey(undefined)}
-					onConfirm={handleCreateSurvey}
 				/>
 			)}
 		</>

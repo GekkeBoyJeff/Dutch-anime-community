@@ -12,6 +12,7 @@
 // const brokenRules = problems.filter(isSurveyRuleProblem);
 
 import { capitalize } from '@/lib/capitalize';
+import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import {
 	getSurveyQuestionTitle,
 	listSurveyAnswers,
@@ -22,7 +23,6 @@ import {
 	MAX_SURVEY_SCALE_WORD,
 	MAX_SURVEY_TITLE,
 	numberSurveyQuestions,
-	SURVEY_CHOICE_COUNTS,
 	trimSpaces,
 } from '@/modules/surveys/lib/surveyPages';
 import type { StoredSurveyPage, SurveyListedQuestion, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
@@ -132,7 +132,7 @@ const findQuestionProblem = (listed: SurveyListedQuestion, numbers: Map<string, 
 		questionKey: asked.key,
 	};
 	const titleLength = countCharacters(trimSpaces(asked.title));
-	const choiceCount = SURVEY_CHOICE_COUNTS[asked.kind];
+	const { choiceCount } = getQuestionKind(asked.kind);
 	const badChoice = asked.items.find((item) => countCharacters(trimSpaces(item)) < 1 || countCharacters(trimSpaces(item)) > MAX_SURVEY_CHOICE);
 
 	if (!isKey(asked.key)) {

@@ -123,9 +123,11 @@ const SurveyPageList = ({
 							wording="only"
 							problems={problems.filter((problem) => isSurveyRuleProblem(problem) && problem.pageKey === page.key)}
 							before={befores.get(page.key)}
-							open={openRuleKey === page.key}
-							onOpenChange={(isOpen) => setOpenRuleKey(isOpen ? page.key : undefined)}
-							onItemsChange={onItemsChange}
+							editor={onItemsChange && {
+								open: openRuleKey === page.key,
+								onOpenChange: (isOpen) => setOpenRuleKey(isOpen ? page.key : undefined),
+								onItemsChange,
+							}}
 						/>
 					)}
 					{page.questions.length > 0 && (

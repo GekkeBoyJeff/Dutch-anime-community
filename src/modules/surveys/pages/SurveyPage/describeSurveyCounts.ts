@@ -6,7 +6,7 @@
 
 import { calculatePercent, formatPercent, formatShare } from '@/lib/calculatePercent';
 import { formatCount } from '@/lib/formatCount';
-import type { SurveyNumbers } from '@/modules/surveys/data/surveys';
+import type { SurveyNumbers } from '@/modules/surveys/data/surveyResults';
 import type { Tables } from '@/types/database.types';
 
 // The names of the two numbers, in the order they show.

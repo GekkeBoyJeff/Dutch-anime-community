@@ -16,7 +16,7 @@ import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Switch from '@/materials/forms/Switch/Switch';
-import { loadResponses, surveyReportAnswersQuery, surveyResultsQuery } from '@/modules/surveys/data/surveys';
+import { loadResponses, NO_FILTERS, surveyReportAnswersQuery, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
 import { buildSurveyCsv } from '@/modules/surveys/lib/buildSurveyCsv';
 import { describeSurveyFilters } from '@/modules/surveys/lib/describeSurveyCondition';
 import { areSurveyConditionsMet } from '@/modules/surveys/lib/findShownSurveyPages';
@@ -42,9 +42,6 @@ export type SurveyExportDialogProps = {
 
 // The two files it makes.
 type SurveyExportFormat = 'pdf' | 'csv';
-
-// Everyone who answered, when "Alleen het filter" is off.
-const NO_FILTERS: SurveyCondition[] = [];
 
 const describeSheets = (count: number): string => (count === 1 ? '1 pagina' : `${count} pagina’s`);
 

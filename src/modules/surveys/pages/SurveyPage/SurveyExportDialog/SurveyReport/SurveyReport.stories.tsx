@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import type { SurveyReportAnswers } from '@/modules/surveys/data/surveys';
+import type { SurveyReportAnswers } from '@/modules/surveys/data/surveyResults';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import type { SurveyFollowUp } from '@/modules/surveys/lib/surveyPages';
 import {
@@ -38,14 +38,15 @@ const ANSWERS: SurveyReportAnswers[] = [
 			'Langer open op zondag, om vier uur was het al dicht.',
 		].map((text) => ({
 			text,
-			caption: 'Gaf een 2 · Anoniem',
+			answeredBy: 'Anoniem',
+			openingAnswer: 'Gaf een 2',
 		})),
 	},
 	{
 		asked: OPEN_QUESTION,
 		items: OPEN_ANSWERS.map((answer) => ({
 			text: answer.text,
-			caption: describeFillMode(answer.mode, answer.name),
+			answeredBy: describeFillMode(answer.mode, answer.name),
 		})),
 	},
 ];

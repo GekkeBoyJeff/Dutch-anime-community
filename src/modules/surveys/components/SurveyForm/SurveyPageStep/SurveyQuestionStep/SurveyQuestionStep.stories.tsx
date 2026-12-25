@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import {
-	BETTER_QUESTION,
+	DONE_MORE_QUESTION,
 	DONE_QUESTION,
+	OPEN_QUESTION,
 	PROVINCE_QUESTION,
-	RATING_QUESTION,
-	REMARK_QUESTION,
+	SCORE_QUESTION,
 	STAND_QUESTION,
 } from '@/modules/surveys/surveysStoryData';
 
@@ -46,6 +46,7 @@ export const Multiple: Story = {
 	args: {
 		question: {
 			...DONE_QUESTION,
+			isRequired: true,
 			maxChoices: 2,
 		},
 		answer: [0, 1],
@@ -61,7 +62,7 @@ export const YesNo: Story = {
 
 export const Rating: Story = {
 	args: {
-		question: RATING_QUESTION,
+		question: SCORE_QUESTION,
 		answer: 4,
 	},
 };
@@ -75,14 +76,14 @@ export const List: Story = {
 
 export const Open: Story = {
 	args: {
-		question: REMARK_QUESTION,
+		question: OPEN_QUESTION,
 		answer: 'De stand was super gezellig!',
 	},
 };
 
 export const FollowUp: Story = {
 	args: {
-		question: BETTER_QUESTION,
-		answer: 'Meer plek om te zitten',
+		question: DONE_MORE_QUESTION,
+		answer: 'Stickers geruild',
 	},
 };
