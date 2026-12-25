@@ -17,6 +17,34 @@ export const Default = {
 	args: DASHBOARD_MENU,
 };
 
+// On Start with two mail conversations whose incoming mail nobody has opened yet: a red dot on "Berichten", and below
+// the desktop width on the menu's tab, because "Berichten" has no tab of its own.
+export const NewsBehindMenu = {
+	args: {
+		...DASHBOARD_MENU,
+		currentPath: '/dashboard/',
+		modules: [
+			...DASHBOARD_MENU.modules,
+			{
+				key: 'messages',
+				label: 'Berichten',
+				icon: 'mail',
+				url: '/dashboard/berichten/mail/',
+				access: 'edit',
+				hasNews: true,
+				pages: [
+					{
+						label: 'Mail',
+						icon: 'mail',
+						url: '/dashboard/berichten/mail/',
+						count: 2,
+					},
+				],
+			},
+		],
+	},
+};
+
 // A member on Start: only Start, Evenementen and Jij, the button to their card where the bell stands, and a red dot on
 // "Evenementen" for a notification about one of their events that they have not opened yet.
 export const Member = {
