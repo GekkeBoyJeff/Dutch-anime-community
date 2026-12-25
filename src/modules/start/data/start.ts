@@ -96,7 +96,7 @@ export const paidClaimsQuery = (ownMemberId: number) => queryOptions({
 // module_access itself is only for "Beheer"; my_role_access() returns just the cells of the member's own roles, with
 // when each role was given.
 const loadNewModuleKeys = async (): Promise<ModuleKey[]> => {
-	const { data } = await getSupabase().rpc('my_role_access').throwOnError();
+	const { data } = await getSupabase().rpc('my_role_access', undefined, { get: true }).throwOnError();
 	const since = Date.now() - NEW_ROLE_DAYS * MILLISECONDS_PER_DAY;
 	const keys: ModuleKey[] = [];
 

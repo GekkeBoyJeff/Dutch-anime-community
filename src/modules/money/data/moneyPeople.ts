@@ -19,5 +19,5 @@ export type MoneyPerson = Person & {
 // The names, photos and supporter tiers of these members. Only Leden may read the members table, so this goes through
 // money_people(), which gives Geld the people its rows point at, and a claimant who decided on their own claims.
 export const loadMoneyPeople = (memberIds: (number | null)[]): Promise<Map<number, MoneyPerson>> => (
-	loadPeople(memberIds, (ids) => getSupabase().rpc('money_people', { member_ids: ids }).throwOnError())
+	loadPeople(memberIds, (ids) => getSupabase().rpc('money_people', { member_ids: ids }, { get: true }).throwOnError())
 );

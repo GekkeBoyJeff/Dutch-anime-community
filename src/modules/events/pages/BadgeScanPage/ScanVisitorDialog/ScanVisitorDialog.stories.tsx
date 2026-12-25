@@ -6,7 +6,7 @@ import ScanVisitorDialog from './ScanVisitorDialog';
 
 // The visitors search_visitors() finds for any search of two letters or more.
 const VISITOR_SEARCH_ANSWERS = [
-	http.post('*/rest/v1/rpc/search_visitors', () => HttpResponse.json([
+	http.get('*/rest/v1/rpc/search_visitors', () => HttpResponse.json([
 		{
 			member_id: 2,
 			name: 'Second Member',
@@ -62,6 +62,6 @@ export const Default: Story = {};
 
 export const Failed: Story = {
 	parameters: {
-		msw: [http.post('*/rest/v1/rpc/search_visitors', () => HttpResponse.json({ message: 'failed' }, { status: 500 }))],
+		msw: [http.get('*/rest/v1/rpc/search_visitors', () => HttpResponse.json({ message: 'failed' }, { status: 500 }))],
 	},
 };

@@ -256,7 +256,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 	};
 
 	if (eventId === null) {
-		const { data: staffCount } = await supabase.rpc('count_staff').throwOnError();
+		const { data: staffCount } = await supabase.rpc('count_staff', undefined, { get: true }).throwOnError();
 
 		return [
 			everyone,
@@ -277,7 +277,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 
 	const [conResult, staffResult] = await Promise.all([
 		supabase.from('events').select('name').eq('id', eventId).single().throwOnError(),
-		supabase.rpc('count_staff', { target_event: eventId }).throwOnError(),
+		supabase.rpc('count_staff', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	return [

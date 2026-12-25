@@ -174,6 +174,8 @@ export type QuestionAnswers = {
 // willen" on "Start"; with filters, only of the responses that gave those answers. survey_results() refuses whoever
 // has no access to "Inhoud", and gives the names of who answered only to edit access.
 const loadSurveyNumbers = async (surveyId: number, filters: SurveyCondition[] = []): Promise<SurveyNumbers> => {
+	// A POST, although it only reads: a GET carries the filters in its URL, where the client writes a list as a database
+	// list, which the database cannot read as JSON.
 	const { data } = await getSupabase().rpc('survey_results', {
 		target_survey: surveyId,
 		filters,
@@ -245,6 +247,7 @@ export const membersWishQuery = () => queryOptions({
 // One page of the answers to an open question that the selection holds: from place `skip` on, at most `size`.
 // survey_open_answers() refuses whoever has no access to "Inhoud", and gives the names only to edit access.
 const loadOpenAnswerPage = async (surveyId: number, questionKey: string, selection: SurveyAnswerSelection, skip: number, size: number) => {
+	// A POST, although it only reads, for its filters (loadSurveyNumbers says why).
 	const { data } = await getSupabase().rpc('survey_open_answers', {
 		target_survey: surveyId,
 		question_key: questionKey,

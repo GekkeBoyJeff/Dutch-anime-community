@@ -89,7 +89,7 @@ export type FoundMoneyMember = {
 
 // Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank.
 const searchMoneyMembers = async (search: string, signal: AbortSignal): Promise<FoundMoneyMember[]> => {
-	const { data } = await getSupabase().rpc('search_money_members', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_money_members', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((person) => ({
 		id: person.member_id,
@@ -108,7 +108,7 @@ export const moneyMemberSearchQuery = (query: string) => buildSearchQuery(
 
 // Members to put in the staff or to host a part of the programme.
 const searchHosts = async (search: string, signal: AbortSignal) => {
-	const { data } = await getSupabase().rpc('search_hosts', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_hosts', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,
@@ -130,7 +130,7 @@ export const hostSearchQuery = (query: string) => buildSearchQuery(
 // with their username, for "Iemand toevoegen" under "Met dank aan" in a thank-you post, through search_thanks_members(),
 // which answers only Inhoud with edit access.
 const searchThanksMembers = async (search: string, signal: AbortSignal) => {
-	const { data } = await getSupabase().rpc('search_thanks_members', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_thanks_members', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,
@@ -153,7 +153,7 @@ const searchVisitors = async (eventId: number, search: string, signal: AbortSign
 	const { data } = await getSupabase().rpc('search_visitors', {
 		target_event: eventId,
 		search,
-	}).abortSignal(signal).throwOnError();
+	}, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,

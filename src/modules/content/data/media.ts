@@ -125,7 +125,7 @@ export const useSaveMedia = () => useSave({
 // The pages and posts that show a photo, as rows of the dialog after "Verwijderen": the title, "Pagina" or "Post" with
 // the icon the menu of "Inhoud" shows for "Pagina’s" or "Posts" (file, edit), and the link to its editor.
 const loadMediaUses = async (mediaId: number): Promise<KeyedListItem[]> => {
-	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }).throwOnError();
+	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }, { get: true }).throwOnError();
 
 	return data.map((use): KeyedListItem => {
 		if (use.kind === 'page') {

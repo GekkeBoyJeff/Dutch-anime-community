@@ -163,7 +163,7 @@ const toTeamPerson = (row: TeamRow): TeamPerson | undefined => {
 
 // The team as the blocks show them, the highest rank first.
 export const loadTeamPeople = async (supabase: SupabaseClient<Database>): Promise<TeamPerson[]> => {
-	const { data } = await supabase.rpc('team_members').throwOnError();
+	const { data } = await supabase.rpc('team_members', undefined, { get: true }).throwOnError();
 	const people: TeamPerson[] = [];
 
 	for (const row of data) {

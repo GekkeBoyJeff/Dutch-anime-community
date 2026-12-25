@@ -39,6 +39,8 @@ export const loadWhoGoes = async (supabase: SupabaseClient<Database>, slugs: str
 		return bySlug;
 	}
 
+	// A POST, although it only reads: in a URL the client writes the slugs without quotes, and the database then reads
+	// the slug `null` (an event named "Null") as no value.
 	const { data } = await supabase.rpc('who_goes', { target_slugs: slugs }).throwOnError();
 
 	for (const row of data) {

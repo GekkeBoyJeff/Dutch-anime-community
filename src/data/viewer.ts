@@ -152,7 +152,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			.eq('auth_user_id', session.user.id)
 			.single()
 			.throwOnError(),
-		supabase.rpc('my_access').throwOnError(),
+		supabase.rpc('my_access', undefined, { get: true }).throwOnError(),
 	]);
 
 	const rolesResult = await supabase

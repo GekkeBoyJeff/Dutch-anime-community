@@ -266,7 +266,7 @@ export const loadEventsFromRows = async (events: EventRow[], signUps: SignUpRow[
 	// stand_visits gives every member the number of visits only; the scans themselves stay with the event team.
 	const [conStaffing, visitsResult] = await Promise.all([
 		cons.length > 0 ? loadConStaffing(cons.map((con) => con.id), ownMemberId) : undefined,
-		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }).throwOnError() : undefined,
+		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }, { get: true }).throwOnError() : undefined,
 	]);
 
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -724,7 +724,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 	const [eventResult, peopleResult, signupsResult, addressResult] = await Promise.all([
 		// Only a draft of a con can be without a date, and it is made in its steps, not shown here.
 		supabase.from('events').select('*').eq('id', eventId).not('starts_at', 'is', null).maybeSingle().throwOnError(),
-		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
+		supabase.rpc('event_people', { target_event: eventId }, { get: true }).throwOnError(),
 		supabase.from('signups').select('id, event_id, member_id, status, created_at, offer_expires_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
 	]);

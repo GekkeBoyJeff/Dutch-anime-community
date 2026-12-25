@@ -592,7 +592,7 @@ export const MEETUP_PEOPLE: SignUpPerson[] = [
 // The members search_hosts() finds for any search of two letters or more, as "Staff toevoegen" and the host of a
 // programme part ask it.
 export const HOST_SEARCH_ANSWERS = [
-	http.post('*/rest/v1/rpc/search_hosts', () => HttpResponse.json([
+	http.get('*/rest/v1/rpc/search_hosts', () => HttpResponse.json([
 		{
 			member_id: 2,
 			name: 'Second Member',

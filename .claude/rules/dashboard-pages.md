@@ -22,6 +22,11 @@ One file per topic in the module's `data/`, with the loader, its query and its s
   shape in `src/materials`, may be used as it is. Every request ends in `.throwOnError()`, so there is no
   `if (error)`. It never returns `undefined`.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
+- **A read through a database function** is a GET, `.rpc(name, args, { get: true })`, with `undefined` as `args` when it
+  takes none: the Supabase client sends a GET again when the connection of the request breaks, a POST never. A function
+  that writes stays a POST (a GET runs in a read-only transaction, which refuses it), and so does a read whose arguments
+  a URL cannot carry, with the reason beside the call: the client writes a list there as `{a,b}` without quotes, so JSON
+  or a list of free text breaks, and a URL past about 8,000 characters is refused.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
   the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. An editor without "Opslaan"
   (pages, posts, surveys) saves what is typed with `useAutosave`, through a hook of its own in the data file (`usePostAutosave`)

@@ -32,7 +32,7 @@ const loadCostsOfYear = async (year: number) => {
 			.gte('receipt_date', `${year}-01-01`)
 			.lte('receipt_date', `${year}-12-31`)
 			.throwOnError(),
-		supabase.rpc('year_overview', { target_year: year }).single().throwOnError(),
+		supabase.rpc('year_overview', { target_year: year }, { get: true }).single().throwOnError(),
 	]);
 	const people = await loadMoneyPeople([
 		...costs.data.map((cost) => cost.expense_claims?.member_id ?? null),
