@@ -1,8 +1,10 @@
 // Edge Function send-push: sends one notification as a Web Push to every browser or phone where its member installed
 // the app (public.push_subscriptions). The database calls it for each new row in public.notifications (the trigger in
-// migration send_push), with the notification's id. Nothing is sent when the member switched this kind off in Jij ›
-// Meldingen (notification_preferences.push = false; no row means on), and a subscription whose push service answers
-// 404 or 410 (the app removed, permission taken back) is deleted, so the next push does not try it again. Every push a
+// migration send_push), with the notification's id. It calls only an https address at one of the push services in
+// PUSH_SERVICE_DOMAINS and follows no redirect, because the member's browser writes a subscription's address and the
+// database does not check it. Nothing is sent when the member switched this kind off in Jij › Meldingen
+// (notification_preferences.push = false; no row means on), and a subscription whose push service answers 404 or 410
+// (the app removed, permission taken back) is deleted, so the next push does not try it again. Every push a
 // push service did not accept gets one line in the function's log with that service's own reason, such as Apple's
 // VapidPkHashMismatch when this function signs with another key pair than the one the phone subscribed with.
 //
@@ -55,6 +57,30 @@ const PUSH_TIMEOUT_MS = 4000;
 // How much of a push service's answer goes in the log: enough for its reason.
 const ANSWER_LENGTH = 200;
 
+// After how much of an answer the reading stops, however long it is: a character takes at most 4 bytes, so this holds
+// the first ANSWER_LENGTH characters of any answer.
+const ANSWER_BYTES = 4 * ANSWER_LENGTH;
+
+// How much of a host a log line holds: the member's browser writes the address, so its host can be of any length.
+const HOST_LENGTH = 100;
+
+// The push services the browsers subscribe with. A subscription's address must be at one of these hosts or at a name
+// below it, each with where it comes from:
+const PUSH_SERVICE_DOMAINS = [
+	// Chrome and the browsers built on it:
+	// https://chromium.googlesource.com/chromium/src/+/HEAD/components/push_messaging/push_messaging_constants.cc
+	'fcm.googleapis.com',
+	// Safari and a web app on the home screen, on iOS and macOS, "any subdomain of push.apple.com":
+	// https://webkit.org/blog/12945/meet-web-push/
+	'push.apple.com',
+	// Firefox: dom.push.serverURL in modules/libpref/init/all.js, and the addresses in
+	// https://mozilla-services.github.io/autopush-rs/http.html
+	'push.services.mozilla.com',
+	// Edge on Windows, through WNS, whose addresses use "the domain notify.windows.com":
+	// https://learn.microsoft.com/en-us/windows/apps/develop/notifications/push-notifications/wns-overview
+	'notify.windows.com',
+];
+
 // A push as web-push's generateRequestDetails prepares it: encrypted for one install and signed, ready for fetch.
 type PushRequest = {
 	endpoint: string;
@@ -75,8 +101,32 @@ type PushAnswer = {
 //   accepted  the push service took it (an answer of 2xx)
 //   removed   the push service says the install is gone (GONE_STATUSES), so its subscription is deleted
 //   refused   any other answer, or none in time: a key pair or subject it does not accept, too many pushes at once, a
-//             service that is down
+//             service that is down; and an address that is not one of a push service, which is not called at all
 type PushOutcome = 'accepted' | 'removed' | 'refused';
+
+// Whether an address is one of a push service: over https, at a host in PUSH_SERVICE_DOMAINS or at a name below one. A
+// host that only ends in such a name (evilpush.apple.com) or begins with it (push.apple.com.example.org) is not.
+const isPushServiceAddress = (address: URL): boolean => address.protocol === 'https:'
+	&& PUSH_SERVICE_DOMAINS.some((domain) => address.hostname === domain || address.hostname.endsWith(`.${domain}`));
+
+// The start of an answer as text: reading stops once ANSWER_BYTES are in, however long the answer is.
+const readAnswerStart = async (response: Response): Promise<string> => {
+	const decoder = new TextDecoder();
+	let text = '';
+	let size = 0;
+
+	// Leaving the loop early stops the download.
+	for await (const chunk of response.body ?? []) {
+		text += decoder.decode(chunk, { stream: true });
+		size += chunk.byteLength;
+
+		if (size >= ANSWER_BYTES) {
+			break;
+		}
+	}
+
+	return text.slice(0, ANSWER_LENGTH);
+};
 
 // Sends one push and gives what its push service answered.
 const sendPushRequest = async (request: PushRequest): Promise<PushAnswer> => {
@@ -85,12 +135,15 @@ const sendPushRequest = async (request: PushRequest): Promise<PushAnswer> => {
 			method: request.method,
 			headers: request.headers,
 			body: request.body,
+			// A push service answers itself. A redirect would lead this server to an address nobody checked, so it is not
+			// followed, and its 3xx counts as refused like any other answer that is not 2xx.
+			redirect: 'manual',
 			signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
 		});
 		// A status without the rest of its answer still counts: a 410 whose answer broke off is gone all the same.
-		const text = response.ok ? '' : await response.text().catch((error: Error) => error.name);
+		const text = response.ok ? '' : await readAnswerStart(response).catch((error: Error) => error.name);
 
-		return { status: response.status, text: text.slice(0, ANSWER_LENGTH) };
+		return { status: response.status, text };
 	} catch (error) {
 		return { status: 0, text: (error as Error).name };
 	}
@@ -171,7 +224,20 @@ export default {
 
 		// web-push encrypts the payload for each install and signs the request with the VAPID key; fetch sends it.
 		const results = await Promise.all(
-			subscriptions.map(async (subscription: Subscription) => {
+			subscriptions.map(async (subscription: Subscription): Promise<{ id: number; outcome: PushOutcome }> => {
+				const address = URL.parse(subscription.endpoint);
+
+				// Its row stays: a browser whose push service is not in PUSH_SERVICE_DOMAINS yet keeps its subscription, and
+				// this line says why it gets nothing. Only the host, never the full address.
+				if (!address || !isPushServiceAddress(address)) {
+					console.error(
+						`push not sent (not an https address of a push service): notification ${notification.id}, `
+						+ `subscription ${subscription.id}, host ${JSON.stringify((address?.host ?? '').slice(0, HOST_LENGTH))}`,
+					);
+
+					return { id: subscription.id, outcome: 'refused' };
+				}
+
 				const request = webpush.generateRequestDetails(
 					{
 						endpoint: subscription.endpoint,
@@ -188,11 +254,9 @@ export default {
 
 				// Only the service's host and answer: never the full endpoint, a key or what the notification says.
 				if (outcome !== 'accepted') {
-					const host = new URL(subscription.endpoint).host;
-
 					console.error(
 						`push not accepted (${outcome}): notification ${notification.id}, subscription ${subscription.id}, `
-						+ `${host}, status ${answer.status}, answer ${JSON.stringify(answer.text)}`,
+						+ `${address.host.slice(0, HOST_LENGTH)}, status ${answer.status}, answer ${JSON.stringify(answer.text)}`,
 					);
 				}
 
