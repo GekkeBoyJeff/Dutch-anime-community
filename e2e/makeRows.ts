@@ -166,8 +166,11 @@ export const makeClaim = async (memberId: number, eventId: number): Promise<{ id
 	`);
 };
 
-// A news post that is still a draft.
-export const makePost = (title: string): { id: number } => insertRow(`insert into public.posts (kind, title) values ('news', ${quote(title)})`);
+// A news post that is still a draft; with a partner's name, a post with that partner. Defaults to none: "Van DAC".
+export const makePost = (title: string, partnerName?: string): { id: number } => insertRow(`
+	insert into public.posts (kind, title, is_with_partner, partner_name)
+	values ('news', ${quote(title)}, ${partnerName !== undefined}, ${partnerName === undefined ? 'null' : quote(partnerName)})
+`);
 
 // A survey with one page holding one open question under this key: a draft, or sent with this status. Defaults to a
 // survey about no con; with a con's id it is the survey after that con.

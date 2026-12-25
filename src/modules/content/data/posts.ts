@@ -3,6 +3,7 @@
 
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
@@ -187,6 +188,12 @@ export type PostDraft = {
 	partnership: PartnershipDraft | null;
 };
 
+// The draft as the editor saves it: with the paid partnership as their screen showed it when they began to change the
+// post, so a save can tell whether they changed it.
+export type PostDraftToSave = PostDraft & {
+	openedPartnership: PartnershipDraft | null;
+};
+
 // The fields of a post that are saved, from the post as it is on screen.
 const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	title: post.title,
@@ -205,20 +212,34 @@ const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	thanks_names: post.thanks_names,
 });
 
-// Saves the partnership when it is filled in, or removes it when it was switched off; one half filled in waits. A
-// member may change the amount and the last day, never post_id (the column grants), which an upsert that writes over a
-// row sets as well: so the upsert only adds a missing row, and the update sets the two values, which leaves one row
-// with the last values when two editors save at once.
+// What a save does with the paid partnership: undefined leaves it alone (also while it is half filled in), null removes
+// it, and a partnership writes it. It is written only when the draft's differs from `saved`, the one this editor last
+// knew the database to hold, or when `saved` is 'unknown' because a write of it failed: so a save of only the title
+// leaves alone a partnership a colleague set meanwhile. A post saved without a partner always gets the draft's, which is
+// then off, because its save writes the whole post and publish_post() refuses a partnership without a partner.
+export const findPartnershipToSave = ({ post, partnership }: PostDraft, saved: PartnershipDraft | null | 'unknown'): PartnershipDraft | null | undefined => {
+	const isSame = saved !== 'unknown' && partnership?.amountCents === saved?.amountCents && partnership?.liveUntil === saved?.liveUntil;
+
+	if (post.is_with_partner && isSame) {
+		return undefined;
+	}
+
+	if (partnership !== null && (partnership.amountCents === 0 || !partnership.liveUntil)) {
+		return undefined;
+	}
+
+	return partnership;
+};
+
+// Saves the partnership, or removes it when it is null. A member may change the amount and the last day, never post_id
+// (the column grants), which an upsert that writes over a row sets as well: so the upsert only adds a missing row, and
+// the update sets the two values, which leaves one row with the last values when two editors save at once.
 const savePartnership = async (postId: number, partnership: PartnershipDraft | null): Promise<void> => {
 	const partnerships = getSupabase().from('post_partnerships');
 
 	if (partnership === null) {
 		await partnerships.delete().eq('post_id', postId).throwOnError();
 
-		return;
-	}
-
-	if (partnership.amountCents === 0 || !partnership.liveUntil) {
 		return;
 	}
 
@@ -234,8 +255,8 @@ const savePartnership = async (postId: number, partnership: PartnershipDraft | n
 	await partnerships.update(values).eq('post_id', postId).throwOnError();
 };
 
-// Saves the post and its partnership, and returns the moment the post was saved.
-const savePost = async ({ post, partnership }: PostDraft): Promise<string> => {
+// Saves the post, and returns the moment it was saved.
+const savePost = async (post: Tables<'posts'>): Promise<string> => {
 	const { data } = await getSupabase()
 		.from('posts')
 		.update(getSavedFields(post))
@@ -244,20 +265,28 @@ const savePost = async ({ post, partnership }: PostDraft): Promise<string> => {
 		.single()
 		.throwOnError();
 
-	await savePartnership(post.id, partnership);
-
 	return data.updated_at;
 };
 
-// Saves a post as its editor holds it, with its paid partnership, as it is typed (useAutosave): the editor has no save
-// button, and the preview and publishing call flush first. The answer, the post's new updated_at, goes into the post's
-// cache, so "Concept · opgeslagen om 10:42" follows without loading the post again; only the list loads again. A failed
-// save shows as a line above the post, not as a toast.
-export const usePostAutosave = (draft: PostDraft | undefined, ownMemberId: number) => {
+// Saves a post as it is typed (useAutosave), and its paid partnership only when this editor changed it
+// (findPartnershipToSave): the editor has no save button, and the preview and publishing call flush first. The answer,
+// the post's new updated_at, goes into the post's cache, so "Concept · opgeslagen om 10:42" follows without loading the
+// post again; only the list loads again. A failed save shows as a line above the post, not as a toast.
+export const usePostAutosave = (draft: PostDraftToSave | undefined, ownMemberId: number) => {
 	const queryClient = useQueryClient();
+	// The paid partnership this editor's last save of it wrote. Until then it is undefined, and the one their screen opened
+	// with (openedPartnership) counts. From the start of a write until it worked it is 'unknown'.
+	const savedPartnership = useRef<PartnershipDraft | null | 'unknown'>(undefined);
 
 	return useAutosave(draft, async (toSave) => {
-		const updatedAt = await savePost(toSave);
+		const updatedAt = await savePost(toSave.post);
+		const partnership = findPartnershipToSave(toSave, savedPartnership.current === undefined ? toSave.openedPartnership : savedPartnership.current);
+
+		if (partnership !== undefined) {
+			savedPartnership.current = 'unknown';
+			await savePartnership(toSave.post.id, partnership);
+			savedPartnership.current = partnership;
+		}
 
 		queryClient.setQueryData(postQuery(toSave.post.id, ownMemberId).queryKey, (loaded) => loaded && {
 			...loaded,
