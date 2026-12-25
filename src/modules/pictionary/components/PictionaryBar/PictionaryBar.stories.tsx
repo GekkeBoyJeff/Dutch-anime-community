@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
-import { BACK_TO_GAME, PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
+import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 
-import PictionaryBar from './PictionaryBar';
+import PictionaryBar, { BACK_TO_GAME } from './PictionaryBar';
 
 const meta: Meta<typeof PictionaryBar> = {
 	title: 'Dashboard/Pictionary/PictionaryBar',

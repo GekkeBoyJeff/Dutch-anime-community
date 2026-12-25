@@ -11,9 +11,9 @@ import { useState } from 'react';
 import { moveItem } from '@/hooks/useDragOrder';
 import { notify } from '@/lib/notify';
 import type { MenuItem } from '@/materials/components/Menu/Menu';
-import { MAC_SHORTCUTS, OTHER_SHORTCUTS } from '@/modules/content/hooks/usePageEditorKeys';
 import { BLOCKS, getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import { MAC_SHORTCUTS, OTHER_SHORTCUTS } from '@/modules/content/lib/previewMessages';
 
 // Where "Blok toevoegen" puts the new block: its place among the blocks, and the words for the dialog ("onder Vragen").
 type BlockPlace = {

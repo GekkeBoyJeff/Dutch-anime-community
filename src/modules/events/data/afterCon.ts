@@ -5,7 +5,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { loadEventCosts, loadPreviousEvent } from '@/modules/events/data/eventCosts';
-import type { EventCosts } from '@/modules/events/data/eventCosts';
+import type { LoadedEventCosts } from '@/modules/events/data/eventCosts';
 import type { EventRow } from '@/modules/events/data/events';
 import { isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 import type { Database, Tables } from '@/types/database.types';
@@ -20,7 +20,7 @@ export type LoadedAfterCon = {
 		name: string;
 		scanned: number;
 	};
-	costs: EventCosts;
+	costs: LoadedEventCosts;
 	survey?: Tables<'surveys'>;
 	isSurveyOpen: boolean;
 	treasurer?: string;

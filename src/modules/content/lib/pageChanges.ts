@@ -91,9 +91,7 @@ const formatFieldValue = (blockField: BlockField, value: unknown): string => {
 	}
 
 	if (blockField.kind === 'toggle') {
-		const isOn = value === undefined ? blockField.isOnByDefault === true : value === true;
-
-		return isOn ? 'Aan' : 'Uit';
+		return value === true ? 'Aan' : 'Uit';
 	}
 
 	if (blockField.kind === 'choice') {

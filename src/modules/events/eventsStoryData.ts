@@ -5,9 +5,10 @@ import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates
 import { demoImage } from '@/materials/materialsStoryData';
 import type { ConEditionDay, ConEditionStaff, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
-import type { ConDayDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
+import type { EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent, SignupPerson } from '@/modules/events/data/events';
+import type { LoadedEvent, SignUpPerson } from '@/modules/events/data/events';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import type { Tables } from '@/types/database.types';
 
@@ -281,7 +282,7 @@ export const NIGHT_CON: LoadedConEdition = {
 };
 
 // A weekend of a con; its Saturday runs into the night. The steps of "Programma" and "Nieuwe editie" show the same days.
-export const EDITION_DAYS: ConDayDraft[] = [
+export const EDITION_DAYS: ConDayTimes[] = [
 	{
 		day: '2027-12-11',
 		opensAt: '10:00',
@@ -305,7 +306,7 @@ export const EDITION: EditionDraft = {
 	},
 	conDraft: {
 		...EMPTY_CON_DRAFT,
-		conventionId: 1,
+		convention_id: 1,
 		days: EDITION_DAYS,
 		staff: [
 			{
@@ -314,9 +315,9 @@ export const EDITION: EditionDraft = {
 			},
 			{ name: 'Friend Surname' },
 		],
-		signupClosesAt: '2027-12-07T23:59',
+		signup_closes_at: '2027-12-07T23:59:00+01:00',
 		stand: 'B12',
-		staffEntrance: 'Hal 2',
+		staff_entrance: 'Hal 2',
 	},
 	programme: [
 		{
@@ -545,7 +546,7 @@ export const MEETUP: LoadedEvent = {
 
 // Everyone on the meetup's list in the order they signed up, as the event's loader gives them: three with a spot, a
 // spot offered to the first who waited, and two still waiting, the viewer (member 1) second.
-export const MEETUP_PEOPLE: SignupPerson[] = [
+export const MEETUP_PEOPLE: SignUpPerson[] = [
 	{
 		id: 2,
 		name: 'Second Member',

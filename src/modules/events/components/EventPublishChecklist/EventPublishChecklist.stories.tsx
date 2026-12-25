@@ -10,8 +10,10 @@ const meta: Meta<typeof EventPublishChecklist> = {
 	},
 	args: {
 		kind: 'meetup',
-		hasWhenAndWhere: true,
-		hasPhoto: false,
+		missing: {
+			whenAndWhere: false,
+			photo: true,
+		},
 		spots: '10',
 		layout: 'card',
 	},

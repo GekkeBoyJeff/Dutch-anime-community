@@ -63,7 +63,7 @@ export const Con: Story = {
 			...EMPTY_CON_DRAFT,
 			days: CON_TODAY.days,
 			stand: 'B12',
-			isConTicketNeeded: true,
+			needs_con_ticket: true,
 		},
 		missing: undefined,
 	},

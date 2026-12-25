@@ -1,3 +1,6 @@
+@use '../fieldControl' as *;
+@use '../optionList' as *;
+
 .select {
 	@include field-control;
 	display: inline-flex;

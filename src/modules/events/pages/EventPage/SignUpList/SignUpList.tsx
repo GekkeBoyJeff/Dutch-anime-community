@@ -8,16 +8,16 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
-import type { SignupPerson } from '@/modules/events/data/events';
+import type { SignUpPerson } from '@/modules/events/data/events';
 import type { Enums } from '@/types/database.types';
 
-export type SignupListProps = {
+export type SignUpListProps = {
 	// The name of the event, for the export's file name.
 	eventName: string;
 	// The number of spots, or null when there is no limit.
 	limit: number | null;
 	// Everyone on the list, in the order they signed up.
-	items: SignupPerson[];
+	items: SignUpPerson[];
 };
 
 // Where someone stands, as the csv says it.
@@ -28,7 +28,7 @@ const STATUS_LABELS: Record<Enums<'signup_status'>, string> = {
 };
 
 // Downloads the list as a csv file, made in the browser: name, rank, since and whether they have a spot or wait.
-const downloadSignupList = (eventName: string, people: SignupPerson[]) => {
+const downloadSignUpList = (eventName: string, people: SignUpPerson[]) => {
 	const rows = [['Naam', 'Rang', 'Sinds', 'Status']];
 
 	for (const person of people) {
@@ -45,9 +45,9 @@ const downloadSignupList = (eventName: string, people: SignupPerson[]) => {
 
 type WaitingListCardProps = {
 	// Who was offered a free spot, in the order it was offered.
-	offered: SignupPerson[];
+	offered: SignUpPerson[];
 	// Who waits, in order.
-	waiting: SignupPerson[];
+	waiting: SignUpPerson[];
 };
 
 // "Wachtlijst": first who was offered a free spot, then who waits, each with their place, and who gets the next spot.
@@ -105,14 +105,14 @@ const WaitingListCard = ({
 };
 
 /**
- * SignupList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
+ * SignUpList is the "Aanmeldingen" tab of an event, for the event team: who comes (name, rank, since when), the waiting
  * list in order, and an export as a csv file.
  */
-const SignupList = ({
+const SignUpList = ({
 	eventName,
 	limit,
 	items,
-}: SignupListProps) => {
+}: SignUpListProps) => {
 	const signedUp = items.filter((person) => person.status === 'signed_up');
 	const offered = items.filter((person) => person.status === 'offered');
 	const waiting = items.filter((person) => person.status === 'waitlist');
@@ -128,7 +128,7 @@ const SignupList = ({
 						value: 'Exporteren',
 						icon: 'download',
 						disabled: items.length === 0,
-						onClick: () => downloadSignupList(eventName, items),
+						onClick: () => downloadSignUpList(eventName, items),
 					}}
 				>
 					{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
@@ -182,4 +182,4 @@ const SignupList = ({
 	);
 };
 
-export default SignupList;
+export default SignUpList;

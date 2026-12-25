@@ -64,16 +64,13 @@ type TextField = {
 	hint?: string;
 };
 
-// A number, such as an amount in euros (7.5) or how often a card was scanned, between min and max. isEuros shows it as
-// an amount ("€ 7,50"); step is how much the arrow keys change it, 1 by default.
+// A whole number, such as how often a card was scanned, between min and max.
 export type NumberField = {
 	kind: 'number';
 	path: string;
 	label: string;
 	min: number;
 	max: number;
-	step?: number;
-	isEuros?: boolean;
 	hint?: string;
 };
 
@@ -164,6 +161,11 @@ type LinesField = {
 
 // A list in a block, such as the questions of Vragen or the moments of Zo zijn we gegroeid. Its items have fields of
 // their own, which may be a list again (the cons of a kind of con in Waar je ons vindt).
+// Four agreements the editor reads from the fields of an editor file, which no setting says: an item whose first field
+// is a text with a max of 12 or less shows that text in a tag before its row ("4.500+", "2019"); items with a choice at
+// the path `variant` are buttons, each row a small copy of its look and its icon (at `icon`); a list at the path
+// `actions` is never what the line under a block's name counts ("4 momenten"); and where that line shows the block's
+// title, it is the first text field with words, those whose path ends in `title` first.
 export type BlockList = {
 	kind: 'list';
 	path: string;
@@ -197,7 +199,7 @@ export type OnlyFor = {
 //   whoever cannot see it; Ter goedkeuring stops on a photo without one.
 //   focus: the point of a photo that stays in view when it is cropped ("50% 30%"), set by dragging a dot on the photo
 //   at srcPath.
-//   toggle: on or off, with a line on what it does. isOnByDefault: what the block does when the prop is not set.
+//   toggle: on or off, with a line on what it does; not set is off.
 //   choice: one of a few, side by side ("Kaart groot", "Kaart klein").
 //   defaultValue: what the block does when the prop is not set. isDropdown: in a list that opens (a Select) instead.
 //   itemsPath: a list at that path in the same block or item whose items ({ value, label }) are added as choices after
@@ -215,7 +217,7 @@ export type BlockField = (
 	| EventField
 	| ImageField
 	| { kind: 'focus'; path: string; srcPath: string; label: string; hint?: string }
-	| { kind: 'toggle'; path: string; label: string; hint?: string; isOnByDefault?: boolean }
+	| { kind: 'toggle'; path: string; label: string; hint?: string }
 	| ChoiceField
 	| IconField
 	| { kind: 'colorset'; path: string }

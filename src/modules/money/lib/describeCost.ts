@@ -74,6 +74,9 @@ export const isPaidBy = (isClaim: boolean, payer: CostPayerFilter): boolean => p
 // the forms of a claim and an income.
 export const GENERAL = 'general';
 
+// GENERAL as the screen says it.
+export const GENERAL_LABEL = 'Algemeen';
+
 export type CostGroupKey = typeof GENERAL | 'meetups' | `con-${string}`;
 
 // One line: its key and its name on the screen.
@@ -93,7 +96,7 @@ export const getCostGroup = (eventId: number | null, events: Map<number, MoneyEv
 	if (!event) {
 		return {
 			key: GENERAL,
-			label: 'Algemeen',
+			label: GENERAL_LABEL,
 		};
 	}
 

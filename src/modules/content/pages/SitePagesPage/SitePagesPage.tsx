@@ -1,15 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
 import { getSiteHost } from '@/lib/buildSiteUrl';
 import { formatWhen } from '@/lib/formatDates';
-import { makeAddressPart } from '@/lib/makeAddressPart';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { buildPageEditorUrl } from '@/lib/urls/buildContentUrls';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -20,12 +17,11 @@ import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
-import Field from '@/materials/forms/Field/Field';
-import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { PageListRow } from '@/modules/content/data/sitePages';
-import { sitePagesQuery, useAddSitePage, useRemoveSitePage } from '@/modules/content/data/sitePages';
-import { findPathProblem } from '@/modules/content/lib/findPathProblem';
+import { sitePagesQuery, useRemoveSitePage } from '@/modules/content/data/sitePages';
 import { getPageStepTag } from '@/modules/content/lib/getPageStepTag';
+
+import NewSitePageDialog from './NewSitePageDialog';
 
 type PageFilter = 'all' | 'waiting';
 
@@ -39,14 +35,6 @@ const buildPageStatus = (page: PageListRow, isWebDeveloper: boolean, webDevelope
 		value: 'Concept',
 		tone: 'yellow',
 	};
-};
-
-// The address typed in "Nieuwe pagina", tidied part by part: no dash at the end of a part, no empty part.
-const tidyPagePath = (address: string): string => {
-	const parts = address.split('/').map(makeAddressPart);
-	const filledParts = parts.filter(Boolean);
-
-	return `/${filledParts.join('/')}`;
 };
 
 // What a row needs besides its page: who looks, the names and faces of who changed pages, and the site's host.
@@ -107,78 +95,6 @@ const buildSitePageRow = (page: PageListRow, context: SitePageRowContext): DataT
 	};
 };
 
-type NewSitePageDialogProps = {
-	// Whether the dialog is open.
-	open: boolean;
-	// The title as typed.
-	title: string;
-	// The address as typed, without the site's host in front.
-	address: string;
-	// What is wrong with the address as typed.
-	pathProblem?: string;
-	// Why the page was not made, after "Maken".
-	error?: string;
-	// Whether the page is being made.
-	isPending: boolean;
-	// Called with the title as it is typed.
-	onTitleChange: (title: string) => void;
-	// Called with the address as it is typed, in lower case with anything but letters, digits, / and - as a dash.
-	onAddressChange: (address: string) => void;
-	// Called when it closes.
-	onClose: () => void;
-	// Called by "Maken".
-	onConfirm: () => void;
-};
-
-// "Nieuwe pagina": a title, and an address that follows the title until it is changed.
-const NewSitePageDialog = ({
-	open,
-	title,
-	address,
-	pathProblem,
-	error,
-	isPending,
-	onTitleChange,
-	onAddressChange,
-	onClose,
-	onConfirm,
-}: NewSitePageDialogProps) => {
-	return (
-		<Modal
-			open={open}
-			onClose={onClose}
-			title="Nieuwe pagina"
-			confirmLabel="Maken"
-			isConfirmDisabled={!title.trim() || !address || pathProblem !== undefined}
-			isConfirmPending={isPending}
-			onConfirm={onConfirm}
-			className="site-pages-form"
-		>
-			<Field label="Titel">
-				<TextInput
-					value={title}
-					maxLength={100}
-					onValueChange={onTitleChange}
-				/>
-			</Field>
-			<Field
-				label="Adres"
-				description="Volgt de titel; je kunt het aanpassen. Met een / maak je een pagina onder een andere, zoals over-dac/geschiedenis."
-				error={error ?? pathProblem}
-				isInvalid={Boolean(error ?? pathProblem)}
-			>
-				<TextInput
-					prefix={`${getSiteHost()}/`}
-					className="site-pages-form-address"
-					value={address}
-					// While typing a hyphen or a slash may still end the address; the ends are tidied when it is made.
-					onValueChange={(value) => onAddressChange(value.toLowerCase().replace(/[^a-z0-9/-]/g, '-'))}
-				/>
-			</Field>
-		</Modal>
-	);
-};
-
 type DeleteSitePageDialogProps = {
 	// The page to remove. Defaults to none: the dialog is closed.
 	page?: PageListRow;
@@ -226,30 +142,13 @@ const DeleteSitePageDialog = ({
 const SitePagesPage = () => {
 	const { own } = useDashboard();
 	const sitePages = useQuery(sitePagesQuery());
-	const router = useRouter();
-	const addPage = useAddSitePage();
 	const removePage = useRemoveSitePage();
 	const { isWebDeveloper } = own;
 	const [filter, setFilter] = useState<PageFilter>('all');
 	const [search, setSearch] = useState('');
 	const [isNewOpen, setIsNewOpen] = useState(false);
-	const [newTitle, setNewTitle] = useState('');
-	const [newAddress, setNewAddress] = useState('');
-	const [isAddressTouched, setIsAddressTouched] = useState(false);
-	const [newError, setNewError] = useState<string>();
 	const [pageToDelete, setPageToDelete] = useState<PageListRow>();
 	const siteHost = getSiteHost();
-	const newPath = tidyPagePath(newAddress);
-
-	// Once the page is added, the editor opens it.
-	const handleCreate = () => addPage.mutate({
-		title: newTitle.trim(),
-		path: newPath,
-	}, {
-		onSuccess: (pageId) => router.push(buildPageEditorUrl(pageId)),
-		// 23505: the address is taken; anything else is a refusal or a bad address.
-		onError: (error) => setNewError(hasErrorCode(error, '23505') ? 'Dit adres bestaat al.' : 'De pagina is niet gemaakt. Kijk het adres na.'),
-	});
 
 	// The dialog closes once the page is removed and the pages have loaded again.
 	const handleDelete = () => {
@@ -262,30 +161,6 @@ const SitePagesPage = () => {
 		});
 	};
 
-	const openNewPage = () => {
-		setNewTitle('');
-		setNewAddress('');
-		setIsAddressTouched(false);
-		setNewError(undefined);
-		setIsNewOpen(true);
-	};
-
-	// The address follows the title until it is changed by hand.
-	const handleTitleChange = (title: string) => {
-		setNewTitle(title);
-		setNewError(undefined);
-
-		if (!isAddressTouched) {
-			setNewAddress(makeAddressPart(title));
-		}
-	};
-
-	const handleAddressChange = (address: string) => {
-		setIsAddressTouched(true);
-		setNewError(undefined);
-		setNewAddress(address);
-	};
-
 	return (
 		<DashboardPage
 			actions={isWebDeveloper && sitePages.data
@@ -293,7 +168,7 @@ const SitePagesPage = () => {
 					{
 						value: 'Nieuwe pagina',
 						icon: 'plus',
-						onClick: openNewPage,
+						onClick: () => setIsNewOpen(true),
 					},
 				]
 				: []}
@@ -378,15 +253,8 @@ const SitePagesPage = () => {
 
 						<NewSitePageDialog
 							open={isNewOpen}
-							title={newTitle}
-							address={newAddress}
-							pathProblem={newAddress ? findPathProblem(newPath, takenPaths) : undefined}
-							error={newError}
-							isPending={addPage.isPending}
-							onTitleChange={handleTitleChange}
-							onAddressChange={handleAddressChange}
+							takenPaths={takenPaths}
 							onClose={() => setIsNewOpen(false)}
-							onConfirm={handleCreate}
 						/>
 
 						<DeleteSitePageDialog

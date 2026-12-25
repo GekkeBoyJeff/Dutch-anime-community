@@ -95,7 +95,8 @@ developers › Movement".
   never imports from another story.
 - What a story's component asks the database, such as a search, is answered with Mock Service Worker (`parameters.msw`).
 - Waiting, a failed load and a detail that does not exist look the same on every page inside `DashboardPage`, so only its
-  story shows them. The two editors and Anime Pictionary draw their own, which no story shows.
+  story shows them. The two editors and Anime Pictionary draw their own, which no story shows, apart from the game's
+  failed catalog (`AnimeChooser`, `Failed`).
 - The clock stands still in Storybook, so a story writes plain dates.
 - `npm run test:stories` opens every story. It fails when one throws, when its data does not load, or on a new accessibility
   problem. A story that means to fail is called `Failed…`.

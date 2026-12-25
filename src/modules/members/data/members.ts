@@ -7,7 +7,7 @@ import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/
 import { getSupabase } from '@/data/supabase';
 import { cleanSearch } from '@/lib/cleanSearch';
 import { formatDate } from '@/lib/formatDates';
-import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
+import { buildMemberNameFilter } from '@/modules/members/data/memberSearches';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';
 
 export type MemberFilter = 'all' | 'staff' | 'warned';

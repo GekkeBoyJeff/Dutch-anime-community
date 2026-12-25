@@ -17,7 +17,6 @@ type Story = StoryObj<typeof Article>;
 export const Default: Story = {
 	args: {
 		post: {
-			slug: 'kom-langs-bij-de-stand',
 			kind: 'news',
 			date: '12 november',
 			title: 'Kom langs bij de stand op Dutch Comic Con',
@@ -74,7 +73,6 @@ export const Default: Story = {
 export const ThankYou: Story = {
 	args: {
 		post: {
-			slug: 'bedankt-voor-dutch-comic-con',
 			kind: 'thankYou',
 			date: '24 november',
 			title: 'Bedankt voor Dutch Comic Con',
@@ -156,7 +154,6 @@ export const ThankYou: Story = {
 export const WithPartnerWithoutPhoto: Story = {
 	args: {
 		post: {
-			slug: 'fotografen-gezocht',
 			kind: 'news',
 			date: '8 november',
 			title: 'Cosplay Collective zoekt fotografen voor de winterwandeling',
@@ -188,7 +185,6 @@ export const WithPartnerWithoutPhoto: Story = {
 export const Partnership: Story = {
 	args: {
 		post: {
-			slug: 'early-bird-tickets',
 			kind: 'partnership',
 			date: '5 november',
 			title: 'Early bird-tickets voor Dutch Comic Con zomer',

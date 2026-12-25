@@ -13,14 +13,91 @@ import { ACCESS_LABELS, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
 import type { Access, InternalRole, Rank, RoleKey } from '@/lib/ranksAndRoles';
 import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { getDetailText } from '@/modules/access/lib/getDetailText';
-import type { LogPerson } from '@/modules/members/data/logPeople';
-import { getLogPerson, loadLogPeople } from '@/modules/members/data/logPeople';
 import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 import type { Tables } from '@/types/database.types';
 
-// A step as AuditLogTable shows it, with the action it records and the module the database names for it, which the
-// filters of the log pages read.
+// A step of the audit log, as far as it names members.
+type LogStepMembers = {
+	actor_member_id: number | null;
+	subject_member_id: number | null;
+	details: unknown;
+};
+
+// A member row, as far as the log names it.
+type LogMember = {
+	display_name: string | null;
+	discord_name: string;
+	discord_handle: string;
+	discord_id: string;
+	deleted_at: string | null;
+};
+
+// A member as the log shows them.
+type LogPerson = {
+	// "Name Surname (@name_surname)", "@name_surname" when the name is the username itself, or
+	// "Verwijderd lid · 123456789012345678" for a deleted account.
+	name: string;
+	// Their Discord photo. Defaults to none: Amelia shows.
+	avatarUrl?: string;
+};
+
+// A member the log cannot find: a step without one, or an id the loaded people do not hold.
+const DELETED_MEMBER: LogPerson = { name: 'Verwijderd lid' };
+
+// The name of a member in the log: the name the row has, with the username after it, or the Discord ID after it when
+// the account was deleted. Deleting an account wipes the member's name and username but keeps their Discord ID, as the
+// deletion promises ("Het staat dan alleen op je Discord-ID"), so that ID is what the log can still show of them.
+const buildLogName = (member: LogMember): string => {
+	const name = member.display_name ?? member.discord_name;
+
+	// delete_my_account marks the row and keeps only the Discord ID of the person.
+	if (member.deleted_at !== null) {
+		return `${name} · ${member.discord_id}`;
+	}
+
+	if (name === member.discord_handle) {
+		return `@${member.discord_handle}`;
+	}
+
+	return `${name} (@${member.discord_handle})`;
+};
+
+// The members that steps of the log mention (who did it, who it is about, the other member of a link), each with the
+// name the log shows, so both log pages name people the same way.
+const loadLogPeople = async (steps: LogStepMembers[]): Promise<Map<number, LogPerson>> => {
+	const ids = new Set<number>();
+
+	for (const step of steps) {
+		for (const id of [step.actor_member_id, step.subject_member_id, Number(getDetailText(step.details, 'other_member_id'))]) {
+			if (id) {
+				ids.add(id);
+			}
+		}
+	}
+
+	const { data: members } = await getSupabase()
+		.from('members')
+		.select('id, display_name, discord_name, discord_handle, discord_id, discord_avatar_url, deleted_at')
+		.in('id', [...ids])
+		.throwOnError();
+
+	return new Map(members.map((member) => [member.id, {
+		name: buildLogName(member),
+		avatarUrl: member.discord_avatar_url ?? undefined,
+	}]));
+};
+
+// The member of an id in a step, as the log shows them, or "Verwijderd lid" when there is none to find.
+const getLogPerson = (people: Map<number, LogPerson>, id: number | null): LogPerson => {
+	if (id === null) {
+		return DELETED_MEMBER;
+	}
+
+	return people.get(id) ?? DELETED_MEMBER;
+};
+
+// A step as AuditLogTable shows it, with the action it records and the module the database names for it.
 type LogStep = AuditLogItem & {
 	action: string;
 	moduleKey: ModuleKey;
@@ -168,17 +245,18 @@ export const loadLastAccessChange = async (column: 'rank' | 'internal_role', rol
 	};
 };
 
-// Every step, with its module's name for the column "Module".
+// Every step, with its module's name for the column "Module", and its module as the filter it shows under.
 const loadAuditLog = async () => {
 	const steps = await loadLogSteps();
 
 	return steps.map((step) => ({
 		...step,
 		module: getModuleLabel(step.moduleKey),
+		filter: step.moduleKey,
 	}));
 };
 
-// The newest steps for "Beheer › Logboek": who did it, a short Dutch sentence of what, and its module; the page only
+// The newest steps for "Beheer › Logboek": who did it, a short Dutch sentence of what, and its module; AuditLogTable
 // searches and filters these.
 export const auditLogQuery = () => queryOptions({
 	queryKey: ['access', 'log'],

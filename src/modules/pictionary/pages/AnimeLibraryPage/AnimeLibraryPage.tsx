@@ -5,7 +5,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
-import { BACK_TO_GAME, buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
+import { buildAnimeHintsUrl } from '@/lib/urls/buildPictionaryUrls';
 import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Progress from '@/materials/basics/Progress/Progress';
@@ -20,7 +20,8 @@ import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import AnimePoster from '@/modules/pictionary/components/AnimePoster/AnimePoster';
 import AnimeRow from '@/modules/pictionary/components/AnimeRow/AnimeRow';
-import PictionaryBar from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
+import { BACK_TO_GAME } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
+import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import { useWaitingPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
@@ -511,13 +512,14 @@ const AnimeLibraryPage = () => {
 	};
 
 	return (
-		<div className="pictionary-frame anime-library">
-			<div className="pictionary-frame-sheet">
-				<PictionaryBar
-					action={BACK_TO_GAME}
-					screenStatus={screen.status}
-					onScreenOpen={screen.onOpen}
-				/>
+		<div className="anime-library">
+			<PictionaryFrame
+				bar={{
+					action: BACK_TO_GAME,
+					screenStatus: screen.status,
+					onScreenOpen: screen.onOpen,
+				}}
+			>
 				<main className="anime-library-main">
 					<AnimeLibraryHead items={libraryAnime} />
 					<AnimeLibraryTools
@@ -544,7 +546,7 @@ const AnimeLibraryPage = () => {
 						/>
 					)}
 				</main>
-			</div>
+			</PictionaryFrame>
 		</div>
 	);
 };

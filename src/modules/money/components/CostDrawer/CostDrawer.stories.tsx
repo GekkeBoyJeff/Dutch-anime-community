@@ -28,8 +28,6 @@ type Story = StoryObj<typeof CostDrawer>;
 export const Default: Story = {
 	args: {
 		open: true,
-		isSaving: false,
-		isRemoving: false,
 		defaultEventId: 1,
 		events: new Map([
 			[

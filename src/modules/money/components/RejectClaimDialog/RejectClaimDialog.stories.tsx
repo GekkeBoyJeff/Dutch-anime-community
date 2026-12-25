@@ -18,9 +18,7 @@ const meta: Meta<typeof RejectClaimDialog> = {
 	},
 	args: {
 		claim: MONEY_CLAIM,
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
 	},
 };
 

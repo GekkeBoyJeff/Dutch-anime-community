@@ -13,6 +13,31 @@ import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings
 import { renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 
+// A round as it ended, made once when the host says how: the last screen, the "Publieksscherm" and the saved picture
+// show it, and today's rounds on this device keep it.
+export type EndedRound = {
+	// Its number of the day on this device, which it got when its time started.
+	number: number;
+	// Whether the player drew an anime of their own, without a card.
+	isOwnIdea: boolean;
+	// The MAL id of the anime; null for a round without a card whose anime the player has not named.
+	malId: number | null;
+	// The anime's title as the game shows it, or OWN_IDEA_TITLE for a round without an anime.
+	title: string;
+	// The address of the anime's cover; null when the anime has none, or the round has no anime.
+	picture: string | null;
+	// The hints drawn, by their places, the first one opened first; empty when none was.
+	drawnHints: number[];
+	// The seconds it took to guess, or null when nobody guessed it.
+	guessedAfterSeconds: number | null;
+	// The seconds it was drawn: until it was guessed or ended, and when the time ran out first, the time it had.
+	drawnSeconds: number;
+	// Whether nobody guessed it before the time ran out ("Tijd op").
+	isTimeUp: boolean;
+	// When it ended.
+	endedAt: Date;
+};
+
 // One round played today on this device, as the device keeps it.
 type TodayRound = {
 	// Its number of the day on this device, from 1.
@@ -31,38 +56,6 @@ type TodayRound = {
 	picture?: string | null;
 	// When it ended.
 	endedAt: Date;
-};
-
-// A round as it ends, before it has the picture of its drawing.
-type EndedRound = {
-	// Its number of the day on this device, which it got when its time started.
-	number: number;
-	// The MAL id of the anime, or null for a round without a card whose anime the player did not name.
-	malId: number | null;
-	// The anime's title as the game shows it, or "Zelf bedacht" for a round without an anime.
-	title: string;
-	// The seconds it took to guess, or null when nobody guessed it.
-	guessedAfterSeconds: number | null;
-	// The drawing made on this screen; null when it was drawn on paper.
-	drawing: PictionaryDrawing | null;
-	// The address of the anime's cover, for a round without a drawing; null when the anime has none.
-	picture: string | null;
-	// When it ended.
-	endedAt: Date;
-};
-
-// The anime the player named for a round without a card after it ended, and which round of which day that was.
-type NamedTodayRound = {
-	// The round's number of the day.
-	number: number;
-	// When the round ended, for the day it was kept in.
-	endedAt: Date;
-	// The MAL id of the anime.
-	malId: number;
-	// The anime's title as the game shows it.
-	title: string;
-	// The address of the anime's cover; null when the anime has none.
-	picture: string | null;
 };
 
 // What the device keeps: the day, as getDutchDay writes it ("2026-12-14"), and its rounds in the order they ended.
@@ -159,12 +152,12 @@ export const todayRoundsQuery = (day: string) => queryOptions({
 	networkMode: 'always',
 });
 
-// Keeps a round as it ends, with the number it got when its time started, a small picture of its drawing and the
-// anime's cover; the first round of a new day replaces the day before. Returns the day's rounds as "Vandaag getekend"
-// shows them, the new one first.
-export const addTodayRound = async (round: EndedRound): Promise<TodayDrawing[]> => {
+// Keeps a round as it ends, with the number it got when its time started, a small picture of the drawing made on this
+// screen (null when it was drawn on paper) and the anime's cover; the first round of a new day replaces the day before.
+// Returns the day's rounds as "Vandaag getekend" shows them, the new one first.
+export const addTodayRound = async ({ round, drawing }: { round: EndedRound; drawing: PictionaryDrawing | null }): Promise<TodayDrawing[]> => {
 	const day = getDutchDay(round.endedAt);
-	const thumbnail = round.drawing ? makeThumbnail(round.drawing) : null;
+	const thumbnail = drawing ? makeThumbnail(drawing) : null;
 	let dayRounds: TodayRound[] = [];
 
 	await update<StoredRounds>(ROUNDS_KEY, (stored) => {
@@ -194,7 +187,7 @@ export const addTodayRound = async (round: EndedRound): Promise<TodayDrawing[]> 
 
 // Gives a round without a card the anime the player named after it ended: its title, and its cover for a round drawn on
 // paper. Returns the rounds of its day as "Vandaag getekend" shows them, the last one first.
-export const nameTodayRound = async (named: NamedTodayRound): Promise<TodayDrawing[]> => {
+export const nameTodayRound = async (named: EndedRound): Promise<TodayDrawing[]> => {
 	await update<StoredRounds | undefined>(ROUNDS_KEY, (stored) => stored && {
 		...stored,
 		rounds: stored.rounds.map((round) => {
@@ -225,12 +218,12 @@ export const useAddTodayRound = () => {
 	return useMutation({
 		networkMode: 'always',
 		mutationFn: addTodayRound,
-		onMutate: (round) => {
+		onMutate: ({ round }) => {
 			const { queryKey } = todayRoundsQuery(getDutchDay(round.endedAt));
 
 			queryClient.setQueryData(queryKey, (todayDrawings = []) => [toTodayDrawing(round), ...todayDrawings]);
 		},
-		onSuccess: (todayDrawings, round) => {
+		onSuccess: (todayDrawings, { round }) => {
 			const { queryKey } = todayRoundsQuery(getDutchDay(round.endedAt));
 
 			queryClient.setQueryData(queryKey, todayDrawings);

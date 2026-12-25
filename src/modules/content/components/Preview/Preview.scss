@@ -82,11 +82,11 @@
 	}
 
 	&[data-editor-drop='above']::after {
-		inset-block-start: calc(-1 * (var(--section-gap) + var(--editor-drop-line)) / 2);
+		inset-block-start: calc(-1 * ($section-gap + var(--editor-drop-line)) / 2);
 	}
 
 	&[data-editor-drop='below']::after {
-		inset-block-end: calc(-1 * (var(--section-gap) + var(--editor-drop-line)) / 2);
+		inset-block-end: calc(-1 * ($section-gap + var(--editor-drop-line)) / 2);
 	}
 }
 

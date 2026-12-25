@@ -75,7 +75,7 @@ const PageSettingsPanel = ({
 					max={PAGE_TITLE_MAX}
 					value={settings.title}
 					disabled={!canEdit}
-					onChange={(title) => changeSetting('title', title)}
+					onValueChange={(title) => changeSetting('title', title)}
 				/>
 				<Field
 					label="Adres"
@@ -123,7 +123,7 @@ const PageSettingsPanel = ({
 					isMultiline
 					value={settings.description}
 					disabled={!canEdit}
-					onChange={(description) => changeSetting('description', description)}
+					onValueChange={(description) => changeSetting('description', description)}
 				/>
 				<BlockImageField
 					label="Deelbeeld"

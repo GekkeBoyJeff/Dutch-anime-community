@@ -1,26 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
+import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { FramePage } from '@/modules/content/data/pageFrame';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
-import type { EditorMessage, FrameMessage } from '@/modules/content/lib/previewMessages';
+import type { ClickedContent, EditorMessage, FrameMessage, PressedKey } from '@/modules/content/lib/previewMessages';
 
 // The screen the preview lays the page out for.
 export type PreviewDevice = 'computer' | 'tablet' | 'phone';
-
-// What was clicked inside a block of the frame: the words of the element, or the address of the photo.
-export type ClickedContent = {
-	text?: string;
-	src?: string;
-};
-
-// A key pressed while the frame had the focus: the key's name ("d", "ArrowUp"), and whether ⌘ or Ctrl, ⌥ or Alt and
-// Shift were held.
-export type PressedKey = {
-	key: string;
-	isMod: boolean;
-	isAlt: boolean;
-	isShift: boolean;
-};
 
 export type SitePreviewProps = {
 	// The preview page of the site: /voorbeeld/?pagina=<id> or ?post=<id>.
@@ -80,19 +66,25 @@ type PreviewDeviceSize = {
 	height?: number;
 };
 
-// The size of a computer, a tablet and a phone screen. The frame is laid out at this width, so the site's own
-// breakpoints apply (a phone preview gets the phone layout), and then shrunk with CSS zoom to fit the space it has. A
-// tablet and a phone also have their height, so they show as much of the page as the real screen and fit whole in the
-// space; a computer fills the height there is.
-export const DEVICE_SIZES: Record<PreviewDevice, PreviewDeviceSize> = {
+// A computer, a tablet and a phone screen, in this order wherever a page can be looked at on them, each with its name, its
+// icon and its size. The frame is laid out at this width, so the site's own breakpoints apply (a phone preview gets the
+// phone layout), and then shrunk with CSS zoom to fit the space it has. A tablet and a phone also have their height, so
+// they show as much of the page as the real screen and fit whole in the space; a computer fills the height there is.
+export const PREVIEW_DEVICES: Record<PreviewDevice, PreviewDeviceSize & { label: string; icon: IconName }> = {
 	computer: {
+		label: 'Computer',
+		icon: 'monitor',
 		width: 1440,
 	},
 	tablet: {
+		label: 'Tablet',
+		icon: 'tablet',
 		width: 834,
 		height: 1194,
 	},
 	phone: {
+		label: 'Telefoon',
+		icon: 'smartphone',
 		width: 390,
 		height: 844,
 	},
@@ -150,7 +142,7 @@ const SitePreview = ({
 		height: 0,
 	});
 	// 'screen' takes the width of the space itself, so it is never shrunk.
-	const size: PreviewDeviceSize = device === 'screen' ? { width: space.width } : DEVICE_SIZES[device];
+	const size: PreviewDeviceSize = device === 'screen' ? { width: space.width } : PREVIEW_DEVICES[device];
 	const { width, height } = size;
 	const zoom = getPreviewZoom(size, space);
 	// The page loads once the frame has its size: laid out without a width, it takes the smallest file of every picture,

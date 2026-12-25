@@ -56,8 +56,6 @@ export type ArticlePaidBy = {
 
 // A post as the article shows it: the fields of the post editor, with the dates and the author from publishing.
 export type ArticlePost = {
-	// The last part of the address: /nieuws/<slug>.
-	slug: string;
 	// News, a thank-you post, or a paid partnership (shown as "Samenwerking" in lists).
 	kind: PostKind;
 	// When it was published, written out, for lists and cards; the post itself says it in its facts.

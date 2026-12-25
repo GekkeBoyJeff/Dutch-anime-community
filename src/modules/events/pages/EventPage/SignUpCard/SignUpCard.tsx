@@ -11,7 +11,7 @@ import Tag from '@/materials/basics/Tag/Tag';
 import Card from '@/materials/components/Card/Card';
 import Modal from '@/materials/components/Modal/Modal';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import { useCancelSignup, useSignUp, useTakeOfferedSpot } from '@/modules/events/data/signups';
+import { useCancelSignUp, useSignUp, useTakeOfferedSpot } from '@/modules/events/data/signups';
 import { downloadCalendarFile } from '@/modules/events/lib/buildCalendarFile';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
 import type { Tables } from '@/types/database.types';
@@ -137,7 +137,7 @@ const SignUpSheets = ({
 	const { event } = loadedEvent;
 	const signUp = useSignUp();
 	const takeSpot = useTakeOfferedSpot();
-	const cancelSignup = useCancelSignup();
+	const cancelSignUp = useCancelSignUp();
 	const cancelSheet = buildCancelSheet(loadedEvent);
 	// What it costs, as a reminder in the sheets; nothing when it is free.
 	const contribution = event.contribution && formatContribution(event.contribution, event.contribution_cents);
@@ -159,7 +159,7 @@ const SignUpSheets = ({
 		onError: handleClose,
 	});
 
-	const handleCancel = () => cancelSignup.mutate(loadedEvent, {
+	const handleCancel = () => cancelSignUp.mutate(loadedEvent, {
 		onSuccess: handleClose,
 	});
 
@@ -237,7 +237,7 @@ const SignUpSheets = ({
 				text={cancelSheet.description}
 				cancelLabel="Toch blijven"
 				confirmLabel={cancelSheet.confirmLabel}
-				isConfirmPending={cancelSignup.isPending}
+				isConfirmPending={cancelSignUp.isPending}
 				onConfirm={handleCancel}
 			/>
 		</>

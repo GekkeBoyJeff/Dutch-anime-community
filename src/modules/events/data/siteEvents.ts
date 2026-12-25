@@ -36,7 +36,7 @@ import { formatProgrammeTime, orderProgramme } from '@/modules/events/lib/orderP
 import type { Database, Enums, Tables } from '@/types/database.types';
 
 // The columns the build may read (the grant for anon leaves out who made it), so a Pick of the generated row.
-type EventRow = Pick<
+type SiteEventRow = Pick<
 	Tables<'events'>,
 	'id' | 'slug' | 'kind' | 'photo_path' | 'name' | 'short_description' | 'description' | 'ends_at'
 	| 'place' | 'is_weekly' | 'signup_limit' | 'contribution' | 'contribution_cents' | 'bring_along' | 'age_note'
@@ -147,7 +147,7 @@ const formatDateRange = (startsAt: Date, lastDate: Date, joiner: string): string
 };
 
 // The day in short, on the menu card: "Za 9 jan", or "Elke maandag" for a weekly event.
-const formatShortDate = (event: EventRow, times: EventTimes): string => {
+const formatShortDate = (event: SiteEventRow, times: EventTimes): string => {
 	if (event.is_weekly) {
 		return `Elke ${formatDate(times.startsAt, 'weekday')}`;
 	}
@@ -157,7 +157,7 @@ const formatShortDate = (event: EventRow, times: EventTimes): string => {
 
 // The date and the time on the event's page: "Zaterdag 17 januari" and "13:00 tot 18:00", "Elke vrijdag" for a weekly
 // event, and the days with "Hele dag" for a con over more days.
-const buildDateLabels = (event: EventRow, times: EventTimes) => {
+const buildDateLabels = (event: SiteEventRow, times: EventTimes) => {
 	const { startsAt, lastDay, startTime, endTime } = times;
 
 	if (times.isMoreDays && lastDay) {
@@ -187,7 +187,7 @@ type EventPhoto = {
 // The photo from Storage (the bucket is public, so its address works for everyone), or, without one, Amelia on a soft
 // colour. The event's number picks the colour, so it keeps the same one on every page and in every build, and events
 // side by side in the agenda differ.
-const buildEventPhoto = (event: EventRow, supabase: SupabaseClient<Database>): EventPhoto => {
+const buildEventPhoto = (event: SiteEventRow, supabase: SupabaseClient<Database>): EventPhoto => {
 	if (!event.photo_path) {
 		return { placeholder: SITE_PLACEHOLDERS[event.id % SITE_PLACEHOLDERS.length] };
 	}
@@ -201,7 +201,7 @@ const buildEventPhoto = (event: EventRow, supabase: SupabaseClient<Database>): E
 };
 
 // Who organises it: the stand team for a con, otherwise the member who made the event, when their account still exists.
-const buildEventHost = (event: EventRow, host: HostRow | undefined): EventHost | undefined => {
+const buildEventHost = (event: SiteEventRow, host: HostRow | undefined): EventHost | undefined => {
 	if (event.kind === 'con') {
 		return {
 			label: 'Georganiseerd door',
@@ -222,7 +222,7 @@ const buildEventHost = (event: EventRow, host: HostRow | undefined): EventHost |
 };
 
 // The programme and what is good to know, each left out when there is nothing in it.
-const buildEventFacts = (event: EventRow, programme: ProgrammeRow[], times: EventTimes) => {
+const buildEventFacts = (event: SiteEventRow, programme: ProgrammeRow[], times: EventTimes) => {
 	const goodToKnow = [
 		{
 			label: 'Mee',
@@ -254,7 +254,7 @@ const buildEventFacts = (event: EventRow, programme: ProgrammeRow[], times: Even
 };
 
 // The page of the event: everything that stays the same between two builds.
-const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRow | undefined, times: EventTimes, photo: EventPhoto, signUp: EventSignUpFacts): EventDetailProps => {
+const buildEventPage = (event: SiteEventRow, programme: ProgrammeRow[], host: HostRow | undefined, times: EventTimes, photo: EventPhoto, signUp: EventSignUpFacts): EventDetailProps => {
 	const { dateLabel, timeLabel } = buildDateLabels(event, times);
 	const about = event.description ?? event.short_description;
 
@@ -281,7 +281,7 @@ const buildEventPage = (event: EventRow, programme: ProgrammeRow[], host: HostRo
 
 // The event as a card, as a day on the agenda, as a card under "Geweest" and as the card beside a menu: the same facts,
 // each in the words of its block.
-const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
+const buildListShapes = (event: SiteEventRow, page: EventDetailProps, host: HostRow | undefined, times: EventTimes) => {
 	const { startsAt, lastDay, isMoreDays, startTime } = times;
 	const url = buildEventSitePath(event.slug);
 	const cost = formatContribution(event.contribution, event.contribution_cents);
@@ -346,7 +346,7 @@ const buildListShapes = (event: EventRow, page: EventDetailProps, host: HostRow 
 };
 
 // A weekly event in Elke week: the weekday and the time of its next evening.
-const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening => {
+const buildWeeklyEvening = (event: SiteEventRow, times: EventTimes): WeeklyEvening => {
 	const weekday = formatDate(times.startsAt, 'weekday');
 
 	return {
@@ -361,7 +361,7 @@ const buildWeeklyEvening = (event: EventRow, times: EventTimes): WeeklyEvening =
 // What it costs to come, for search engines, as the page says it: nothing for a free event, the amount the event team
 // gave its contribution, and no price for a con (it sells its tickets on its own site) or a contribution without an
 // amount.
-const getPriceCents = (event: EventRow): number | undefined => {
+const getPriceCents = (event: SiteEventRow): number | undefined => {
 	if (event.kind === 'con') {
 		return undefined;
 	}
@@ -375,7 +375,7 @@ const getPriceCents = (event: EventRow): number | undefined => {
 
 // One event in every shape. A weekly event is shown at its next time: a week further each time, until it is now or
 // later, as the dashboard does.
-const toSiteEvent = (event: EventRow, programme: ProgrammeRow[], host: HostRow | undefined, photo: EventPhoto, now: Date): SiteEvent => {
+const toSiteEvent = (event: SiteEventRow, programme: ProgrammeRow[], host: HostRow | undefined, photo: EventPhoto, now: Date): SiteEvent => {
 	const startsAt = new Date(event.starts_at);
 	const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 

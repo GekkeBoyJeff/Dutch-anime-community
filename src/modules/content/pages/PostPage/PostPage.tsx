@@ -1,15 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
-import { getSiteHost } from '@/lib/buildSiteUrl';
-import { makeAddressPart } from '@/lib/makeAddressPart';
 import { notify } from '@/lib/notify';
-import { buildPostPreviewUrl, buildPostSitePath, POSTS_URL } from '@/lib/urls/buildContentUrls';
+import { buildPostPreviewUrl } from '@/lib/urls/buildContentUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Media from '@/materials/basics/Media/Media';
@@ -21,13 +19,10 @@ import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/Da
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
 import type { PostDraft } from '@/modules/content/data/posts';
-import { postQuery, usePostAutosave, usePublishPost } from '@/modules/content/data/posts';
+import { postQuery, usePostAutosave } from '@/modules/content/data/posts';
 import { loadThanks } from '@/modules/content/data/thanks';
 
-import { findPostPublishProblem } from './findPostPublishProblem';
-import { formatPostPublishText } from './formatPostPublishText';
-import { formatPostStepLine } from './formatPostStepLine';
-import { getPostStep } from './getPostStep';
+import { findPostPublishProblem, formatPostStepLine, getPostStep } from './describePostStep';
 import PostAuthor from './PostAuthor';
 import PostBodyEditor from './PostBodyEditor/PostBodyEditor';
 import PostCoverHead from './PostCoverHead';
@@ -59,8 +54,6 @@ const PostPage = () => {
 	const postId = Number(searchParams.get('id'));
 	const canEdit = access.content === 'edit';
 	const loadedPost = useQuery(postQuery(postId, own.id));
-	const router = useRouter();
-	const publish = usePublishPost();
 	// The staff of an event chosen on this visit, instead of the staff the post was loaded with.
 	const [chosenStaff, setChosenStaff] = useState<Person[]>();
 	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
@@ -127,17 +120,6 @@ const PostPage = () => {
 		setIsPublishOpen(true);
 	};
 
-	// Publishing reads the post as it is saved, so what still waits is saved first.
-	const handlePublish = async (slug: string) => {
-		await flush();
-		publish.mutate({
-			postId,
-			slug,
-		}, {
-			onSuccess: () => router.push(POSTS_URL),
-		});
-	};
-
 	return (
 		<div className="post">
 			<DashboardPage
@@ -173,7 +155,6 @@ const PostPage = () => {
 				{(loaded) => {
 					const { post, partnership } = getEditedPost(loaded);
 					const isPaid = partnership !== null;
-					const slug = post.slug ?? makeAddressPart(post.title);
 					const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
 
 					return (
@@ -297,12 +278,10 @@ const PostPage = () => {
 
 							<PublishPostDialog
 								open={isPublishOpen}
-								title={post.title}
-								text={formatPostPublishText(post, partnership)}
-								address={`${getSiteHost()}${buildPostSitePath(slug)}`}
-								isPending={publish.isPending}
+								post={post}
+								partnership={partnership}
+								flush={flush}
 								onClose={() => setIsPublishOpen(false)}
-								onConfirm={() => handlePublish(slug)}
 							/>
 						</>
 					);

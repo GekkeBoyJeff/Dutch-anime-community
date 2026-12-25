@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 
-import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -33,8 +32,6 @@ export type PostCardProps = {
 	author?: PostCardAuthor;
 	// Where the post leads. The whole post is the link.
 	url?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 // The print leans a little, each post its own way, so a row of cards looks like loose photos. The angle
@@ -58,14 +55,13 @@ const PostCard = ({
 	media,
 	author,
 	url,
-	className,
 }: PostCardProps) => {
 	const printStyle = {
 		'--post-card-tilt': PRINT_TILTS[title.length % PRINT_TILTS.length],
 	} as CSSProperties;
 
 	return (
-		<article className={classNames('post-card', className)}>
+		<article className="post-card">
 			<div className="post-card-words">
 				<p className="post-card-line">
 					<span className="post-card-label">{label}</span>

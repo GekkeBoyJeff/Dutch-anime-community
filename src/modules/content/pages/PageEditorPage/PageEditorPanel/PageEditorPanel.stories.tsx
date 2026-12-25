@@ -29,7 +29,7 @@ const meta: Meta<typeof PageEditorPanel> = {
 					max={60}
 					value="Over DAC"
 					disabled={false}
-					onChange={fn()}
+					onValueChange={fn()}
 				/>
 			</PageEditorPanelGroup>
 			<PageEditorPanelGroup

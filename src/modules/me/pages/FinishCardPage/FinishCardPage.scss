@@ -32,7 +32,7 @@ $low-screens: (
 		block-size: auto;
 		min-block-size: 100dvh;
 		padding: spacing(xl);
-		background-color: var(--secondary);
+		background-color: $secondary;
 	}
 
 	@each $rank in $ranks {

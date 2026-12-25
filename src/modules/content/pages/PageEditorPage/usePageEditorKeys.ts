@@ -1,49 +1,15 @@
-// What: the page editor's keys: Escape lets go of the chosen block, ⌘Z and ⇧⌘Z (or Ctrl+Y) undo and redo, and ⌘/Ctrl+D,
-// Delete and ⌥/Alt+↑ and ↓ duplicate, remove and move the chosen block; and the words the block's menus show for them.
+// What: the page editor's keys (EDITOR_KEYS in previewMessages.ts): Escape lets go of the chosen block, ⌘Z and ⇧⌘Z (or
+// Ctrl+Y) undo and redo, and ⌘/Ctrl+D, Delete and ⌥/Alt+↑ and ↓ duplicate, remove and move the chosen block.
 // Why: the keys work the same whether the focus is in the editor or in the page in the middle: the frame passes its
-// keys on, and the replayFrameKey this hook gives presses them again on this window. The menus' words stand beside the
-// keys, so a key and the word that names it change together.
+// keys on, and the replayFrameKey this hook gives presses them again on this window.
 // Use: const replayFrameKey = usePageEditorKeys({ isOverlayOpen, hasChoice, canEdit, selectedIndex, blockCount, onDeselect,
 // onUndo, onRedo, commands }); pass replayFrameKey to SitePreview's onKey.
 
 import { formatShortcut, useHotkey } from '@/hooks/useHotkey';
-import type { PressedKey } from '@/modules/content/components/SitePreview/SitePreview';
-import type { BlockCommands } from '@/modules/content/hooks/blockCommands';
+import { EDITOR_KEYS } from '@/modules/content/lib/previewMessages';
+import type { EditorCommand, PressedKey } from '@/modules/content/lib/previewMessages';
 
-// The keys of a block's actions as its menus show them: with symbols on a Mac, in words on other computers.
-export const MAC_SHORTCUTS = {
-	duplicate: '⌘D',
-	up: '⌥↑',
-	down: '⌥↓',
-	remove: '⌫',
-};
-export const OTHER_SHORTCUTS = {
-	duplicate: 'Ctrl+D',
-	up: 'Alt+↑',
-	down: 'Alt+↓',
-	remove: 'Del',
-};
-
-// What a key does in the editor.
-type EditorCommand = 'deselect' | 'redo' | 'undo' | 'duplicate' | 'remove' | 'up' | 'down';
-
-// Every key the editor acts on, written the way useHotkey writes a key press, with what it does. The menus show the
-// block's commands as ⌘/Ctrl+D "Dupliceren", Delete or Backspace "Verwijderen" and ⌥/Alt+↑ and ↓ "Omhoog" and
-// "Omlaag"; ⌘ or Ctrl with Delete or Backspace removes a block too, as it removes a file in a Mac's Finder. Escape lets
-// go of the chosen block, ⌘Z and ⇧⌘Z (or Ctrl+Y) undo and redo. The preview passes on exactly these keys.
-export const EDITOR_KEYS: Record<string, EditorCommand> = {
-	'escape': 'deselect',
-	'mod+y': 'redo',
-	'mod+shift+z': 'redo',
-	'mod+z': 'undo',
-	'mod+d': 'duplicate',
-	'delete': 'remove',
-	'backspace': 'remove',
-	'mod+delete': 'remove',
-	'mod+backspace': 'remove',
-	'alt+arrowup': 'up',
-	'alt+arrowdown': 'down',
-};
+import type { BlockCommands } from './blockCommands';
 
 type PageEditorKeysOptions = {
 	// Whether a dialog or a menu at the pointer is open: then the keys leave the blocks alone.

@@ -18,9 +18,9 @@ import Article from '@/modules/content/components/Article/Article';
 import { buildPageFrame, type PageFrame } from '@/modules/content/data/pageFrame';
 import { fillPreviewBlocks, pageFillsQuery, previewFrameQuery, previewQuery } from '@/modules/content/data/preview';
 import type { PreviewContent } from '@/modules/content/data/preview';
-import { useBlockDrag } from '@/modules/content/hooks/useBlockDrag';
-import { useEditorEvents } from '@/modules/content/hooks/useEditorEvents';
-import { useEditorMarks, type ScrollRequest } from '@/modules/content/hooks/useEditorMarks';
+import { usePreviewDrag } from '@/modules/content/hooks/usePreviewDrag';
+import { usePreviewEvents } from '@/modules/content/hooks/usePreviewEvents';
+import { usePreviewMarks, type ScrollRequest } from '@/modules/content/hooks/usePreviewMarks';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import { tellEditor, type EditorMarks, type EditorMessage } from '@/modules/content/lib/previewMessages';
 
@@ -73,7 +73,7 @@ const Preview = () => {
 	const isChosenHidden = (block: PageBlock) => marks.isEditing === true && block.id === marks.selectedId;
 	const visibleBlocks = pageBlocks.filter((block) => (!block.hidden || isChosenHidden(block)) && CONTENT_BLOCKS[block.block]);
 
-	useEditorEvents(marks);
+	usePreviewEvents(marks);
 
 	// The name on the label that follows a dragged block. The editor names the block under the pointer, which is the one
 	// pressed, and the chosen one.
@@ -92,7 +92,7 @@ const Preview = () => {
 	// Blocks can be dragged in the page only while they can be chosen (an inert frame) and the editor may move them.
 	const canMove = marks.isEditing === true && marks.canMove === true;
 	// A block let go in a gap lands above the block that is there, or below the last one.
-	const frameDrag = useBlockDrag(
+	const frameDrag = usePreviewDrag(
 		canMove,
 		getBlockLabel,
 		(blockId, gap) => tellEditor({
@@ -139,7 +139,7 @@ const Preview = () => {
 		return () => window.removeEventListener('message', handleMessage);
 	}, []);
 
-	useEditorMarks({
+	usePreviewMarks({
 		marks,
 		blocks: pageBlocks,
 		visibleBlocks,

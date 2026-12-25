@@ -7,6 +7,7 @@ import {
 	ATTACK_ON_TITAN,
 	PICTIONARY_ANIME,
 	STORY_DRAWING,
+	STORY_ROUND,
 } from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundDrawing from './RoundDrawing';
@@ -35,15 +36,7 @@ const meta: Meta<typeof RoundDrawing> = {
 			data: PICTIONARY_ANIME,
 		},
 		hints: ANIME_HINTS,
-		round: {
-			isOwnIdea: false,
-			malId: ATTACK_ON_TITAN.mal_id,
-			drawnHints: [],
-			number: null,
-			startedAt: null,
-			extraSeconds: 0,
-			hasNoLimit: false,
-		},
+		round: STORY_ROUND,
 		roundSeconds: ROUND_SECONDS,
 		now: ROUND_START,
 		drawingPlace: 'screen',
@@ -66,13 +59,8 @@ export const Default: Story = {};
 export const HintOpen: Story = {
 	args: {
 		round: {
-			isOwnIdea: false,
-			malId: ATTACK_ON_TITAN.mal_id,
+			...STORY_ROUND,
 			drawnHints: [1],
-			number: null,
-			startedAt: null,
-			extraSeconds: 0,
-			hasNoLimit: false,
 		},
 	},
 };
@@ -80,13 +68,10 @@ export const HintOpen: Story = {
 export const OnScreen: Story = {
 	args: {
 		round: {
-			isOwnIdea: false,
-			malId: ATTACK_ON_TITAN.mal_id,
+			...STORY_ROUND,
 			drawnHints: [1, 2],
 			number: 12,
 			startedAt: ROUND_START,
-			extraSeconds: 0,
-			hasNoLimit: false,
 		},
 		now: DRAWING_NOW,
 		drawing: STORY_DRAWING,
@@ -96,13 +81,10 @@ export const OnScreen: Story = {
 export const OnPaper: Story = {
 	args: {
 		round: {
-			isOwnIdea: false,
-			malId: ATTACK_ON_TITAN.mal_id,
+			...STORY_ROUND,
 			drawnHints: [1],
 			number: 12,
 			startedAt: ROUND_START,
-			extraSeconds: 0,
-			hasNoLimit: false,
 		},
 		now: DRAWING_NOW,
 		drawingPlace: 'paper',
@@ -112,13 +94,10 @@ export const OnPaper: Story = {
 export const TimeUp: Story = {
 	args: {
 		round: {
-			isOwnIdea: false,
-			malId: ATTACK_ON_TITAN.mal_id,
+			...STORY_ROUND,
 			drawnHints: [1],
 			number: 12,
 			startedAt: ROUND_START,
-			extraSeconds: 0,
-			hasNoLimit: false,
 		},
 		now: ROUND_START + ROUND_SECONDS * 1000,
 		drawing: STORY_DRAWING,
@@ -130,13 +109,11 @@ export const OwnIdea: Story = {
 		anime: null,
 		hints: [],
 		round: {
+			...STORY_ROUND,
 			isOwnIdea: true,
 			malId: null,
-			drawnHints: [],
 			number: 12,
 			startedAt: ROUND_START,
-			extraSeconds: 0,
-			hasNoLimit: false,
 		},
 		now: DRAWING_NOW,
 		drawing: STORY_DRAWING,

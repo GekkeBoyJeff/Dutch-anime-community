@@ -1,12 +1,13 @@
-// A member's dossier: who they are, their warns, bans, notes and links, shaped for the dossier's tabs. The dossier page
-// and its tabs all show the same member, so one load keeps them in step. Every read is a plain select; RLS gives it
-// only to those with access to "Leden" (archived notes: see Dossier.archivedNotes), so for anyone else the answers are
-// empty.
+// A member's dossier: who they are, their warns, bans, notes and links, shaped for the dossier's tabs, and giving or
+// revoking a warn, adding or removing a note or a link. The dossier page and its tabs all show the same member, so one
+// load keeps them in step. Every read is a plain select; RLS gives it only to those with access to "Leden" (archived
+// notes: see Dossier.archivedNotes), so for anyone else the answers are empty.
 
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import { useSave } from '@/data/useSave';
 import type { Rank } from '@/lib/ranksAndRoles';
 import { getStanding, isCounting } from '@/modules/members/lib/getStanding';
 import type { Standing } from '@/modules/members/lib/getStanding';
@@ -252,4 +253,113 @@ const loadDossier = async (memberId: number): Promise<Dossier | null> => {
 export const dossierQuery = (memberId: number) => queryOptions({
 	queryKey: ['members', memberId],
 	queryFn: () => loadDossier(memberId),
+});
+
+// A warn as the dialog sends it: who gets it, its colour, the reason, and the link to the message in Discord it is
+// about, or none.
+export type NewWarn = {
+	member: DossierMember;
+	colour: Enums<'warn_colour'>;
+	reason: string;
+	messageUrl?: string;
+};
+
+// Which warn to revoke, and why.
+type WarnRevoke = {
+	warnId: number;
+	reason: string;
+};
+
+// Gives a yellow or red warn: "Warn geven" on a dossier. It returns whether a third red now counts, a reason to ban.
+// give_warn() lets only those with edit access to "Leden" do it, never on themselves, and does the rest in the
+// database: the count, two yellows becoming a red, the push for the member, the DM for Amelia, the log.
+export const useGiveWarn = () => useSave({
+	save: async (warn: NewWarn) => {
+		const { data } = await getSupabase().rpc('give_warn', {
+			target_member: warn.member.id,
+			warn_colour: warn.colour,
+			reason: warn.reason,
+			discord_message_url: warn.messageUrl,
+		}).throwOnError();
+
+		return data[0]?.suggests_ban ?? false;
+	},
+	success: (warn) => `Warn gegeven. Amelia stuurt ${warn.member.name} een DM.`,
+	failure: 'De warn is niet gegeven. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+
+// Revokes a warn with the reason, which goes into the log: "Intrekken" in the history of a dossier. A red that two
+// yellows became gives the older yellow back. revoke_warn() too lets only those with edit access to "Leden" do it,
+// never on a warn of their own.
+export const useRevokeWarn = () => useSave({
+	save: (revoke: WarnRevoke) => getSupabase().rpc('revoke_warn', {
+		target_warn: revoke.warnId,
+		reason: revoke.reason,
+	}).throwOnError(),
+	success: 'Warn ingetrokken.',
+	failure: 'Intrekken lukte niet. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+
+// A note as the tab sends it: about which member, and what it says.
+type NewNote = {
+	memberId: number;
+	body: string;
+};
+
+// Adds a note: "Notitie toevoegen" under "Notities". RLS lets only those with edit access to "Leden" add a note, always
+// under their own name, which the database fills in; every save of a note lands in the log.
+export const useAddNote = () => useSave({
+	save: (note: NewNote) => getSupabase().from('member_notes').insert({
+		member_id: note.memberId,
+		body: note.body,
+	}).throwOnError(),
+	success: 'Notitie opgeslagen.',
+	failure: 'De notitie is niet opgeslagen. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+
+// Removes a note through remove_member_note(), which needs edit access to "Leden" and decides whether it archives or
+// deletes it: "Verwijderen" on a note. The tab only shows the matching buttons and words.
+export const useRemoveNote = () => useSave({
+	save: (noteId: number) => getSupabase().rpc('remove_member_note', { target_note: noteId }).throwOnError(),
+	success: 'Notitie verwijderd.',
+	failure: 'Verwijderen lukte niet. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+
+// A link as the dialog sends it: from the member of the dossier to the other member, with the link to the message in
+// Discord it is about, or none.
+export type NewLink = {
+	member: DossierMember;
+	other: LinkedMember;
+	kind: LinkKind;
+	note: string;
+	messageUrl?: string;
+};
+
+// Adds a link ("Ruzie", "Zelfde persoon" …): "Koppeling toevoegen" under "Koppelingen" of a dossier. RLS lets only
+// those with edit access to "Leden" add one, under their own name. A link is one row that both members' dossiers show,
+// so every save of a link loads both again.
+export const useAddLink = () => useSave({
+	save: (link: NewLink) => getSupabase().from('member_links').insert({
+		member_id: link.member.id,
+		other_member_id: link.other.id,
+		kind: link.kind,
+		note: link.note,
+		discord_message_url: link.messageUrl ?? null,
+	}).throwOnError(),
+	success: (link) => `De koppeling staat bij ${link.member.name} en bij ${link.other.name}.`,
+	failure: 'De koppeling is niet toegevoegd. Probeer het opnieuw.',
+	refresh: [['members']],
+});
+
+// Removes a link: "Weghalen" in the ⋯ menu of a link under "Koppelingen". RLS lets only those with edit access to
+// "Leden" remove one.
+export const useRemoveLink = () => useSave({
+	save: (link: DossierLink) => getSupabase().from('member_links').delete().eq('id', link.id).throwOnError(),
+	success: (link) => `De koppeling met ${link.other.name} is weggehaald.`,
+	failure: 'Weghalen lukte niet. Probeer het opnieuw.',
+	refresh: [['members']],
 });

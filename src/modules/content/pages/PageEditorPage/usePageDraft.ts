@@ -3,7 +3,6 @@
 // and to its settings.
 
 import { useEditHistory } from '@/hooks/useEditHistory';
-import type { PartProps } from '@/modules/content/data/sitePages';
 import type { PageBlock, PageContent, PageSettings, PartId } from '@/modules/content/lib/pageVersion';
 
 export const usePageDraft = (opened: PageContent) => {
@@ -19,7 +18,7 @@ export const usePageDraft = (opened: PageContent) => {
 	};
 
 	// A change to the page's own menu bar or footer, or undefined to follow Home again, as one step for "Ongedaan maken".
-	const changePart = (id: PartId, props: PartProps | undefined, group?: string) => {
+	const changePart = (id: PartId, props: PageBlock['props'] | undefined, group?: string) => {
 		history.change((draft) => ({
 			...draft,
 			navigation: id === 'navigation' ? props : draft.navigation,

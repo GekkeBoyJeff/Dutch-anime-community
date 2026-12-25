@@ -76,7 +76,7 @@ const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 	const people = await loadContentPeople([authorId]);
 	const author = authorId === null ? undefined : people.get(authorId);
 
-	return toArticle(post, post.slug ?? 'voorbeeld', post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
+	return toArticle(post, post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
 };
 
 // The page (?pagina=) or the post (?post=) the address names, or nothing without either.

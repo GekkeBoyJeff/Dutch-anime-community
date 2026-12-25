@@ -51,3 +51,21 @@ export default meta;
 type Story = StoryObj<typeof AnimeChooser>;
 
 export const Default: Story = {};
+
+export const Empty: Story = {
+	args: {
+		items: [],
+		cardCount: 0,
+		pool: [],
+	},
+};
+
+export const Failed: Story = {
+	args: {
+		loaded: null,
+		items: [],
+		cardCount: 0,
+		pool: [],
+		isCatalogFailed: true,
+	},
+};

@@ -70,9 +70,6 @@ export const findAnchorProblem = (anchor: string, isRequired = false): string | 
 	return undefined;
 };
 
-// Whether a number field takes whole numbers only: everything but an amount in euros, unless its step says otherwise.
-const isWholeNumber = (field: NumberField): boolean => !field.isEuros && Number.isInteger(field.step ?? 1);
-
 // What is wrong with the value of a number field, or nothing. Not set is fine.
 export const findNumberProblem = (field: NumberField, value: unknown): string | undefined => {
 	if (value === undefined) {
@@ -83,7 +80,7 @@ export const findNumberProblem = (field: NumberField, value: unknown): string | 
 		return `Een getal van ${field.min} tot ${field.max}.`;
 	}
 
-	if (isWholeNumber(field) && !Number.isInteger(value)) {
+	if (!Number.isInteger(value)) {
 		return 'Een heel getal, zonder komma.';
 	}
 

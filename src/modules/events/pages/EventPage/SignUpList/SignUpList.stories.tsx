@@ -2,11 +2,11 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import { MEETUP_PEOPLE } from '@/modules/events/eventsStoryData';
 
-import SignupList from './SignupList';
+import SignUpList from './SignUpList';
 
-const meta: Meta<typeof SignupList> = {
-	title: 'Dashboard/Events/SignupList',
-	component: SignupList,
+const meta: Meta<typeof SignUpList> = {
+	title: 'Dashboard/Events/SignUpList',
+	component: SignUpList,
 	args: {
 		eventName: 'Meetup Utrecht',
 		limit: 4,
@@ -16,6 +16,6 @@ const meta: Meta<typeof SignupList> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SignupList>;
+type Story = StoryObj<typeof SignUpList>;
 
 export const Default: Story = {};

@@ -51,7 +51,7 @@ docs/*
 
 #next-env
 next-env.d.ts
-# Generated from src/design-system/breakpoints.mjs by styles.config.mjs
+# Written by styles.config.mjs in older commits; a checkout that built one still has it, and nothing reads it now
 src/design-system/_breakpoints.scss
 
 # Local tooling, not part of the app.

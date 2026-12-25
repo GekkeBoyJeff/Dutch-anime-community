@@ -1,3 +1,4 @@
+import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
@@ -33,6 +34,13 @@ const SCREEN_PILLS: Record<PublicScreenStatus, TagProps> = {
 		value: 'Het publiek ziet het antwoord',
 		tone: 'red',
 	},
+};
+
+// The round button at the start of the bar of the library and of one anime's hints: the way back to the game.
+export const BACK_TO_GAME: ButtonProps = {
+	icon: 'arrow-left',
+	ariaLabel: 'Terug naar het spel',
+	url: PICTIONARY_URL,
 };
 
 export type PictionaryBarProps = {

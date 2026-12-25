@@ -38,7 +38,7 @@
 					box-shadow: $card-shadow;
 
 					.icon-mark {
-						--icon-mark-background: var(--secondary);
+						--icon-mark-background: #{$secondary};
 
 						margin-block-end: spacing(xs);
 					}

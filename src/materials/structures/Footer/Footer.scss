@@ -1,7 +1,7 @@
 .footer {
 	padding-block: $section-padding-s spacing(2xl);
 	padding-inline: $section-padding-inline;
-	border-radius: var(--panel-radius);
+	border-radius: $panel-radius;
 	background-color: $background;
 	color: $color;
 

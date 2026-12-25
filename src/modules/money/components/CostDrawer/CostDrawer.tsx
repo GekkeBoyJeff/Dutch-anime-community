@@ -14,9 +14,10 @@ import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { CostRow } from '@/modules/money/data/costs';
+import { useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { CostCategory } from '@/modules/money/lib/describeCost';
-import { COST_CATEGORIES } from '@/modules/money/lib/describeCost';
+import { COST_CATEGORIES, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
 import type { Database } from '@/types/database.types';
 
 // The columns of a cost that the cost panel fills in.
@@ -31,8 +32,8 @@ type CostFields = {
 	receipt_path: string | null;
 };
 
-// A cost the panel hands its page to save (useSaveCost): the id of the one to change, or none for a new one, its
-// fields, and a new invoice.
+// A cost the panel saves (useSaveCost): the id of the one to change, or none for a new one, its fields, and a new
+// invoice.
 export type CostSave = {
 	id?: number;
 	fields: CostFields;
@@ -54,16 +55,8 @@ export type CostDrawerProps = {
 	// Books only on an event, without the choice "Algemeen": for the event team without "Geld", who may add costs to an
 	// event but not to "Algemeen" (the database refuses those). Defaults to false.
 	isForEventsOnly?: boolean;
-	// Whether the cost is being saved: "Toevoegen" or "Opslaan" shows a spinner, and "Kosten weghalen" is off.
-	isSaving: boolean;
-	// Whether the cost is being removed: "Kosten weghalen" shows a spinner, and "Toevoegen" or "Opslaan" is off.
-	isRemoving: boolean;
-	// Called when it closes.
+	// Called when it closes: without saving, or once the cost is saved or removed.
 	onClose: () => void;
-	// Called with the cost once the form is complete and confirmed; the page saves it (useSaveCost).
-	onConfirm: (cost: CostSave) => void;
-	// Called with the cost when "Kosten weghalen" is pressed; the page removes it (useRemoveCost).
-	onRemove: (cost: CostRow) => void;
 };
 
 // The form as it is typed, before it becomes the fields of a cost.
@@ -99,7 +92,8 @@ const buildCostDraft = (cost: CostRow | undefined, defaultEventId: number | unde
  *
  * "Geld" opens it on "Kosten", and the event team in an event's "Kosten" tab. Only "Geld" changes a cost. For a paid
  * claim only what it was for, its category and its date can change, because the money already went to someone. The
- * pages give it a React `key` per cost, so the form starts fresh for each one. It only asks; the page saves.
+ * pages give it a React `key` per cost, so the form starts fresh for each one. It saves the cost itself (useSaveCost)
+ * or removes it (useRemoveCost), and closes once that is done.
  */
 const CostDrawer = ({
 	open,
@@ -107,12 +101,17 @@ const CostDrawer = ({
 	events,
 	defaultEventId,
 	isForEventsOnly = false,
-	isSaving,
-	isRemoving,
 	onClose,
-	onConfirm,
-	onRemove,
 }: CostDrawerProps) => {
+	const saveCost = useSaveCost();
+	const removeCost = useRemoveCost();
+	// While its own save runs the panel stays open: closed and opened again it would hold the values from before that
+	// save, and saving those would undo it.
+	const handleClose = () => {
+		if (!saveCost.isPending && !removeCost.isPending) {
+			onClose();
+		}
+	};
 	const [draft, setDraft] = useState<CostDraft>(() => buildCostDraft(cost, defaultEventId));
 	const isClaim = cost?.expense_claim_id !== null && cost?.expense_claim_id !== undefined;
 
@@ -133,7 +132,7 @@ const CostDrawer = ({
 			return;
 		}
 
-		onConfirm({
+		saveCost.mutate({
 			id: cost?.id,
 			fields: {
 				event_id: eventId,
@@ -146,20 +145,20 @@ const CostDrawer = ({
 				receipt_path: cost?.receipt_path ?? null,
 			},
 			file: draft.file,
-			groupName: eventId ? events.get(eventId)?.name : 'Algemeen',
-		});
+			groupName: eventId ? events.get(eventId)?.name : GENERAL_LABEL,
+		}, { onSuccess: onClose });
 	};
 
 	return (
 		<Modal
 			isDrawer
 			open={open}
-			onClose={onClose}
+			onClose={handleClose}
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
-			isConfirmDisabled={isRemoving}
-			isConfirmPending={isSaving}
+			isConfirmDisabled={removeCost.isPending}
+			isConfirmPending={saveCost.isPending}
 			onConfirm={handleConfirm}
 			className="cost-drawer"
 		>
@@ -194,7 +193,7 @@ const CostDrawer = ({
 							onClick={() => updateDraft({ isForEvent: true })}
 						/>
 						<Pill
-							value="Algemeen"
+							value={GENERAL_LABEL}
 							isActive={!draft.isForEvent}
 							onClick={() => updateDraft({ isForEvent: false })}
 						/>
@@ -282,9 +281,9 @@ const CostDrawer = ({
 					variant="danger"
 					icon="trash"
 					value="Kosten weghalen"
-					disabled={isSaving}
-					isPending={isRemoving}
-					onClick={() => onRemove(cost)}
+					disabled={saveCost.isPending}
+					isPending={removeCost.isPending}
+					onClick={() => removeCost.mutate(cost, { onSuccess: onClose })}
 				/>
 			)}
 		</Modal>

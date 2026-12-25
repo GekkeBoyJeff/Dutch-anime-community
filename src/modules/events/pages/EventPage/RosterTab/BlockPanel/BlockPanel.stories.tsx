@@ -26,6 +26,7 @@ const meta: Meta<typeof BlockPanel> = {
 		edition: FIXED_CON,
 		day: FIXED_CON.days[1],
 		block: FIXED_CON.days[1]?.blocks[1],
+		way: 'plan',
 		chosenIds: ['11'],
 		isPending: false,
 		onChosenIdsChange: fn(),

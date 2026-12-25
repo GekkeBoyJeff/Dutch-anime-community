@@ -4,7 +4,7 @@
 // preview shapes a post the same way. RLS gives anon (the build) the published posts only: never a draft, and never a
 // paid partnership after its last day (end_expired_posts() ends it).
 // Use: const posts = await loadSitePosts(supabase); (the build's client, or the signed-in client in the preview)
-// const article = toArticle(post, slug, publishedAt, authorName, supabase); (one post the caller loaded itself)
+// const article = toArticle(post, publishedAt, authorName, supabase); (one post the caller loaded itself)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
@@ -116,9 +116,9 @@ const buildPostFacts = (post: SitePostRow, publishedAt: string, isPaid: boolean)
 	return facts;
 };
 
-// A post as its article, for its page on the site and for the editors' preview. The caller gives its address, when it
-// was published and who wrote it, which a draft in the preview does not have yet.
-export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
+// A post as its article, for its page on the site and for the editors' preview. The caller gives when it was published
+// and who wrote it, which a draft in the preview does not have yet.
+export const toArticle = (post: SitePostRow, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
 	const isThankYou = post.kind === 'thank_you';
 	const isPaid = post.post_partnerships !== null;
 	let kind: ArticlePost['kind'] = 'news';
@@ -141,7 +141,6 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 	}
 
 	return {
-		slug,
 		kind,
 		date: formatDate(publishedAt, 'day'),
 		title: post.title,
@@ -184,7 +183,7 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 		}
 
 		const authorName = authorsResult.data.find((author) => author.post_id === row.id)?.name ?? 'Verwijderd lid';
-		const article = toArticle(row, row.slug, row.published_at, authorName, supabase);
+		const article = toArticle(row, row.published_at, authorName, supabase);
 
 		posts.push({
 			slug: row.slug,

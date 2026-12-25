@@ -102,7 +102,7 @@ const BlockLinkField = ({
 							requiredMessage={address ? 'Vul ook de tekst in, of maak het adres leeg.' : 'Vul de tekst in.'}
 							value={words}
 							disabled={disabled}
-							onChange={(text) => handleChange('value', text)}
+							onValueChange={(text) => handleChange('value', text)}
 						/>
 						<BlockAddressField
 							label="Naar"
@@ -110,7 +110,7 @@ const BlockLinkField = ({
 							requiredMessage={words ? 'Vul ook het adres in, of maak de tekst leeg.' : 'Vul het adres in.'}
 							value={address}
 							disabled={disabled}
-							onChange={(text) => handleChange('url', text)}
+							onValueChange={(text) => handleChange('url', text)}
 						/>
 						<span className="block-fields-disclosure-actions">
 							<Button

@@ -1,9 +1,18 @@
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
+import type { MediaSize } from '@/materials/basics/Media/Media';
 
-import { PHOTO_SIZES } from './MemberCard';
 import type { MemberCardSize } from './MemberCard';
+
+// How wide the photo is drawn on each size of card, measured on the site.
+const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {
+	l: 118,
+	m: {
+		default: 94,
+		tablet: 118,
+	},
+};
 
 type MemberCardFrontProps = {
 	// The member's name as it shows on the card.

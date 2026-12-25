@@ -39,7 +39,7 @@ export type EventSignUpFacts = {
 export type EventSignUp = {
 	// The card, and the button with its line on a phone.
 	ticket: EventTicket;
-	// Who goes. Defaults to none.
+	// Who goes.
 	going?: AvatarStackProps;
 	// The line under the place: where the address will be, or the address itself.
 	placeNote?: string;
