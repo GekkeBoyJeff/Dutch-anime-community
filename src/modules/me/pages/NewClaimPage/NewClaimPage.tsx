@@ -239,97 +239,96 @@ const NewClaimPage = () => {
 	};
 
 	return (
-		<div className="new-claim">
-			<DashboardPage
-				title="Nieuwe declaratie"
-				query={form}
-				failedText="Het formulier is niet geladen."
-			>
-				{(loaded) => {
-					const claimDraft = draft ?? loaded.draft;
-					const treasurer = loaded.treasurerName ?? 'De penningmeester';
+		<DashboardPage
+			className="new-claim"
+			title="Nieuwe declaratie"
+			query={form}
+			failedText="Het formulier is niet geladen."
+		>
+			{(loaded) => {
+				const claimDraft = draft ?? loaded.draft;
+				const treasurer = loaded.treasurerName ?? 'De penningmeester';
 
-					const updateDraft = (change: Partial<ClaimDraft>) => setDraft({
-						...claimDraft,
-						...change,
-					});
+				const updateDraft = (change: Partial<ClaimDraft>) => setDraft({
+					...claimDraft,
+					...change,
+				});
 
-					const handleSubmit = () => {
-						if (!file) {
-							return;
-						}
+				const handleSubmit = () => {
+					if (!file) {
+						return;
+					}
 
-						const amountCents = Math.round((claimDraft.euros ?? 0) * 100);
-						const iban = claimDraft.iban.replace(/\s+/g, '').toUpperCase();
+					const amountCents = Math.round((claimDraft.euros ?? 0) * 100);
+					const iban = claimDraft.iban.replace(/\s+/g, '').toUpperCase();
 
-						if (amountCents <= 0 || !claimDraft.description.trim() || !claimDraft.receiptDate) {
-							notify({
-								type: 'error',
-								title: 'Vul het bedrag, wat het was en de datum op de bon in.',
-							});
-							return;
-						}
-
-						if (iban && !IBAN_PATTERN.test(iban)) {
-							notify({
-								type: 'error',
-								title: 'Dit rekeningnummer klopt niet. Laat het leeg als je het contant wilt.',
-							});
-							return;
-						}
-
-						submit.mutate({
-							memberId: own.id,
-							receipt: file,
-							eventId: claimDraft.eventId === GENERAL ? null : Number(claimDraft.eventId),
-							description: claimDraft.description.trim(),
-							amountCents,
-							receiptDate: claimDraft.receiptDate,
-							iban: iban || null,
-							accountHolder: iban && claimDraft.accountHolder.trim() ? claimDraft.accountHolder.trim() : null,
-						}, {
-							onSuccess: (id) => {
-								notify({ title: `Ingediend. ${treasurer} krijgt een melding.` });
-								router.push(buildOwnClaimUrl(id));
-							},
+					if (amountCents <= 0 || !claimDraft.description.trim() || !claimDraft.receiptDate) {
+						notify({
+							type: 'error',
+							title: 'Vul het bedrag, wat het was en de datum op de bon in.',
 						});
-					};
+						return;
+					}
 
-					return (
-						<>
-							{!file && camera === 'open' && (
-								<ReceiptCamera
-									onFile={handleReceipt}
-									onClose={() => setCamera('closed')}
-									onUnavailable={() => setCamera('unavailable')}
-								/>
-							)}
+					if (iban && !IBAN_PATTERN.test(iban)) {
+						notify({
+							type: 'error',
+							title: 'Dit rekeningnummer klopt niet. Laat het leeg als je het contant wilt.',
+						});
+						return;
+					}
 
-							{!file && (
-								<ReceiptCard
-									camera={camera}
-									onOpenCamera={() => setCamera('open')}
-									onFiles={(files) => setFile(files[0])}
-								/>
-							)}
+					submit.mutate({
+						memberId: own.id,
+						receipt: file,
+						eventId: claimDraft.eventId === GENERAL ? null : Number(claimDraft.eventId),
+						description: claimDraft.description.trim(),
+						amountCents,
+						receiptDate: claimDraft.receiptDate,
+						iban: iban || null,
+						accountHolder: iban && claimDraft.accountHolder.trim() ? claimDraft.accountHolder.trim() : null,
+					}, {
+						onSuccess: (id) => {
+							notify({ title: `Ingediend. ${treasurer} krijgt een melding.` });
+							router.push(buildOwnClaimUrl(id));
+						},
+					});
+				};
 
-							{file && (
-								<ClaimForm
-									file={file}
-									draft={claimDraft}
-									events={loaded.events}
-									treasurer={treasurer}
-									isPending={submit.isPending}
-									onChange={updateDraft}
-									onRemoveFile={() => setFile(undefined)}
-									onSubmit={handleSubmit}
-								/>
-							)}
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+				return (
+					<>
+						{!file && camera === 'open' && (
+							<ReceiptCamera
+								onFile={handleReceipt}
+								onClose={() => setCamera('closed')}
+								onUnavailable={() => setCamera('unavailable')}
+							/>
+						)}
+
+						{!file && (
+							<ReceiptCard
+								camera={camera}
+								onOpenCamera={() => setCamera('open')}
+								onFiles={(files) => setFile(files[0])}
+							/>
+						)}
+
+						{file && (
+							<ClaimForm
+								file={file}
+								draft={claimDraft}
+								events={loaded.events}
+								treasurer={treasurer}
+								isPending={submit.isPending}
+								onChange={updateDraft}
+								onRemoveFile={() => setFile(undefined)}
+								onSubmit={handleSubmit}
+							/>
+						)}
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

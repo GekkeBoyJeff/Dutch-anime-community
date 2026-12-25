@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
 import { MONEY_CLAIM } from '@/modules/money/moneyStoryData';
@@ -9,6 +10,9 @@ const meta: Meta<typeof RejectClaimDialog> = {
 	title: 'Dashboard/Money/RejectClaimDialog',
 	component: RejectClaimDialog,
 	parameters: {
+		msw: [
+			http.post('*/rest/v1/rpc/reject_expense_claim', () => new HttpResponse(null, { status: 204 })),
+		],
 		docs: {
 			story: {
 				inline: false,

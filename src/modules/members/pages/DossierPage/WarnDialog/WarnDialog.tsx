@@ -7,7 +7,8 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember, NewWarn } from '@/modules/members/data/dossier';
+import type { DossierMember } from '@/modules/members/data/dossier';
+import { useGiveWarn } from '@/modules/members/data/dossier';
 import { RED_WARNS_FOR_A_BAN, type Standing } from '@/modules/members/lib/getStanding';
 import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 import type { Enums } from '@/types/database.types';
@@ -17,12 +18,11 @@ export type WarnDialogProps = {
 	member: DossierMember;
 	// Where they stand now, for the line about what this warn adds up to.
 	standing: Standing;
-	// Shows a spinner on the confirm button while the warn is saved.
-	isPending: boolean;
-	// Closes the dialog without a warn.
+	// Closes the dialog: without a warn, or once the warn is given.
 	onClose: () => void;
-	// Gives the warn: its colour and the reason.
-	onConfirm: (warn: NewWarn) => void;
+	// Called after a warn when the member then has three or more red warns that count and is not banned yet: a reason
+	// to ban.
+	onBanSuggested: () => void;
 };
 
 // The mute for a red in #regels, by how many reds count already: first a day, then a week. The third red is a ban.
@@ -32,15 +32,23 @@ const RED_MUTES = ['een dag', 'een week'];
  * WarnDialog is the dialog "Warn geven", from a dossier: yellow or red, the reason, and the message in Discord it is
  * about when there is one.
  *
- * It says ahead when two yellows will become a red, when a red is a ban, and which mute to give in Discord.
+ * It says ahead when two yellows will become a red, when a red is a ban, and which mute to give in Discord. It gives
+ * the warn itself (useGiveWarn) and closes once that is done.
  */
 const WarnDialog = ({
 	member,
 	standing,
-	isPending,
 	onClose,
-	onConfirm,
+	onBanSuggested,
 }: WarnDialogProps) => {
+	const giveWarn = useGiveWarn();
+	// While the warn is being given the dialog stays open: closed and opened again, a second press would give a second
+	// warn, with its push and DM.
+	const handleClose = () => {
+		if (!giveWarn.isPending) {
+			onClose();
+		}
+	};
 	const [colour, setColour] = useState<Enums<'warn_colour'>>('yellow');
 	const [reason, setReason] = useState('');
 	const [messageUrl, setMessageUrl] = useState('');
@@ -55,21 +63,29 @@ const WarnDialog = ({
 
 	twoYearsAhead.setFullYear(twoYearsAhead.getFullYear() + 2);
 
-	const handleConfirm = () => onConfirm({
+	const handleConfirm = () => giveWarn.mutate({
 		member,
 		colour,
 		reason: reason.trim(),
 		messageUrl: messageUrl.trim() || undefined,
+	}, {
+		onSuccess: (isBanSuggested) => {
+			onClose();
+
+			if (isBanSuggested) {
+				onBanSuggested();
+			}
+		},
 	});
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title={`Warn geven aan ${member.name}`}
 			confirmLabel={colour === 'yellow' ? 'Gele warn geven' : 'Rode warn geven'}
 			isConfirmDisabled={reason.trim() === '' || isMessageUrlWrong}
-			isConfirmPending={isPending}
+			isConfirmPending={giveWarn.isPending}
 			onConfirm={handleConfirm}
 		>
 			<RadioGroup

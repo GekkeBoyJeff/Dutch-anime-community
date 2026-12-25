@@ -549,8 +549,9 @@ const MailClosingPage = () => {
 	};
 
 	return (
-		<div className="mail-closing">
+		<>
 			<DashboardPage
+				className="mail-closing"
 				facts={isPhone
 					? undefined
 					: [{
@@ -634,7 +635,7 @@ const MailClosingPage = () => {
 				onConfirm={() => loaded && handleSave(loaded, leaveGuard.leave)}
 				onClose={leaveGuard.stay}
 			/>
-		</div>
+		</>
 	);
 };
 

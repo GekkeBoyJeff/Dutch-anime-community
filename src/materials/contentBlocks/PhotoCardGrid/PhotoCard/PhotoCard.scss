@@ -45,11 +45,7 @@
 			margin-block-start: spacing(xs);
 
 			.interactive {
-				&::after {
-					content: '';
-					position: absolute;
-					inset: 0;
-				}
+				@include stretched-link;
 
 				&:focus-visible {
 					outline: none;

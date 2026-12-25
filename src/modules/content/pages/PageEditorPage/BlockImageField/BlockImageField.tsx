@@ -15,7 +15,7 @@ export type BlockImageFieldProps = {
 	// Whether the buttons are locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the library path of the chosen photo, or undefined when it is taken out.
-	onChange: (path: string | undefined) => void;
+	onValueChange: (path: string | undefined) => void;
 };
 
 /**
@@ -28,7 +28,7 @@ const BlockImageField = ({
 	hint,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockImageFieldProps) => {
 	const [isPicking, setIsPicking] = useState(false);
 
@@ -47,12 +47,12 @@ const BlockImageField = ({
 				name={value ? getFileName(value) : 'Nog geen foto'}
 				disabled={disabled}
 				onReplace={() => setIsPicking(true)}
-				onRemove={() => onChange(undefined)}
+				onRemove={() => onValueChange(undefined)}
 			/>
 			<MediaPicker
 				open={isPicking}
 				onClose={() => setIsPicking(false)}
-				onPick={(media) => onChange(media.path)}
+				onPick={(media) => onValueChange(media.path)}
 			/>
 		</Field>
 	);

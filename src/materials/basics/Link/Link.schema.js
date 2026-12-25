@@ -10,6 +10,14 @@ export const linkSchema = {
 	required: ['value'],
 	properties: {
 		...clickableProperties,
+		value: {
+			...clickableProperties.value,
+			description: 'The visible text.',
+		},
+		icon: {
+			...clickableProperties.icon,
+			description: 'An icon beside the text: an arrow after a link that leads on to more ("Hele agenda →"), or a calendar before "In je agenda".',
+		},
 		iconPosition: {
 			description: 'Where the icon goes: start (before the text) or end. Defaults to end.',
 			enum: ['start', 'end'],

@@ -121,60 +121,59 @@ const OwnDetailsPage = () => {
 	};
 
 	return (
-		<div className="own-details">
-			<DashboardPage
-				{...getMeHeader(own)}
-				actions={loaded && [
-					{
-						value: 'Opslaan',
-						icon: 'check',
-						isPending: save.isPending,
-						onClick: () => handleSave(loaded),
-					},
-				]}
-				query={details}
-				failedText="Je gegevens zijn niet geladen."
-			>
-				{(loadedDetails) => {
-					const profile = draft ?? loadedDetails.profile;
+		<DashboardPage
+			className="own-details"
+			{...getMeHeader(own)}
+			actions={loaded && [
+				{
+					value: 'Opslaan',
+					icon: 'check',
+					isPending: save.isPending,
+					onClick: () => handleSave(loaded),
+				},
+			]}
+			query={details}
+			failedText="Je gegevens zijn niet geladen."
+		>
+			{(loadedDetails) => {
+				const profile = draft ?? loadedDetails.profile;
 
-					// Every change goes into the draft, over what the form shows now.
-					const updateProfile = (change: Partial<OwnProfile>) => setDraft({
-						...profile,
-						...change,
-					});
+				// Every change goes into the draft, over what the form shows now.
+				const updateProfile = (change: Partial<OwnProfile>) => setDraft({
+					...profile,
+					...change,
+				});
 
-					return (
-						<Columns>
-							<Column span={{ desktop: 7 }}>
-								<OwnDetailsForm
-									profile={profile}
-									discordName={loadedDetails.discordName}
-									discordPhotoUrl={loadedDetails.discordPhotoUrl}
-									isInTeam={isInTeam}
-									onChange={updateProfile}
-									onSubmit={() => handleSave(loadedDetails)}
-								/>
-							</Column>
-							<Column
-								span={{ desktop: 5 }}
-								className="own-details-data"
-							>
-								<Card title="Je gegevens">
-									<ul>
-										<DownloadOwnData
-											title="Download wat we van je hebben"
-											sub="Een bestand met je kaart, je gegevens en je meldingen"
-										/>
-										<DeleteAccount />
-									</ul>
-								</Card>
-							</Column>
-						</Columns>
-					);
-				}}
-			</DashboardPage>
-		</div>
+				return (
+					<Columns>
+						<Column span={{ desktop: 7 }}>
+							<OwnDetailsForm
+								profile={profile}
+								discordName={loadedDetails.discordName}
+								discordPhotoUrl={loadedDetails.discordPhotoUrl}
+								isInTeam={isInTeam}
+								onChange={updateProfile}
+								onSubmit={() => handleSave(loadedDetails)}
+							/>
+						</Column>
+						<Column
+							span={{ desktop: 5 }}
+							className="own-details-data"
+						>
+							<Card title="Je gegevens">
+								<ul>
+									<DownloadOwnData
+										title="Download wat we van je hebben"
+										sub="Een bestand met je kaart, je gegevens en je meldingen"
+									/>
+									<DeleteAccount />
+								</ul>
+							</Card>
+						</Column>
+					</Columns>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

@@ -37,7 +37,7 @@ const SCREEN_PILLS: Record<PublicScreenStatus, TagProps> = {
 };
 
 // The round button at the start of the bar of the library and of one anime's hints: the way back to the game.
-export const BACK_TO_GAME: ButtonProps = {
+const BACK_TO_GAME: ButtonProps = {
 	icon: 'arrow-left',
 	ariaLabel: 'Terug naar het spel',
 	url: PICTIONARY_URL,
@@ -46,7 +46,8 @@ export const BACK_TO_GAME: ButtonProps = {
 export type PictionaryBarProps = {
 	// The round button at the start, with its icon, its name for a screen reader and a url or an onClick: ← "Terug naar
 	// het dashboard" on the stack, × "Ronde stoppen" in a round and × "Terug naar Anime Pictionary" on its result.
-	action: ButtonProps;
+	// Defaults to ← "Terug naar het spel" (BACK_TO_GAME), as in the library and on the page of one anime's hints.
+	action?: ButtonProps;
 	// Whether a round is on screen, from choosing its hint to its result: the bar then leaves out the logo and the
 	// app's name, and puts the settings and opening the "Publieksscherm" again under ⋯. Defaults to false.
 	isRound?: boolean;
@@ -136,7 +137,7 @@ const getAppActions = (libraryUrl?: string, onSettingsOpen?: () => void): Button
  * DashboardShell.
  */
 const PictionaryBar = ({
-	action,
+	action = BACK_TO_GAME,
 	isRound = false,
 	clock,
 	onTimeAdd,

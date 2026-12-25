@@ -10,10 +10,8 @@ import { buildDossierUrl, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import type { MemberTab } from '@/lib/urls/buildMemberUrls';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
-import { useBanMember } from '@/modules/members/data/bans';
-import type { NewBan } from '@/modules/members/data/bans';
-import type { Dossier, DossierWarn, NewLink, NewWarn } from '@/modules/members/data/dossier';
-import { dossierQuery, useAddLink, useGiveWarn, useRevokeWarn } from '@/modules/members/data/dossier';
+import type { Dossier, DossierWarn } from '@/modules/members/data/dossier';
+import { dossierQuery } from '@/modules/members/data/dossier';
 
 import BanDialog from './BanDialog/BanDialog';
 import MemberLinkDialog from './MemberLinkDialog/MemberLinkDialog';
@@ -127,10 +125,6 @@ const DossierPage = () => {
 	const part: MemberTab = PARTS.find((name) => name === searchParams.get('deel')) ?? 'overzicht';
 	const { access, own } = useDashboard();
 	const dossier = useQuery(dossierQuery(memberId));
-	const giveWarn = useGiveWarn();
-	const banMember = useBanMember();
-	const addLink = useAddLink();
-	const revokeWarn = useRevokeWarn();
 	// ⌘K's "Warn geven aan …" opens the member with ?warn=1, so the dialog is open at once.
 	const [isWarnOpen, setIsWarnOpen] = useState(searchParams.get('warn') === '1');
 	const [banRequest, setBanRequest] = useState<BanRequest>();
@@ -143,32 +137,6 @@ const DossierPage = () => {
 	const isOwnDossier = memberId === own.id;
 	// "Intrekken" in the history, for a warn that counts.
 	const canRevoke = canEdit && !isOwnDossier;
-
-	// Each dialog closes once its save is done and the dossier has loaded again.
-	const handleGiveWarn = (warn: NewWarn) => giveWarn.mutate(warn, {
-		onSuccess: (isBanSuggested) => {
-			setIsWarnOpen(false);
-
-			if (isBanSuggested) {
-				setBanRequest({ reason: 'Derde rode warn' });
-			}
-		},
-	});
-
-	const handleBan = (ban: NewBan) => banMember.mutate(ban, {
-		onSuccess: () => setBanRequest(undefined),
-	});
-
-	const handleAddLink = (link: NewLink) => addLink.mutate(link, {
-		onSuccess: () => setIsLinkOpen(false),
-	});
-
-	const handleRevoke = (warn: DossierWarn, reason: string) => revokeWarn.mutate({
-		warnId: warn.id,
-		reason,
-	}, {
-		onSuccess: () => setWarnToRevoke(undefined),
-	});
 
 	return (
 		<DashboardPage
@@ -221,9 +189,8 @@ const DossierPage = () => {
 						<WarnDialog
 							member={loaded.member}
 							standing={loaded.standing}
-							isPending={giveWarn.isPending}
 							onClose={() => setIsWarnOpen(false)}
-							onConfirm={handleGiveWarn}
+							onBanSuggested={() => setBanRequest({ reason: 'Derde rode warn' })}
 						/>
 					)}
 
@@ -231,27 +198,21 @@ const DossierPage = () => {
 						<BanDialog
 							member={loaded.member}
 							reason={banRequest.reason}
-							isPending={banMember.isPending}
 							onClose={() => setBanRequest(undefined)}
-							onConfirm={handleBan}
 						/>
 					)}
 
 					{isLinkOpen && (
 						<MemberLinkDialog
 							member={loaded.member}
-							isPending={addLink.isPending}
 							onClose={() => setIsLinkOpen(false)}
-							onConfirm={handleAddLink}
 						/>
 					)}
 
 					{warnToRevoke && (
 						<RevokeWarnDialog
 							warn={warnToRevoke}
-							isPending={revokeWarn.isPending}
 							onClose={() => setWarnToRevoke(undefined)}
-							onConfirm={(reason) => handleRevoke(warnToRevoke, reason)}
 						/>
 					)}
 				</>

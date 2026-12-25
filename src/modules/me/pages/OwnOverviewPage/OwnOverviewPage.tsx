@@ -212,41 +212,40 @@ const OwnOverviewPage = () => {
 	const card = useQuery(ownCardQuery(own));
 
 	return (
-		<div className="own-overview">
-			<DashboardPage
-				{...getOwnOverviewHeader(own, openCard, new Date())}
-				query={card}
-				failedText="Je kaart is niet geladen."
-			>
-				{(ownCard) => {
-					const isFine = getStandingTag(ownCard.standing, 'Alles in orde').tone === 'good';
+		<DashboardPage
+			className="own-overview"
+			{...getOwnOverviewHeader(own, openCard, new Date())}
+			query={card}
+			failedText="Je kaart is niet geladen."
+		>
+			{(ownCard) => {
+				const isFine = getStandingTag(ownCard.standing, 'Alles in orde').tone === 'good';
 
-					return (
-						<>
-							<Columns>
-								{!isFine && (
-									<>
-										<Column span={{ desktop: 4 }}>
-											<OwnStatus ownCard={ownCard} />
-										</Column>
-										<Column span={{ desktop: 8 }}>
-											<OwnReasonsCard ownCard={ownCard} />
-										</Column>
-									</>
-								)}
-								<Column span={{ desktop: 4 }}>
-									<SupporterTier support={ownCard.support} />
-								</Column>
-								<Column span={{ desktop: 8 }}>
-									<BadgeStamps />
-								</Column>
-							</Columns>
-							<OwnAccount ownCard={ownCard} />
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+				return (
+					<>
+						<Columns>
+							{!isFine && (
+								<>
+									<Column span={{ desktop: 4 }}>
+										<OwnStatus ownCard={ownCard} />
+									</Column>
+									<Column span={{ desktop: 8 }}>
+										<OwnReasonsCard ownCard={ownCard} />
+									</Column>
+								</>
+							)}
+							<Column span={{ desktop: 4 }}>
+								<SupporterTier support={ownCard.support} />
+							</Column>
+							<Column span={{ desktop: 8 }}>
+								<BadgeStamps />
+							</Column>
+						</Columns>
+						<OwnAccount ownCard={ownCard} />
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

@@ -1,25 +1,18 @@
-// Edge Function discord-sync: copies the signed-in member's place in the DAC Discord server into their
-// members row: their rank, whether they are still in the server, and their Discord name, handle and avatar.
-// The login page calls it once, right after someone signs in with Discord.
+// Edge Function discord-sync: copies the signed-in member's place in the DAC Discord server into their members row:
+// their rank, whether they are still in the server, and their Discord name, handle and avatar. The login page calls it
+// once, right after someone signs in with Discord. A function, because asking Discord takes the token of Amelia (the
+// DAC bot), which must never reach the browser, and the browser may not write the rank columns (the column grants on
+// members).
 //
-// Why a function and not the browser: asking Discord for someone's roles takes the token of Amelia (the DAC
-// bot), which must never reach the browser, and the rank columns cannot be written from the browser (see
-// the column grants in the members migration). This function writes them with the secret key.
-//
-// How the rank is found: Discord lists the member's role IDs; the table public.discord_rank_roles says which
-// role ID stands for which rank (the owner keeps it up to date in Supabase Studio). The highest rank wins; with
-// none of those roles, someone is a 'member'.
-//
-// Answers, as JSON { status }:
-//   synced          the row is up to date (also gives rank and inServer)
-//   not_in_server   Discord says this person is not in the server; the row now says so, with rank member
-//   not_configured  the secrets DISCORD_BOT_TOKEN / DISCORD_GUILD_ID or the rank table are missing (the
-//                   local state); nothing changed
-//   no_member       the signed-in user has no members row (not a Discord sign-in); nothing changed
-//   discord_error   Discord did not answer as expected; nothing changed
-//   error           the database refused; nothing changed
+// Answers, as JSON { status }: synced (with rank and inServer); not_in_server (the row now says so, with rank member);
+// and, changing nothing: not_configured (the Discord secrets or the rank table are missing, as on a local stack),
+// no_member (no members row: not a Discord sign-in), discord_error (Discord did not answer as expected), error (the
+// database).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+
+import { findRank, loadRankRoles } from '../_shared/discordRank.ts';
+import { errorResponse, statusResponse } from '../_shared/respond.ts';
 
 type DiscordUser = {
 	id: string;
@@ -37,11 +30,6 @@ type DiscordGuildMember = {
 // What Discord sends with an error, such as { code: 10007, message: 'Unknown Member' }.
 type DiscordError = {
 	code?: number;
-};
-
-type RankRole = {
-	discord_role_id: string;
-	rank: string;
 };
 
 const DISCORD_API = 'https://discord.com/api/v10';
@@ -65,22 +53,17 @@ export default {
 		const guildId = Deno.env.get('DISCORD_GUILD_ID');
 
 		if (!botToken || !guildId) {
-			return Response.json({ status: 'not_configured' });
+			return statusResponse('not_configured', 200);
 		}
 
-		// Highest rank first (the order of the member_rank type), so the first role the member has wins.
-		const { data: rankRoles, error: rankRolesError } = await ctx.supabaseAdmin
-			.from('discord_rank_roles')
-			.select('discord_role_id, rank')
-			.order('rank', { ascending: false });
+		const { data: rankRoles, error: rankRolesError } = await loadRankRoles(ctx.supabaseAdmin);
 
 		if (rankRolesError) {
-			return Response.json({ status: 'error', message: rankRolesError.message }, { status: 500 });
+			return errorResponse(rankRolesError.message);
 		}
 
-		// An empty table would make everyone a member, the Oyabun too. Better to change nothing.
 		if (rankRoles.length === 0) {
-			return Response.json({ status: 'not_configured' });
+			return statusResponse('not_configured', 200);
 		}
 
 		// The Discord ID comes from the members row, not from the session: the row was linked by the
@@ -93,11 +76,11 @@ export default {
 			.maybeSingle();
 
 		if (memberError) {
-			return Response.json({ status: 'error', message: memberError.message }, { status: 500 });
+			return errorResponse(memberError.message);
 		}
 
 		if (!member) {
-			return Response.json({ status: 'no_member' }, { status: 404 });
+			return statusResponse('no_member', 404);
 		}
 
 		const discordResponse = await fetch(`${DISCORD_API}/guilds/${guildId}/members/${member.discord_id}`, {
@@ -115,10 +98,10 @@ export default {
 					.eq('id', member.id);
 
 				if (error) {
-					return Response.json({ status: 'error', message: error.message }, { status: 500 });
+					return errorResponse(error.message);
 				}
 
-				return Response.json({ status: 'not_in_server' });
+				return statusResponse('not_in_server', 200);
 			}
 		}
 
@@ -127,7 +110,7 @@ export default {
 		}
 
 		const guildMember: DiscordGuildMember = await discordResponse.json();
-		const rank = rankRoles.find((rankRole: RankRole) => guildMember.roles.includes(rankRole.discord_role_id))?.rank ?? 'member';
+		const rank = findRank(rankRoles, guildMember.roles);
 
 		// Same fields as the sign-in trigger: the display name (global_name) or else the username.
 		const { error } = await ctx.supabaseAdmin
@@ -143,7 +126,7 @@ export default {
 			.eq('id', member.id);
 
 		if (error) {
-			return Response.json({ status: 'error', message: error.message }, { status: 500 });
+			return errorResponse(error.message);
 		}
 
 		return Response.json({ status: 'synced', rank, inServer: true });

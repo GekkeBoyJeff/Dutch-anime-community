@@ -5,7 +5,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { NewBan } from '@/modules/members/data/bans';
+import { useBanMember } from '@/modules/members/data/bans';
 import type { DossierMember } from '@/modules/members/data/dossier';
 
 export type BanDialogProps = {
@@ -14,45 +14,48 @@ export type BanDialogProps = {
 	// The reason it opens with: "Derde rode warn" when it opens by itself after a third red warn. Defaults to empty,
 	// as from the button "Ban".
 	reason?: string;
-	// Shows a spinner on "Bannen" while the ban is saved.
-	isPending: boolean;
-	// Closes the dialog without a ban.
+	// Closes the dialog: without a ban, or once the member is banned.
 	onClose: () => void;
-	// Bans the member: the reason, and whether Amelia bans them in Discord too.
-	onConfirm: (ban: NewBan) => void;
 };
 
 /**
  * BanDialog is the dialog that bans a member, from their dossier: from the button "Ban", or by itself, filled in, after
  * a third red warn. "Bannen" stays off until there is a reason.
  *
- * A ban has no end date and needs no second yes.
+ * A ban has no end date and needs no second yes. The dialog bans the member itself (useBanMember) and closes once that
+ * is done.
  */
 const BanDialog = ({
 	member,
 	reason: startReason = '',
-	isPending,
 	onClose,
-	onConfirm,
 }: BanDialogProps) => {
+	const banMember = useBanMember();
+	// While the ban is being saved the dialog stays open: closed and opened again, a second press would send a second
+	// ban.
+	const handleClose = () => {
+		if (!banMember.isPending) {
+			onClose();
+		}
+	};
 	const [reason, setReason] = useState(startReason);
 	const [isAlsoInDiscord, setIsAlsoInDiscord] = useState(true);
 
-	const handleConfirm = () => onConfirm({
+	const handleConfirm = () => banMember.mutate({
 		member,
 		reason: reason.trim(),
 		isAlsoInDiscord,
-	});
+	}, { onSuccess: onClose });
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title={`${member.name} bannen`}
 			variant="danger"
 			confirmLabel="Bannen"
 			isConfirmDisabled={reason.trim() === ''}
-			isConfirmPending={isPending}
+			isConfirmPending={banMember.isPending}
 			onConfirm={handleConfirm}
 		>
 			<Field label="Reden">

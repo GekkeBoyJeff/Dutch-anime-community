@@ -26,7 +26,7 @@ const meta: Meta<typeof BlockImageField> = {
 		label: 'Foto',
 		value: '/media/spelletjesmiddag.webp',
 		disabled: false,
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 };
 

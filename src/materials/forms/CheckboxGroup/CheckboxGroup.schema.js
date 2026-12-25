@@ -72,7 +72,7 @@ export const checkboxGroupSchema = {
 		},
 		controlPosition: {
 			...checkboxSchema.properties.controlPosition,
-			description: 'On which side of its label the box of every card stands (see CheckboxControlPosition). Defaults to start.',
+			description: 'On which side of its label the box of every card stands: start (before it) or end (at the end of the card). Defaults to start.',
 		},
 		columns: {
 			description: 'Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under the other.',

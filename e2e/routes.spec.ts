@@ -1,11 +1,11 @@
-// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and publishing it, handing in a
-// claim and signing up for an event. Each starts as its own member, and looks at the end at what the database holds, not
-// only at what the screen says.
+// The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
+// publishing it, saving a post's paid partnership, handing in a claim, signing up for an event and sending a survey.
+// Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
 
 import { queryDatabase } from './localSupabase';
-import { makeMeetup, makeMember, makePage, signIn } from './makeRows';
+import { makeMeetup, makeMember, makePage, makePost, makeSurvey, signIn } from './makeRows';
 
 test('a new member signs in, finishes their card and sees Start', async ({ page }) => {
 	const member = await makeMember('visitor');
@@ -67,6 +67,35 @@ test('the web developer publishes a page', async ({ page }) => {
 	`))).toContain('Dit staat live.');
 });
 
+test('an editor makes a post a paid partnership, changes it and switches it off', async ({ page }) => {
+	const editor = await makeMember('partner-editor', { roles: ['editor'] });
+	const post = makePost('Een post van een partner');
+	const paid = page.getByRole('switch', { name: 'Betaalde samenwerking' });
+	const amount = page.getByLabel('Bedrag');
+	const lastDay = page.getByLabel('Live tot en met');
+	const readPartnership = () => queryDatabase(`select amount_cents, live_until::text from public.post_partnerships where post_id = ${post.id}`);
+
+	await signIn(page, editor);
+	await page.goto(`/dashboard/inhoud/posts/post/?id=${post.id}`);
+	await page.getByRole('button', { name: 'Met een partner' }).click();
+	await paid.click();
+	await amount.fill('150');
+	await lastDay.fill('2027-01-31');
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 15000, live_until: '2027-01-31' }]);
+
+	await amount.fill('175,50');
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 17550, live_until: '2027-01-31' }]);
+
+	await lastDay.fill('2027-02-14');
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 17550, live_until: '2027-02-14' }]);
+	await page.reload();
+	await expect(amount).toHaveValue('175,5');
+	await expect(lastDay).toHaveValue('2027-02-14');
+
+	await paid.click();
+	await expect.poll(readPartnership).toEqual([]);
+});
+
 test('a member hands in a claim', async ({ page }) => {
 	const member = await makeMember('claimer', { rank: 'stand_staff' });
 
@@ -97,4 +126,23 @@ test('a member signs up for an event', async ({ page }) => {
 
 	await expect.poll(() => queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
 		.toEqual([{ status: 'signed_up' }]);
+});
+
+test('an editor sends a survey, and its results open', async ({ page }) => {
+	const editor = await makeMember('sender', { roles: ['editor'] });
+	const survey = makeSurvey('Een enquête om te versturen', 'question', 'draft');
+
+	await signIn(page, editor);
+	await page.goto(`/dashboard/inhoud/enquetes/bewerken/?id=${survey.id}`);
+	await page.getByRole('button', { name: 'Versturen', exact: true }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Versturen', exact: true }).click();
+	await expect(page).toHaveURL(`/dashboard/inhoud/enquetes/enquete/?id=${survey.id}`);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Een enquête om te versturen');
+
+	expect(queryDatabase(`select status, audience from public.surveys where id = ${survey.id}`)).toEqual([
+		{
+			status: 'open',
+			audience: 'everyone',
+		},
+	]);
 });

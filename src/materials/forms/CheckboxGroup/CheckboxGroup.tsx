@@ -9,7 +9,7 @@ import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
-import type { CheckboxControlPosition, CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
+import type { CheckboxSize, CheckboxVariant } from '@/materials/forms/Checkbox/Checkbox';
 import type { SelectOption } from '@/materials/forms/Select/Select';
 
 // One checkbox in the group. Its value is added to the ticked list when the box is ticked.
@@ -35,8 +35,9 @@ export type CheckboxGroupProps = {
 	variant?: CheckboxVariant;
 	// How large every checkbox is (see CheckboxSize). Defaults to default.
 	size?: CheckboxSize;
-	// On which side of its label the box of every card stands (see CheckboxControlPosition). Defaults to start.
-	controlPosition?: CheckboxControlPosition;
+	// On which side of its label the box of every card stands: start (before it) or end (at the end of the card).
+	// Defaults to start.
+	controlPosition?: 'start' | 'end';
 	// Puts cards side by side, this many in a row at every width, such as what DAC does at a con. Defaults to one under
 	// the other.
 	columns?: 2;
