@@ -8,7 +8,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import FinishCardFrame from '@/modules/me/components/FinishCardFrame/FinishCardFrame';
-import { tellPushResult, useSubscribeToPush } from '@/modules/me/data/push';
+import { rememberPushAnswer, tellPushResult, useSubscribeToPush } from '@/modules/me/data/push';
 
 // What DAC sends a notification for. Someone in the team is reminded of their blocks on the stand as well.
 const buildReasons = (isInTeam) => [
@@ -142,31 +142,38 @@ const getExample = (view, isInTeam) => {
 };
 
 /**
- * NotificationsStep is the last step of "Kaart afmaken": whether someone wants notifications on this device, with what
- * DAC sends them for. Where a device cannot give them yet it says how, step by step: an iPhone or iPad in the browser
- * gives them only to the app on the home screen, and a phone may block them, from before or after a yes. Every answer
- * ends the steps.
+ * NotificationsStep is the question whether someone wants notifications on this device, with what DAC sends them for:
+ * the last step of "Kaart afmaken", and what the dashboard can open with (PushQuestion). Where a device cannot give
+ * them yet it says how, step by step: an iPhone or iPad in the browser gives them only to the app on the home screen,
+ * and a phone may block them, from before or after a yes. Every answer is kept on this device (rememberPushAnswer).
  */
 const NotificationsStep = ({
-	// What every step has alike: the card, where they are in the steps and the way back.
+	// What the frame shows around the question (FinishCardFrame): the card, and in "Kaart afmaken" where they are in the
+	// steps and the way back.
 	frame,
 	// Whether this phone or browser gets notifications, a PushDevice of push.ts.
 	device,
 	// Whether this is someone in the team: they also hear from the stand.
 	isInTeam,
-	// Whether the page opened on this step by itself, as after signing in.
+	// Whether "Kaart afmaken" opened on this step by itself, as after signing in.
 	isOpenedHere,
 	// Whether the answer is being saved.
 	isSaving,
-	// Called with every answer, also a no.
+	// Called with every answer, also a no or going on from a view that only explains, once it is kept on this device.
 	onAnswer,
 }) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	// Whether the phone or the browser refused notifications after a yes.
 	const [isBlocked, setIsBlocked] = useState(false);
+
+	const handleAnswer = () => {
+		rememberPushAnswer();
+		onAnswer();
+	};
+
 	const subscribe = useSubscribeToPush((result) => {
 		if (result === 'subscribed') {
-			onAnswer();
+			handleAnswer();
 		} else if (result === 'denied') {
 			setIsBlocked(true);
 		} else {
@@ -191,7 +198,8 @@ const NotificationsStep = ({
 	return (
 		<FinishCardFrame
 			{...frame}
-			position={{
+			className="notifications-step"
+			position={frame.position && {
 				...frame.position,
 				note: isBack ? 'welkom terug' : undefined,
 			}}
@@ -205,7 +213,7 @@ const NotificationsStep = ({
 					variant: 'outline',
 					value: words.decline,
 					isPending: isSaving && !isYesSaving,
-					onClick: onAnswer,
+					onClick: handleAnswer,
 				},
 			]}
 		>
@@ -218,7 +226,7 @@ const NotificationsStep = ({
 						{buildReasons(isInTeam).map((reason) => (
 							<li
 								key={reason.text}
-								className="body is-small finish-card-reason"
+								className="body is-small notifications-step-reason"
 							>
 								<Icon name={reason.icon} />
 								{reason.text}
@@ -233,7 +241,7 @@ const NotificationsStep = ({
 						{words.howTo.map((step, index) => (
 							<li
 								key={step.text}
-								className="finish-card-how-to"
+								className="notifications-step-how-to"
 							>
 								<IconMark
 									value={index + 1}

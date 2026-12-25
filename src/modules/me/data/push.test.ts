@@ -1,11 +1,13 @@
-// Whether this device gets pushes (pushDeviceQuery) and turning push on (subscribeToPush), with a fake push manager and
-// the real Supabase client on a fetch that answers from a list of stored endpoints.
+// Whether this device gets pushes (pushDeviceQuery), turning push on (subscribeToPush) and whether the dashboard asks
+// about it (pushQuestionQuery), with a fake push manager and the real Supabase client on a fetch that answers from a
+// list of stored endpoints.
 
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { createQueryClient } from '@/data/createQueryClient';
+import type { OwnMember } from '@/data/viewer';
 
-import { pushDeviceQuery, subscribeToPush } from './push';
+import { pushDeviceQuery, pushQuestionQuery, rememberPushAnswer, subscribeToPush } from './push';
 
 vi.mock('@/lib/notify', () => ({ notify: vi.fn() }));
 
@@ -254,5 +256,99 @@ describe('turning push on for this device', () => {
 		expect(current.unsubscribe).not.toHaveBeenCalled();
 		expect(browser.pushManager.subscribe).not.toHaveBeenCalled();
 		expect(database.requests).toEqual([]);
+	});
+});
+
+describe('whether the dashboard asks about notifications on this device', () => {
+	const OWN: OwnMember = {
+		id: 1,
+		name: 'Name Surname',
+		handle: '@name',
+		rankLabel: 'Lid',
+		rank: 'member',
+		joinedAt: '2026-01-10T12:00:00Z',
+		roles: [],
+		isOyabun: false,
+		isWebDeveloper: false,
+	};
+	const CARD = {
+		rank: 'member',
+		rankLabel: 'Lid',
+		name: 'Name Surname',
+		handle: '@name',
+		favoriteAnime: '',
+		visits: 0,
+	};
+
+	// What the dashboard opens with, for a member whose card, as the cache holds it, has the steps `answeredSteps`
+	// answered.
+	const findQuestion = (answeredSteps: string[]) => {
+		const client = createQueryClient();
+
+		client.setQueryData(['me', 'card'], {
+			answeredSteps,
+			card: CARD,
+		});
+
+		return client.fetchQuery(pushQuestionQuery(OWN));
+	};
+
+	beforeEach(() => {
+		const storage = new Map<string, string>();
+
+		vi.stubGlobal('localStorage', {
+			getItem: (key: string) => storage.get(key) ?? null,
+			setItem: (key: string, value: string) => storage.set(key, value),
+		});
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	test('asks on a device without notifications, with its state and the card, once the card is finished', async () => {
+		await expect(findQuestion(['name', 'notifications'])).resolves.toEqual({
+			device: 'unregistered',
+			card: CARD,
+		});
+	});
+
+	test('does not ask while the card is not finished, and then does not look at the device', async () => {
+		const getSubscription = vi.spyOn(browser.pushManager, 'getSubscription');
+
+		await expect(findQuestion(['name', 'photo'])).resolves.toBeNull();
+		expect(getSubscription).not.toHaveBeenCalled();
+	});
+
+	test('does not ask on a device that gets notifications', async () => {
+		browser.subscription = makeSubscription('https://push.example/current', BUILD_KEY.bytes);
+		database.endpoints.add('https://push.example/current');
+
+		await expect(findQuestion(['notifications'])).resolves.toBeNull();
+	});
+
+	test('does not ask again once this device answered', async () => {
+		rememberPushAnswer();
+
+		await expect(findQuestion(['notifications'])).resolves.toBeNull();
+	});
+
+	test('does not ask in a browser that can never get notifications, and asks on an iPhone that can become the app', async () => {
+		openBrowserWithoutPush('Mozilla/5.0 (Windows NT 10.0) Firefox/150.0');
+
+		await expect(findQuestion(['notifications'])).resolves.toBeNull();
+
+		openBrowserWithoutPush('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari/604.1');
+
+		await expect(findQuestion(['notifications'])).resolves.toEqual({
+			device: 'home_screen',
+			card: CARD,
+		});
+	});
+
+	test('shows the page when the device does not load', async () => {
+		vi.spyOn(browser.pushManager, 'getSubscription').mockRejectedValue(new Error('offline'));
+
+		await expect(findQuestion(['notifications'])).resolves.toBeNull();
 	});
 });

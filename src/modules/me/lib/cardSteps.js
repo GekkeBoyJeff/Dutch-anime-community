@@ -2,7 +2,8 @@
 // Why: the page that goes through them and "Maak je kaart af" on Start name the same steps in the same order. Whether a
 // step is answered stands in the database (members.answered_card_steps), because "no favourite anime" is an answer too.
 // Use: getCardSteps(isInTeam) for all of them; getStepsLeft(isInTeam, ownCard.answeredSteps) for what is still to do;
-// findCardPlace(searchParams.get('stap'), isInTeam, ownCard.answeredSteps) for the step to show.
+// findCardPlace(searchParams.get('stap'), isInTeam, ownCard.answeredSteps) for the step to show;
+// isCardFinished(ownCard.answeredSteps) for whether they came to the end.
 
 // key: The step as the database keeps it.
 // label: Its name: "Favoriete anime".
@@ -49,6 +50,10 @@ export const getCardSteps = (isInTeam) => CARD_STEPS.filter((step) => isInTeam |
 export const getStepsLeft = (isInTeam, answeredSteps) => (
 	getCardSteps(isInTeam).filter((step) => !answeredSteps.includes(step.key))
 );
+
+// Whether the member came to the end of finishing their card: every way through the steps ends with the one about
+// notifications.
+export const isCardFinished = (answeredSteps) => answeredSteps.includes('notifications');
 
 // Where "Kaart afmaken" is: the step the address names, or without one where they were: the welcome before the first answer,
 // else the first step still to do. Once every step is answered, the card is done.

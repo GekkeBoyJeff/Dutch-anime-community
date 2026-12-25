@@ -1,16 +1,22 @@
-// Push notifications for the signed-in member, on "Jij › Meldingen" and in "Kaart afmaken": a switch per kind of
-// notification, whether this device gets pushes, and turning push on for it. RLS lets a member read and change only their
-// own choices and subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored
-// subscription; the service worker (src/sw.js) shows the pushes.
+// Push notifications for the signed-in member, on "Jij › Meldingen", in "Kaart afmaken" and in the question the
+// dashboard opens with: a switch per kind of notification, whether this device gets pushes, turning push on for it, and
+// whether to ask about it on this device. RLS lets a member read and change only their own choices and subscriptions,
+// so no select filters on the member. The Edge Function send-push sends to every stored subscription; the service
+// worker (src/sw.js) shows the pushes.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import type { NotificationItem } from '@/data/useSave';
+import type { OwnMember } from '@/data/viewer';
 import { isInstalledApp } from '@/lib/isInstalledApp';
 import { isIos } from '@/lib/isIos';
 import { notify } from '@/lib/notify';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
+import { isCardFinished } from '@/modules/me/lib/cardSteps';
+import type { MemberCardProps } from '@/modules/members/data/team';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
 import type { Enums } from '@/types/database.types';
 
@@ -166,6 +172,63 @@ export const pushDeviceQuery = () => queryOptions({
 	queryFn: loadPushDevice,
 });
 
+// Where this device keeps that the question about notifications was answered on it (by turning them on, by "Nee", or
+// by going on from a view that only explains), in localStorage as "Inloggen" keeps where to go back to, so the
+// dashboard does not ask it here again by itself. It stays when someone signs out: the question is about this device,
+// so whoever signs in here next is not asked again, and turns push on under "Jij › Meldingen".
+const PUSH_ANSWER_KEY = 'dac-push:answered';
+
+// Keeps on this device that the question about notifications was answered.
+export const rememberPushAnswer = () => localStorage.setItem(PUSH_ANSWER_KEY, 'true');
+
+// The question the dashboard opens with, with what it shows.
+// device: Whether this device gets notifications, never 'registered'.
+// card: The member's card, beside the question.
+type PushQuestion = {
+	device: PushDevice;
+	card: MemberCardProps;
+};
+
+// Whether the dashboard asks about notifications on this device: not once it was answered here, not while the member's
+// card is not finished ("Kaart afmaken" asks it as its last step), not when the device gets them, and not when it never
+// can (a browser without Web Push that cannot be made an app: the screen would only stand in the way). The card comes
+// first: it is usually in the copy on the device, and a member whose card is not finished then never waits for the
+// device, which on a first visit waits for the service worker. The question, or null for the page.
+// client: The dashboard's cache, which may hold the card and the device already.
+// own: The signed-in member.
+const findPushQuestion = async (client: QueryClient, own: OwnMember): Promise<PushQuestion | null> => {
+	if (localStorage.getItem(PUSH_ANSWER_KEY) !== null) {
+		return null;
+	}
+
+	const ownCard = await client.ensureQueryData(ownCardQuery(own));
+
+	if (!isCardFinished(ownCard.answeredSteps)) {
+		return null;
+	}
+
+	const device = await client.ensureQueryData(pushDeviceQuery());
+
+	if (device === 'registered' || device === 'unsupported') {
+		return null;
+	}
+
+	return {
+		device,
+		card: ownCard.card,
+	};
+};
+
+// The question about notifications that the dashboard opens with on this device, or null for the page; decided once
+// per opening (staleTime 'static'), from what the cache holds. The card or the device loading again behind the page
+// (on focus, on reconnect, after a save) never puts the question over a page that is open, and when one of them does
+// not load, the page shows for the rest of the opening.
+export const pushQuestionQuery = (own: OwnMember) => queryOptions({
+	queryKey: ['me', 'push-question'],
+	queryFn: ({ client }) => findPushQuestion(client, own).catch(() => null),
+	staleTime: 'static',
+});
+
 // What the page and the toast say on a device without Web Push.
 export const UNSUPPORTED_PUSH_TEXT = 'Dit apparaat krijgt geen meldingen. Zet het dashboard eerst als app op je telefoon.';
 
@@ -263,8 +326,9 @@ export const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 
 // Turns push on for this browser or phone: "Meldingen aanzetten", or turning a kind on while the device gets no pushes
 // yet. Call it from a click: browsers only ask for permission after the user did something. onResult is called with how
-// it ended: a toast (tellPushResult), or the next step of "Kaart afmaken". That differs per screen, so it is written with
-// useMutation itself; it stays pending until whether the device gets pushes has loaded again.
+// it ended: a toast (tellPushResult), or the answer of NotificationsStep (the next step of "Kaart afmaken", or the end of
+// the dashboard's question). That differs per screen, so it is written with useMutation itself; it stays pending until
+// whether the device gets pushes has loaded again.
 export const useSubscribeToPush = (onResult: (result: PushSubscribeResult) => void) => {
 	const queryClient = useQueryClient();
 

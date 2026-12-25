@@ -38,6 +38,7 @@ const FinishCardSteps = ({
 	if (place === 'welkom') {
 		return (
 			<FinishCardFrame
+				className="finish-card"
 				card={card}
 				caption="Zo ziet je kaart eruit"
 				title={`Welkom bij DAC, ${getFirstName(name)}`}

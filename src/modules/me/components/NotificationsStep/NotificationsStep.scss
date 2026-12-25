@@ -1,0 +1,42 @@
+.notifications-step {
+	.card {
+		--card-padding: #{spacing(m) spacing(l)};
+		--card-content-gap: #{spacing(xs)};
+	}
+
+	.notifications-step-reason {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(s);
+		font-weight: $weight-medium;
+
+		+ .notifications-step-reason {
+			border-block-start: $line solid $border;
+		}
+
+		> .icon {
+			color: $color-secondary;
+			font-size: 1.125rem;
+		}
+	}
+
+	.notifications-step-how-to {
+		display: flex;
+		align-items: center;
+		gap: spacing(m);
+		padding-block: spacing(m);
+
+		+ .notifications-step-how-to {
+			border-block-start: $line solid $border;
+		}
+
+		.content {
+			flex: 1;
+		}
+
+		> .icon {
+			color: $tint-blue-text;
+		}
+	}
+}
