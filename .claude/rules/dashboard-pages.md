@@ -70,6 +70,10 @@ what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). While its own sav
 `onClose` on `Modal` is a `handleClose`, with a comment that says what would go wrong in that dialog if it closed then. A new
 dialog is built this way; some older ones still get `isPending` and `onConfirm` from their page.
 
+What must happen after a save is a callback given to `mutate()`, which runs only while the part that called it is drawn. When
+the refresh after the save takes that part off the screen (`SendSurveyDialog`: a sent survey closes its editor), await
+`mutateAsync` and act after it.
+
 ## The cache on the device
 
 The dashboard's cache is kept in IndexedDB for at most a day, for one member, and removed when they sign out. So loaded data must
