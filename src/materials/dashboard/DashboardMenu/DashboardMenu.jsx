@@ -410,6 +410,10 @@ const TabBar = ({
 	const tabModules = [...modulesBeforeMenu, ...modulesAfterMenu, ownModule];
 	// A module without a tab of its own is in the menu, whose tab is then the place marked.
 	const isMenuTabCurrent = place.module !== undefined && !tabModules.includes(place.module);
+	// Something new in a module without a tab of its own puts the red dot on the menu's tab, which leads to it; while the
+	// menu is open, the module's own row shows it.
+	const hasNewsInMenu = !isMenuOpen && modules.some((module) => module.hasNews && !tabModules.includes(module));
+	const menuTabLabel = hasNewsInMenu ? `Menu, ${NEWS_LABEL}` : 'Menu';
 	const menuItems = [...modules, ownModule].map((module) => buildMenuItem(module, place));
 
 	return (
@@ -452,13 +456,15 @@ const TabBar = ({
 						/>
 					))}
 					<Interactive
-						icon={isMenuOpen ? 'close' : 'menu'}
-						ariaLabel={isMenuOpen ? 'Sluiten' : 'Menu'}
+						ariaLabel={isMenuOpen ? 'Sluiten' : menuTabLabel}
 						ariaExpanded={isMenuOpen}
 						aria-controls={MENU_PANEL_ID}
 						ariaCurrent={isMenuTabCurrent ? 'location' : undefined}
 						onClick={() => setIsMenuOpen(!isMenuOpen)}
-					/>
+					>
+						<Icon name={isMenuOpen ? 'close' : 'menu'} />
+						{hasNewsInMenu && <span className="dashboard-menu-news" />}
+					</Interactive>
 					{modulesAfterMenu.map((module) => (
 						<TabBarItem
 							key={module.url}
