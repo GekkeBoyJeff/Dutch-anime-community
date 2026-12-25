@@ -19,14 +19,12 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
+import ClaimReceipt from '@/modules/money/components/ClaimReceipt/ClaimReceipt';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
-import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyClaim } from '@/modules/money/data/claims';
-import { claimQuery, useApproveClaim, usePayClaims, useRejectClaim } from '@/modules/money/data/claims';
+import { claimQuery, receiptUrlQuery, useApproveClaim, usePayClaims } from '@/modules/money/data/claims';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
-import { CLAIM_STATUSES, maskIban } from '@/modules/money/lib/describeClaim';
-
-import ClaimReceiptCard from './ClaimReceiptCard';
+import { CLAIM_STATUSES, formatClaimAccount, OWN_CLAIM_HINT } from '@/modules/money/lib/describeClaim';
 
 // The header: "Declaratie" until the claim has loaded, or when it does not exist; then its amount, what it was for and
 // who claimed it, and its step.
@@ -131,7 +129,7 @@ const ClaimDetailsCard = ({
 				},
 				{
 					label: 'Rekening',
-					value: claim.iban ? maskIban(claim.iban) : 'Niet opgegeven',
+					value: formatClaimAccount(claim.iban),
 				},
 			]}
 		/>
@@ -144,11 +142,38 @@ const ClaimDetailsCard = ({
 		{isOwn && claim.status === 'open' && (
 			<Hint
 				icon="lock"
-				text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
+				text={OWN_CLAIM_HINT}
 			/>
 		)}
 	</Card>
 );
+
+type ClaimReceiptCardProps = {
+	// The receipt's path in the private bucket receipts; null once it was removed, two years after its money year.
+	path: string | null;
+};
+
+// The card "Bon": the receipt, with "Openen" to see it full size in a new tab once its link has loaded. The receipt
+// loads the same link (one query) and says so itself when it fails.
+const ClaimReceiptCard = ({ path }: ClaimReceiptCardProps) => {
+	const receipt = useQuery(receiptUrlQuery(path));
+
+	return (
+		<Card
+			variant="outline"
+			title="Bon"
+			action={receipt.data
+				? {
+					value: 'Openen',
+					url: receipt.data,
+					target: '_blank',
+				}
+				: undefined}
+		>
+			<ClaimReceipt path={path} />
+		</Card>
+	);
+};
 
 /**
  * ClaimPage is "Geld › Declaraties" › one claim, at /dashboard/geld/declaraties/declaratie/?id=…: its receipt, its
@@ -165,7 +190,6 @@ const ClaimPage = () => {
 	const loadedClaim = useQuery(claimQuery(claimId));
 	const approveClaim = useApproveClaim();
 	const payClaims = usePayClaims();
-	const rejectClaim = useRejectClaim();
 	const [isRejecting, setIsRejecting] = useState(false);
 	const loaded = loadedClaim.data ?? undefined;
 	const claim = loaded?.claim;
@@ -181,10 +205,6 @@ const ClaimPage = () => {
 	const handlePay = () => payClaims.mutate({
 		claimIds: [claimId],
 		successTitle: `Op betaald gezet. ${getFirstName(claimant)} krijgt een melding.`,
-	});
-
-	const handleReject = (rejection: ClaimRejection) => rejectClaim.mutate(rejection, {
-		onSuccess: () => setIsRejecting(false),
 	});
 
 	return (
@@ -246,9 +266,7 @@ const ClaimPage = () => {
 						{isRejecting && (
 							<RejectClaimDialog
 								claim={claimData.claim}
-								isPending={rejectClaim.isPending}
 								onClose={() => setIsRejecting(false)}
-								onConfirm={handleReject}
 							/>
 						)}
 					</>

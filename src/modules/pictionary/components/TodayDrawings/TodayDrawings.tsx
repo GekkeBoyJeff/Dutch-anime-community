@@ -1,6 +1,5 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
@@ -87,20 +86,11 @@ const TodayDrawingItem = ({
 		data-colorset={layout === 'row' ? 'white' : undefined}
 	>
 		<div className="today-drawings-paper">
-			{item.media?.src ? (
-				<Media
-					src={item.media.src}
-					alt={item.media.alt}
-					ratio="4by3"
-					size={DRAWING_SIZES[layout]}
-					mode="fit"
-				/>
-			) : (
-				<PhotoPlaceholder
-					ratio="4by3"
-					size={DRAWING_SIZES[layout]}
-				/>
-			)}
+			<PhotoPlaceholder
+				media={item.media && { ...item.media, mode: 'fit' }}
+				ratio="4by3"
+				size={DRAWING_SIZES[layout]}
+			/>
 		</div>
 		<p className="today-drawings-caption">
 			<Title

@@ -191,7 +191,7 @@ const AddressField = ({
 												>
 													<IconMark
 														icon="at-sign"
-														size="s"
+														size={32}
 														shape="square"
 													/>
 													<span className="address-field-suggestion-text">

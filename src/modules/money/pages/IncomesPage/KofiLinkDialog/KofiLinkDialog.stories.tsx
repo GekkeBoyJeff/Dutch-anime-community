@@ -56,9 +56,8 @@ const meta: Meta<typeof KofiLinkDialog> = {
 	},
 	args: {
 		income: KOFI_DONATION,
-		isPending: false,
+		hasLink: false,
 		onClose: fn(),
-		onConfirm: fn(),
 	},
 };
 

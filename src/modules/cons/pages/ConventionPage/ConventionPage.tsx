@@ -4,10 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { notify } from '@/lib/notify';
 import type { ConventionPart } from '@/lib/urls/buildConsUrls';
 import { buildConventionUrl, CONS_URL } from '@/lib/urls/buildConsUrls';
 import { buildNewEditionUrl } from '@/lib/urls/buildEventUrls';
@@ -245,10 +245,7 @@ const toConventionDraft = ({ convention, logoUrl }: LoadedConvention): Conventio
 // Informatie as "Informatie aanpassen" starts it: as it is saved.
 const toPracticalDraft = ({ convention, practicalParts }: LoadedConvention): PracticalDraft => ({
 	address: convention.address ?? '',
-	parts: practicalParts.map((part) => ({
-		...part,
-		key: part.key,
-	})),
+	parts: practicalParts,
 });
 
 // The convention and who may keep its contact, as "Aanpassen" opened with them.
@@ -307,21 +304,13 @@ const ConventionPage = () => {
 	const practicalForm = useRef<HTMLFormElement>(null);
 
 	const handleEdit = async () => {
-		if (!convention.data) {
+		const loaded = convention.data;
+
+		if (!loaded) {
 			return;
 		}
 
-		try {
-			setEditing({
-				loaded: convention.data,
-				editors: await loadConsEditors(),
-			});
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen wie het contact kan houden. Probeer het opnieuw.',
-			});
-		}
+		await loadForDialog(loadConsEditors, (editors) => setEditing({ loaded, editors }), 'Niet geladen wie het contact kan houden. Probeer het opnieuw.');
 	};
 
 	const handleChange = ({ loaded }: ConventionEditing, draft: ConventionDraft) => change.mutate({

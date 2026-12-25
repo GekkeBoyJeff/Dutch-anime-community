@@ -26,12 +26,11 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import RejectClaimDialog from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
-import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyClaim } from '@/modules/money/data/claims';
-import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims, useRejectClaim } from '@/modules/money/data/claims';
+import { claimsQuery, loadReceiptUrl, useApproveClaim, usePayClaims } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
-import { maskIban } from '@/modules/money/lib/describeClaim';
+import { formatClaimAccount } from '@/modules/money/lib/describeClaim';
 
 import ClaimPanel from './ClaimPanel';
 import ClaimsPrint from './ClaimsPrint/ClaimsPrint';
@@ -57,8 +56,6 @@ const TABS: { value: ClaimTab; label: string }[] = [
 type OpenClaimListProps = {
 	// The open claims, newest first.
 	items: MoneyClaim[];
-	// The people the claims point at, for their faces.
-	people: Map<number, MoneyPerson>;
 	// The claim open in the side panel.
 	selectedId?: number;
 	// Opens a claim in the side panel.
@@ -68,7 +65,6 @@ type OpenClaimListProps = {
 // The list of "Open": who, what, how much and when, each row opening its claim in the side panel.
 const OpenClaimList = ({
 	items,
-	people,
 	selectedId,
 	onSelect,
 }: OpenClaimListProps) => (
@@ -103,8 +99,6 @@ const OpenClaimList = ({
 type PayableClaimListProps = {
 	// The claims of "Te betalen" or "Uitbetaald", newest first.
 	items: MoneyClaim[];
-	// The people the claims point at, for their faces.
-	people: Map<number, MoneyPerson>;
 	// Whether the claims wait to be paid ("Te betalen"): then each has a box to tick, and the account instead of the
 	// day it was paid.
 	isPayable: boolean;
@@ -121,7 +115,6 @@ type PayableClaimListProps = {
 // above it.
 const PayableClaimList = ({
 	items,
-	people,
 	isPayable,
 	tickedIds,
 	onTick,
@@ -167,7 +160,7 @@ const PayableClaimList = ({
 						<span className="claims-text">
 							<span className="body">{claim.claimantName}</span>
 							<span className="claims-sub body is-caption">
-								{`${claim.description} · ${claim.iban ? maskIban(claim.iban) : 'Niet opgegeven'}`}
+								{`${claim.description} · ${formatClaimAccount(claim.iban)}`}
 							</span>
 						</span>
 					</span>
@@ -175,7 +168,7 @@ const PayableClaimList = ({
 					<span className="claims-for body is-small">{claim.eventName}</span>
 					<span className="claims-account body is-small">
 						{!isPayable && claim.paid_at && formatDate(claim.paid_at, 'shortDay')}
-						{isPayable && (claim.iban ? maskIban(claim.iban) : 'Niet opgegeven')}
+						{isPayable && formatClaimAccount(claim.iban)}
 					</span>
 					<span className="claims-amount body">{formatEuros(claim.amount_cents)}</span>
 					<Interactive
@@ -232,8 +225,6 @@ type PayClaimsDialogProps = {
 	open: boolean;
 	// The ticked claims to mark paid.
 	items: MoneyClaim[];
-	// The people the claims point at, for their faces.
-	people: Map<number, MoneyPerson>;
 	// Shows a spinner on the confirm button while the claims are marked paid.
 	isPending: boolean;
 	// Closes the dialog without marking anything paid.
@@ -246,7 +237,6 @@ type PayClaimsDialogProps = {
 const PayClaimsDialog = ({
 	open,
 	items,
-	people,
 	isPending,
 	onClose,
 	onConfirm,
@@ -295,7 +285,6 @@ const ClaimsPage = () => {
 	const loadedClaims = useQuery(claimsQuery());
 	const approveClaim = useApproveClaim();
 	const payClaims = usePayClaims();
-	const rejectClaim = useRejectClaim();
 	const [tab, setTab] = useState<ClaimTab>('open');
 	const [selectedId, setSelectedId] = useState<number>();
 	const [tickedIds, setTickedIds] = useState<number[]>([]);
@@ -323,10 +312,6 @@ const ClaimsPage = () => {
 		successTitle: `Goedgekeurd. ${claim.description} staat nu onder Te betalen.`,
 	}, {
 		onSuccess: () => setTab('approved'),
-	});
-
-	const handleReject = (rejection: ClaimRejection) => rejectClaim.mutate(rejection, {
-		onSuccess: () => setClaimToReject(undefined),
 	});
 
 	const handleTick = (claim: MoneyClaim, isTicked: boolean) => {
@@ -394,7 +379,6 @@ const ClaimsPage = () => {
 								<Column span={{ desktop: 7 }}>
 									<OpenClaimList
 										items={inTab}
-										people={people}
 										selectedId={selected?.id}
 										onSelect={(claim) => setSelectedId(claim.id)}
 									/>
@@ -419,7 +403,6 @@ const ClaimsPage = () => {
 						{tab !== 'open' && inTab.length > 0 && (
 							<PayableClaimList
 								items={inTab}
-								people={people}
 								isPayable={tab === 'approved'}
 								tickedIds={tickedIds}
 								onTick={handleTick}
@@ -446,16 +429,13 @@ const ClaimsPage = () => {
 						{claimToReject && (
 							<RejectClaimDialog
 								claim={claimToReject}
-								isPending={rejectClaim.isPending}
 								onClose={() => setClaimToReject(undefined)}
-								onConfirm={handleReject}
 							/>
 						)}
 
 						<PayClaimsDialog
 							open={isPayDialogOpen}
 							items={ticked}
-							people={people}
 							isPending={payClaims.isPending}
 							onClose={() => setIsPayDialogOpen(false)}
 							onConfirm={handlePay}

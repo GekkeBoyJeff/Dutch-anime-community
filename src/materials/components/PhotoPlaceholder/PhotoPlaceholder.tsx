@@ -3,7 +3,7 @@ import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
 import type { Responsive } from '@/lib/responsive';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
+import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 
 // Which picture stands in for the photo: a TV on lilac for something online, Amelia (the DAC mascot) waving on lilac for
 // something creative, and on the site Amelia in a pose of her own on a soft colour (dusk, clay, butter or sage), so an
@@ -11,6 +11,9 @@ import type { MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 export type PhotoPlaceholderName = 'online' | 'creative' | 'dusk' | 'clay' | 'butter' | 'sage';
 
 export type PhotoPlaceholderProps = {
+	// The photo (see MediaProps), shown at the size and ratio below instead of the placeholder when it has an address.
+	// Defaults to none: the placeholder shows.
+	media?: MediaProps;
 	// Which picture shows (see PhotoPlaceholderName). Without one only the grey frame shows.
 	name?: PhotoPlaceholderName;
 	// The frame's largest width per screen width, as on the Media it stands in for; the drawing of Amelia is loaded at
@@ -18,8 +21,6 @@ export type PhotoPlaceholderProps = {
 	size?: MediaSize;
 	// The frame's shape, as on Media: one for every screen width, or one per screen. Defaults to '16by10'.
 	ratio?: Responsive<MediaRatio>;
-	// Extra class names on the root element, for the consumer's own placement.
-	className?: string;
 };
 
 // The drawing of Amelia for each name that has one; 'online' shows the TV icon instead.
@@ -56,22 +57,33 @@ const getAmeliaSize = (size: MediaSize, ratio: Responsive<MediaRatio>): MediaSiz
 };
 
 /**
- * PhotoPlaceholder is what shows where a photo is missing: a TV on lilac for something online, Amelia (the DAC mascot)
- * on a soft colour otherwise. It takes the place of a Media, so it has the same frame, takes the same size and ratio,
- * and reads the same --media-radius and --media-block-size: a consumer styles the photo and its placeholder in one
- * rule. A consumer that wants Amelia smaller sets --photo-placeholder-amelia-size (her height in the frame; not set,
- * 90%).
+ * PhotoPlaceholder is a photo, or what shows where it is missing: a TV on lilac for something online, Amelia (the DAC
+ * mascot) on a soft colour otherwise. With a photo it draws that photo as a Media; without one it stands where the
+ * Media would, so it has the same frame, takes the same size and ratio, and reads the same --media-radius and
+ * --media-block-size: a consumer styles the photo and its placeholder in one rule. A consumer that wants Amelia smaller
+ * sets --photo-placeholder-amelia-size (her height in the frame; not set, 90%).
  */
 const PhotoPlaceholder = ({
+	media,
 	name,
 	size,
 	ratio = '16by10',
-	className,
 }: PhotoPlaceholderProps) => {
+	// A photo an editor took out is stored without an address (Media draws nothing then): the placeholder shows.
+	if (media?.src) {
+		return (
+			<Media
+				{...media}
+				size={size}
+				ratio={ratio}
+			/>
+		);
+	}
+
 	const amelia = name ? AMELIA_PICTURES[name] : undefined;
 
 	return (
-		<div className={classNames('photo-placeholder', name && `is-${name}`, className)}>
+		<div className={classNames('photo-placeholder', name && `is-${name}`)}>
 			<div className={classNames('photo-placeholder-frame', buildResponsiveClasses('is', ratio))}>
 				{name === 'online' && (
 					<Icon name="tv" />

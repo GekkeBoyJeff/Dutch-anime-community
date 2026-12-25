@@ -16,7 +16,7 @@ import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrl
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/urls/buildMoneyUrls';
 import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
-import { PICTIONARY_ANIME_HINTS_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
+import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
@@ -139,7 +139,7 @@ export const findPlace = (modules: DashboardModule[], currentPath: string): Dash
 export const isFullScreenPage = (path: string): boolean => {
 	const pagePath = getPagePath(path);
 
-	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.includes(pagePath));
+	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.some((url) => pagePath.startsWith(url)));
 };
 
 // A module as the database names it ('money' for Geld).
@@ -179,8 +179,8 @@ export type ModuleEntry = {
 	url: string;
 	pages: PageEntry[];
 	buttonIconPosition?: ButtonProps['iconPosition'];
-	// Addresses in the module that open full screen, without the menu and the header: a tool for the stand or the
-	// podium, or finishing your card. Defaults to none.
+	// Addresses in the module that open full screen, without the menu and the header, each with every address under it:
+	// a tool for the stand or the podium, or finishing your card. Defaults to none.
 	fullScreenUrls?: string[];
 };
 
@@ -262,7 +262,7 @@ export const MODULES: ModuleEntry[] = [
 		description: 'Pictionary en de andere apps voor de stand',
 		url: APPS_URL,
 		pages: [],
-		fullScreenUrls: [PICTIONARY_URL, PICTIONARY_SCREEN_URL, PICTIONARY_LIBRARY_URL, PICTIONARY_ANIME_HINTS_URL],
+		fullScreenUrls: [PICTIONARY_URL],
 	},
 	{
 		key: 'members',

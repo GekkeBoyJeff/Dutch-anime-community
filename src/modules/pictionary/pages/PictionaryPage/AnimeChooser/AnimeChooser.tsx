@@ -326,7 +326,7 @@ const AnimeChooser = ({
 						>
 							<IconMark
 								icon="edit"
-								size="l"
+								size={48}
 								shape="square"
 							/>
 							<Title

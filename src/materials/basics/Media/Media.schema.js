@@ -21,7 +21,7 @@ export const mediaSchema = {
 			enum: ['framed', 'plain'],
 		},
 		ratio: {
-			description: 'The frame\'s shape, or for a plain picture the shape of the file: one for every screen width, or one per screen such as { default: \'1by1\', tablet: \'16by9\' }. Defaults to \'16by10\'.\n\nOne value for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`. `default` is the phone; each value holds from that width up, until a wider one sets another.',
+			description: 'The frame\'s shape, or for a plain picture the shape of the file: one for every screen width, or one per screen such as { default: \'1by1\', tablet: \'16by9\' }. Defaults to \'16by10\'.\n\nOne value for every screen width, or one per screen such as `{ default: x, desktop: y }`: x on a phone and a tablet, y on a desktop. `default` is the phone; each value holds from that width up, until a wider one sets another.',
 			anyOf: [
 				{
 					enum: [
@@ -116,7 +116,7 @@ export const mediaSchema = {
 			enum: ['fill', 'fit'],
 		},
 		crop: {
-			description: 'The point that stays in view when the frame crops, as a CSS object-position: one for every screen width, or one per screen. Defaults to the top centre, \'50% 0%\', where faces usually are.\n\nOne value for every screen width, or one per screen such as `{ default: 12, tablet: 6, desktop: 4 }`. `default` is the phone; each value holds from that width up, until a wider one sets another.',
+			description: 'The point that stays in view when the frame crops, as a CSS object-position: one for every screen width, or one per screen. Defaults to the top centre, \'50% 0%\', where faces usually are.\n\nOne value for every screen width, or one per screen such as `{ default: x, desktop: y }`: x on a phone and a tablet, y on a desktop. `default` is the phone; each value holds from that width up, until a wider one sets another.',
 			anyOf: [
 				{
 					type: 'string',

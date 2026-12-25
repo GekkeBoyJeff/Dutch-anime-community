@@ -15,8 +15,7 @@ import type { LoadedEvent } from '@/modules/events/data/events';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
 import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
-import { toClaimRow } from '@/modules/money/data/claims';
-import { toCostRow, useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
+import { toCostAndClaimRows } from '@/modules/money/data/costs';
 import type { CostRow } from '@/modules/money/data/costs';
 
 export type EventCostsProps = {
@@ -59,11 +58,8 @@ const EventCostOverview = ({
 		url: undefined,
 		onSelect: undefined,
 	});
-	const costRows = costs.costs.map((cost) => limitRow(toCostRow(cost, eventCosts.events, costs.people, false, () => onSelectCost(cost))));
 	// A claim counts as a cost once it is paid, so the open ones show in the list but in no total.
-	const claimRows = costs.openClaims.map((claim) => limitRow(toClaimRow(claim, eventCosts.events, costs.people, false)));
-	// Newest first, the costs and the claims together.
-	const rows = [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
+	const rows = toCostAndClaimRows(costs.costs, costs.openClaims, eventCosts.events, costs.people, false, onSelectCost).map(limitRow);
 
 	return (
 		<Columns className="event-costs">
@@ -131,8 +127,6 @@ const EventCosts = ({
 	canEditMoney,
 }: EventCostsProps) => {
 	const costsTab = useQuery(eventCostsTabQuery(loadedEvent.event));
-	const saveCost = useSaveCost();
-	const removeCost = useRemoveCost();
 	// The cost in the panel: a new one (null), one to change, or none (undefined: closed).
 	const [costInPanel, setCostInPanel] = useState<CostRow | null>();
 
@@ -158,11 +152,7 @@ const EventCosts = ({
 							events={eventCosts.events}
 							defaultEventId={loadedEvent.event.id}
 							isForEventsOnly={!canEditMoney}
-							isSaving={saveCost.isPending}
-							isRemoving={removeCost.isPending}
 							onClose={() => setCostInPanel(undefined)}
-							onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
-							onRemove={(cost) => removeCost.mutate(cost, { onSuccess: () => setCostInPanel(undefined) })}
 						/>
 					)}
 				</>

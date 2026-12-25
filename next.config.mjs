@@ -34,8 +34,7 @@ const nextConfig = {
 		deviceSizes: IMAGE_WIDTHS.filter((width) => width >= 384),
 	},
 
-	// Every .scss file gets the design-system tokens and mixins prepended (see styles.config.mjs), so no
-	// component stylesheet needs its own `@use`.
+	// Every stylesheet that code imports gets the design-system tokens and mixins prepended (see styles.config.mjs).
 	sassOptions: {
 		implementation: 'sass-embedded',
 		loadPaths: SCSS_LOAD_PATHS,

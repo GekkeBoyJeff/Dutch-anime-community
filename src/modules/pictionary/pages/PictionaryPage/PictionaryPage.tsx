@@ -7,12 +7,12 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
-import { formatDateTitle, getDutchDay } from '@/lib/formatDates';
+import { getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
-import PictionaryBar from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
+import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
 import { useAnimeCatalogAndHints } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
@@ -24,8 +24,8 @@ import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import { getScreenStatus, openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock, OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
-import type { PictionaryRound, RoundAnswer, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
+import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
 
 import AnimeChooser from './AnimeChooser/AnimeChooser';
 import { downloadDrawing } from './downloadDrawing';
@@ -35,7 +35,6 @@ import PictionarySettingsDialog from './PictionarySettingsDialog/PictionarySetti
 import RoundDrawing from './RoundDrawing/RoundDrawing';
 import RoundResult from './RoundResult/RoundResult';
 import { useAnimeStack } from './useAnimeStack';
-import type { PictionaryResult } from './usePictionaryRound';
 import { usePictionaryRound } from './usePictionaryRound';
 
 // The game's settings on this device, the cons they offer, and the con in DAC's stamp: the one chosen in the settings,
@@ -73,9 +72,6 @@ const getRoundHints = (
 	return findAnimeHints(loaded.hintList, anime, animeById) ?? [];
 };
 
-// What a round goes by: its anime's title, or "Zelf bedacht" for a round without a card whose anime is not named.
-const getRoundTitle = (anime: CatalogAnime | undefined): string => (anime ? getDisplayTitle(anime) : OWN_IDEA_TITLE);
-
 // What "Ronde stoppen?" says: that the card's anime goes back in the stack, which a round without a card has none of.
 const getStopText = (cardAnime: CatalogAnime | undefined): string => {
 	const screenText = 'Het publieksscherm laat weer het wachtscherm zien.';
@@ -85,18 +81,6 @@ const getStopText = (cardAnime: CatalogAnime | undefined): string => {
 	}
 
 	return `De tijd stopt en ${getDisplayTitle(cardAnime)} gaat terug in de stapel. ${screenText}`;
-};
-
-// How the round ended, for the last screen, the "Publieksscherm" and the saved picture. The stamp starts the day with a
-// capital: "Zaterdag 21 november 2026".
-const buildRoundAnswer = (result: PictionaryResult, anime: CatalogAnime | undefined, eventName: string | null): RoundAnswer => {
-
-	return {
-		title: getRoundTitle(anime),
-		guessedAfterSeconds: result.guessedAfterSeconds,
-		eventName,
-		day: formatDateTitle(result.endedAt, 'weekdayDayWithYear'),
-	};
 };
 
 // The hints that were drawn in a round, by their places, the first one opened first; none in a round without a card.
@@ -165,7 +149,7 @@ const PictionaryPage = () => {
 	// The words in "Ronde stoppen?", kept while the dialog fades out, when the round has already gone.
 	const [stopText, setStopText] = useState('');
 	// The page's own colours, which the saved picture of a drawing takes.
-	const sheetRef = useRef<HTMLDivElement>(null);
+	const pageRef = useRef<HTMLElement>(null);
 	const currentRound = result ?? round;
 	const currentMalId = currentRound?.malId;
 	// The anime on screen: the card's, or the one the player named for a round without a card.
@@ -189,14 +173,12 @@ const PictionaryPage = () => {
 	// for a round drawn on paper or with nothing drawn, which shows the anime's cover instead.
 	const resultDrawing = isDrawingOnScreen && drawing.steps.length > 0 ? drawing : null;
 
+	// The event in DAC's stamp on the last screen, the "Publieksscherm" and the saved picture, or null for none.
+	const eventName = chosenEvent?.name ?? null;
+
 	// Each kept the same object until it changes, because the "Publieksscherm" gets a message with every new state. The
 	// drawing made on this screen goes without the line being drawn, which changes on every movement and travels apart;
 	// drawn on paper there is none.
-	const coverMedia = useMemo(() => (currentAnime?.picture ? { src: currentAnime.picture } : undefined), [currentAnime]);
-	const answer = useMemo(
-		() => (result ? buildRoundAnswer(result, currentAnime, chosenEvent?.name ?? null) : null),
-		[result, currentAnime, chosenEvent],
-	);
 	const screenDrawing = useMemo((): PictionaryDrawing | null => {
 		if (!isDrawingOnScreen) {
 			return null;
@@ -211,18 +193,18 @@ const PictionaryPage = () => {
 	// The answer once the round ended, with the anime's cover and the hints that were drawn; none before that, so the
 	// drawing that changes while the time runs does not change it.
 	const screenAnswer = useMemo((): PublicScreenState | null => {
-		if (!result || !answer) {
+		if (!result) {
 			return null;
 		}
 
 		return {
 			phase: 'answer',
 			drawing: resultDrawing,
-			answer,
-			media: coverMedia,
+			round: result,
+			eventName,
 			drawnHints: getDrawnHints(hints, result.drawnHints),
 		};
-	}, [result, answer, resultDrawing, coverMedia, hints]);
+	}, [result, resultDrawing, eventName, hints]);
 	// What the audience sees on the "Publieksscherm": the answer once the round ended; the round while its time runs,
 	// whose clock the screen counts itself; and otherwise the wait for the next round, with the event.
 	const publicScreenState = useMemo((): PublicScreenState => {
@@ -275,42 +257,26 @@ const PictionaryPage = () => {
 	const handleStart = () => start(todayDrawings.length + 1);
 
 	// The round that ends goes into today's rounds on this device, with its number, a small picture of the drawing made
-	// on this screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once. A round
-	// without a card whose anime is not named goes in as "Zelf bedacht". A guess took as long as the round was drawn, so
-	// one called after the time ran out took the round's time.
+	// on this screen or, drawn on paper, the anime's cover; "Vandaag getekend" beside the stack shows it at once.
 	const handleEnd = (isGuessed: boolean, drawnTime: RoundDrawnTime) => {
-		const guessedAfterSeconds = isGuessed ? drawnTime.seconds : null;
+		const endedRound = end(isGuessed, drawnTime, currentAnime);
 
-		if (round && round.number !== null) {
+		if (endedRound) {
 			saveTodayRound.mutate({
-				number: round.number,
-				malId: currentAnime?.mal_id ?? null,
-				title: getRoundTitle(currentAnime),
-				guessedAfterSeconds,
+				round: endedRound,
 				drawing: isDrawingOnScreen ? drawing : null,
-				picture: currentAnime?.picture ?? null,
-				endedAt: new Date(),
 			});
 		}
-
-		end(guessedAfterSeconds, drawnTime);
 	};
 
 	// The anime of a round without a card, named on the last screen: the answer on the "Publieksscherm" shows it, and
 	// the round in today's rounds takes its title and cover.
 	const handleResultAnimeName = (anime: CatalogAnime) => {
-		if (!result) {
-			return;
-		}
+		const namedRound = nameResultAnime(anime);
 
-		nameResultAnime(anime.mal_id);
-		nameTodayRound.mutate({
-			number: result.number,
-			endedAt: result.endedAt,
-			malId: anime.mal_id,
-			title: getDisplayTitle(anime),
-			picture: anime.picture,
-		});
+		if (namedRound) {
+			nameTodayRound.mutate(namedRound);
+		}
 	};
 
 	// After an anime is drawn or skipped, the stack moves on when it was the card on top; one that came from the search,
@@ -358,11 +324,11 @@ const PictionaryPage = () => {
 	};
 
 	const handleSave = () => {
-		if (!answer || !sheetRef.current) {
+		if (!result || !pageRef.current) {
 			return;
 		}
 
-		void downloadDrawing(drawing, answer, sheetRef.current);
+		void downloadDrawing(drawing, result, eventName, pageRef.current);
 	};
 
 	const getBarAction = (): ButtonProps => {
@@ -391,27 +357,26 @@ const PictionaryPage = () => {
 	};
 
 	return (
-		<div
-			className="pictionary-frame pictionary"
-			onClickCapture={handleFirstClick}
-		>
-			<div
-				ref={sheetRef}
-				className="pictionary-frame-sheet"
-			>
-				<PictionaryBar
-					action={getBarAction()}
-					isRound={Boolean(round ?? result)}
-					clock={round && isDrawingOnScreen ? getBarClock(round, settings.roundSeconds, now) : undefined}
-					onTimeAdd={round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
+		<div className="pictionary">
+			<PictionaryFrame
+				bar={{
+					action: getBarAction(),
+					isRound: Boolean(round ?? result),
+					clock: round && isDrawingOnScreen ? getBarClock(round, settings.roundSeconds, now) : undefined,
+					onTimeAdd: round && isRoundStarted && isDrawingOnScreen && !round.hasNoLimit
 						? () => changeRound(addSeconds(round, settings.roundSeconds, ADD_SECONDS, Date.now()))
-						: undefined}
-					screenStatus={getScreenStatus(isScreenConnected, publicScreenState, round)}
-					onScreenOpen={openPublicScreen}
-					libraryUrl={canEditHints ? PICTIONARY_LIBRARY_URL : undefined}
-					onSettingsOpen={() => setIsSettingsOpen(true)}
-				/>
-				<main className="pictionary-main">
+						: undefined,
+					screenStatus: getScreenStatus(isScreenConnected, publicScreenState, round),
+					onScreenOpen: openPublicScreen,
+					libraryUrl: canEditHints ? PICTIONARY_LIBRARY_URL : undefined,
+					onSettingsOpen: () => setIsSettingsOpen(true),
+				}}
+				onClickCapture={handleFirstClick}
+			>
+				<main
+					ref={pageRef}
+					className="pictionary-main"
+				>
 					{!isRoundShown && !isResultShown && (
 						<AnimeChooser
 							loaded={loaded ?? null}
@@ -432,21 +397,17 @@ const PictionaryPage = () => {
 							onCatalogRetry={catalogAndHints.refetch}
 						/>
 					)}
-					{isResultShown && result && answer && (
+					{isResultShown && result && (
 						<RoundResult
-							number={result.number}
-							answer={answer}
-							drawnSeconds={result.drawnSeconds}
-							isTimeUp={result.isTimeUp}
+							round={result}
+							eventName={eventName}
 							hints={hints}
-							drawnHints={result.drawnHints}
 							todayCount={{
 								guessed: todayDrawings.filter((todayDrawing) => todayDrawing.guessedAfterSeconds !== null).length,
 								played: todayDrawings.length,
 							}}
 							isOnPublicScreen={isScreenConnected}
 							drawing={resultDrawing}
-							media={coverMedia}
 							catalog={loaded?.catalog ?? null}
 							onSave={handleSave}
 							onOverview={handleOverview}
@@ -473,25 +434,25 @@ const PictionaryPage = () => {
 						/>
 					)}
 				</main>
-			</div>
-			<PictionarySettingsDialog
-				open={isSettingsOpen}
-				settings={settings}
-				events={events}
-				eventId={chosenEvent?.id ?? null}
-				onSettingsChange={changeSettings}
-				onScreenOpen={openPublicScreen}
-				onClose={() => setIsSettingsOpen(false)}
-			/>
-			<Modal
-				open={isStopOpen}
-				title="Ronde stoppen?"
-				text={stopText}
-				confirmLabel="Ronde stoppen"
-				cancelLabel="Verder tekenen"
-				onConfirm={handleStop}
-				onClose={() => setIsStopOpen(false)}
-			/>
+				<PictionarySettingsDialog
+					open={isSettingsOpen}
+					settings={settings}
+					events={events}
+					eventId={chosenEvent?.id ?? null}
+					onSettingsChange={changeSettings}
+					onScreenOpen={openPublicScreen}
+					onClose={() => setIsSettingsOpen(false)}
+				/>
+				<Modal
+					open={isStopOpen}
+					title="Ronde stoppen?"
+					text={stopText}
+					confirmLabel="Ronde stoppen"
+					cancelLabel="Verder tekenen"
+					onConfirm={handleStop}
+					onClose={() => setIsStopOpen(false)}
+				/>
+			</PictionaryFrame>
 		</div>
 	);
 };

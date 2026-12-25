@@ -1,3 +1,6 @@
+@use '../Modal/bottomSheet' as *;
+@use '../../forms/Switch/switchControl' as *;
+
 .menu-positioner {
 	z-index: $z-popover;
 }

@@ -16,6 +16,7 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { OwnBadge, OwnBadges, OwnNextCon } from '@/modules/me/data/ownBadges';
 import { ownBadgesQuery } from '@/modules/me/data/ownBadges';
+import { getNextConStamp } from '@/modules/me/lib/getNextConStamp';
 
 // The header: "Badges", and once they have loaded how many cons since when ("3 cons, sinds december 2025"), or where
 // the first badge is to be had.
@@ -128,12 +129,9 @@ const OwnBadgeYear = ({ year, items, next }: OwnBadgeYearProps) => (
 			{next && (
 				<Column span={3}>
 					<Stamp
-						label="Volgende"
-						value={next.shortName}
-						text={next.firstDay}
+						{...getNextConStamp(next)}
 						title={next.name}
 						sub={next.days}
-						isUpcoming
 					/>
 				</Column>
 			)}
@@ -159,14 +157,7 @@ const OwnBadgesContent = ({ badges }: OwnBadgesContentProps) => {
 						variant="filled"
 						ariaLabel="Nog geen badges"
 					>
-						{next && (
-							<Stamp
-								label="Volgende"
-								value={next.shortName}
-								text={next.firstDay}
-								isUpcoming
-							/>
-						)}
+						{next && <Stamp {...getNextConStamp(next)} />}
 						<EmptyState
 							title="Nog geen badges"
 							text="Op elke con waar je je kaart bij de DAC-stand laat scannen, krijg je een badge."

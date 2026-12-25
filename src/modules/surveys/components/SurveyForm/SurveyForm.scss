@@ -29,7 +29,7 @@
 		}
 
 		> .progress {
-			--progress-color: var(--tint-purple-text);
+			--progress-color: #{$tint-purple-text};
 
 			block-size: 0.5rem;
 			background-color: $tag;

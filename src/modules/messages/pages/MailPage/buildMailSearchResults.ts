@@ -37,7 +37,7 @@ export const MAIL_SEARCH_REACH = 'Mail zoekt in namen, mailadressen, organisatie
 const SEARCH_SHOWN = 4;
 
 // "1 mail" or "6 mails".
-const formatMailCount = (count: number): string => `${count} ${count === 1 ? 'mail' : 'mails'}`;
+export const formatMailCount = (count: number): string => `${count} ${count === 1 ? 'mail' : 'mails'}`;
 
 // The addresses of an organisation in a sentence, the shared domain written once: "events@, planning@ en
 // facturen@jaarbeurs.nl"; addresses at different domains each in full.

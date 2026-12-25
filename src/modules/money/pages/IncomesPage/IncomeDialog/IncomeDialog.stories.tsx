@@ -18,10 +18,7 @@ const meta: Meta<typeof IncomeDialog> = {
 	},
 	args: {
 		events: MONEY_EVENT_MAP,
-		isPending: false,
 		onClose: fn(),
-		onConfirm: fn(),
-		onRemove: fn(),
 	},
 };
 

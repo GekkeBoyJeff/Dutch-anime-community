@@ -19,6 +19,7 @@ import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson, PeopleNames } from '@/modules/money/data/moneyPeople';
 import type { ClaimStatus } from '@/modules/money/lib/describeClaim';
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
+import { GENERAL_LABEL } from '@/modules/money/lib/describeCost';
 import type { Tables } from '@/types/database.types';
 
 export type ClaimRow = Tables<'expense_claims'>;
@@ -48,7 +49,7 @@ export const toClaimRow = (
 	const parts: string[] = [];
 
 	if (isEventShown) {
-		parts.push(claim.event_id === null ? 'Algemeen' : events.get(claim.event_id)?.name ?? 'Algemeen');
+		parts.push(claim.event_id === null ? GENERAL_LABEL : events.get(claim.event_id)?.name ?? GENERAL_LABEL);
 	}
 
 	if (claimant) {
@@ -111,7 +112,7 @@ const toMoneyClaim = ({ events, ...claim }: ClaimWithEvent, people: Map<number, 
 
 	return {
 		...claim,
-		eventName: events?.name ?? 'Algemeen',
+		eventName: events?.name ?? GENERAL_LABEL,
 		claimant,
 		claimantName: claimant?.name ?? 'Verwijderd lid',
 	};
@@ -145,17 +146,17 @@ const loadClaim = async (claimId: number) => {
 		return null;
 	}
 
-	const people = await loadMoneyPeople([data.member_id, data.decided_by, data.paid_by]);
+	const people = await loadMoneyPeople([data.member_id, data.decided_by]);
 
 	return {
 		claim: toMoneyClaim(data, people),
-		// Who claimed, decided and paid it, for its steps.
+		// Who claimed and decided it, for its steps.
 		people,
 	};
 };
 
-// One claim with the event it was for and who claimed, decided and paid it, for its own page; null when there is no
-// such claim, or when the viewer may not see it.
+// One claim with the event it was for and who claimed and decided it, for its own page; null when there is no such
+// claim, or when the viewer may not see it.
 export const claimQuery = (claimId: number) => queryOptions({
 	queryKey: ['money', 'claims', claimId],
 	queryFn: () => loadClaim(claimId),

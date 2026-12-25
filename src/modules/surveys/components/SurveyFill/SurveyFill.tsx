@@ -7,6 +7,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -34,11 +35,11 @@ type SurveyFillProgress =
 // The database's refusal of the answers in words: PT429 is the limit per internet address, 23505 a member who already
 // answered. A failed connection has no code.
 const getSendErrorText = (error: Error): string => {
-	if ('code' in error && error.code === 'PT429') {
+	if (hasErrorCode(error, 'PT429')) {
 		return 'Er kwamen net te veel antwoorden van deze verbinding. Probeer het over een uur opnieuw.';
 	}
 
-	if ('code' in error && error.code === '23505') {
+	if (hasErrorCode(error, '23505')) {
 		return 'Je hebt deze enquête al ingevuld.';
 	}
 
