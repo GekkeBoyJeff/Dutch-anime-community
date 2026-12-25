@@ -341,31 +341,30 @@ const OwnSupportPage = () => {
 	const saveThankYouWall = useSaveThankYouWall(own);
 
 	return (
-		<div className="own-support">
-			<DashboardPage
-				{...getOwnSupportHeader(card.data)}
-				query={card}
-				failedText="Je supporterstand is niet geladen."
-			>
-				{(ownCard) => {
-					// Only who gave may switch their name on (the database refuses it otherwise), but a name that is on can
-					// always be switched off, also after its Ko-fi name was linked to someone else.
-					const canChangeThankYouWall = ownCard.support.mayBeOnThankYouWall || ownCard.isOnThankYouWall;
+		<DashboardPage
+			className="own-support"
+			{...getOwnSupportHeader(card.data)}
+			query={card}
+			failedText="Je supporterstand is niet geladen."
+		>
+			{(ownCard) => {
+				// Only who gave may switch their name on (the database refuses it otherwise), but a name that is on can
+				// always be switched off, also after its Ko-fi name was linked to someone else.
+				const canChangeThankYouWall = ownCard.support.mayBeOnThankYouWall || ownCard.isOnThankYouWall;
 
-					return (
-						<>
-							<OwnSupportSummary support={ownCard.support} />
-							<SupporterPerks
-								ownTier={ownCard.support.tier}
-								isOnThankYouWall={ownCard.isOnThankYouWall}
-								canChangeThankYouWall={canChangeThankYouWall}
-								onThankYouWallChange={(isOn) => saveThankYouWall.mutate(isOn)}
-							/>
-						</>
-					);
-				}}
-			</DashboardPage>
-		</div>
+				return (
+					<>
+						<OwnSupportSummary support={ownCard.support} />
+						<SupporterPerks
+							ownTier={ownCard.support.tier}
+							isOnThankYouWall={ownCard.isOnThankYouWall}
+							canChangeThankYouWall={canChangeThankYouWall}
+							onThankYouWallChange={(isOn) => saveThankYouWall.mutate(isOn)}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

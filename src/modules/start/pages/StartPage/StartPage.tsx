@@ -502,72 +502,71 @@ const StartPage = () => {
 	};
 
 	return (
-		<div className="start">
-			<DashboardPage
-				{...header}
-				query={frame}
-				failedText="Start is niet geladen."
-				heroContent={renderBand}
-			>
-				{({ events, conToday, newModuleKeys, leaders }) => {
-					// On a con day the shift is the page.
-					if (conToday) {
-						return (
-							<ConDay
-								edition={conToday.edition}
-								today={conToday.day}
-								canEditEvents={canEditEvents}
-								isPhone={isPhone}
-								now={now}
-							/>
-						);
-					}
-
+		<DashboardPage
+			className="start"
+			{...header}
+			query={frame}
+			failedText="Start is niet geladen."
+			heroContent={renderBand}
+		>
+			{({ events, conToday, newModuleKeys, leaders }) => {
+				// On a con day the shift is the page.
+				if (conToday) {
 					return (
-						<>
-							<QueryContent
-								query={newModuleKeys}
-								failedText="Nieuw voor jou is niet geladen."
-							>
-								{(keys) => {
-									// Only modules the member can open: the access comes from my_access(), through the map of the
-									// layout.
-									const newModules = filterModulesByKeys(dashboard, keys).filter((module) => module.access !== 'none');
-
-									return newModules.length > 0 && <NewForYouCard items={newModules} />;
-								}}
-							</QueryContent>
-							{leadersAccess && (
-								<QueryContent
-									query={leaders}
-									failedText="Start is niet geladen."
-								>
-									{(data) => (
-										<LeadersStart
-											access={leadersAccess}
-											data={data}
-											events={events}
-											upcoming={upcoming}
-											now={now}
-											canEditEvents={canEditEvents}
-											isQuietWeek={viewer.isQuietWeek}
-											isPhone={isPhone}
-										/>
-									)}
-								</QueryContent>
-							)}
-							{!leadersAccess && (
-								<OwnStart
-									upcoming={upcoming}
-									now={now}
-									ownCard={ownCard}
-								/>
-							)}
-						</>
+						<ConDay
+							edition={conToday.edition}
+							today={conToday.day}
+							canEditEvents={canEditEvents}
+							isPhone={isPhone}
+							now={now}
+						/>
 					);
-				}}
-			</DashboardPage>
-		</div>
+				}
+
+				return (
+					<>
+						<QueryContent
+							query={newModuleKeys}
+							failedText="Nieuw voor jou is niet geladen."
+						>
+							{(keys) => {
+								// Only modules the member can open: the access comes from my_access(), through the map of the
+								// layout.
+								const newModules = filterModulesByKeys(dashboard, keys).filter((module) => module.access !== 'none');
+
+								return newModules.length > 0 && <NewForYouCard items={newModules} />;
+							}}
+						</QueryContent>
+						{leadersAccess && (
+							<QueryContent
+								query={leaders}
+								failedText="Start is niet geladen."
+							>
+								{(data) => (
+									<LeadersStart
+										access={leadersAccess}
+										data={data}
+										events={events}
+										upcoming={upcoming}
+										now={now}
+										canEditEvents={canEditEvents}
+										isQuietWeek={viewer.isQuietWeek}
+										isPhone={isPhone}
+									/>
+								)}
+							</QueryContent>
+						)}
+						{!leadersAccess && (
+							<OwnStart
+								upcoming={upcoming}
+								now={now}
+								ownCard={ownCard}
+							/>
+						)}
+					</>
+				);
+			}}
+		</DashboardPage>
 	);
 };
 

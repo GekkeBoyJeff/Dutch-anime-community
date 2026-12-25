@@ -9,7 +9,7 @@ type BlockColorsetFieldProps = {
 	// Whether the swatches are locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the colorset, or undefined for "Standaard".
-	onChange: (value: string | undefined) => void;
+	onValueChange: (value: string | undefined) => void;
 };
 
 // The choices of "Vlak": "Standaard" (empty), then the colorsets.
@@ -22,7 +22,7 @@ const COLORSET_CHOICES: (Colorset | '')[] = ['', ...SECTION_COLORSETS];
 const BlockColorsetField = ({
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockColorsetFieldProps) => {
 	return (
 		<div
@@ -35,7 +35,7 @@ const BlockColorsetField = ({
 					key={colorset || 'own'}
 					ariaPressed={value === colorset}
 					disabled={disabled}
-					onClick={() => onChange(colorset || undefined)}
+					onClick={() => onValueChange(colorset || undefined)}
 				>
 					<span
 						className={classNames('block-fields-swatch-color', !colorset && 'is-own')}

@@ -72,7 +72,7 @@ export const radioGroupSchema = {
 			enum: [2, 3],
 		},
 		controlPosition: {
-			description: 'On which side of its text the dot of a card stands (see RadioControlPosition). Defaults to start.\n\nOn which side of its text the dot of a card stands: before it, or at the end of the card, where a logo comes first.',
+			description: 'On which side of its text the dot of a card stands: start (before it) or end (at the end of the card, where a logo comes first). Defaults to start.',
 			enum: ['start', 'end'],
 		},
 		ariaLabel: {

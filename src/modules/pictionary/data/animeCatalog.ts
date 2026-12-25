@@ -51,8 +51,6 @@ export type CatalogAnime = AnimeTitle & {
 	season: AnimeSeasonName | null;
 	// The cover picture's address.
 	picture: string | null;
-	// The cover's main colour, to show while the cover loads.
-	color: string | null;
 	// AniList's genres, in English ("Action").
 	genres: string[];
 	prequel: AnimePrequel | null;

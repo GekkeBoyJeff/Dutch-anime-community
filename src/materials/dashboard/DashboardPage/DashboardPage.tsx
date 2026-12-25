@@ -64,7 +64,10 @@ type DashboardPageWithoutQuery = {
 	heroContent?: undefined;
 };
 
-export type DashboardPageProps<T> = DashboardPageHeader & (DashboardPageWithQuery<T> | DashboardPageWithoutQuery);
+export type DashboardPageProps<T> = DashboardPageHeader & {
+	// The page's root class, which its stylesheet styles under. Defaults to none, for a page with nothing to style.
+	className?: string;
+} & (DashboardPageWithQuery<T> | DashboardPageWithoutQuery);
 
 // How many rows the list of an inbox shows while it loads: as many as fill a laptop's screen.
 const INBOX_ROW_COUNT = 8;
@@ -206,6 +209,7 @@ const PageLoading = ({ shape }: { shape: DashboardPageLoadingShape }) => (
  * a page never shows an empty screen.
  */
 const DashboardPage = <T,>({
+	className,
 	currentPath,
 	query,
 	failedText,
@@ -228,7 +232,7 @@ const DashboardPage = <T,>({
 	const hasHeroContent = isHero && heroContent !== undefined && data !== undefined && data !== null;
 
 	return (
-		<div className="dashboard-page">
+		<div className={classNames('dashboard-page', className)}>
 			<div className={classNames('dashboard-page-head', header.isDesktopOnly && 'is-hidden')}>
 				<DashboardHeader
 					modules={modules}
