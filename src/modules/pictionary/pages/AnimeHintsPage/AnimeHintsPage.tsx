@@ -268,74 +268,73 @@ const AnimeHintsPage = () => {
 	};
 
 	return (
-		<div className="anime-hints">
-			<PictionaryFrame
-				bar={{
-					screenStatus: screen.status,
-					onScreenOpen: screen.onOpen,
-				}}
-			>
-				<main className="anime-hints-main">
-					<div className="anime-hints-head">
-						<Button
-							variant="secondary"
-							icon="arrow-left"
-							ariaLabel="Terug naar de bibliotheek"
-							url={libraryUrl}
-						/>
-						<p className="body anime-hints-place">Bibliotheek</p>
-						{!emptyState && edited && (
-							<div className="anime-hints-actions">
-								<Button
-									variant="outline"
-									size="small"
-									value="Annuleren"
-									url={libraryUrl}
-								/>
-								<Button
-									size="small"
-									value="Opslaan"
-									disabled={!draft || !savableHints}
-									isPending={saveHints.isPending}
-									onClick={handleSave}
-								/>
-							</div>
-						)}
-					</div>
-					{emptyState && <EmptyState {...emptyState} />}
-					{!emptyState && !edited && <Spinner ariaLabel="De hints laden" />}
+		<PictionaryFrame
+			className="anime-hints"
+			bar={{
+				screenStatus: screen.status,
+				onScreenOpen: screen.onOpen,
+			}}
+		>
+			<main className="anime-hints-main">
+				<div className="anime-hints-head">
+					<Button
+						variant="secondary"
+						icon="arrow-left"
+						ariaLabel="Terug naar de bibliotheek"
+						url={libraryUrl}
+					/>
+					<p className="body anime-hints-place">Bibliotheek</p>
 					{!emptyState && edited && (
-						<Columns>
-							<Column span={{ desktop: 3 }}>
-								<AnimeHintsAnime
-									edited={edited}
-									writtenCount={writtenCount}
-								/>
-							</Column>
-							<Column span={{ desktop: 9 }}>
-								<Stack>
-									<Card
-										title="Hints"
-										note="Sleep om de volgorde te veranderen"
-									>
-										<HintFields
-											items={drafts}
-											onItemsChange={setDraft}
-										/>
-									</Card>
-									<Card
-										title="Zo ziet de tekenaar het"
-										note="In een ronde"
-									>
-										<AnimeHintsPreview items={drafts} />
-									</Card>
-								</Stack>
-							</Column>
-						</Columns>
+						<div className="anime-hints-actions">
+							<Button
+								variant="outline"
+								size="small"
+								value="Annuleren"
+								url={libraryUrl}
+							/>
+							<Button
+								size="small"
+								value="Opslaan"
+								disabled={!draft || !savableHints}
+								isPending={saveHints.isPending}
+								onClick={handleSave}
+							/>
+						</div>
 					)}
-				</main>
-			</PictionaryFrame>
-		</div>
+				</div>
+				{emptyState && <EmptyState {...emptyState} />}
+				{!emptyState && !edited && <Spinner ariaLabel="De hints laden" />}
+				{!emptyState && edited && (
+					<Columns>
+						<Column span={{ desktop: 3 }}>
+							<AnimeHintsAnime
+								edited={edited}
+								writtenCount={writtenCount}
+							/>
+						</Column>
+						<Column span={{ desktop: 9 }}>
+							<Stack>
+								<Card
+									title="Hints"
+									note="Sleep om de volgorde te veranderen"
+								>
+									<HintFields
+										items={drafts}
+										onItemsChange={setDraft}
+									/>
+								</Card>
+								<Card
+									title="Zo ziet de tekenaar het"
+									note="In een ronde"
+								>
+									<AnimeHintsPreview items={drafts} />
+								</Card>
+							</Stack>
+						</Column>
+					</Columns>
+				)}
+			</main>
+		</PictionaryFrame>
 	);
 };
 

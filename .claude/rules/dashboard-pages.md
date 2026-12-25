@@ -23,14 +23,17 @@ One file per topic in the module's `data/`, with the loader, its query and its s
   `if (error)`. It never returns `undefined`.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
-  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. `useMutation` itself only when
-  the answer is the new value.
+  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. An editor without "Opslaan"
+  (pages, posts, surveys) saves what is typed with `useAutosave`, through a hook of its own in the data file (`usePostAutosave`)
+  that hands it the draft and the function that saves it; a step after it (the preview, sending, publishing) awaits `flush`
+  first, and the editor itself shows `hasSaveFailed`, not a toast. `useMutation` itself only when the answer is the new value.
 - **A search while typing** hands `signal` to `.abortSignal(signal)`, and keeps the last result with `keepPreviousData`.
 - **Types** come from the database: `Tables<'incomes'>`, `Enums<…>`, `QueryData<typeof query>`.
 - A query that does not fit the defaults of `createQueryClient` says why beside the option.
 
 Nothing loads in a `useEffect`, and loaded data is never copied into `useState`. What a click loads for a dialog is awaited in the
-click's handler, and kept as long as the dialog is open.
+click's handler with `loadForDialog(load, open, failure)`, which opens the dialog with it, or leaves it closed and says `failure`
+in a toast; what it loaded is kept as long as the dialog is open.
 
 ## A page
 
@@ -56,6 +59,16 @@ save.mutate(profile, { onSuccess: () => setDraft(undefined) });
 ```
 
 A button that saves shows its spinner (`isPending`), never a disabled look. A form that must not be lost uses `useLeaveGuard`.
+
+When a form's fields are columns of one table, its draft holds that row under the column names (`ConDraft` in
+`events/data/editionDraft.ts` holds the row of `con_editions`, with the con's days and staff beside it). A form whose fields are
+not columns (a date and two times that become `starts_at` and `ends_at`) has a draft type of its own (`EventDraft`, with
+`toEventDraft` and `buildEventRow`).
+
+A dialog that saves calls the save of its data file itself and closes once it is done; its page only says when it is open and
+what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). While its own save or removal runs it ignores a close: its
+`onClose` on `Modal` is a `handleClose`, with a comment that says what would go wrong in that dialog if it closed then. A new
+dialog is built this way; some older ones still get `isPending` and `onConfirm` from their page.
 
 ## The cache on the device
 
