@@ -70,8 +70,8 @@ jobs:
       - run: npm ci
       - run: npm run test:stories
 
-  # The routes a member walks through the real app (e2e/): signing in, saving and publishing a page, a claim, a sign-up;
-  # and every address of the dashboard opened once. On a fresh local Supabase, without the parts no route needs.
+  # The routes a member walks through the real app (e2e/routes.spec.ts says which), and every address of the dashboard
+  # opened once. On a fresh local Supabase, without the parts no route needs.
   routes:
     runs-on: ubuntu-latest
     steps:
