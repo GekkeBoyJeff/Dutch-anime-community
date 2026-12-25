@@ -102,7 +102,7 @@ export const loadAnswerWriters = async (answers: ConversationMailRow[]): Promise
 		return new Map();
 	}
 
-	const { data } = await getSupabase().rpc('list_answer_writers', { member_ids: [...writerIds] }).throwOnError();
+	const { data } = await getSupabase().rpc('list_answer_writers', { member_ids: [...writerIds] }, { get: true }).throwOnError();
 
 	return new Map(data.map((writer) => [writer.id, writer.name]));
 };
@@ -303,6 +303,8 @@ export const loadContactMembers = async (addresses: string[]): Promise<Map<strin
 		return members;
 	}
 
+	// A POST, although it only reads: the e-mail addresses of up to 300 conversations or 500 forms can make a URL longer
+	// than about 8,000 characters, and an e-mail address may hold a comma or a brace.
 	const { data } = await getSupabase().rpc('find_message_senders', { addresses: [...new Set(addresses)] }).throwOnError();
 
 	for (const row of data) {

@@ -53,7 +53,7 @@ const describeContactFailure = (error: Error): string => {
 };
 
 const loadMailOrganisations = async (): Promise<MailOrganisation[]> => {
-	const { data } = await getSupabase().rpc('list_mail_organisations').throwOnError();
+	const { data } = await getSupabase().rpc('list_mail_organisations', undefined, { get: true }).throwOnError();
 	const organisations = new Map<string, MailOrganisation>();
 
 	for (const row of data) {

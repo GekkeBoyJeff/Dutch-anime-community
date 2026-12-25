@@ -15,7 +15,7 @@ import type { PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 
 const selectClosings = () => getSupabase().from('mail_closings').select('member_id, body, is_used');
 
-const selectOwnClosingMembers = () => getSupabase().rpc('list_own_mail_closing_members');
+const selectOwnClosingMembers = () => getSupabase().rpc('list_own_mail_closing_members', undefined, { get: true });
 
 // A stored closing: DAC's (member_id null) or the member's own, with whether their answers get it.
 export type MailClosing = QueryData<ReturnType<typeof selectClosings>>[number];
@@ -81,7 +81,7 @@ const loadMailClosings = async (own: OwnMember): Promise<LoadedMailClosings> => 
 	const [closingResult, ownClosingMemberResult, previewMemberResult] = await Promise.all([
 		selectClosings().throwOnError(),
 		own.isWebDeveloper ? selectOwnClosingMembers().throwOnError() : undefined,
-		canViewAs ? getSupabase().rpc('list_mailbox_holders').throwOnError() : undefined,
+		canViewAs ? getSupabase().rpc('list_mailbox_holders', undefined, { get: true }).throwOnError() : undefined,
 	]);
 	const everyone = closingResult.data.find((closing) => closing.member_id === null);
 

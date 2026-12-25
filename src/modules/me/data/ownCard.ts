@@ -75,11 +75,11 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 			.eq('id', own.id)
 			.single()
 			.throwOnError(),
-		supabase.rpc('my_card_token').throwOnError(),
-		supabase.rpc('my_warns').throwOnError(),
-		supabase.rpc('my_ban').throwOnError(),
+		supabase.rpc('my_card_token', undefined, { get: true }).throwOnError(),
+		supabase.rpc('my_warns', undefined, { get: true }).throwOnError(),
+		supabase.rpc('my_ban', undefined, { get: true }).throwOnError(),
 		// What they gave on Ko-fi (Geld), which a member may not read themselves: always one row.
-		supabase.rpc('my_support').single().throwOnError(),
+		supabase.rpc('my_support', undefined, { get: true }).single().throwOnError(),
 		// Every scan is one visit, to the stand of a con or to a meetup: a card counts at most once per event. RLS lets
 		// a member read their own scans; head: true only counts them, without loading the rows.
 		supabase

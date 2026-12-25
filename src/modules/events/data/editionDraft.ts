@@ -142,7 +142,7 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 	const [settingsResult, daysResult, staffResult] = await Promise.all([
 		supabase.from('con_editions').select('*').eq('event_id', eventId).single().throwOnError(),
 		supabase.from('con_edition_days').select('*').eq('event_id', eventId).order('day').throwOnError(),
-		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
+		supabase.rpc('con_staff', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	// The steps leave its event and when its roster was sent alone.
@@ -192,7 +192,7 @@ const loadEdition = async (eventId: number): Promise<SavedEdition | undefined> =
 	const supabase = getSupabase();
 	const [conDraft, people, signups] = await Promise.all([
 		loadConDraft(eventId),
-		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
+		supabase.rpc('event_people', { target_event: eventId }, { get: true }).throwOnError(),
 		// head: true only counts, without reading the rows.
 		supabase.from('signups').select('id', {
 			count: 'exact',

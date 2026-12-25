@@ -70,7 +70,7 @@ const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [mailboxResult, ownMailboxResult, conversationResult] = await Promise.all([
 		supabase.from('mailboxes').select('id, address, paused_until, last_synced_at').order('address').throwOnError(),
-		supabase.rpc('list_own_mailboxes').throwOnError(),
+		supabase.rpc('list_own_mailboxes', undefined, { get: true }).throwOnError(),
 		supabase
 			.from('mail_conversations')
 			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${CONVERSATION_MAIL_COLUMNS}, topic, read_at)`)
