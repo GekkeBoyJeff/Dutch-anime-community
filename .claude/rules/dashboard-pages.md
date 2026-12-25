@@ -23,10 +23,12 @@ One file per topic in the module's `data/`, with the loader, its query and its s
   `if (error)`. It never returns `undefined`.
 - **The query** is `xQuery()`, `queryOptions` with a key that starts with the subject: `['members', 'bans']`.
 - **A save** is `useX()`, built with `useSave({ save, success, failure, refresh })`. `refresh` names the keys that load again, usually
-  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. An editor without "Opslaan"
-  (pages, posts, surveys) saves what is typed with `useAutosave`, through a hook of its own in the data file (`usePostAutosave`)
-  that hands it the draft and the function that saves it; a step after it (the preview, sending, publishing) awaits `flush`
-  first, and the editor itself shows `hasSaveFailed`, not a toast. `useMutation` itself only when the answer is the new value.
+  the whole subject: only what is on screen loads. A switch that saves by itself is `useSaveSwitch`. When a part on screen does
+  not load again after either, it keeps its old data and one toast says so, after the save's own when it has one; a failed save
+  shows only its failure. An editor without "Opslaan" (pages, posts, surveys) saves what is typed with `useAutosave`, through a
+  hook of its own in the data file (`usePostAutosave`) that hands it the draft and the function that saves it; a step after it
+  (the preview, sending, publishing) awaits `flush` first, and the editor itself shows `hasSaveFailed`, not a toast.
+  `useMutation` itself only when the answer is the new value.
 - **A search while typing** hands `signal` to `.abortSignal(signal)`, and keeps the last result with `keepPreviousData`.
 - **Types** come from the database: `Tables<'incomes'>`, `Enums<…>`, `QueryData<typeof query>`.
 - A query that does not fit the defaults of `createQueryClient` says why beside the option.
