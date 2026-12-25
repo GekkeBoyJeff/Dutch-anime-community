@@ -1,6 +1,6 @@
 ---
 paths:
-  - src/app/dashboard/layout.jsx
+  - src/app/dashboard/DashboardLayout.jsx
   - src/materials/dashboard/**
   - src/modules/**
   - src/data/**
@@ -48,8 +48,9 @@ in a toast; what it loaded is kept as long as the dialog is open.
   `missing` for a detail that does not exist. One query per frame; a page that needs two things at once loads them in one loader or
   joins them with `combineQueries`.
 - What changes a query's key (a search, a filter) stands outside the frame of that query.
-- `'use client'` stands in a page component, in the layout, and in what a route or a block of the site draws and that needs the
-  browser (`SignIn`, `Button`). Not in what only other client components use, and never in a hook or a data file.
+- `'use client'` stands in a page component, in the layout (`DashboardLayout.jsx`), and in what a route or a block of the site
+  draws and that needs the browser (`SignIn`, `Button`). Not in what only other client components use, and never in a hook or a
+  data file.
 - In the menu a page says `shows` when not everyone with access to the module sees it. RLS decides who may read the
   data; the menu only decides what is offered.
 - The same header on every page of a module is one `get<Subject>Header` in `lib`.
