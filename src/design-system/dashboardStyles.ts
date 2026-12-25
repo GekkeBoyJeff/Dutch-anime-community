@@ -193,7 +193,7 @@ import '@/modules/pictionary/pages/PictionaryPage/RoundDrawing/RoundDrawing.scss
 import '@/modules/pictionary/components/RoundStamp/RoundStamp.scss';
 import '@/modules/pictionary/pages/PictionaryPage/RoundResult/RoundResult.scss';
 import '@/modules/pictionary/pages/PictionaryScreenPage/PictionaryPublicScreen/PictionaryPublicScreen.scss';
-import '@/modules/pictionary/components/pictionary.scss';
+import '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame.scss';
 import '@/modules/pictionary/pages/PictionaryPage/PictionaryPage.scss';
 import '@/modules/pictionary/pages/AnimeLibraryPage/AnimeLibraryPage.scss';
 import '@/modules/pictionary/pages/AnimeHintsPage/AnimeHintsPage.scss';

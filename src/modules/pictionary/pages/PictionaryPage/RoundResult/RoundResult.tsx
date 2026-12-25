@@ -4,7 +4,7 @@ import Button from '@/materials/basics/Button/Button';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
+import type { MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -13,10 +13,10 @@ import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import type { AnimeCatalog, CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
-import { formatRoundTime } from '@/modules/pictionary/lib/savedRound';
+import { formatRoundTime, getRoundDay } from '@/modules/pictionary/lib/savedRound';
 import AnimePicker from '@/modules/pictionary/pages/PictionaryPage/AnimePicker/AnimePicker';
 
 // How many of today's rounds on this device were guessed and how many were played, this one included.
@@ -26,27 +26,20 @@ export type TodayRoundCount = {
 };
 
 export type RoundResultProps = {
-	// The round's number of the day on this device: "Ronde 12".
-	number: number;
-	// How the round ended: what was drawn, how fast it was guessed, and the event and the day in DAC's stamp.
-	answer: RoundAnswer;
-	// The seconds it was drawn: until it was guessed, or until it ended; when the time ran out first, the time it had.
-	drawnSeconds: number;
-	// Whether nobody guessed it before the time ran out: its time then says "Tijd op".
-	isTimeUp: boolean;
+	// How the round ended: its number ("Ronde 12"), the anime and its cover for a round drawn on paper, the hints drawn
+	// (none leaves the hint out of the facts), how fast it was guessed and how long it was drawn ("Tijd op" when the time
+	// ran out first).
+	round: EndedRound;
+	// The event in DAC's stamp, or null for none.
+	eventName: string | null;
 	// The hints of the anime, each a kind and its words.
 	hints: AnimeHint[];
-	// The places of the hints that were drawn, the first one opened first; empty when none was, and the facts then leave
-	// the hint out.
-	drawnHints: number[];
 	// How many of today's rounds on this device were guessed and played, this one included: "26 van 34".
 	todayCount: TodayRoundCount;
 	// Whether the "Publieksscherm" shows the answer now; the text under the outcome then says so.
 	isOnPublicScreen: boolean;
 	// The drawing made on this screen; null when it was drawn on paper, and the cover shows instead.
 	drawing: PictionaryDrawing | null;
-	// The anime's cover, for a round drawn on paper. Defaults to none: an empty frame.
-	media?: MediaProps;
 	// Saves the drawing as a picture ("Tekening bewaren"), which only a round with a drawing offers.
 	onSave: () => void;
 	// Back to the stack ("Terug naar het overzicht").
@@ -108,21 +101,21 @@ const getHintFact = (hints: AnimeHint[], drawnHints: number[]): RoundFact | null
 };
 
 type RoundResultPaperProps = {
-	// How the round ended, for DAC's stamp.
-	answer: RoundAnswer;
+	// How the round ended: its cover, or none for an empty frame, and its day in DAC's stamp.
+	round: EndedRound;
+	// The event in that stamp, or null for none.
+	eventName: string | null;
 	// The drawing made on this screen, or null for the cover.
 	drawing: PictionaryDrawing | null;
-	// The anime's cover, or none for an empty frame.
-	media?: MediaProps;
 };
 
 // The drawing on its white sheet, or the cover, as large as its shape fits in the room there is, with DAC's stamp in its
 // corner. The sheet is drawn here, not as a Card: the drawing fills the sheet's height, and in a Card's flex boxes it
 // would make the card as tall as the drawing's own height, past the sheet and behind the stamp.
 const RoundResultPaper = ({
-	answer,
+	round,
+	eventName,
 	drawing,
-	media,
 }: RoundResultPaperProps) => {
 	// The room takes the shape of the drawing (the cover's is the stylesheet's own), and the stylesheet makes the paper as
 	// large as that shape fits in it.
@@ -141,14 +134,14 @@ const RoundResultPaper = ({
 				)}
 				{!drawing && (
 					<PhotoPlaceholder
-						media={media}
+						media={round.picture ? { src: round.picture } : undefined}
 						ratio="2by3"
 						size={COVER_SIZE}
 					/>
 				)}
 				<RoundStamp
-					eventName={answer.eventName}
-					day={answer.day}
+					eventName={eventName}
+					day={getRoundDay(round)}
 					size="s"
 				/>
 			</div>
@@ -196,30 +189,26 @@ const RoundResultFacts = ({ items }: RoundResultFactsProps) => (
  * rounds), with the way to the next round.
  */
 const RoundResult = ({
-	number,
-	answer,
-	drawnSeconds,
-	isTimeUp,
+	round,
+	eventName,
 	hints,
-	drawnHints,
 	todayCount,
 	isOnPublicScreen,
 	drawing,
-	media,
 	onSave,
 	onOverview,
 	onNext,
 	catalog,
 	onAnimeName,
 }: RoundResultProps) => {
-	const isGuessed = answer.guessedAfterSeconds !== null;
-	const hintFact = getHintFact(hints, drawnHints);
+	const isGuessed = round.guessedAfterSeconds !== null;
+	const hintFact = getHintFact(hints, round.drawnHints);
 	const facts: RoundFact[] = [
 		{
 			icon: isGuessed ? 'check' : 'timer',
 			tone: isGuessed ? 'green' : 'orange',
-			value: formatRoundTime(drawnSeconds),
-			label: isTimeUp ? 'Tijd op' : 'Tijd',
+			value: formatRoundTime(round.drawnSeconds),
+			label: round.isTimeUp ? 'Tijd op' : 'Tijd',
 		},
 		...(hintFact ? [hintFact] : []),
 		{
@@ -234,12 +223,12 @@ const RoundResult = ({
 		<div className="round-result">
 			<div className="round-result-answer">
 				<RoundResultPaper
-					answer={answer}
+					round={round}
+					eventName={eventName}
 					drawing={drawing}
-					media={media}
 				/>
 				<Title
-					text={`Ronde ${number} · ${answer.title}`}
+					text={`Ronde ${round.number} · ${round.title}`}
 					size="caption-caps"
 					className="round-result-round"
 				/>
@@ -258,7 +247,7 @@ const RoundResult = ({
 					element="h1"
 					className="round-result-outcome"
 				/>
-				<p className="body round-result-text is-hidden">{getOutcomeText(answer.guessedAfterSeconds, isOnPublicScreen)}</p>
+				<p className="body round-result-text is-hidden">{getOutcomeText(round.guessedAfterSeconds, isOnPublicScreen)}</p>
 				<RoundResultFacts items={facts} />
 			</div>
 			<div className="round-result-actions">

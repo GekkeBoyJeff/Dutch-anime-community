@@ -3,17 +3,17 @@
 // peeking over the card, and the event and the day; and downloads it as a PNG.
 // Why: a drawing made at the stand is a memory to share, and the foot says where it was made. It is drawn on a canvas in
 // the browser, with the page's own colours and font, so no server is needed.
-// Use: await downloadDrawing(drawing, answer, pageElement); answer is how the round ended (RoundAnswer), and
-// pageElement is an element inside the page's colours, such as the game's sheet.
+// Use: await downloadDrawing(drawing, round, eventName, pageElement); round is how it ended (EndedRound), eventName the
+// event in DAC's stamp or null, and pageElement an element inside the page's colours, such as the game's main.
 
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
 import type { Colorset } from '@/materials/basics/Section/Section';
+import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
 import { getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import type { DrawingSize, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import { formatRoundOutcome } from '@/modules/pictionary/lib/savedRound';
-import type { RoundAnswer } from '@/modules/pictionary/lib/savedRound';
+import { formatRoundOutcome, getRoundDay } from '@/modules/pictionary/lib/savedRound';
 
 // The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.
 type PictureStyle = {
@@ -250,18 +250,18 @@ const drawHead = (context: CanvasRenderingContext2D, logo: HTMLImageElement, sty
 
 // The foot under the card, on the card's left edge: the event (or DAC) and the day; with an event, DAC's name on the
 // card's right edge.
-const drawFoot = (context: CanvasRenderingContext2D, answer: RoundAnswer, style: PictureStyle, place: CardPlace): void => {
+const drawFoot = (context: CanvasRenderingContext2D, eventName: string | null, day: string, style: PictureStyle, place: CardPlace): void => {
 	const top = PICTURE_SIZE - MARGIN - FOOT_HEIGHT;
 
 	context.fillStyle = style.onGround;
 	context.textAlign = 'left';
 	context.textBaseline = 'alphabetic';
 	context.font = `500 ${FOOT_NAME_SIZE}px ${style.font}`;
-	context.fillText(answer.eventName ?? SITE_NAME, place.left, top + FOOT_NAME_BASELINE);
+	context.fillText(eventName ?? SITE_NAME, place.left, top + FOOT_NAME_BASELINE);
 	context.font = `400 ${FOOT_DAY_SIZE}px ${style.font}`;
-	context.fillText(answer.day, place.left, top + FOOT_DAY_BASELINE);
+	context.fillText(day, place.left, top + FOOT_DAY_BASELINE);
 
-	if (answer.eventName) {
+	if (eventName) {
 		context.textAlign = 'right';
 		context.font = `500 ${FOOT_DAY_SIZE}px ${style.font}`;
 		context.fillText(SITE_NAME, place.left + place.width, top + FOOT_NAME_BASELINE);
@@ -311,11 +311,11 @@ const drawCard = (context: CanvasRenderingContext2D, drawing: PictionaryDrawing,
 };
 
 // The caption under a thin line: the title on its lines, and how it ended.
-const drawCaption = (context: CanvasRenderingContext2D, answer: RoundAnswer, style: PictureStyle, place: CardPlace): void => {
+const drawCaption = (context: CanvasRenderingContext2D, round: EndedRound, style: PictureStyle, place: CardPlace): void => {
 	const top = CARD_TOP + place.drawing.height;
 	const textLeft = place.left + CAPTION_PADDING;
 	const lineHeight = place.title.size * TITLE_LINE_HEIGHT;
-	const outcome = formatRoundOutcome(answer.guessedAfterSeconds);
+	const outcome = formatRoundOutcome(round.guessedAfterSeconds);
 
 	context.fillStyle = style.border;
 	context.fillRect(place.left, top, place.width, LINE_WIDTH);
@@ -340,7 +340,12 @@ const drawAmelia = (context: CanvasRenderingContext2D, amelia: HTMLImageElement,
 	context.drawImage(amelia, left, MARGIN, AMELIA_SIZE, AMELIA_SIZE);
 };
 
-export const downloadDrawing = async (drawing: PictionaryDrawing, answer: RoundAnswer, pageElement: HTMLElement): Promise<void> => {
+export const downloadDrawing = async (
+	drawing: PictionaryDrawing,
+	round: EndedRound,
+	eventName: string | null,
+	pageElement: HTMLElement,
+): Promise<void> => {
 	const style = readPictureStyle(pageElement);
 	const canvas = document.createElement('canvas');
 	const context = canvas.getContext('2d');
@@ -350,18 +355,18 @@ export const downloadDrawing = async (drawing: PictionaryDrawing, answer: RoundA
 	}
 
 	const [logo, amelia] = await Promise.all([loadImage(LOGO_URL), loadImage(AMELIA_URL)]);
-	const place = getCardPlace(context, drawing.aspect, answer.title, style.font);
+	const place = getCardPlace(context, drawing.aspect, round.title, style.font);
 
 	canvas.width = PICTURE_SIZE;
 	canvas.height = PICTURE_SIZE;
 	context.fillStyle = style.ground;
 	context.fillRect(0, 0, PICTURE_SIZE, PICTURE_SIZE);
 	drawHead(context, logo, style, place);
-	drawFoot(context, answer, style, place);
+	drawFoot(context, eventName, getRoundDay(round), style, place);
 	context.save();
 	tiltCard(context, place);
 	drawCard(context, drawing, style, place);
-	drawCaption(context, answer, style, place);
+	drawCaption(context, round, style, place);
 	drawAmelia(context, amelia, style, place);
 	context.restore();
 
@@ -371,5 +376,5 @@ export const downloadDrawing = async (drawing: PictionaryDrawing, answer: RoundA
 		return;
 	}
 
-	downloadFile(blob, `anime-pictionary-${makeAddressPart(answer.title)}.png`);
+	downloadFile(blob, `anime-pictionary-${makeAddressPart(round.title)}.png`);
 };

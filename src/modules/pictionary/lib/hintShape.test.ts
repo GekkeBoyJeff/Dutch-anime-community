@@ -1,6 +1,6 @@
 // Tests for the rules of a hint's text and of an anime's hints (countHintWords, isHintSavable, areHintsSavable), with
 // the cases of the pgTAP test of their SQL twins, private.are_pictionary_hint_texts_short() and
-// private.are_pictionary_hints_valid() (supabase/tests/pictionary_anime.test.sql), so the page of an anime's hints
+// private.are_pictionary_hints_valid() (supabase/tests/pictionary.test.sql), so the page of an anime's hints
 // saves exactly what the database takes.
 
 import { describe, expect, it } from 'vitest';

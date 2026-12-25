@@ -3,7 +3,6 @@ import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView';
@@ -12,11 +11,12 @@ import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
+import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { PictionaryRound, RoundAnswer } from '@/modules/pictionary/lib/savedRound';
-import { formatRoundOutcome, getRoundClock, getRoundOutcomeTone } from '@/modules/pictionary/lib/savedRound';
+import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
+import { formatRoundOutcome, getRoundClock, getRoundDay, getRoundOutcomeTone } from '@/modules/pictionary/lib/savedRound';
 
 export type PictionaryPublicScreenProps = {
 	// What the game says the audience sees now; the wait until it has said anything.
@@ -141,8 +141,10 @@ const PublicScreenWaiting = ({ todayDrawings }: PublicScreenWaitingProps) => (
 type PublicScreenPaperProps = {
 	// The drawing, also while it is being made.
 	drawing: PictionaryDrawing;
-	// How the round ended, for the event and the day in DAC's stamp. Defaults to none: no stamp, while the time runs.
-	answer?: RoundAnswer;
+	// How the round ended, for the day in DAC's stamp. Defaults to none: no stamp, while the time runs.
+	round?: EndedRound;
+	// The event in that stamp. Defaults to none.
+	eventName?: string | null;
 };
 
 // The drawing on its white sheet, as large as fits, with DAC's stamp in its corner once the round ended. The sheet is
@@ -150,17 +152,18 @@ type PublicScreenPaperProps = {
 // read the white surface's colours, and it stands out by a large shadow instead of a line.
 const PublicScreenPaper = ({
 	drawing,
-	answer,
+	round,
+	eventName = null,
 }: PublicScreenPaperProps) => (
 	<div
 		className="pictionary-public-screen-paper"
 		data-colorset="white"
 	>
 		<DrawingView drawing={drawing} />
-		{answer && (
+		{round && (
 			<RoundStamp
-				eventName={answer.eventName}
-				day={answer.day}
+				eventName={eventName}
+				day={getRoundDay(round)}
 				size="s"
 			/>
 		)}
@@ -221,10 +224,10 @@ const PublicScreenDrawing = ({
 type PublicScreenAnswerProps = {
 	// The finished drawing, or null for a round drawn on paper.
 	drawing: PictionaryDrawing | null;
-	// The anime it was, how fast it was guessed, and the event and the day for the stamp.
-	answer: RoundAnswer;
-	// The anime's cover, or none.
-	media?: MediaProps;
+	// How the round ended: the anime it was and its cover, how fast it was guessed, and the day for the stamp.
+	round: EndedRound;
+	// The event in that stamp, or null for none.
+	eventName: string | null;
 	// The hints that were drawn; none for a round without a card.
 	drawnHints: AnimeHint[];
 };
@@ -233,21 +236,22 @@ type PublicScreenAnswerProps = {
 // the hints that were drawn. Drawn on paper there is no drawing, and the stamp stands under the rest.
 const PublicScreenAnswer = ({
 	drawing,
-	answer,
-	media,
+	round,
+	eventName,
 	drawnHints,
 }: PublicScreenAnswerProps) => (
 	<div className={classNames('pictionary-public-screen-round', !drawing && 'is-paper')}>
 		{drawing && (
 			<PublicScreenPaper
 				drawing={drawing}
-				answer={answer}
+				round={round}
+				eventName={eventName}
 			/>
 		)}
 		<div className="pictionary-public-screen-side">
-			{media?.src && (
+			{round.picture && (
 				<Media
-					src={media.src}
+					src={round.picture}
 					alt=""
 					ratio="1by1"
 					size={COVER_SIZE}
@@ -258,14 +262,14 @@ const PublicScreenAnswer = ({
 				size="caption-caps"
 			/>
 			<Title
-				text={answer.title}
+				text={round.title}
 				size="headline"
 				element="h1"
 			/>
 			<Tag
-				value={formatRoundOutcome(answer.guessedAfterSeconds)}
-				tone={getRoundOutcomeTone(answer.guessedAfterSeconds)}
-				icon={answer.guessedAfterSeconds === null ? undefined : 'check'}
+				value={formatRoundOutcome(round.guessedAfterSeconds)}
+				tone={getRoundOutcomeTone(round.guessedAfterSeconds)}
+				icon={round.guessedAfterSeconds === null ? undefined : 'check'}
 				isPill
 			/>
 			{drawnHints.length > 0 && (
@@ -297,8 +301,8 @@ const PublicScreenAnswer = ({
 			)}
 			{!drawing && (
 				<RoundStamp
-					eventName={answer.eventName}
-					day={answer.day}
+					eventName={eventName}
+					day={getRoundDay(round)}
 					size="l"
 				/>
 			)}
@@ -350,8 +354,8 @@ const PictionaryPublicScreen = ({
 				{state.phase === 'answer' && (
 					<PublicScreenAnswer
 						drawing={state.drawing}
-						answer={state.answer}
-						media={state.media}
+						round={state.round}
+						eventName={state.eventName}
 						drawnHints={state.drawnHints}
 					/>
 				)}

@@ -8,7 +8,8 @@ import {
 	ATTACK_ON_TITAN,
 	PICTIONARY_ANIME,
 	STORY_DRAWING,
-	STORY_ROUND_ANSWER,
+	STORY_ENDED_ROUND,
+	STORY_EVENT_NAME,
 } from '@/modules/pictionary/pictionaryStoryData';
 
 import RoundResult from './RoundResult';
@@ -37,12 +38,9 @@ const meta: Meta<typeof RoundResult> = {
 		},
 	},
 	args: {
-		number: 12,
-		answer: STORY_ROUND_ANSWER,
-		drawnSeconds: 42,
-		isTimeUp: false,
+		round: STORY_ENDED_ROUND,
+		eventName: STORY_EVENT_NAME,
 		hints: ANIME_HINTS,
-		drawnHints: [1],
 		todayCount: {
 			guessed: 26,
 			played: 34,
@@ -66,12 +64,12 @@ export const Default: Story = {};
 
 export const NotGuessed: Story = {
 	args: {
-		answer: {
-			...STORY_ROUND_ANSWER,
+		round: {
+			...STORY_ENDED_ROUND,
 			guessedAfterSeconds: null,
+			drawnSeconds: 90,
+			isTimeUp: true,
 		},
-		drawnSeconds: 90,
-		isTimeUp: true,
 		todayCount: {
 			guessed: 25,
 			played: 34,
@@ -82,17 +80,19 @@ export const NotGuessed: Story = {
 export const OnPaper: Story = {
 	args: {
 		drawing: null,
-		media: { src: '/media/demo.png' },
 	},
 };
 
 export const OwnIdea: Story = {
 	args: {
 		hints: [],
-		drawnHints: [],
-		answer: {
-			...STORY_ROUND_ANSWER,
+		round: {
+			...STORY_ENDED_ROUND,
+			isOwnIdea: true,
+			malId: null,
 			title: OWN_IDEA_TITLE,
+			picture: null,
+			drawnHints: [],
 		},
 		onAnimeName: fn(),
 	},

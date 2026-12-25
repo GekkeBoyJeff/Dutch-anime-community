@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
 
 import { addTodayRound, loadTodayRounds, nameTodayRound } from './todayRounds';
+import type { EndedRound } from './todayRounds';
 
 const storedValues = vi.hoisted(() => new Map<string, unknown>());
 
@@ -19,17 +20,27 @@ vi.mock('idb-keyval', () => ({
 	},
 }));
 
+// Round `number` of the day as it ended at `endedAt`, the anime `title` with its cover, guessed after
+// `guessedAfterSeconds` or not at all (null); what the device does not keep is left empty.
+const makeEndedRound = (number: number, title: string, guessedAfterSeconds: number | null, endedAt: string): EndedRound => ({
+	number,
+	isOwnIdea: false,
+	malId: 1,
+	title,
+	picture: `/covers/${title}.jpg`,
+	drawnHints: [],
+	guessedAfterSeconds,
+	drawnSeconds: 0,
+	isTimeUp: false,
+	endedAt: new Date(endedAt),
+});
+
 // Round `number` of the day, drawn on paper, that ended at `endedAt`, guessed after `guessedAfterSeconds` or not at all
 // (null). Returns the day's rounds as addTodayRound gives them, the new one first, each as its number and title.
 const endRound = async (number: number, title: string, guessedAfterSeconds: number | null, endedAt: string) => {
 	const rounds = await addTodayRound({
-		number,
-		malId: 1,
-		title,
-		guessedAfterSeconds,
+		round: makeEndedRound(number, title, guessedAfterSeconds, endedAt),
 		drawing: null,
-		picture: `/covers/${title}.jpg`,
-		endedAt: new Date(endedAt),
 	});
 
 	return rounds.map((round) => [round.number, round.title]);
@@ -61,13 +72,13 @@ describe('today\'s rounds', () => {
 	it('keeps a round without a card as "Zelf bedacht" until the player names its anime', async () => {
 		await endRound(1, 'One Piece', 21, '2026-12-14T13:00:00+01:00');
 		await addTodayRound({
-			number: 2,
-			malId: null,
-			title: OWN_IDEA_TITLE,
-			guessedAfterSeconds: null,
+			round: {
+				...makeEndedRound(2, OWN_IDEA_TITLE, null, '2026-12-14T13:05:00+01:00'),
+				isOwnIdea: true,
+				malId: null,
+				picture: null,
+			},
 			drawing: null,
-			picture: null,
-			endedAt: new Date('2026-12-14T13:05:00+01:00'),
 		});
 
 		expect((await loadTodayRounds('2026-12-14'))[0]).toEqual({
@@ -78,11 +89,9 @@ describe('today\'s rounds', () => {
 		});
 
 		const rounds = await nameTodayRound({
-			number: 2,
-			endedAt: new Date('2026-12-14T13:05:00+01:00'),
+			...makeEndedRound(2, 'Death Note', null, '2026-12-14T13:05:00+01:00'),
+			isOwnIdea: true,
 			malId: 1535,
-			title: 'Death Note',
-			picture: '/covers/Death Note.jpg',
 		});
 
 		expect(rounds.map((round) => [round.number, round.title, round.media?.src])).toEqual([
