@@ -1,3 +1,5 @@
+@use 'materials/forms/fieldControl' as *;
+
 .rich-text-field {
 	display: flex;
 	flex-direction: column;

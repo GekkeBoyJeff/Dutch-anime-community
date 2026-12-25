@@ -10,14 +10,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
-import { findModule } from '@/lib/dashboardModules';
-import { buildPageEditorUrl, buildPostUrl, POSTS_URL, SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
+import { buildPageEditorUrl, buildPostUrl } from '@/lib/urls/buildContentUrls';
 import { MEDIA_BUCKET } from '@/modules/content/data/mediaPhotos';
 import { UNTITLED_POST } from '@/modules/content/data/posts';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { Tables } from '@/types/database.types';
+import type { KeyedListItem } from '@/types/shapeNames';
 
 // The photo types the media bucket takes.
 export const MEDIA_FILE_TYPES = 'image/jpeg,image/png,image/webp,image/svg+xml';
@@ -124,13 +122,10 @@ export const useSaveMedia = () => useSave({
 	refresh: [mediaQuery().queryKey],
 });
 
-// The icon of a page in the menu of "Inhoud" ("Pagina’s", "Posts"), so a row of a page or a post shows the same one.
-const getContentPageIcon = (url: string): IconName | undefined => findModule('content')?.pages.find((page) => page.url === url)?.icon;
-
-// The pages and posts that show a photo, as rows of the dialog after "Verwijderen": the title, what it is with the icon
-// of "Pagina’s" or "Posts" in the menu of "Inhoud", and the link to its editor.
+// The pages and posts that show a photo, as rows of the dialog after "Verwijderen": the title, "Pagina" or "Post" with
+// the icon the menu of "Inhoud" shows for "Pagina’s" or "Posts" (file, edit), and the link to its editor.
 const loadMediaUses = async (mediaId: number): Promise<KeyedListItem[]> => {
-	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }).throwOnError();
+	const { data } = await getSupabase().rpc('media_uses', { target_media: mediaId }, { get: true }).throwOnError();
 
 	return data.map((use): KeyedListItem => {
 		if (use.kind === 'page') {
@@ -138,7 +133,7 @@ const loadMediaUses = async (mediaId: number): Promise<KeyedListItem[]> => {
 				key: `page-${use.id}`,
 				title: use.title,
 				sub: 'Pagina',
-				mark: { icon: getContentPageIcon(SITE_PAGES_URL) ?? 'file' },
+				mark: { icon: 'file' },
 				url: buildPageEditorUrl(use.id),
 			};
 		}
@@ -147,7 +142,7 @@ const loadMediaUses = async (mediaId: number): Promise<KeyedListItem[]> => {
 			key: `post-${use.id}`,
 			title: use.title || UNTITLED_POST,
 			sub: 'Post',
-			mark: { icon: getContentPageIcon(POSTS_URL) ?? 'file' },
+			mark: { icon: 'edit' },
 			url: buildPostUrl(use.id),
 		};
 	});

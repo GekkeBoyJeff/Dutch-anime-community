@@ -1,11 +1,11 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"entry": [
-		"src/sw.ts",
+		"src/sw.js",
 		"serwist.config.mjs",
-		"playwright.config.ts",
-		"e2e/makeHome.ts",
-		"e2e/*.spec.ts",
+		"playwright.config.js",
+		"e2e/makeHome.js",
+		"e2e/*.spec.js",
 		".claude/skills/*/scripts/*.mjs"
 	],
 	"ignore": [
@@ -14,6 +14,16 @@
 		"src/types/database.types.ts",
 		"supabase/functions/**"
 	],
+	"ignoreIssues": {
+		"src/types/shapes.ts": [
+			"types"
+		]
+	},
+	"paths": {
+		"./*": [
+			"src/*"
+		]
+	},
 	"ignoreDependencies": [
 		"playwright-core"
 	],

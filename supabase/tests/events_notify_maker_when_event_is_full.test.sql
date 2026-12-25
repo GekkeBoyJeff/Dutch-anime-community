@@ -1,0 +1,96 @@
+-- pgTAP tests for "is vol": whoever made a published event with a limit gets one notification when its last spot is
+-- taken, and none before, after a cancellation, for a spot that is only offered, for an event without a limit or for a
+-- concept.
+
+begin;
+\ir test_people.psql
+
+select plan(7);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Test people and events, created as the database owner. Signups go in directly: the trigger fires for every way a
+-- spot is taken, so the functions that take one are not needed here.
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.make_member('fu_maker', 'event_manager');
+select pg_temp.make_member('fu_one');
+select pg_temp.make_member('fu_two');
+select pg_temp.make_member('fu_three');
+
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit, created_by)
+select seeded.slug, 'meetup', seeded.status::public.event_status, seeded.name, now() + interval '7 days', 'Den Haag',
+	seeded.signup_limit, maker.id
+from (
+	values
+		('pgtap-full-limit', 'published', 'Pgtap twee plekken', 2),
+		('pgtap-full-open', 'published', 'Pgtap geen limiet', null),
+		('pgtap-full-concept', 'concept', 'Pgtap concept', 1)
+) as seeded (slug, status, name, signup_limit)
+cross join public.members as maker
+where maker.discord_handle = 'fu_maker';
+
+-- Adds a signup for a test person on a test event.
+create function pg_temp.sign_up(event_slug text, handle text, signup_status text)
+returns void
+language sql
+as $$
+	insert into public.signups (event_id, member_id, status, offer_expires_at)
+	select event.id, member.id, signup_status::public.signup_status,
+		case when signup_status = 'offered' then now() + interval '24 hours' end
+	from public.events as event
+	cross join public.members as member
+	where event.slug = event_slug and member.discord_handle = handle;
+$$;
+
+-- How many "is vol" notifications the maker has about a test event.
+create function pg_temp.full_notices(event_slug text)
+returns integer
+language sql
+as $$
+	select count(*)::integer
+	from public.notifications as notification
+	join public.events as event on event.slug = event_slug
+	where notification.member_id = event.created_by
+		and notification.href = '/dashboard/evenementen/evenement/?id=' || event.id
+		and notification.title = event.name || ' is vol';
+$$;
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- The last spot
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_up('pgtap-full-limit', 'fu_one', 'signed_up');
+select is(pg_temp.full_notices('pgtap-full-limit'), 0, 'one of two spots taken: no notification yet');
+
+select pg_temp.sign_up('pgtap-full-limit', 'fu_two', 'offered');
+select is(pg_temp.full_notices('pgtap-full-limit'), 0, 'a spot only offered to the waiting list does not make it full');
+
+update public.signups set status = 'signed_up', offer_expires_at = null
+where member_id = (select id from public.members where discord_handle = 'fu_two');
+select is(pg_temp.full_notices('pgtap-full-limit'), 1, 'the maker is told once the last spot is taken');
+select is(
+	(select body from public.notifications where title = 'Pgtap twee plekken is vol'),
+	'Alle 2 plekken zijn bezet. Wie zich nu aanmeldt, komt op de wachtlijst.',
+	'the notification says what happens to who signs up now'
+);
+
+delete from public.signups where member_id = (select id from public.members where discord_handle = 'fu_one');
+select pg_temp.sign_up('pgtap-full-limit', 'fu_three', 'signed_up');
+select is(pg_temp.full_notices('pgtap-full-limit'), 1, 'full again after a cancellation: no second notification');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- No limit, or a concept
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_up('pgtap-full-open', 'fu_one', 'signed_up');
+select pg_temp.sign_up('pgtap-full-open', 'fu_two', 'signed_up');
+select is(pg_temp.full_notices('pgtap-full-open'), 0, 'an event without a limit is never full');
+
+select pg_temp.sign_up('pgtap-full-concept', 'fu_one', 'signed_up');
+select is(pg_temp.full_notices('pgtap-full-concept'), 0, 'a concept does not notify');
+
+select * from finish();
+
+rollback;

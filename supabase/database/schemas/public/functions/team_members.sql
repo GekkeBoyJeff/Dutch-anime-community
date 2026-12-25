@@ -29,6 +29,8 @@ CREATE FUNCTION public.team_members()
 	order by member.rank desc, coalesce(member.display_name, member.discord_name);
 $function$;
 
+COMMENT ON FUNCTION public.team_members() IS 'The team as their member cards show them on the public site: everyone with a rank above member or a role that builds the site, who has an account and is in the server. Never the supporter tier, which is public only on the Thank you wall by the member''s own choice, and never the treasurer role, which is not on the site. Security definer because anon may not read members, internal roles or scans; it returns only the card.';
+
 GRANT ALL ON FUNCTION public.team_members() TO anon;
 
 GRANT ALL ON FUNCTION public.team_members() TO authenticated;

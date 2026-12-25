@@ -4,7 +4,7 @@
 // gives the path for what an image field holds (PickedImage), uploading a file just picked. removeImage removes an
 // image with its widths. uploadReceipt uploads a receipt or an invoice into the private bucket receipts, and
 // removeReceipt removes one.
-// Why: the site shows each image in the width that fits the space it takes (next/image, getImageUrl.ts), so every
+// Why: the site shows each image in the width that fits the space it takes (next/image, getImageUrl.js), so every
 // width must exist. The site has no server that could make them later, so the browser makes them before the upload.
 // A random name means an image nobody has used yet cannot be guessed. Every form that stores or replaces an image does
 // it the same way, and a file nothing points at any more is removed: it is shown nowhere, and a receipt can hold

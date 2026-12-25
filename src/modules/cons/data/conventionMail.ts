@@ -4,20 +4,21 @@
 // convention_mail() only them the conversations, which RLS otherwise gives only whoever may use the mailbox. The mail
 // stays in "Berichten › Mail", where it opens.
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatWhen } from '@/lib/formatDates';
 import { MAIL_URL } from '@/lib/urls/buildMessageUrls';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
+import { NO_SUBJECT } from '@/modules/messages/lib/formatMessageText';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
-import { NO_SUBJECT } from '@/modules/messages/lib/noSubject';
+import type { KeyedListItem } from '@/types/shapeNames';
 
 // The convention's newest mail, at most 50, newest first, a row each: who it is with, its subject and the start of its
 // newest mail (the subject without its [Topic], as "Berichten" writes it), its mailbox as a tag and when. Who may use a conversation's mailbox gets the start of the mail and a link
 // to it in "Berichten › Mail", with an arrow; for anyone else a row shows its subject and does not open. The
 // convention's own loader calls it, so the tab's count and "Laatste mail" come with the page.
 export const loadConventionMail = async (conventionId: number): Promise<KeyedListItem[]> => {
-	const { data } = await getSupabase().rpc('convention_mail', { target_convention: conventionId }).throwOnError();
+	const { data } = await getSupabase().rpc('convention_mail', { target_convention: conventionId }, { get: true }).throwOnError();
 
 	return data.map((conversation): KeyedListItem => {
 		const sender = conversation.contact_name ?? conversation.contact_address;
@@ -52,27 +53,21 @@ export const loadConventionMailAddresses = async (conventionId: number): Promise
 	return data.map((row) => row.address);
 };
 
-// The addresses and domains typed for a convention.
-type ConventionMailAddressesChange = {
-	conventionId: number;
-	addresses: string[];
-};
-
 // The toast when the addresses were not saved: the database refuses an entry that is not an address or a domain in
 // lower case, and more than 20 of them (23514), or something else failed.
 const describeAddressesFailure = (error: Error): string => {
-	if ('code' in error && error.code === '23514') {
+	if (hasErrorCode(error, '23514')) {
 		return 'Een van de adressen klopt niet, of het zijn er meer dan 20.';
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 // "Adres" under "Mail": the addresses and whole domains whose mail belongs to the convention, besides its contacts'
 // e-mail. set_convention_mail_addresses() takes out the ones left out and adds the new ones together, so a refused
 // entry changes nothing. The convention loads again, with its mail.
 export const useChangeConventionMailAddresses = () => useSave({
-	save: ({ conventionId, addresses }: ConventionMailAddressesChange) => getSupabase()
+	save: ({ conventionId, addresses }: { conventionId: number; addresses: string[] }) => getSupabase()
 		.rpc('set_convention_mail_addresses', {
 			target_convention: conventionId,
 			addresses,

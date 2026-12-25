@@ -1,3 +1,5 @@
+@use 'materials/forms/choiceCard' as *;
+
 .radio-group {
 	display: flex;
 	flex-direction: column;
@@ -150,7 +152,7 @@
 				}
 			}
 
-			&.is-dot-end {
+			&.is-control-end {
 				.radio {
 					order: 1;
 				}
@@ -364,12 +366,6 @@
 				}
 			}
 		}
-	}
-
-	&.is-horizontal {
-		flex-direction: row;
-		flex-wrap: wrap;
-		gap: spacing(l);
 	}
 
 	&.is-grid {

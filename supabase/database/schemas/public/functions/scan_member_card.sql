@@ -25,4 +25,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.scan_member_card(bigint,uuid) IS 'Counts a visitor by the secret code behind their card''s QR (card_token), for whoever may scan at the event now (can_scan()). A banned member''s scan counts as well; the answer only says that they are banned.';
+
 GRANT ALL ON FUNCTION public.scan_member_card(bigint, uuid) TO authenticated;

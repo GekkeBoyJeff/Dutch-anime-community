@@ -2,6 +2,7 @@
 // (sign_up), so two people can never take the last one together; a spot that frees up is offered to the first who
 // waits, for 24 hours.
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -25,7 +26,7 @@ export const useSignUp = () => useSave({
 });
 
 // Takes the member off the list; answers the name of who is offered the spot, or nothing when nobody waits.
-const cancelSignup = async (loadedEvent: LoadedEvent): Promise<string> => {
+const cancelSignUp = async (loadedEvent: LoadedEvent): Promise<string> => {
 	const { data } = await getSupabase().rpc('cancel_signup', { target_event: loadedEvent.event.id }).throwOnError();
 
 	return data;
@@ -33,8 +34,8 @@ const cancelSignup = async (loadedEvent: LoadedEvent): Promise<string> => {
 
 // Takes the member off the list: "Afmelden", or leaving the waiting list or an offered spot. What the toast says
 // follows where they stood, and who the spot goes to next (what cancel_signup returns).
-export const useCancelSignup = () => useSave({
-	save: cancelSignup,
+export const useCancelSignUp = () => useSave({
+	save: cancelSignUp,
 	success: ({ ownStatus }, nextInLine) => {
 		if (ownStatus === 'waitlist') {
 			return 'Je staat niet meer op de wachtlijst.';
@@ -59,7 +60,7 @@ const takeOfferedSpot = async (eventId: number): Promise<void> => {
 export const useTakeOfferedSpot = () => useSave({
 	save: takeOfferedSpot,
 	// 23514 is Postgres's check_violation, which take_offered_spot raises when the 24 hours have passed.
-	failure: (error) => ('code' in error && error.code === '23514'
+	failure: (error) => (hasErrorCode(error, '23514')
 		? 'De 24 uur zijn voorbij. De plek ging naar de volgende op de wachtlijst.'
 		: 'De plek nemen lukte niet. Probeer het opnieuw.'),
 	refresh: [['events']],

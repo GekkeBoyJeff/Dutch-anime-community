@@ -43,4 +43,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.save_module_access(jsonb) IS 'Changes cells of the access table for Beheer with edit access, all together or none, and lets only the oyabun change what web_developer opens. A function and not an update policy, because one check needs what RLS cannot express: after all the changes the caller must still have edit access to Beheer. Security definer because the browser has no update grant on module_access.';
+
 GRANT ALL ON FUNCTION public.save_module_access(jsonb) TO authenticated;

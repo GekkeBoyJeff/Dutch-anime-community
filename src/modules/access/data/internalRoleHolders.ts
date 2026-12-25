@@ -4,13 +4,30 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { getRoleLabel } from '@/lib/internalRoles';
-import type { RoleGrant } from '@/modules/access/components/GiveRoleDialog/GiveRoleDialog';
+import type { InternalRole, Rank } from '@/data/viewer';
+import { getRoleLabel } from '@/lib/ranksAndRoles';
 import type { AccessCell } from '@/modules/access/data/access';
 import { loadAccessCells } from '@/modules/access/data/access';
-import type { RoleHolder } from '@/modules/access/pages/InternalRolesPage/InternalRolesPage';
+import type { FoundMember } from '@/modules/members/data/memberSearches';
+
+// One role held by one member.
+export type RoleHolder = {
+	memberId: number;
+	name: string;
+	avatarUrl?: string;
+	rank: Rank;
+	role: InternalRole;
+	grantedAt: string;
+};
+
+// A role to give: to whom, as the dialog found them, and which role.
+type RoleGrant = {
+	member: FoundMember;
+	role: InternalRole;
+};
 
 // Everything "Interne rollen" shows: who holds which role, oldest first, and the access table.
 export type LoadedInternalRoles = {
@@ -59,7 +76,7 @@ export const useGiveRole = () => useSave({
 	}).throwOnError(),
 	success: (grant) => `${grant.member.name} is nu ${getRoleLabel(grant.role).toLowerCase()}.`,
 	// 23505: they already have this role.
-	failure: (error, grant) => ('code' in error && error.code === '23505'
+	failure: (error, grant) => (hasErrorCode(error, '23505')
 		? `${grant.member.name} is al ${getRoleLabel(grant.role).toLowerCase()}.`
 		: 'Niet gegeven. Probeer het opnieuw.'),
 	refresh: [['access']],
@@ -84,7 +101,7 @@ export const useRemoveRole = () => useSave({
 	},
 	success: (holder) => `${getRoleLabel(holder.role)} afgehaald bij ${holder.name}.`,
 	// 23514: the database refuses to take away your own access to "Beheer".
-	failure: (error) => ('code' in error && error.code === '23514'
+	failure: (error) => (hasErrorCode(error, '23514')
 		? 'Dit is je eigen toegang tot Beheer. Die haal je niet weg.'
 		: 'Niet afgehaald. Probeer het opnieuw.'),
 	refresh: [['access']],

@@ -1,47 +1,36 @@
--- pgTAP tests for Inhoud (migration create_content, with the rules of arrange_blocks_and_page_settings): what the site
--- (anon) reads (live pages and published posts, never a concept, never the amount of a partnership); who reads and
--- writes pages, versions, posts, partnerships and media; that only the web developer adds and removes pages; that
--- editors add, arrange, hide and change blocks; that a page never goes live without the web developer's approval (send,
--- send back, approve), and never unseen; that publishing a paid partnership makes exactly one income in Geld; and that
--- an ended partnership goes offline. Everything runs in one transaction that is rolled back at the end; it makes its
--- own people, page and posts. No block or partner holds a javascript: link.
+-- pgTAP tests for Inhoud: pages and their versions, approval, posts and paid partnerships, media, the menu bar and
+-- footer per page, and addresses of more parts.
 
 begin;
+\ir test_people.psql
 
-select plan(73);
+select plan(145);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people, created as the database owner so RLS does not get in the way here.
+-- Test people and Home, made as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('e1000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-content-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 5) as number;
-
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '7100000000000000' || person.number,
-	('e1000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'co_member', 'member'),
-		(2, 'co_yakuza', 'yakuza'),
-		(3, 'co_editor', 'stand_staff'),
-		(4, 'co_developer', 'stand_staff'),
-		(5, 'co_head_yakuza', 'head_yakuza')
-) as person (number, handle, rank);
-
-insert into public.member_internal_roles (member_id, internal_role)
-select id, 'editor'::public.internal_role from public.members where discord_handle = 'co_editor'
-union all
-select id, 'web_developer'::public.internal_role from public.members where discord_handle = 'co_developer';
+select pg_temp.make_member('co_member');
+select pg_temp.make_member('co_yakuza', 'yakuza');
+select pg_temp.make_member('co_editor', 'stand_staff', 'editor');
+select pg_temp.make_member('co_developer', 'stand_staff', 'web_developer');
+select pg_temp.make_member('co_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('co_oyabun', 'oyabun');
 
 -- Home, which may never be removed. A fresh database has no pages, so the test makes it unless it is already there.
 insert into public.pages (path, title)
 select '/', 'Home'
 where not exists (select 1 from public.pages where path = '/');
+
+savepoint shared_setup;
+
+-- ===================================================================================================
+-- Inhoud: what the site (anon) reads (live pages and published posts, never a concept, never the amount of a
+-- partnership); who reads and writes pages, versions, posts, partnerships and media; that only the web developer adds
+-- and removes pages; that editors add, arrange, hide and change blocks; that a page never goes live without the web
+-- developer's approval (send, send back, approve), and never unseen; that publishing a paid partnership makes exactly
+-- one income in Geld; and that an ended partnership goes offline. No block or partner holds a javascript: link.
+-- ===================================================================================================
 
 -- A page with a live version of two blocks, made as the owner.
 insert into public.pages (path, title) values ('/pgtap-pagina', 'Pgtap pagina');
@@ -53,32 +42,6 @@ update public.pages set live_version_id = (
 	where page.path = '/pgtap-pagina'
 ) where path = '/pgtap-pagina';
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
 -- The ids of test rows. Security definer, so they find the row whoever is signed in; RLS would hide it from most.
 create function pg_temp.page_id()
 returns bigint
@@ -88,7 +51,7 @@ as $$
 	select id from public.pages where path = '/pgtap-pagina';
 $$;
 
-create function pg_temp.open_version_id()
+create function pg_temp.page_open_version_id()
 returns bigint
 language sql
 security definer
@@ -114,6 +77,17 @@ as $$
 	select id from public.posts where title = post_title;
 $$;
 
+-- A post's paid partnership as the database holds it: "<amount> <last day>", or null.
+create function pg_temp.partnership_of(post_title text)
+returns text
+language sql
+security definer
+as $$
+	select partnership.amount_cents || ' ' || partnership.live_until
+	from public.post_partnerships as partnership join public.posts as post on post.id = partnership.post_id
+	where post.title = post_title;
+$$;
+
 create function pg_temp.notification_count(handle text, notification_title text)
 returns integer
 language sql
@@ -123,7 +97,6 @@ as $$
 	join public.members as member on member.id = notification.member_id
 	where member.discord_handle = handle and notification.title = notification_title;
 $$;
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Pages: only the web developer adds and removes them
@@ -161,7 +134,6 @@ select is((select count(*)::int from public.pages where path = '/'), 1, 'Home ca
 delete from public.pages where path = '/pgtap-nieuw';
 select is((select count(*)::int from public.pages where path = '/pgtap-nieuw'), 0, 'the web developer removes a page');
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Versions: editors add, arrange, hide and change blocks; a block keeps its shape and safe links
 -- ---------------------------------------------------------------------------------------------------
@@ -192,11 +164,11 @@ select lives_ok(
 	'an editor starts a draft from the blocks of the live page, with a changed field'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'draft', 'a new version is a draft'
 );
 select is(
-	(select title || ' ' || path from public.page_versions where id = pg_temp.open_version_id()),
+	(select title || ' ' || path from public.page_versions where id = pg_temp.page_open_version_id()),
 	'Pgtap pagina /pgtap-pagina', 'a new version starts with the settings of the page'
 );
 select throws_ok(
@@ -204,43 +176,43 @@ select throws_ok(
 	'23505', null, 'a page has one open version'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {"title": "Kom erbij."}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {"title": "Kom erbij."}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor adds a block the editor knows'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "a", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "a", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'two blocks never share an id'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,extra}', '1') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,extra}', '1') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'a block holds only its id, its name, its props and hidden'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0, blocks -> 2) where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0, blocks -> 2) where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor moves a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,hidden}', 'true') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,hidden}', 'true') where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor hides a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,items}', '[{"id": "x", "title": "Een vraag?", "value": "Ja."}]') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,items}', '[{"id": "x", "title": "Een vraag?", "value": "Ja."}]') where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor adds an item to a list'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,link}', '{"value": "Klik", "url": "javascript:alert(1)"}') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,link}', '{"value": "Klik", "url": "javascript:alert(1)"}') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'a javascript: link in a block is refused'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0) where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_build_array(blocks -> 1, blocks -> 0) where id = %s $$, pg_temp.page_open_version_id()),
 	'an editor removes a block and moves one back'
 );
 select throws_ok(
-	format($$ update public.page_versions set path = '/' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set path = '/' where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'no page but Home takes the address /'
 );
 select throws_ok(
-	format($$ update public.page_versions set status = 'live' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set status = 'live' where id = %s $$, pg_temp.page_open_version_id()),
 	'42501', null, 'an editor cannot set a status'
 );
 
@@ -255,22 +227,21 @@ reset role;
 
 select pg_temp.sign_in('co_developer');
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks || '[{"id": "c", "block": "ClosingCall", "props": {}}]' where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer adds a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = blocks - 2 where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = blocks - 2 where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer removes a block'
 );
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,variant}', '"rules"') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,variant}', '"rules"') where id = %s $$, pg_temp.page_open_version_id()),
 	'the web developer changes any prop of a block'
 );
 select throws_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,photo}', '{"src": "javascript:alert(1)"}') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,photo}', '{"src": "javascript:alert(1)"}') where id = %s $$, pg_temp.page_open_version_id()),
 	'23514', null, 'the web developer cannot put a javascript: link in a block either'
 );
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Approval: send, send back, send again, approve
@@ -278,49 +249,49 @@ select throws_ok(
 
 select pg_temp.sign_in('co_editor');
 select throws_ok(
-	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'an editor approves nothing'
 );
 
 select pg_temp.sign_in('co_head_yakuza');
 select throws_ok(
-	format($$ select public.approve_page_version(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'the hoofd yakuza approves no page: only the web developer does'
 );
 
 select pg_temp.sign_in('co_yakuza');
 select throws_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.page_open_version_id()),
 	'42501', null, 'a yakuza (Inhoud read) sends nothing for approval'
 );
 
 select pg_temp.sign_in('co_editor');
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s, 'Nieuwe kop.') $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s, 'Nieuwe kop.') $$, pg_temp.page_open_version_id()),
 	'an editor sends the draft for approval'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'waiting', 'the version waits'
 );
 select is(pg_temp.notification_count('co_developer', 'Pgtap pagina wacht op je'), 1, 'the web developer gets a notification');
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{1,props,intro}', '"Nog even bijgewerkt."') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{1,props,intro}', '"Nog even bijgewerkt."') where id = %s $$, pg_temp.page_open_version_id()),
 	'the editor keeps editing while it waits'
 );
 select is(
-	(select status::text from public.page_versions where id = pg_temp.open_version_id()),
+	(select status::text from public.page_versions where id = pg_temp.page_open_version_id()),
 	'waiting', 'and it still waits'
 );
 select is(pg_temp.live_title(), 'Oud', 'while it waits the page stays as it was');
 
 select pg_temp.sign_in('co_developer');
 select throws_ok(
-	format($$ select public.return_page_version(%s, '  ') $$, pg_temp.open_version_id()),
+	format($$ select public.return_page_version(%s, '  ') $$, pg_temp.page_open_version_id()),
 	'23514', null, 'sending back needs a word'
 );
 select lives_ok(
-	format($$ select public.return_page_version(%s, 'Korter graag.') $$, pg_temp.open_version_id()),
+	format($$ select public.return_page_version(%s, 'Korter graag.') $$, pg_temp.page_open_version_id()),
 	'the web developer sends it back with a word'
 );
 select is(pg_temp.notification_count('co_editor', 'Pgtap pagina is teruggestuurd'), 1, 'the editor hears it was sent back');
@@ -328,23 +299,23 @@ select is(pg_temp.live_title(), 'Oud', 'sent back, the page stays as it was');
 
 select pg_temp.sign_in('co_editor');
 select lives_ok(
-	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,title}', '"Korter"') where id = %s $$, pg_temp.open_version_id()),
+	format($$ update public.page_versions set blocks = jsonb_set(blocks, '{0,props,title}', '"Korter"') where id = %s $$, pg_temp.page_open_version_id()),
 	'the editor changes a version that was sent back'
 );
 select lives_ok(
-	format($$ select public.send_page_for_approval(%s) $$, pg_temp.open_version_id()),
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.page_open_version_id()),
 	'and sends it again'
 );
 
 select pg_temp.sign_in('co_developer');
 select throws_ok(
-	format($$ select public.approve_page_version(%s, now() - interval '1 hour') $$, pg_temp.open_version_id()),
+	format($$ select public.approve_page_version(%s, now() - interval '1 hour') $$, pg_temp.page_open_version_id()),
 	'PT409', null, 'approving refuses a version that changed after the web developer looked at it'
 );
 select lives_ok(
 	format(
 		$$ select public.approve_page_version(%s, (select edited_at from public.page_versions where id = %s)) $$,
-		pg_temp.open_version_id(), pg_temp.open_version_id()
+		pg_temp.page_open_version_id(), pg_temp.page_open_version_id()
 	),
 	'the web developer approves it as they saw it'
 );
@@ -354,7 +325,6 @@ select is(
 	1, 'the version before it is kept as replaced'
 );
 select is(pg_temp.notification_count('co_editor', 'Pgtap pagina staat live'), 1, 'the editor hears it is live');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Posts and paid partnerships
@@ -453,6 +423,119 @@ select is(
 	'ended', 'after its last day a partnership is offline'
 );
 
+-- ---------------------------------------------------------------------------------------------------
+-- Paid partnerships as the post editor saves them: who adds, changes and removes one, and what no member sets
+-- ---------------------------------------------------------------------------------------------------
+
+-- A post with a partner for each rank and role with edit access to Inhoud.
+insert into public.posts (kind, title, is_with_partner, partner_name)
+select 'news', 'Pgtap betaald ' || handle, true, 'Pgtap betaalde partner'
+from unnest(array['co_editor', 'co_developer', 'co_head_yakuza', 'co_oyabun']) as handle;
+
+-- The editor's save: an insert that does nothing when the post already has a partnership, then the update of the
+-- amount and the last day; switched off, a delete.
+select pg_temp.sign_in('co_editor');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'an editor adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'an editor changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), null, 'an editor removes a paid partnership');
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'the web developer adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'the web developer changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_developer'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_developer');
+select is(pg_temp.partnership_of('Pgtap betaald co_developer'), null, 'the web developer removes a paid partnership');
+
+select pg_temp.sign_in('co_head_yakuza');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_head_yakuza')),
+	'the hoofd yakuza adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_head_yakuza')),
+	'the hoofd yakuza changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_head_yakuza'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_head_yakuza');
+select is(pg_temp.partnership_of('Pgtap betaald co_head_yakuza'), null, 'the hoofd yakuza removes a paid partnership');
+
+select pg_temp.sign_in('co_oyabun');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_oyabun')),
+	'the oyabun adds a paid partnership'
+);
+select lives_ok(
+	format($$ update public.post_partnerships set amount_cents = 17550, live_until = '2027-02-14' where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_oyabun')),
+	'the oyabun changes its amount and last day'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_oyabun'), '17550 2027-02-14', 'and the partnership holds them');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_oyabun');
+select is(pg_temp.partnership_of('Pgtap betaald co_oyabun'), null, 'the oyabun removes a paid partnership');
+
+-- When the post already has one, the insert leaves it alone and the update after it decides: two editors who save at
+-- once end in one row, with the values of the last.
+select pg_temp.sign_in('co_editor');
+insert into public.post_partnerships (post_id, amount_cents, live_until) values (pg_temp.post_id('Pgtap betaald co_editor'), 15000, '2027-01-31');
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 99900, '2027-12-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'a second insert for a post with a partnership does nothing'
+);
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'and leaves its amount and last day as they were');
+
+-- A reader and a member without Inhoud add, change and remove none.
+select pg_temp.sign_in('co_yakuza');
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'a yakuza (Inhoud read) adds no paid partnership'
+);
+update public.post_partnerships set amount_cents = 1, live_until = '2027-01-01' where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'nor changes or removes one');
+
+select pg_temp.sign_in('co_member');
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do nothing $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'a member without Inhoud adds no paid partnership'
+);
+update public.post_partnerships set amount_cents = 1, live_until = '2027-01-01' where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+delete from public.post_partnerships where post_id = pg_temp.post_id('Pgtap betaald co_editor');
+select is(pg_temp.partnership_of('Pgtap betaald co_editor'), '15000 2027-01-31', 'nor changes or removes one');
+
+-- No member moves a partnership to another post or sets its income: the column grants are the same for every signed-in
+-- member, and only publish_post() books the income. So an upsert, which sets post_id again, is refused, also for a
+-- post that has no partnership yet.
+select pg_temp.sign_in('co_oyabun');
+select throws_ok(
+	format($$ update public.post_partnerships set post_id = %s where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_developer'), pg_temp.post_id('Pgtap betaald co_editor')),
+	'42501', null, 'no member moves a paid partnership to another post'
+);
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until) values (%s, 15000, '2027-01-31') on conflict (post_id) do update set post_id = excluded.post_id, amount_cents = excluded.amount_cents, live_until = excluded.live_until $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'an upsert of a paid partnership is refused, as it sets post_id'
+);
+select throws_ok(
+	format($$ update public.post_partnerships set income_id = null where post_id = %s $$, pg_temp.post_id('Pgtap betaald co_editor')),
+	'42501', null, 'no member sets the income of a paid partnership'
+);
+select throws_ok(
+	format($$ insert into public.post_partnerships (post_id, amount_cents, live_until, income_id) values (%s, 15000, '2027-01-31', null) $$, pg_temp.post_id('Pgtap betaald co_developer')),
+	'42501', null, 'nor adds one with an income'
+);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Media and names
@@ -471,6 +554,254 @@ select lives_ok(
 	$$ insert into public.media (path, file_name, alt) values ('pgtap.jpg', 'pgtap.jpg', 'Een test') $$,
 	'an editor adds media'
 );
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The menu bar and footer per page: Home always holds both, another page may hold its own or none (then it follows
+-- Home); they get the checks of the blocks; the current item of the menu goes live on approval; the site reads them;
+-- the record of its own kind is gone, and the web developer removes pages, never Home.
+-- ===================================================================================================
+
+-- Home, live with its menu bar and footer.
+insert into public.page_versions (page_id, blocks, status, navigation, footer)
+select id, '[]', 'live', '{"brand": {"title": "DAC", "src": "/media/dac-logo.svg"}}', '{"brand": {"title": "DAC", "src": "/media/dac-logo.svg"}}'
+from public.pages where path = '/' and live_version_id is null;
+update public.pages set live_version_id = (
+	select version.id from public.page_versions as version join public.pages as page on page.id = version.page_id
+	where page.path = '/' and version.status = 'live'
+	order by version.id desc
+	limit 1
+) where path = '/' and live_version_id is null;
+
+-- The page under test, and a page to remove.
+insert into public.pages (path, title) values ('/pgtap-eigen', 'Pgtap eigen'), ('/pgtap-weg', 'Pgtap weg');
+
+-- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
+create function pg_temp.own_menu_page_open_version_id()
+returns bigint
+language sql
+security definer
+as $$
+	select version.id
+	from public.page_versions as version
+	join public.pages as page on page.id = version.page_id
+	where page.path = '/pgtap-eigen' and version.status in ('draft', 'waiting', 'returned');
+$$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Home holds them; another page may follow Home
+-- ---------------------------------------------------------------------------------------------------
+
+select hasnt_column('public', 'pages', 'kind', 'the menu bar and footer are no record of their own any more');
+
+select pg_temp.sign_in('co_editor');
+select throws_ok(
+	$$ insert into public.page_versions (page_id, blocks) select id, '[]' from public.pages where path = '/' $$,
+	'23514', null, 'a version of Home without a menu bar and a footer cannot be'
+);
+select lives_ok(
+	$$ insert into public.page_versions (page_id, blocks) select id, '[]' from public.pages where path = '/pgtap-eigen' $$,
+	'a version of another page without them follows Home'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The checks of the blocks
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok(
+	format($$ update public.page_versions set navigation = '[]' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
+	'23514', null, 'a menu bar is the props of Navigation, an object'
+);
+select throws_ok(
+	format($$ update public.page_versions set navigation = '{"items": [{"value": "X", "url": "javascript:alert(1)"}]}' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
+	'23514', null, 'a link in the menu bar is never javascript:'
+);
+select throws_ok(
+	format($$ update public.page_versions set footer = '{"about": {"dangerouslySetInnerHTML": {"__html": "<b>x</b>"}}}' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
+	'23514', null, 'the footer holds no raw HTML'
+);
+select throws_ok(
+	format($$ update public.page_versions set active_menu_url = 'agenda' where id = %s $$, pg_temp.own_menu_page_open_version_id()),
+	'23514', null, 'the current item is an address on the site'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Its own menu bar and current item go live on approval, and the site reads them
+-- ---------------------------------------------------------------------------------------------------
+
+select lives_ok(
+	format(
+		$$ update public.page_versions set navigation = '{"brand": {"title": "Eigen", "src": "/media/dac-logo.svg"}, "items": [{"value": "Agenda", "url": "/agenda"}]}', active_menu_url = '/agenda' where id = %s $$,
+		pg_temp.own_menu_page_open_version_id()
+	),
+	'an editor gives the page its own menu bar and chooses its current item'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	null, 'until it is approved the page has no current item'
+);
+select lives_ok(
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.own_menu_page_open_version_id()),
+	'the editor sends it'
+);
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	$$ select public.approve_page_version(version.id) from public.page_versions as version join public.pages as page on page.id = version.page_id
+	where page.path = '/pgtap-eigen' and version.status = 'waiting' $$,
+	'the web developer approves it'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	'/agenda', 'the current item is live'
+);
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+set local role anon;
+select is(
+	(
+		select version.navigation -> 'brand' ->> 'title'
+		from public.pages as page
+		join public.page_versions as version on version.id = page.live_version_id
+		where page.path = '/pgtap-eigen'
+	),
+	'Eigen', 'the site reads the menu bar of a live page'
+);
+select ok(
+	(
+		select version.footer is not null
+		from public.pages as page
+		join public.page_versions as version on version.id = page.live_version_id
+		where page.path = '/'
+	),
+	'the site reads the footer of Home'
+);
+select is(
+	(select active_menu_url from public.pages where path = '/pgtap-eigen'),
+	'/agenda', 'the site reads the current item'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The web developer removes pages, never Home
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_developer');
+delete from public.pages where path = '/pgtap-weg';
+select is((select count(*)::int from public.pages where path = '/pgtap-weg'), 0, 'the web developer removes a page');
+delete from public.pages where path = '/';
+select is((select count(*)::int from public.pages where path = '/'), 1, 'but never Home');
+
+select pg_temp.sign_in('co_editor');
+delete from public.pages where path = '/pgtap-eigen';
+select is((select count(*)::int from public.pages where path = '/pgtap-eigen'), 1, 'an editor removes no page');
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- Addresses with more parts and the menu as data: an address may have more parts, but never one where the code has a
+-- route of its own; a version is checked the same way and goes live with such an address; the menu's columns are gone
+-- (the menu bar itself is tested in the group above).
+-- ===================================================================================================
+
+-- The open version of the page under test. Security definer, so it finds the row whoever is signed in.
+create function pg_temp.nested_page_open_version_id()
+returns bigint
+language sql
+security definer
+as $$
+	select version.id
+	from public.page_versions as version
+	join public.pages as page on page.id = version.page_id
+	where page.title = 'Pgtap genest' and version.status in ('draft', 'waiting', 'returned');
+$$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Addresses with more parts
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/pgtap-over/geschiedenis', 'Pgtap genest') $$,
+	'the web developer adds a page at an address of two parts'
+);
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/pgtap-a/b-c/d', 'Pgtap diep') $$,
+	'an address may have more parts'
+);
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over/', 'X') $$, '23514', null, 'an address does not end in a slash');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over//x', 'X') $$, '23514', null, 'an address has no empty part');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-Over/x', 'X') $$, '23514', null, 'an address has no capitals');
+select throws_ok($$ insert into public.pages (path, title) values ('/pgtap-over/-x', 'X') $$, '23514', null, 'a part does not start with a dash');
+select throws_ok(
+	format($$ insert into public.pages (path, title) values ('/%s', 'X') $$, repeat('a', 80)),
+	'23514', null, 'an address is at most 80 characters'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Never where the code has a route or a folder of its own
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok($$ insert into public.pages (path, title) values ('/dashboard', 'X') $$, '23514', null, 'not the dashboard');
+select throws_ok($$ insert into public.pages (path, title) values ('/dashboard/x', 'X') $$, '23514', null, 'not under the dashboard');
+select throws_ok($$ insert into public.pages (path, title) values ('/login', 'X') $$, '23514', null, 'not sign-in');
+select throws_ok($$ insert into public.pages (path, title) values ('/voorbeeld', 'X') $$, '23514', null, 'not the preview of the editor');
+select throws_ok($$ insert into public.pages (path, title) values ('/enquete', 'X') $$, '23514', null, 'not the survey page');
+select throws_ok($$ insert into public.pages (path, title) values ('/e', 'X') $$, '23514', null, 'not the old survey address');
+select throws_ok($$ insert into public.pages (path, title) values ('/account-verwijderd', 'X') $$, '23514', null, 'not the page after deleting an account');
+select throws_ok($$ insert into public.pages (path, title) values ('/media/x', 'X') $$, '23514', null, 'not the media folder');
+select throws_ok($$ insert into public.pages (path, title) values ('/downloads', 'X') $$, '23514', null, 'not the downloads folder');
+select throws_ok($$ insert into public.pages (path, title) values ('/404', 'X') $$, '23514', null, 'not the 404 page');
+select throws_ok($$ insert into public.pages (path, title) values ('/events/x', 'X') $$, '23514', null, 'not under /events, where the events are');
+select throws_ok($$ insert into public.pages (path, title) values ('/nieuws/x', 'X') $$, '23514', null, 'not under /nieuws, where the posts are');
+select lives_ok(
+	$$ insert into public.pages (path, title) values ('/events', 'Pgtap events'), ('/e-sports', 'Pgtap e-sports'), ('/login-hulp', 'Pgtap hulp') $$,
+	'/events itself, and a word that only starts like a route, are fine'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- A version is checked the same way and goes live with its address
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('co_editor');
+select lives_ok(
+	$$ insert into public.page_versions (page_id, blocks)
+	select id, '[{"id": "a", "block": "PageHeader", "props": {"title": "Geschiedenis"}}]' from public.pages where title = 'Pgtap genest' $$,
+	'an editor starts a version of the page'
+);
+select throws_ok(
+	format($$ update public.page_versions set path = '/nieuws/geschiedenis' where id = %s $$, pg_temp.nested_page_open_version_id()),
+	'23514', null, 'a version cannot move the page under /nieuws'
+);
+select lives_ok(
+	format($$ update public.page_versions set path = '/pgtap-over/het-begin' where id = %s $$, pg_temp.nested_page_open_version_id()),
+	'a version moves the page to another address of two parts'
+);
+select lives_ok(
+	format($$ select public.send_page_for_approval(%s) $$, pg_temp.nested_page_open_version_id()),
+	'the editor sends it'
+);
+
+select pg_temp.sign_in('co_developer');
+select lives_ok(
+	format($$ select public.approve_page_version(%s) $$, pg_temp.nested_page_open_version_id()),
+	'the web developer approves it'
+);
+select is(
+	(select path || ' ' || array_to_string(old_paths, ',') from public.pages where title = 'Pgtap genest'),
+	'/pgtap-over/het-begin /pgtap-over/geschiedenis',
+	'the page has its new address and keeps the old one'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The menu is data of the menu bar, not of the pages
+-- ---------------------------------------------------------------------------------------------------
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+select hasnt_column('public', 'pages', 'menu_place', 'a page has no place in the menu of its own');
+select hasnt_column('public', 'page_versions', 'menu_line', 'a version has no line in the menu');
 
 select * from finish();
 

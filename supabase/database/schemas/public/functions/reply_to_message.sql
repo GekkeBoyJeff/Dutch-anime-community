@@ -154,4 +154,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.reply_to_message(bigint,bigint,text,text,text,jsonb,text,text[],text[]) IS 'Answers a form or a mail conversation in one go: the answer waits for mail-sync, from the conversation''s own mailbox and in its thread, both taken from the database and never from the browser. Only who may use the forms answers a form, and a conversation only who may use its mailbox, never the conversation of a form. Security definer because nobody writes mail directly.';
+
 GRANT ALL ON FUNCTION public.reply_to_message(bigint, bigint, text, text, text, jsonb, text, text[], text[]) TO authenticated;

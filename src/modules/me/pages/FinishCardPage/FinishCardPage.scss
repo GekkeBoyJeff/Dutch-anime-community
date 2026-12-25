@@ -1,4 +1,4 @@
-@use '../../../members/components/MemberCard/memberCardRanks' as *;
+@use 'modules/members/components/MemberCard/memberCardRanks' as *;
 
 $low-screens: (
 	49rem: 0.85,
@@ -32,7 +32,7 @@ $low-screens: (
 		block-size: auto;
 		min-block-size: 100dvh;
 		padding: spacing(xl);
-		background-color: var(--secondary);
+		background-color: $secondary;
 	}
 
 	@each $rank in $ranks {

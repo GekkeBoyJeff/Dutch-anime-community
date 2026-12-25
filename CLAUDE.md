@@ -4,16 +4,17 @@ The goal of this codebase: someone who has never seen it, a junior included, fin
 it without asking, also without an assistant.
 
 This file holds what is true everywhere. The rules in `.claude/rules/` load by themselves when a matching file is read or edited.
-What a tool can check is not written down: ESLint, knip and the names check say it when it matters. Explanations for people are
-the guides in Storybook (`src/stories/`) and the README.
+What a tool can check is not written down: ESLint, knip, the names check and the shapes check say it when it matters. Explanations for people are
+the README and the rule of their topic; Storybook shows what exists, with three reference pages.
 
 ## Git
 
 - Never run `git add`, `git commit`, `git push`, `git stash` or anything else that touches the index, unless the owner
-  asks in that message. One approval is not a standing mandate.
-- Committing, pushing and merging go through `/commit-and-merge`, which only the owner starts: a feature branch, a
-  pull request into `develop`, green checks, a merge. Never commit on `develop` or `main`, and never merge into `main`
-  unless the owner asks for it.
+  asks in that message. One approval is not a standing mandate; the next point is the only exception.
+- Committing, pushing and merging go through `/commit-and-merge`: a feature branch, a pull request into `develop` or the
+  base the owner named, green checks, a merge. One pull request per task, not per file or per step. The owner starts it,
+  or the assistant when the owner said so in that conversation for that piece of work. Never commit on `develop` or
+  `main`, and never merge into `main` unless the owner asks for it.
 - A branch is named after what it does: `feature/<verb>-<what>-<kind>`, in lower case with hyphens. The verb says what
   happens (`add`, `change`, `remove`, `fix`), then the part by its own name, then the kind of part in this project's
   word for it (`content-block`, `component`, `page`, `rule`, `skill`, `workflow`, `migration` …); a change across
@@ -42,6 +43,19 @@ the guides in Storybook (`src/stories/`) and the README.
   notice on the way is noted for the owner.
 - Build it the way the framework intends, at its root: no quick fix on a weak setup, no file, package or flag for what is there
   already. Nothing is described twice.
+- **Count before you add.** Before a new file, ask: does it exist already, can something be removed instead, and can it
+  stand in the file that uses it? The budget, in places (a new file, or a line in a list kept by hand):
+
+  | You add | Places |
+  | --- | --- |
+  | a text, a style, a prop | 0 |
+  | a function of a few lines that two screens use | 0: in the file of its topic in `lib/`; 1 when its topic has none |
+  | a small part of one screen | 1: `<Part>.jsx` beside the screen, styled in the screen's stylesheet |
+  | a shape in `src/materials` | 5: `.jsx`, `.schema.js`, `.scss`, story, its line in the list of stylesheets |
+
+  A block, a page, a table and a subject: the recipe at the end of `content-blocks.md`, `dashboard-pages.md`,
+  `database.md` and `placing-code.md`. When it costs more, the structure is wrong: say so instead of making the files. A
+  change that adds more lines than it removes says why in its report.
 - **Measure before you advise.** A remark of the owner is a problem to look into, not a decision to carry out. Say which way is
   best and what it is based on, also when that is not what was said.
 - Ask before you assume, one question at a time, each with your recommended choice; never what was answered before. When the owner
@@ -55,24 +69,31 @@ the guides in Storybook (`src/stories/`) and the README.
   time; edits to the same files and browser runs happen one after the other.
 - **One task per conversation.** Everything read stays in it and is read again at every step, so a long one costs the most and
   forgets the most.
-- When a feature goes, its files, tables and packages go in the same change. A component that nothing uses is the owner's call.
+- When a feature goes, its files, tables and packages go in the same change. A component nothing uses is the owner's
+  call: name it in the report, with its lines.
 
 ## Where things are
 
 `src/modules/<subject>/` holds everything of one subject; `src/materials/` the shapes any screen can fill; `src/data`, `src/hooks` and
 `src/lib` what every subject shares; `src/app` the addresses. Which file goes where: `placing-code.md`.
 
+The code is JavaScript. The data files (`src/data`, `src/modules/<subject>/data`) are TypeScript, because they read and
+write the database through its generated types, and so is `src/types`, which holds the types they read;
+`npm run typecheck` (`tsconfig.data.json`) checks them. The Edge Functions (`supabase/functions`) are TypeScript too:
+Supabase runs them in Deno.
+
 ## Tests
 
-Run what your change touches; everything together runs once, in GitHub, on every pull request.
+Run what your change touches; everything together runs once, in GitHub, on every pull request (the database tests when
+it changes what they read).
 
 | You change | You run |
 | --- | --- |
 | a text or a style | look at it once, at one width; at two when the layout changes |
-| something of one subject | `npx tsc --noEmit`, and its story |
+| something of one subject | `npm run typecheck`, `npm run shapes` and `npm run lint`, and its story; a screen, or a part that loads, has none: `npm run test:routes -- addresses -g '<address of the screen> opens'` opens that screen on the local Supabase |
 | a shape others use | the same, and two screens that use it |
-| loading or saving | `npx tsc --noEmit`, its test, and one real save |
-| a migration | only its own pgTAP file: `supabase test db supabase/tests/<name>.test.sql` |
+| loading or saving | `npm run typecheck`, its test, and one real save |
+| a migration | every pgTAP test, which takes a few seconds: `supabase test db` |
 | who may do what, or money | everything about it, for every role |
 
 Write a test for what breaks silently and costs a lot: a policy or SQL function (pgTAP), a calculation with real branches (Vitest,
@@ -89,24 +110,16 @@ beside its file), a route nobody may lose (`e2e/`). Not for a label or a date.
 ## Commands
 
 ```bash
-npm run dev               # dev server on :3000
-npm run build             # static export into out/, then the service worker (out/sw.js)
-npm run start             # the built site (out/) on :3000
-npm run check             # tsc + eslint + knip + Dutch names: run before saying something is done
-npm test                  # the Vitest tests (*.test.ts beside the file they test)
-npm run test:stories      # every story once in Chrome, in about half a minute
-npm run test:routes       # five routes through the real app, on the local Supabase (supabase start first)
-npm run unused            # knip alone: unused files, exports and packages
-npm run names             # the names alone: no Dutch word, no name twice (scripts/checkNames.mjs)
-npm run storybook         # the component library on :6006
-npm run images            # make the widths of the photos in public/media, after adding or replacing one
-npm run pictionary        # build Pictionary's anime catalog in public/apps/pictionary from AniList
-npm run mail-banner       # make the picture with DAC's name under a mail's closing, then deploy mail-sync
-npm run db:types          # the TypeScript types from the local database
-npm run db:files          # supabase/database/: the database as it is now, to read; GitHub does this in a pull request
-supabase db start         # the local database only (after colima start)
-supabase db reset         # rebuild the local database from supabase/migrations
-supabase test db          # the pgTAP tests on the local database
+npm run dev            # dev server on :3000
+npm run check          # shapes + shape types + tsc on the data files + eslint + knip + names
+npm test               # the Vitest tests
+npm run test:stories   # every story once in Chrome
+npm run storybook      # the component library on :6006
+supabase db start      # the local database only (after colima start)
+supabase db reset      # rebuild the local database from supabase/migrations
+supabase test db       # the pgTAP tests on the local database
 ```
+
+The other scripts are in `package.json`, each with a line in the README.
 
 @AGENTS.md

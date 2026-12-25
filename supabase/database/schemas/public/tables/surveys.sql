@@ -50,6 +50,8 @@ CREATE POLICY "Visitors read sent surveys" ON public.surveys
   TO anon
   USING ((status <> 'draft'::public.survey_status));
 
+COMMENT ON TABLE public.surveys IS 'The surveys of Inhoud. A sent survey is read by every member, and anon reads every sent survey, but only what the fill-in page shows (the column grant for anon): not who made or sent it, nor who it went to. Its title, pages, ways to fill in and closing day change only while it is a draft, so members answer exactly what it asked, and the status and who it went to are in no insert or update grant: only send_survey() and close_survey() set them.';
+
 ALTER TABLE public.surveys
   ENABLE ROW LEVEL SECURITY;
 

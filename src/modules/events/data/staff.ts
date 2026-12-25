@@ -3,11 +3,23 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { PickedStaff } from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
 import type { ConEditionStaff } from '@/modules/events/data/conEdition';
+import type { Enums } from '@/types/database.types';
+
+// Who was picked: a member (with their id) or just a name.
+export type PickedStaff = {
+	// The member's id; left out for someone without an account.
+	memberId?: number;
+	// Their name as the dashboard shows it, or the name that was typed.
+	name: string;
+	// The member's Discord photo, when they have one.
+	avatarUrl?: string;
+	// The member's rank. Defaults to none: not loaded, or someone without an account.
+	rank?: Enums<'member_rank'>;
+};
 
 // A person picked in "Staff toevoegen" as a row of the staff table: a member by their id, or someone without an account
-// by their name. The plan form adds staff this way too.
+// by their name.
 export const toStaffRow = (eventId: number, person: PickedStaff) => ({
 	event_id: eventId,
 	member_id: person.memberId ?? null,

@@ -7,13 +7,15 @@ import { queryOptions } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildPageSitePath } from '@/lib/urls/buildContentUrls';
-import type { SiteForm } from '@/modules/content/data/siteForms';
-import { loadSiteForms } from '@/modules/content/data/siteForms';
-import type { ConversationFormNotice, ConversationItem, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
-import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/modules/messages/data/messages';
-import type { ConversationMailRow } from '@/modules/messages/data/messages';
+import { CONVERSATION_MAIL_COLUMNS, loadAnswerWriters, loadContactMembers, sortConversationMails, toConversationItem } from '@/modules/messages/data/messages';
+import type { ConversationFormNotice, ConversationItem, ConversationMember } from '@/modules/messages/data/messages';
+import type { SiteForm } from '@/modules/messages/data/siteForms';
+import { loadSiteForms } from '@/modules/messages/data/siteForms';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
-import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
+import type { Database } from '@/types/database.types';
+
+// What a message is about: the forms of the site, and the [Topic] in the subject of a mail.
+export type MessageTopic = Database['public']['Enums']['message_topic'];
 
 // A form as the page shows it.
 export type FormMessage = {
@@ -45,11 +47,6 @@ export type FormMessage = {
 
 // The newest forms the page loads; the Filter, the archive and the search work on these in the browser.
 const FORM_LIMIT = 500;
-
-// A mail in the conversation of a form: an answer of DAC with who wrote it, or what they wrote back by mail.
-const toFormMailItem = (mail: ConversationMailRow, writers: Map<number, string>): ConversationItem => (
-	mail.direction === 'out' ? toAnswerItem(mail, writers) : toReceivedMailItem(mail)
-);
 
 // The page a form was filled in on, as the page's own address: the address the browser showed, without its slash at
 // the end ('/contact/' is '/contact'; '/' stays).
@@ -139,8 +136,7 @@ const loadForms = async (): Promise<FormMessage[]> => {
 				],
 			},
 		};
-		const sortedMails = (conversation?.mails ?? []).toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
-		const items = [formItem, ...sortedMails.map((mail) => toFormMailItem(mail, writers))];
+		const items = [formItem, ...sortConversationMails(conversation?.mails ?? []).map((mail) => toConversationItem(mail, writers))];
 
 		return {
 			...form,

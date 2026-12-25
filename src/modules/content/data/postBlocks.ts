@@ -1,11 +1,11 @@
 // The posts the site's content blocks show, each as a card, and the events that took place with their reports. A
 // block's loader runs once per page: with the signed-out client in the build, so it reads only what is published, and
-// with the signed-in client in the page editor's preview. contentBlocks.ts gives each block its loader.
+// with the signed-in client in the page editor's preview. contentBlocks.js gives each block its loader.
 
-import type { PhotoCardGridItem } from '@/materials/contentBlocks/PhotoCardGrid/PhotoCardGrid';
+import type { BlockLoader } from '@/modules/content/data/sitePages';
 import { findEventReport, loadSitePosts } from '@/modules/content/data/sitePosts';
-import type { BlockLoader } from '@/modules/content/lib/pageVersion';
 import { loadSiteEvents } from '@/modules/events/data/siteEvents';
+import type { PhotoCardGridItem } from '@/modules/events/data/siteEvents';
 
 // How many posts the block shows.
 const POST_COUNT = 3;

@@ -1,0 +1,53 @@
+.user-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: spacing(s);
+	padding: spacing(xs);
+	padding-inline-end: spacing(l);
+	border-radius: $rounded-full;
+	background-color: $control;
+	box-shadow: $control-shadow;
+	color: $color;
+	@include type(body);
+	font-weight: $weight-medium;
+	white-space: nowrap;
+
+	@include bp(tablet) {
+		padding-inline-start: spacing(s);
+	}
+
+	&:is(a) {
+		@include interactive {
+			box-shadow: $control-shadow-hover;
+		}
+	}
+
+	.avatar {
+		--avatar-size: 2rem;
+		box-shadow: none;
+
+		@include bp(tablet) {
+			--avatar-size: 2.5rem;
+		}
+	}
+
+	.user-chip-text {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-inline-size: 0;
+
+		.user-chip-name,
+		.user-chip-detail {
+			max-inline-size: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.user-chip-detail {
+			color: $color-tertiary;
+			@include type(caption);
+			font-weight: $weight-regular;
+		}
+	}
+}

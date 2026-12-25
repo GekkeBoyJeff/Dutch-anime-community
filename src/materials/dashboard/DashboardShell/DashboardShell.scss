@@ -1,8 +1,21 @@
+:where(html:has(.dashboard-shell), html:has(.dashboard-shell) *) {
+	touch-action: pan-x pan-y;
+}
+
+body:has(.dashboard-shell) {
+	background-color: $secondary;
+
+	@include bp(desktop) {
+		--dashboard-frame-size: min(#{$page-size}, 100% - #{page-margin(left)} - #{page-margin(right)});
+		--dashboard-menu-start: max(0px, #{page-margin(left)} + (100% - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-frame-size)) / 2 - #{$page-margin} - #{panel-width(sidebar)});
+	}
+}
+
 .dashboard-shell {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);
 	block-size: 100dvh;
-	background-color: var(--secondary);
+	background-color: $secondary;
 
 	@include bp(desktop, true) {
 		padding-block: page-margin(top) var(--tab-bar-room, #{page-margin(bottom)});
@@ -92,7 +105,7 @@
 
 		@include bp(desktop) {
 			grid-column: 2;
-			padding: page-margin(top) max(#{page-margin(right)}, 100% - var(--page-margin) - var(--dashboard-frame-size)) page-margin(bottom) var(--page-margin);
+			padding: page-margin(top) max(#{page-margin(right)}, 100% - $page-margin - var(--dashboard-frame-size)) page-margin(bottom) $page-margin;
 		}
 
 		.dashboard-panel {
@@ -106,11 +119,11 @@
 				inset-block-end: 0;
 				z-index: $z-base;
 				flex: none;
-				block-size: var(--panel-radius);
-				margin-block-start: calc(-1 * (var(--panel-radius) + var(--dashboard-shell-gap)));
-				border-end-start-radius: var(--panel-radius);
-				border-end-end-radius: var(--panel-radius);
-				box-shadow: 0 0 0 spacing(l) var(--secondary);
+				block-size: $panel-radius;
+				margin-block-start: calc(-1 * ($panel-radius + var(--dashboard-shell-gap)));
+				border-end-start-radius: $panel-radius;
+				border-end-end-radius: $panel-radius;
+				box-shadow: 0 0 0 spacing(l) $secondary;
 				clip-path: inset(0 calc(-1 * #{spacing(l)}));
 				pointer-events: none;
 			}

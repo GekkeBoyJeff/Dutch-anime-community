@@ -8,12 +8,22 @@
 // Each hands TanStack Query's `signal` to its request, so the search for an older text stops once a newer one starts.
 
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import type { QueryKey } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import type { Rank } from '@/data/viewer';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
-import type { Rank } from '@/lib/dashboardModules';
-import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { selectLinkedMembers, toLinkedMember } from '@/modules/members/data/dossier';
+
+// The PostgREST filter that finds the members whose display name, Discord name or Discord handle holds a search: .or()
+// with it. It cleans the search first (cleanSearch), so what was typed can never change the filter itself. "Leden" (the
+// list, "Met wie" in a dossier), "Beheer › Interne rollen" ("Wie") and the dashboard search (⌘K) all use it, so the
+// same letters find the same members.
+export const buildMemberNameFilter = (search: string): string => {
+	const cleanedSearch = cleanSearch(search);
+
+	return `display_name.ilike.*${cleanedSearch}*,discord_name.ilike.*${cleanedSearch}*,discord_handle.ilike.*${cleanedSearch}*`;
+};
 
 // A member a search found.
 export type FoundMember = {
@@ -25,13 +35,26 @@ export type FoundMember = {
 // How many people the search shows.
 const FOUND_LIMIT = 5;
 
-// Up to five members with an account whose name, Discord name or handle holds what was typed: only a member with an
-// account can sign in to use a role. A search of fewer than two letters finds nobody.
-const searchMembersWithAccount = async (search: string, signal: AbortSignal): Promise<FoundMember[]> => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
+// One member search as a query. What was typed is cleaned before it goes into the key (buildKey), a search of fewer
+// than two letters finds nobody without asking the database, and while the next search loads, the field keeps the
+// people it showed, so the choices do not flicker away while you type.
+const buildSearchQuery = <Found, Key extends QueryKey>(
+	query: string,
+	buildKey: (search: string) => Key,
+	find: (search: string, signal: AbortSignal) => Promise<Found[]>,
+) => {
+	const search = cleanSearch(query);
 
+	return queryOptions({
+		queryKey: buildKey(search),
+		queryFn: ({ signal }) => (search.length < MIN_SEARCH_LENGTH ? [] : find(search, signal)),
+		placeholderData: keepPreviousData,
+	});
+};
+
+// Up to five members with an account whose name, Discord name or handle holds what was typed: only a member with an
+// account can sign in to use a role.
+const searchMembersWithAccount = async (search: string, signal: AbortSignal): Promise<FoundMember[]> => {
 	const { data } = await getSupabase()
 		.from('members')
 		.select('id, display_name, discord_name, rank')
@@ -49,17 +72,12 @@ const searchMembersWithAccount = async (search: string, signal: AbortSignal): Pr
 	}));
 };
 
-// The members found for "Wie" in the dialog "Interne rol geven". What was typed is cleaned before it goes into the
-// key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker away.
-export const memberWithAccountSearchQuery = (query: string) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'with-account', search],
-		queryFn: ({ signal }) => searchMembersWithAccount(search, signal),
-		placeholderData: keepPreviousData,
-	});
-};
+// The members found for "Wie" in the dialog "Interne rol geven".
+export const memberWithAccountSearchQuery = (query: string) => buildSearchQuery(
+	query,
+	(search) => ['members', 'with-account', search],
+	searchMembersWithAccount,
+);
 
 // A member "Welk lid" found, with their Discord handle.
 export type FoundMoneyMember = {
@@ -69,14 +87,9 @@ export type FoundMoneyMember = {
 	rank: Rank;
 };
 
-// Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank;
-// a search of fewer than two letters finds nobody.
+// Up to eight members with an account whose name or Discord handle holds what was typed, with their handle and rank.
 const searchMoneyMembers = async (search: string, signal: AbortSignal): Promise<FoundMoneyMember[]> => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
-
-	const { data } = await getSupabase().rpc('search_money_members', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_money_members', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((person) => ({
 		id: person.member_id,
@@ -86,25 +99,16 @@ const searchMoneyMembers = async (search: string, signal: AbortSignal): Promise<
 	}));
 };
 
-// The members found for "Welk lid" in the dialog "Ko-fi-naam koppelen". What was typed is cleaned before it goes into
-// the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker away.
-export const moneyMemberSearchQuery = (query: string) => {
-	const search = cleanSearch(query);
+// The members found for "Welk lid" in the dialog "Ko-fi-naam koppelen".
+export const moneyMemberSearchQuery = (query: string) => buildSearchQuery(
+	query,
+	(search) => ['members', 'money', search],
+	searchMoneyMembers,
+);
 
-	return queryOptions({
-		queryKey: ['members', 'money', search],
-		queryFn: ({ signal }) => searchMoneyMembers(search, signal),
-		placeholderData: keepPreviousData,
-	});
-};
-
-// Members to put in the staff or to host a part of the programme; a search of fewer than two letters finds nobody.
+// Members to put in the staff or to host a part of the programme.
 const searchHosts = async (search: string, signal: AbortSignal) => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
-
-	const { data } = await getSupabase().rpc('search_hosts', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_hosts', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,
@@ -115,27 +119,18 @@ const searchHosts = async (search: string, signal: AbortSignal) => {
 	}));
 };
 
-// The members found for the staff of a con and the host of a programme part. While the next search loads, the dialog
-// keeps the members it showed, so the choices do not flicker away while you type.
-export const hostSearchQuery = (query: string) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'hosts', search],
-		queryFn: ({ signal }) => searchHosts(search, signal),
-		placeholderData: keepPreviousData,
-	});
-};
+// The members found for the staff of a con and the host of a programme part.
+export const hostSearchQuery = (query: string) => buildSearchQuery(
+	query,
+	(search) => ['members', 'hosts', search],
+	searchHosts,
+);
 
 // Up to eight members of the server, with or without an account, whose name or Discord username holds what was typed,
 // with their username, for "Iemand toevoegen" under "Met dank aan" in a thank-you post, through search_thanks_members(),
-// which answers only Inhoud with edit access. A search of fewer than two letters finds nobody.
+// which answers only Inhoud with edit access.
 const searchThanksMembers = async (search: string, signal: AbortSignal) => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
-
-	const { data } = await getSupabase().rpc('search_thanks_members', { search }).abortSignal(signal).throwOnError();
+	const { data } = await getSupabase().rpc('search_thanks_members', { search }, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,
@@ -144,30 +139,21 @@ const searchThanksMembers = async (search: string, signal: AbortSignal) => {
 	}));
 };
 
-// The members found for "Iemand toevoegen" under "Met dank aan". What was typed is cleaned before it goes into the key;
-// while the next search loads, the list keeps the members it showed.
-export const thanksMemberSearchQuery = (query: string) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'thanks', search],
-		queryFn: ({ signal }) => searchThanksMembers(search, signal),
-		placeholderData: keepPreviousData,
-	});
-};
+// The members found for "Iemand toevoegen" under "Met dank aan".
+export const thanksMemberSearchQuery = (query: string) => buildSearchQuery(
+	query,
+	(search) => ['members', 'thanks', search],
+	searchThanksMembers,
+);
 
 // Up to ten members with an account whose handle holds what was typed, with their name, handle and the photo on their
 // card, for "Zoek een bezoeker" in "Kaart scannen", through search_visitors(), which answers only whoever may scan at
-// that event today. A search of fewer than two letters finds nobody.
+// that event today.
 const searchVisitors = async (eventId: number, search: string, signal: AbortSignal) => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
-
 	const { data } = await getSupabase().rpc('search_visitors', {
 		target_event: eventId,
 		search,
-	}).abortSignal(signal).throwOnError();
+	}, { get: true }).abortSignal(signal).throwOnError();
 
 	return data.map((member) => ({
 		memberId: member.member_id,
@@ -177,25 +163,16 @@ const searchVisitors = async (eventId: number, search: string, signal: AbortSign
 	}));
 };
 
-// The visitors found by their handle at the con of `eventId`. While the next search loads, the dialog keeps the
-// visitors it showed, so the choices do not flicker away while you type.
-export const visitorSearchQuery = (eventId: number, query: string) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'visitors', eventId, search],
-		queryFn: ({ signal }) => searchVisitors(eventId, search, signal),
-		placeholderData: keepPreviousData,
-	});
-};
+// The visitors found by their handle at the con of `eventId`.
+export const visitorSearchQuery = (eventId: number, query: string) => buildSearchQuery(
+	query,
+	(search) => ['members', 'visitors', eventId, search],
+	(search, signal) => searchVisitors(eventId, search, signal),
+);
 
 // Up to five members whose name or Discord name holds what was typed, leaving out one member: "Met wie" in the dialog
-// "Koppeling toevoegen" leaves out the member of the dossier itself. A search of fewer than two letters finds nobody.
+// "Koppeling toevoegen" leaves out the member of the dossier itself.
 const searchMembers = async (search: string, exceptId: number, signal: AbortSignal) => {
-	if (search.length < MIN_SEARCH_LENGTH) {
-		return [];
-	}
-
 	const { data } = await selectLinkedMembers()
 		.or(buildMemberNameFilter(search))
 		.neq('id', exceptId)
@@ -207,15 +184,9 @@ const searchMembers = async (search: string, exceptId: number, signal: AbortSign
 	return data.map(toLinkedMember);
 };
 
-// The members found, shaped as a dossier shows the other member of a link. What was typed is cleaned before it goes
-// into the key; while the next search loads, the dialog keeps the members it showed, so the choices do not flicker
-// away.
-export const linkedMemberSearchQuery = (query: string, exceptId: number) => {
-	const search = cleanSearch(query);
-
-	return queryOptions({
-		queryKey: ['members', 'search', search, exceptId],
-		queryFn: ({ signal }) => searchMembers(search, exceptId, signal),
-		placeholderData: keepPreviousData,
-	});
-};
+// The members found, shaped as a dossier shows the other member of a link.
+export const linkedMemberSearchQuery = (query: string, exceptId: number) => buildSearchQuery(
+	query,
+	(search) => ['members', 'search', search, exceptId],
+	(search, signal) => searchMembers(search, exceptId, signal),
+);

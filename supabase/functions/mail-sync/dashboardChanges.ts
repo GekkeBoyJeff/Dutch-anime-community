@@ -13,14 +13,14 @@ import { toChunks } from './folders.ts';
 import type { Mailbox, MailFolder, MailFolders, SupabaseAdmin } from './folders.ts';
 
 // A mail as these steps move or mark it: its row and its place on the server.
-export type PlacedMail = {
+type PlacedMail = {
 	id: number;
 	folder_id: number;
 	imap_uid: number;
 };
 
 // A mail on the Trash list, with the UIDVALIDITY its UID belongs to.
-export type ServerRemoval = {
+type ServerRemoval = {
 	id: number;
 	folder_id: number;
 	uid: number;
@@ -135,11 +135,10 @@ const pushArchiveState = async (admin: SupabaseAdmin, client: ImapFlow, mailboxI
 };
 
 // The Trash list: each mail moves to the server's Trash while the folder is still the version its UID belongs to (the
-// same UIDVALIDITY, or none stored yet: a mail listed before mail-sync first read the folder, whose UID the deployed
-// sync had from that same version; a rebuild empties the list). Either way it leaves the list.
+// same UIDVALIDITY; a rebuild empties the list). Either way it leaves the list.
 const pushRemovals = async (admin: SupabaseAdmin, client: ImapFlow, folders: MailFolders, removals: ServerRemoval[]) => {
 	for (const folder of [folders.inbox, folders.archive, folders.sent]) {
-		const movable = removals.filter((removal) => removal.folder_id === folder.id && (removal.uid_validity === null || removal.uid_validity === folder.uid_validity));
+		const movable = removals.filter((removal) => removal.folder_id === folder.id && removal.uid_validity === folder.uid_validity);
 
 		if (movable.length > 0) {
 			await withFolder(client, folder.path, { readOnly: false }, async () => {

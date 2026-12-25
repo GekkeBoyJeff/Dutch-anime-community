@@ -1,3 +1,26 @@
+@mixin children-enter-in-turn($name, $first-child: 1) {
+	$last-turn: 7;
+
+	--#{$name}-enter-turn: var(--enter-turn, 0);
+
+	animation: none;
+
+	> :nth-child(n + #{$first-child}) {
+		--enter-animation: inherit;
+
+		:where(&) {
+			animation: var(--enter-animation, none);
+			animation-delay: calc(var(--enter-delay, 0s) + var(--enter-step, 0s) * min(var(--enter-turn, 0), #{$last-turn}));
+		}
+	}
+
+	@for $turn from 1 through $last-turn {
+		> :nth-child(n + #{$first-child + $turn}) {
+			--enter-turn: calc(var(--#{$name}-enter-turn) + #{$turn});
+		}
+	}
+}
+
 @property --enter-animation {
 	syntax: '*';
 	inherits: false;
@@ -264,113 +287,6 @@
 	}
 }
 
-:root[data-page-transition-phase] {
-	--dashboard-page-leave-animation: dashboard-page-leave 0.12s cubic-bezier(0.2, 0, 0, 1) both;
-
-	view-transition-name: none;
-
-	&::view-transition {
-		pointer-events: none;
-	}
-
-	&::view-transition-old(dashboard-page) {
-		clip-path: var(--dashboard-page-clip, none);
-		animation: var(--dashboard-page-leave-animation);
-	}
-
-	&:is([data-page-transition='forward'], [data-page-transition='back'])::view-transition-old(dashboard-page) {
-		animation-duration: 0.15s;
-	}
-
-	&[data-page-transition='forward']::view-transition-old(dashboard-page) {
-		--dashboard-page-leave-to: calc(-1 * #{spacing(l)}) 0;
-	}
-
-	&[data-page-transition='back']::view-transition-old(dashboard-page) {
-		--dashboard-page-leave-to: #{spacing(l)} 0;
-	}
-
-	&::view-transition-old(dashboard-header) {
-		display: none;
-	}
-
-	&::view-transition-group(dashboard-header),
-	&::view-transition-new(dashboard-header) {
-		animation: none;
-	}
-
-	&::view-transition-group(dashboard-tabs-marker),
-	&::view-transition-group(dashboard-subject),
-	&::view-transition-group(dashboard-subject-picture),
-	&::view-transition-group(dashboard-page-head) {
-		animation-duration: 0.3s;
-		animation-timing-function: $ease;
-	}
-
-	&::view-transition-group(dashboard-subject) {
-		overflow: clip;
-		border-radius: $card-radius;
-	}
-
-	&::view-transition-old(dashboard-subject),
-	&::view-transition-new(dashboard-subject),
-	&::view-transition-old(dashboard-page-head),
-	&::view-transition-new(dashboard-page-head) {
-		block-size: 100%;
-		object-fit: none;
-		object-position: left top;
-		mix-blend-mode: normal;
-	}
-
-	&::view-transition-old(dashboard-subject),
-	&::view-transition-old(dashboard-page-head) {
-		animation: var(--dashboard-page-leave-animation);
-	}
-
-	&::view-transition-old(dashboard-page-head) {
-		clip-path: var(--dashboard-page-head-clip, none);
-	}
-
-	&::view-transition-new(dashboard-subject),
-	&::view-transition-new(dashboard-page-head) {
-		animation: dashboard-page-fade-in 0.14s $ease 0.06s both;
-	}
-
-	&::view-transition-image-pair(dashboard-subject-picture) {
-		animation-name: dashboard-page-blur;
-	}
-
-	&::view-transition-old(dashboard-subject-picture),
-	&::view-transition-new(dashboard-subject-picture) {
-		block-size: 100%;
-		object-fit: cover;
-	}
-
-	&::view-transition-old(dashboard-subject-picture):only-child {
-		animation: var(--dashboard-page-leave-animation);
-	}
-
-	&::view-transition-group(dashboard-tab-bar) {
-		z-index: $z-sticky;
-		animation: none;
-	}
-
-	&::view-transition-group(notification) {
-		z-index: $z-toast;
-		animation: none;
-	}
-
-	&::view-transition-old(dashboard-tab-bar),
-	&::view-transition-old(notification) {
-		display: none;
-	}
-
-	&::view-transition-new(dashboard-tab-bar),
-	&::view-transition-new(notification) {
-		animation: none;
-	}
-}
-
 @keyframes dashboard-page-enter {
 	from {
 		opacity: 0;
@@ -378,21 +294,8 @@
 	}
 }
 
-@keyframes dashboard-page-leave {
-	to {
-		opacity: 0;
-		translate: var(--dashboard-page-leave-to, 0 0);
-	}
-}
-
 @keyframes dashboard-page-fade-in {
 	from {
 		opacity: 0;
-	}
-}
-
-@keyframes dashboard-page-blur {
-	40% {
-		filter: blur(2px);
 	}
 }

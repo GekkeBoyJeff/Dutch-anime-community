@@ -1,13 +1,19 @@
 name: Checks
 
-# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the database
-# tests and the route tests. While working, you only run what your change touches (see CLAUDE.md); this is where everything is run together.
+# Every pull request runs the full check once: `npm run check`, the Vitest tests, every story, a build, the route tests,
+# and the database tests when it changes what they read (the job "database"). While working, you only run what your
+# change touches (see CLAUDE.md); this is where everything is run together.
 on:
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# The Supabase CLI takes its Docker images from GitHub's own registry. Its default, public.ecr.aws, refuses pulls from
+# these runners now and then ("Data limit exceeded"), and the step that writes the types does not try another registry.
+env:
+  SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
 
 concurrency:
   group: checks-${{ github.ref }}
@@ -17,10 +23,13 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
+      # Two commits deep: the Build step compares the pull request with its base.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run check
@@ -29,13 +38,24 @@ jobs:
       - run: npm test
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
+      # STORED_VALUES=stop lets a stored block, menu bar or footer that does not fit its editor file stop the build
+      # (content-blocks.md). The test project holds the migrations of develop and gets a pull request's own only after
+      # the merge, so into develop it stops only without a migration, and into another base it only reports. The commit
+      # checked out is the pull request merged into its base, and its first parent (HEAD^1) is that base.
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
           # The pages' addresses in the sitemap, the structured data and the link previews are full addresses.
           NEXT_PUBLIC_SITE_URL: https://test.dutchanimecommunity.nl
-        run: npm run build
+        run: |
+          migrations=$(git diff --name-only HEAD^1 HEAD -- supabase/migrations)
+          if [ "$GITHUB_BASE_REF" = main ]; then
+            export STORED_VALUES=stop
+          elif [ "$GITHUB_BASE_REF" = develop ] && [ -z "$migrations" ]; then
+            export STORED_VALUES=stop
+          fi
+          npm run build
 
   # Every story once in Chrome, which the runner already has: a story fails when it throws, when its loader asks for
   # something its rows do not have, or on a new accessibility problem. A job of its own, so it runs beside the others.
@@ -45,24 +65,28 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run test:stories
 
-  # The routes a member walks through the real app (e2e/): signing in, saving and publishing a page, a claim, a sign-up. On
-  # a fresh local Supabase, without the parts no route needs.
+  # The routes a member walks through the real app (e2e/routes.spec.js says which) and every address of the dashboard
+  # opened once. On a fresh local Supabase, without the parts no route needs.
   routes:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: npm
+      - id: cli
+        run: |
+          version=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' supabase/cli-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@v3
         with:
-          version: 2.109.1
+          version: ${{ steps.cli.outputs.version }}
       - run: npm ci
       - name: Start Supabase
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,postgres-meta,mailpit
@@ -70,23 +94,47 @@ jobs:
 
   # The pgTAP tests of every RLS policy and SQL function, on a fresh local database built from supabase/migrations.
   # Each test file runs in one transaction that is rolled back, and makes its own rows, so no seed is needed.
+  # A pull request that changes nothing this job reads skips the steps after the comparison and still ends green: the
+  # rules for develop and main wait for "database" (README, "Checks and deploy"). Started by hand, it does all its work.
   database:
     runs-on: ubuntu-latest
     steps:
+      # Two commits deep: the next step compares the pull request with its base.
       - uses: actions/checkout@v7
-      - uses: supabase/setup-cli@v3
         with:
-          version: 2.109.1
+          fetch-depth: 2
+      - name: Does this pull request change what the database job reads?
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- supabase src/types/database.types.ts scripts/writeDatabaseFiles.mjs package.json .github/workflows/checks.yml)
+          if [ -z "$changed" ]; then
+            echo 'This pull request changes nothing the database job reads: its steps are skipped.'
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
+      - id: cli
+        if: steps.changes.outputs.skip != 'true'
+        run: |
+          version=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' supabase/cli-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: supabase/setup-cli@v3
+        if: steps.changes.outputs.skip != 'true'
+        with:
+          version: ${{ steps.cli.outputs.version }}
       - name: Start the database
+        if: steps.changes.outputs.skip != 'true'
         run: supabase db start
       - name: Database tests
+        if: steps.changes.outputs.skip != 'true'
         run: supabase test db
       # Without this they would quietly fall behind the migrations. The workflow "Database files" adds them when they are missing.
       - name: Write the files that follow from the migrations again
+        if: steps.changes.outputs.skip != 'true'
         run: |
           npm run db:types
           npm run db:files
       - name: The types and supabase/database/ match the migrations
+        if: steps.changes.outputs.skip != 'true'
         run: |
           git add --intent-to-add supabase/database
           git diff --exit-code -- src/types/database.types.ts supabase/database

@@ -1,0 +1,64 @@
+import { http, HttpResponse } from 'msw/http';
+import { fn } from 'storybook/test';
+
+import ScanVisitorDialog from './ScanVisitorDialog';
+
+// The visitors search_visitors() finds for any search of two letters or more.
+const VISITOR_SEARCH_ANSWERS = [
+	http.get('*/rest/v1/rpc/search_visitors', () => HttpResponse.json([
+		{
+			member_id: 2,
+			name: 'Second Member',
+			handle: 'second.member',
+			photo_url: null,
+		},
+		{
+			member_id: 3,
+			name: 'Third Member',
+			handle: 'third.member',
+			photo_url: null,
+		},
+	])),
+];
+
+const meta = {
+	title: 'Dashboard/Events/ScanVisitorDialog',
+	component: ScanVisitorDialog,
+	parameters: {
+		// The search reads a query.
+		dashboard: true,
+		msw: VISITOR_SEARCH_ANSWERS,
+		docs: {
+			story: {
+				inline: false,
+				height: '32rem',
+			},
+		},
+	},
+	args: {
+		open: true,
+		eventId: 7,
+		scans: [
+			{
+				member_id: 2,
+				scanned_on: '2027-01-30',
+				scanned_at: '2027-01-30T10:42:00Z',
+				name: 'Second Member',
+				handle: 'second.member',
+				photo_url: null,
+			},
+		],
+		onConfirm: fn(),
+		onClose: fn(),
+	},
+};
+
+export default meta;
+
+export const Default = {};
+
+export const Failed = {
+	parameters: {
+		msw: [http.get('*/rest/v1/rpc/search_visitors', () => HttpResponse.json({ message: 'failed' }, { status: 500 }))],
+	},
+};

@@ -19,4 +19,6 @@ CREATE FUNCTION public.my_warns()
 	order by warn.created_at desc;
 $function$;
 
+COMMENT ON FUNCTION public.my_warns() IS 'The signed-in member''s own warns, without who gave them: the member sees what happened, not which moderator gave it; a revoked warn was a mistake and is left out. Security definer because a member who may not open Leden may not read the warns table, which holds everyone''s.';
+
 GRANT ALL ON FUNCTION public.my_warns() TO authenticated;

@@ -1,0 +1,291 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+
+import { useDashboard } from '@/hooks/useDashboard';
+import { notify } from '@/lib/notify';
+import { buildPostPreviewUrl } from '@/lib/urls/buildContentUrls';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Tag from '@/materials/basics/Tag/Tag';
+import Card from '@/materials/components/Card/Card';
+import InlineError from '@/materials/components/InlineError/InlineError';
+import Modal from '@/materials/components/Modal/Modal';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import MediaPicker from '@/modules/content/components/MediaPicker/MediaPicker';
+import { postQuery, usePostAutosave, useShowChosenStaff } from '@/modules/content/data/posts';
+import { loadThanks } from '@/modules/content/data/thanks';
+
+import { findPostPublishProblem, formatPostStepLine, getPostStep } from './describePostStep';
+import PostAuthor from './PostAuthor';
+import PostBodyEditor from './PostBodyEditor/PostBodyEditor';
+import PostCoverHead from './PostCoverHead';
+import PostMeta from './PostMeta';
+import PostSettings from './PostSettings/PostSettings';
+import PostThanksSection from './PostThanksSection';
+import PreviewScreen from './PreviewScreen/PreviewScreen';
+import PublishPostDialog from './PublishPostDialog';
+import { usePostDraft } from './usePostDraft';
+
+// The header of a post: its title as typed. Where it stands is the first card beside it (PostSettings). Until the post
+// has loaded, or when it does not exist, only "Post".
+const getPostHeader = (edited) => ({
+	title: edited?.post.title || (edited ? 'Nieuwe post' : 'Post'),
+});
+
+/**
+ * PostPage is the editor of one post, at /dashboard/inhoud/posts/post/?id=…: the post as it will be on the site, with
+ * its settings beside it. Every change is saved as you type, and "Publiceren" puts the post on the site.
+ *
+ * The post is written as it looks on the site: the photo with the title and the short description on it, under it the
+ * kind and the facts, the text, and for a thank-you post the figures, photos and staff of its event. Beside it (in a
+ * sheet below the desktop width) from whom, the event or the partner, and a paid partnership. The editors publish posts
+ * themselves; "Geschreven door" and the date come from publishing.
+ */
+const PostPage = () => {
+	const searchParams = useSearchParams();
+	const { access, own } = useDashboard();
+	const postId = Number(searchParams.get('id'));
+	const canEdit = access.content === 'edit';
+	const loadedPost = useQuery(postQuery(postId, own.id));
+	const showChosenStaff = useShowChosenStaff(postId, own.id);
+	// Which photo Media is open for: the large photo at the top, or one more for the photos of a thank-you post.
+	const [pickingPhotoFor, setPickingPhotoFor] = useState();
+	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+	const [isPublishOpen, setIsPublishOpen] = useState(false);
+	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+	const start = loadedPost.data ?? undefined;
+	const { draft, edited, getEditedPost, handleChangePost, handleChangePartnership } = usePostDraft(start);
+	// The draft, not edited: edited carries the time of the last save, which would count as a change and save again.
+	const { hasSaveFailed, flush } = usePostAutosave(draft, own.id);
+
+	// A thank-you post takes its figures, photos and staff from the event that is chosen; they load once, for this
+	// choice.
+	const handleChooseEvent = async (eventId) => {
+		if (!edited || edited.post.kind === 'news' || eventId === null) {
+			handleChangePost({ event_id: eventId });
+
+			return;
+		}
+
+		const thanks = await loadThanks(eventId).catch(() => undefined);
+
+		if (!thanks) {
+			notify({
+				title: 'De cijfers en foto’s van dit evenement zijn niet geladen. Kies het nog eens.',
+				type: 'error',
+			});
+
+			return;
+		}
+
+		const firstPhoto = thanks.change.photo_paths?.[0];
+
+		await showChosenStaff(eventId, thanks.staff);
+		// A thank-you post without a photo yet starts with the first photo of its event.
+		handleChangePost(edited.post.photo_path || !firstPhoto
+			? thanks.change
+			: {
+				...thanks.change,
+				photo_path: firstPhoto,
+			});
+	};
+
+	const openPublish = async () => {
+		await flush();
+
+		if (!edited) {
+			return;
+		}
+
+		const problem = findPostPublishProblem(edited);
+
+		if (problem) {
+			notify({
+				title: problem,
+				type: 'error',
+			});
+
+			return;
+		}
+
+		setIsPreviewOpen(false);
+		setIsPublishOpen(true);
+	};
+
+	return (
+		<DashboardPage
+			className="post"
+			{...getPostHeader(edited)}
+			actions={start && [
+				{
+					value: 'Voorbeeld',
+					variant: 'outline',
+					icon: 'eye',
+					onClick: async () => {
+						await flush();
+						setIsPreviewOpen(true);
+					},
+				},
+				{
+					value: 'Instellingen',
+					variant: 'outline',
+					icon: 'list',
+					// A computer shows the settings beside the post; below the desktop width they open in a sheet.
+					isMobileOnly: true,
+					onClick: () => setIsSettingsOpen(true),
+				},
+				{
+					value: 'Publiceren',
+					icon: 'globe',
+					onClick: openPublish,
+				},
+			]}
+			query={loadedPost}
+			failedText="De post is niet geladen."
+			missing={{ text: 'Deze post bestaat niet (meer).' }}
+		>
+			{(loaded) => {
+				const { post, partnership } = getEditedPost(loaded);
+				const isPaid = partnership !== null;
+				const eventName = loaded.events.find((event) => event.id === post.event_id)?.name ?? 'het evenement';
+				// The staff of the event on screen, also when the post opens again as it was before a chosen event whose save
+				// failed; with no event chosen, the staff of the event before stay.
+				const staff = loaded.staff.find((known) => post.event_id === null || known.eventId === post.event_id)?.people ?? [];
+
+				return (
+					<>
+						{hasSaveFailed && <InlineError text="Je laatste wijziging is niet opgeslagen. Probeer het nog eens." />}
+
+						<p className="post-step">
+							<Tag
+								{...getPostStep(post)}
+								value={formatPostStepLine(post)}
+							/>
+						</p>
+
+						<Columns className="post-editor">
+							<Column span={{ desktop: 8 }}>
+								<Card variant="outline">
+									<PostCoverHead
+										photoPath={post.photo_path}
+										title={post.title}
+										intro={post.intro}
+										canEdit={canEdit}
+										onPick={() => setPickingPhotoFor('cover')}
+										onTitleChange={(title) => handleChangePost({ title })}
+										onIntroChange={(intro) => handleChangePost({ intro })}
+									/>
+
+									<div className="post-editor-text">
+										<PostMeta
+											post={post}
+											events={loaded.events}
+											paidBy={isPaid ? post.partner_name ?? '' : null}
+										/>
+
+										<PostBodyEditor
+											value={post.body}
+											isEditable={canEdit}
+											onChange={(body) => handleChangePost({ body })}
+										/>
+
+										{post.kind === 'thank_you' && (
+											<PostThanksSection
+												post={post}
+												eventName={eventName}
+												staff={staff}
+												canEdit={canEdit}
+												onChange={handleChangePost}
+												onAddPhoto={() => setPickingPhotoFor('thanks')}
+											/>
+										)}
+
+										<PostAuthor author={loaded.author} />
+									</div>
+								</Card>
+							</Column>
+							<Column
+								span={{ desktop: 4 }}
+								className="is-hidden"
+							>
+								<PostSettings
+									post={post}
+									partnership={partnership}
+									events={loaded.events}
+									canEdit={canEdit}
+									onChange={handleChangePost}
+									onPartnershipChange={handleChangePartnership}
+									onChooseEvent={handleChooseEvent}
+								/>
+							</Column>
+						</Columns>
+
+						<Modal
+							isDrawer
+							open={isSettingsOpen}
+							onClose={() => setIsSettingsOpen(false)}
+							title="Instellingen"
+							confirmLabel="Klaar"
+							onConfirm={() => setIsSettingsOpen(false)}
+						>
+							<PostSettings
+								post={post}
+								partnership={partnership}
+								events={loaded.events}
+								canEdit={canEdit}
+								onChange={handleChangePost}
+								onPartnershipChange={handleChangePartnership}
+								onChooseEvent={handleChooseEvent}
+							/>
+						</Modal>
+
+						<MediaPicker
+							open={pickingPhotoFor !== undefined}
+							onClose={() => setPickingPhotoFor(undefined)}
+							eventId={post.event_id ?? undefined}
+							onPick={(media) => {
+								if (pickingPhotoFor === 'cover') {
+									handleChangePost({ photo_path: media.path });
+
+									return;
+								}
+
+								if (!post.photo_paths.includes(media.path)) {
+									handleChangePost({ photo_paths: [...post.photo_paths, media.path] });
+								}
+							}}
+						/>
+
+						{isPreviewOpen && (
+							<PreviewScreen
+								src={buildPostPreviewUrl(post.id)}
+								title={post.title || 'Nieuwe post'}
+								action={canEdit
+									? {
+										value: 'Publiceren',
+										variant: 'secondary',
+										onClick: openPublish,
+									}
+									: undefined}
+								onClose={() => setIsPreviewOpen(false)}
+							/>
+						)}
+
+						<PublishPostDialog
+							open={isPublishOpen}
+							post={post}
+							partnership={partnership}
+							flush={flush}
+							onClose={() => setIsPublishOpen(false)}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
+	);
+};
+
+export default PostPage;

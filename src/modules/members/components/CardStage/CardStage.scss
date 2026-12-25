@@ -1,4 +1,4 @@
-@use '../MemberCard/memberCardRanks' as *;
+@use 'modules/members/components/MemberCard/memberCardRanks' as *;
 
 .card-stage {
 	position: relative;

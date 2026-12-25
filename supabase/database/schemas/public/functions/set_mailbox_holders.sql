@@ -32,4 +32,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.set_mailbox_holders(bigint,bigint[]) IS 'Sets who holds a mailbox, all at once, for a web developer only and only with members who may hold a mailbox. Security definer because the browser has no write grant on mailbox_holders.';
+
 GRANT ALL ON FUNCTION public.set_mailbox_holders(bigint, bigint[]) TO authenticated;

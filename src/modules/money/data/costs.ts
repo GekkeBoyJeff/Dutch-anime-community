@@ -1,21 +1,50 @@
 // The costs that "Geld › Kosten", one event's costs in Geld and an event's "Kosten" tab all change through the same
-// panel (CostDrawer), which only asks; the page saves. The database decides who may (RLS on costs and on the receipts
+// panel (CostDrawer), which saves them itself. The database decides who may (RLS on costs and on the receipts
 // bucket): Geld, and the event team for an event's costs. Only Geld opens a cost it can remove. An invoice in costs/
 // that no cost points at any more goes from the bucket; a claim's receipt stays. A cost counts in Geld and on its
 // event's "Kosten" and "Na afloop", so every save loads everything under 'money' and 'events' again.
-// A cost as the database gives it (CostRow, with the claim it came from) becomes a row of MoneyList through toCostRow.
+// A cost as the database gives it (CostRow, with the claim it came from) becomes a row of MoneyList through toCostRow,
+// and the costs with the claims still on their way through toCostAndClaimRows.
 
 import { getSupabase } from '@/data/supabase';
 import { removeReceipt, uploadReceipt } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/urls/buildMoneyUrls';
-import type { CostSave } from '@/modules/money/components/CostDrawer/CostDrawer';
-import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
+import { toClaimRow } from '@/modules/money/data/claims';
+import type { ClaimSummary, MoneyListRow } from '@/modules/money/data/claims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { PeopleNames } from '@/modules/money/data/moneyPeople';
-import { COST_CATEGORIES } from '@/modules/money/lib/costCategories';
-import type { Tables } from '@/types/database.types';
+import { COST_CATEGORIES, getEventName } from '@/modules/money/lib/describeCost';
+import type { Database, Enums, Tables } from '@/types/database.types';
+import type { CategoryColor } from '@/types/shapeNames';
+
+// The columns of a cost that the cost panel fills in.
+type CostFields = {
+	event_id: number | null;
+	description: string;
+	category: CostCategory | null;
+	amount_cents: number;
+	spent_on: string;
+	paid_with: Database['public']['Enums']['cost_paid_with'] | null;
+	// The invoice the cost has now. A new file in the save takes its place.
+	receipt_path: string | null;
+};
+
+// A cost the panel saves (useSaveCost): the id of the one to change, or none for a new one, its fields, and a new
+// invoice.
+type CostSave = {
+	id?: number;
+	fields: CostFields;
+	// A new invoice, uploaded first. Defaults to none: the cost keeps the invoice it has.
+	file?: File;
+	// Where a new cost goes, for the toast: the name of its event, or "Algemeen".
+	groupName?: string;
+};
+
+// The category of a cost, as the database keeps it (the enum cost_category); COST_CATEGORIES (describeCost.js)
+// gives its word and colour.
+export type CostCategory = Enums<'cost_category'>;
 
 // A cost with, for a paid claim, who claimed it.
 export type CostRow = Tables<'costs'> & {
@@ -39,7 +68,7 @@ export const toCostRow = (
 	const parts: string[] = [];
 
 	if (isEventShown) {
-		parts.push(cost.event_id === null ? 'Algemeen' : events.get(cost.event_id)?.name ?? 'Algemeen');
+		parts.push(getEventName(cost.event_id, events));
 	}
 
 	if (cost.paid_with) {
@@ -65,7 +94,7 @@ export const toCostRow = (
 		category: cost.category
 			? {
 				value: COST_CATEGORIES[cost.category].label,
-				color: COST_CATEGORIES[cost.category].color,
+				color: COST_CATEGORIES[cost.category].color as CategoryColor,
 			}
 			: {
 				value: 'Declaratie',
@@ -76,6 +105,22 @@ export const toCostRow = (
 		url: cost.expense_claim_id === null ? undefined : buildClaimUrl(cost.expense_claim_id),
 		onSelect: cost.expense_claim_id === null ? onSelect : undefined,
 	};
+};
+
+// The costs and the claims still on their way as the rows of one list, newest first; on the same day the costs come
+// first. A row of a cost DAC paid itself calls onSelectCost with its cost.
+export const toCostAndClaimRows = (
+	costs: CostRow[],
+	claims: ClaimSummary[],
+	events: Map<number, MoneyEvent>,
+	people: PeopleNames,
+	isEventShown: boolean,
+	onSelectCost: (cost: CostRow) => void,
+): MoneyListRow[] => {
+	const costRows = costs.map((cost) => toCostRow(cost, events, people, isEventShown, () => onSelectCost(cost)));
+	const claimRows = claims.map((claim) => toClaimRow(claim, events, people, isEventShown));
+
+	return [...costRows, ...claimRows].toSorted((first, second) => second.date.getTime() - first.date.getTime());
 };
 
 // Adds a cost (without an id) or changes the cost with this id. A new invoice is uploaded first, into the costs/ folder

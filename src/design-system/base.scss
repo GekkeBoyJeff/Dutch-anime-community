@@ -26,10 +26,6 @@ html {
 	--group-gap: #{spacing(xl)};
 	--grid-gap: #{spacing(m)};
 	--card-padding: #{spacing(l)};
-	--dashboard-logo: 2.5rem;
-	--dashboard-bar-button: 3.6rem;
-	--dashboard-bar-logo-start: calc(#{page-margin(left)} + #{spacing(xs)});
-	--dashboard-bar-logo-top: calc(#{page-margin(top)} + #{spacing(s)} + (var(--dashboard-bar-button) - var(--dashboard-logo)) / 2);
 
 	@include bp(tablet) {
 		--page-margin: #{spacing(m)};
@@ -68,44 +64,6 @@ body {
 	color: $color;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
-}
-
-body:has(> .navigation) {
-	display: grid;
-	grid-template-rows: auto 1fr auto;
-}
-
-body:has(.site-frame) {
-	block-size: 100dvh;
-	overflow: hidden;
-	background-color: var(--secondary);
-}
-
-body:has(.dashboard-shell) {
-	background-color: var(--secondary);
-
-	@include bp(desktop) {
-		--dashboard-frame-size: min(var(--page-size), 100% - #{page-margin(left)} - #{page-margin(right)});
-		--dashboard-menu-start: max(0px, #{page-margin(left)} + (100% - #{page-margin(left)} - #{page-margin(right)} - var(--dashboard-frame-size)) / 2 - var(--page-margin) - #{panel-width(sidebar)});
-	}
-}
-
-body:has(.dashboard-menu-tab-bar) {
-	@include bp(desktop, true) {
-		--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-inset});
-
-		&:has(.dashboard-menu-actions > :not([data-floating])) {
-			--tab-bar-room: calc(#{$tab-bar-clearance} + #{$tab-bar-actions-height} + #{$tab-bar-inset});
-		}
-
-		&:has(.dashboard-menu-actions > [data-floating]) {
-			--tab-bar-floating-room: calc(#{spacing(2xl)} + #{$tap-target});
-		}
-	}
-}
-
-:where(html:has(.dashboard-shell, .tool-bar), html:has(.dashboard-shell, .tool-bar) *) {
-	touch-action: pan-x pan-y;
 }
 
 img,

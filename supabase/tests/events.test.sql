@@ -1,37 +1,53 @@
--- pgTAP tests for Evenementen (migration create_events): who reads and writes events, programmes and addresses;
--- signing up with a limit and the waiting list in order; a cancelled spot offered to the first who waits (24 hours to
--- take it, migration offer_free_spots_for_24_hours); deleting
--- with notifications; the names on an event; the reminder; a deleted account; and the photo bucket. Everything runs
--- in one transaction that is rolled back at the end.
+-- pgTAP tests for Evenementen: who reads and writes events, programmes and addresses, signing up and the waiting list,
+-- what happens when an event is full, and the amount of a contribution.
 
 begin;
+\ir test_people.psql
 
-select plan(58);
+select plan(109);
 
 -- ---------------------------------------------------------------------------------------------------
--- Test people and events, created as the database owner so RLS does not get in the way here.
+-- Test people and helpers, made as the database owner
 -- ---------------------------------------------------------------------------------------------------
 
-insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
-select ('d0000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-events-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 7) as number;
+select pg_temp.make_member('ev_member_1');
+select pg_temp.make_member('ev_member_2');
+select pg_temp.make_member('ev_member_3', name => 'Name Surname 3');
+select pg_temp.make_member('ev_member_4');
+select pg_temp.make_member('ev_stand_staff', 'stand_staff');
+select pg_temp.make_member('ev_event_manager', 'event_manager');
+select pg_temp.make_member('ev_trial_yakuza', 'trial_yakuza');
+select pg_temp.make_member('ev_yakuza', 'yakuza');
+select pg_temp.make_member('ev_head_yakuza', 'head_yakuza');
+select pg_temp.make_member('ev_oyabun', 'oyabun');
+select pg_temp.make_member('ev_editor', internal_role => 'editor');
 
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank)
-select '6000000000000000' || person.number,
-	('d0000000-0000-4000-8000-0000000000' || lpad(person.number::text, 2, '0'))::uuid,
-	'Name Surname ' || person.number,
-	person.handle,
-	person.rank::public.member_rank
-from (
-	values
-		(1, 'ev_member_1', 'member'),
-		(2, 'ev_member_2', 'member'),
-		(3, 'ev_member_3', 'member'),
-		(4, 'ev_member_4', 'member'),
-		(5, 'ev_stand_staff', 'stand_staff'),
-		(6, 'ev_event_manager', 'event_manager'),
-		(7, 'ev_yakuza', 'yakuza')
-) as person (number, handle, rank);
+-- The id of a test event.
+create function pg_temp.event_id(event_slug text)
+returns bigint
+language sql
+as $$
+	select id from public.events where slug = event_slug;
+$$;
+
+-- How many notifications a test person has, read as the owner.
+create function pg_temp.notifications_of(handle text, notification_kind text)
+returns integer
+language sql
+as $$
+	select count(*)::int
+	from public.notifications as notification
+	join public.members as member on member.id = notification.member_id
+	where member.discord_handle = handle and notification.kind::text = notification_kind;
+$$;
+
+savepoint shared_setup;
+
+-- ===================================================================================================
+-- Events and signing up: who reads and writes events, programmes and addresses; signing up with a limit and the waiting
+-- list in order; a cancelled spot offered to the first who waits (24 hours to take it); deleting with notifications;
+-- the names on an event; the reminder; a deleted account; and the photo bucket.
+-- ===================================================================================================
 
 insert into public.events (slug, kind, status, name, starts_at, ends_at, place, signup_limit)
 values
@@ -46,40 +62,6 @@ select id, 'Spellencafé De Dobbelsteen, Prinsestraat 12, Den Haag' from public.
 -- Publishing the events above told every member; start the counts below from zero.
 delete from public.notifications;
 
--- Signs in as a test person: their user id in the JWT claims (what auth.uid() reads) and the authenticated role.
-create function pg_temp.sign_in(handle text)
-returns void
-language plpgsql
-as $$
-declare
-	user_id uuid;
-begin
-	reset role;
-	select auth_user_id into user_id from public.members where discord_handle = handle;
-	perform set_config('request.jwt.claims', json_build_object('sub', user_id, 'role', 'authenticated')::text, true);
-	set local role authenticated;
-end;
-$$;
-
--- Back to the database owner, with no signed-in user.
-create function pg_temp.sign_out()
-returns void
-language plpgsql
-as $$
-begin
-	reset role;
-	perform set_config('request.jwt.claims', '', true);
-end;
-$$;
-
--- The id of a test event.
-create function pg_temp.event_id(event_slug text)
-returns bigint
-language sql
-as $$
-	select id from public.events where slug = event_slug;
-$$;
-
 -- The signup status of a test person for a test event, read as the owner.
 create function pg_temp.status_of(handle text, event_slug text)
 returns text
@@ -90,18 +72,6 @@ as $$
 	join public.members as member on member.id = signup.member_id
 	where member.discord_handle = handle and signup.event_id = pg_temp.event_id(event_slug);
 $$;
-
--- How many notifications a test person has, read as the owner.
-create function pg_temp.notifications_of(handle text, notification_kind text)
-returns integer
-language sql
-as $$
-	select count(*)::int
-	from public.notifications as notification
-	join public.members as member on member.id = notification.member_id
-	where member.discord_handle = handle and notification.kind::text = notification_kind;
-$$;
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- RLS, grants and who sees what
@@ -119,6 +89,7 @@ select is(
 set local role anon;
 select throws_ok('select * from public.events', '42501', null, 'anon reads no events at all, so never a concept');
 select throws_ok('select * from public.signups', '42501', null, 'anon reads no signups');
+select throws_ok('select * from public.event_addresses', '42501', null, 'anon reads no address');
 reset role;
 
 select pg_temp.sign_in('ev_member_1');
@@ -159,7 +130,6 @@ select ok(
 	'anon cannot sign up, and the helpers are not callable from the browser'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- No writes without edit access
 -- ---------------------------------------------------------------------------------------------------
@@ -192,7 +162,6 @@ select pg_temp.sign_in('ev_stand_staff');
 update public.events set name = 'Gehackt' where slug = 'pgtap-meetup';
 select pg_temp.sign_out();
 select is((select name from public.events where slug = 'pgtap-meetup'), 'Spelletjesmiddag', 'a member and stand-staff change nothing');
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- The event team plans
@@ -229,7 +198,6 @@ select ok(
 	'each with their Discord name and rank'
 );
 select pg_temp.sign_out();
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- Signing up: the limit and the waiting list in order
@@ -270,7 +238,6 @@ select ok(
 	'sign_up locks the event before it counts the spots, so two people cannot take the last spot together'
 );
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- The address
 -- ---------------------------------------------------------------------------------------------------
@@ -291,7 +258,6 @@ select is(
 );
 select pg_temp.sign_out();
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Cancelling moves the waiting list
 -- ---------------------------------------------------------------------------------------------------
@@ -309,7 +275,6 @@ select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), null, 'leaving
 select pg_temp.sign_in('ev_member_1');
 select is(public.sign_up(pg_temp.event_id('pgtap-meetup'))::text, 'waitlist', 'who cancelled and signs up again joins the back of the list');
 select pg_temp.sign_out();
-
 
 -- ---------------------------------------------------------------------------------------------------
 -- A new limit, a change, publishing, the reminder, a deleted account
@@ -351,7 +316,6 @@ select pg_temp.sign_out();
 update public.members set auth_user_id = null where discord_handle = 'ev_member_2';
 select is(pg_temp.status_of('ev_member_4', 'pgtap-meetup'), 'offered', 'a deleted account passes its spot to the waiting list');
 
-
 -- ---------------------------------------------------------------------------------------------------
 -- Deleting
 -- ---------------------------------------------------------------------------------------------------
@@ -374,6 +338,329 @@ select is(
 	),
 	'Het café is dicht.',
 	'the message of the event team comes with it'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- "Als het vol is": an event has a waiting list unless the event team turns it off; only the event team changes that;
+-- sign_up() puts a new signup on the waiting list of a full event that has one, and turns it away from a full event
+-- that has none.
+-- ===================================================================================================
+
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
+values
+	('pgtap-full-waitlist', 'meetup', 'published', 'Samen naar de bios', now() + interval '10 days', 'Leiden', 1),
+	('pgtap-full-closed', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '10 days', 'Den Haag', 1);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The column: a waiting list unless the event team turns it off
+-- ---------------------------------------------------------------------------------------------------
+
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-waitlist'),
+	true,
+	'an event has a waiting list unless it is turned off'
+);
+
+select pg_temp.sign_in('ev_member_1');
+update public.events set has_waitlist = false where slug = 'pgtap-full-closed';
+reset role;
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-closed'),
+	true,
+	'a member cannot turn the waiting list off (RLS lets the update touch no row)'
+);
+
+select pg_temp.sign_in('ev_event_manager');
+update public.events set has_waitlist = false where slug = 'pgtap-full-closed';
+reset role;
+select is(
+	(select has_waitlist from public.events where slug = 'pgtap-full-closed'),
+	false,
+	'the event team turns the waiting list off'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- sign_up() on a full event
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('ev_member_1');
+select is(public.sign_up(pg_temp.event_id('pgtap-full-waitlist'))::text, 'signed_up', 'the first takes the only spot');
+select is(public.sign_up(pg_temp.event_id('pgtap-full-closed'))::text, 'signed_up', 'also at the event without a waiting list');
+
+select pg_temp.sign_in('ev_member_2');
+select is(
+	public.sign_up(pg_temp.event_id('pgtap-full-waitlist'))::text,
+	'waitlist',
+	'a full event with a waiting list puts the next on it'
+);
+select throws_ok(
+	$$ select public.sign_up(pg_temp.event_id('pgtap-full-closed')) $$,
+	'23514',
+	'sign_up: the event is full',
+	'a full event without a waiting list turns the next away'
+);
+
+reset role;
+select is(
+	(select count(*)::integer from public.signups where event_id = pg_temp.event_id('pgtap-full-closed')),
+	1,
+	'nobody was added to the event without a waiting list'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The amount of a contribution: an event has none until the event team gives one, only the event team changes it, it is
+-- never below nothing or above the limit of every amount, and the site's build reads it for a published event.
+-- ===================================================================================================
+
+insert into public.events (slug, kind, status, name, starts_at, place, contribution)
+values ('pgtap-price-meetup', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '10 days', 'Den Haag', '€ 5 voor de zaal');
+
+-- ---------------------------------------------------------------------------------------------------
+-- The column: no amount until the event team gives one
+-- ---------------------------------------------------------------------------------------------------
+
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	null,
+	'an event has no amount until one is given'
+);
+
+select pg_temp.sign_in('ev_member_1');
+update public.events set contribution_cents = 500 where slug = 'pgtap-price-meetup';
+reset role;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	null,
+	'a member cannot give an event an amount (RLS lets the update touch no row)'
+);
+
+select pg_temp.sign_in('ev_event_manager');
+update public.events set contribution_cents = 500 where slug = 'pgtap-price-meetup';
+reset role;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	500,
+	'the event team gives an event an amount'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The check: never below nothing, never above the limit of every amount
+-- ---------------------------------------------------------------------------------------------------
+
+select throws_ok(
+	$$ update public.events set contribution_cents = -1 where slug = 'pgtap-price-meetup' $$,
+	'23514',
+	null,
+	'an amount below nothing is refused'
+);
+
+select throws_ok(
+	$$ update public.events set contribution_cents = 10000001 where slug = 'pgtap-price-meetup' $$,
+	'23514',
+	null,
+	'an amount above € 100.000 is refused'
+);
+
+-- ---------------------------------------------------------------------------------------------------
+-- The site's build reads it
+-- ---------------------------------------------------------------------------------------------------
+
+set local role anon;
+select is(
+	(select contribution_cents from public.events where slug = 'pgtap-price-meetup'),
+	500,
+	'the site reads the amount of a published event'
+);
+reset role;
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- The address as the plan form saves it: an insert that does nothing when the event has an address, then the update of
+-- the address; switched off, a delete. Who adds, changes and removes one, that nobody moves one to another event, and
+-- what a change tells the list.
+-- ===================================================================================================
+
+-- An event for each rank and role with edit access to Evenementen, one with a single spot, and one that never gets an
+-- address.
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
+values
+	('pgtap-address-event-manager', 'meetup', 'published', 'Spelletjes bij de event manager', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-trial-yakuza', 'meetup', 'published', 'Spelletjes bij de trial yakuza', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-yakuza', 'meetup', 'published', 'Spelletjes bij de yakuza', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-head-yakuza', 'meetup', 'published', 'Spelletjes bij de hoofd yakuza', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-oyabun', 'meetup', 'published', 'Spelletjes bij de oyabun', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-editor', 'meetup', 'published', 'Spelletjes bij de redacteur', now() + interval '10 days', 'Utrecht', null),
+	('pgtap-address-full', 'meetup', 'published', 'Spelletjes thuis', now() + interval '10 days', 'Utrecht', 1),
+	('pgtap-address-other', 'meetup', 'published', 'Spelletjes ergens anders', now() + interval '10 days', 'Utrecht', null);
+
+-- Publishing the events above told every member; start the counts below from zero.
+delete from public.notifications;
+
+-- The address of a test event, or null, read as the owner whoever is signed in.
+create function pg_temp.address_of(event_slug text)
+returns text
+language sql
+security definer
+as $$
+	select address.address from public.event_addresses as address join public.events as event on event.id = address.event_id
+	where event.slug = event_slug;
+$$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Who adds, changes and removes an address
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('ev_event_manager');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-event-manager')),
+	'the event manager adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-event-manager')),
+	'the event manager changes it'
+);
+select is(pg_temp.address_of('pgtap-address-event-manager'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-event-manager');
+select is(pg_temp.address_of('pgtap-address-event-manager'), null, 'the event manager removes an address');
+
+select pg_temp.sign_in('ev_trial_yakuza');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-trial-yakuza')),
+	'a trial yakuza adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-trial-yakuza')),
+	'a trial yakuza changes it'
+);
+select is(pg_temp.address_of('pgtap-address-trial-yakuza'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-trial-yakuza');
+select is(pg_temp.address_of('pgtap-address-trial-yakuza'), null, 'a trial yakuza removes an address');
+
+select pg_temp.sign_in('ev_yakuza');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-yakuza')),
+	'a yakuza adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-yakuza')),
+	'a yakuza changes it'
+);
+select is(pg_temp.address_of('pgtap-address-yakuza'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-yakuza');
+select is(pg_temp.address_of('pgtap-address-yakuza'), null, 'a yakuza removes an address');
+
+select pg_temp.sign_in('ev_head_yakuza');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-head-yakuza')),
+	'the hoofd yakuza adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-head-yakuza')),
+	'the hoofd yakuza changes it'
+);
+select is(pg_temp.address_of('pgtap-address-head-yakuza'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-head-yakuza');
+select is(pg_temp.address_of('pgtap-address-head-yakuza'), null, 'the hoofd yakuza removes an address');
+
+select pg_temp.sign_in('ev_oyabun');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-oyabun')),
+	'the oyabun adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-oyabun')),
+	'the oyabun changes it'
+);
+select is(pg_temp.address_of('pgtap-address-oyabun'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-oyabun');
+select is(pg_temp.address_of('pgtap-address-oyabun'), null, 'the oyabun removes an address');
+
+select pg_temp.sign_in('ev_editor');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-editor')),
+	'an editor adds an address'
+);
+select lives_ok(
+	format($$ update public.event_addresses set address = 'Dorpsstraat 2, Utrecht' where event_id = %s $$, pg_temp.event_id('pgtap-address-editor')),
+	'an editor changes it'
+);
+select is(pg_temp.address_of('pgtap-address-editor'), 'Dorpsstraat 2, Utrecht', 'and the event holds it');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-editor');
+select is(pg_temp.address_of('pgtap-address-editor'), null, 'an editor removes an address');
+
+-- When the event has an address, the insert leaves it alone and the update after it decides: two of the event team who
+-- save at once end in one row, with the address of the last.
+select pg_temp.sign_in('ev_event_manager');
+insert into public.event_addresses (event_id, address) values (pg_temp.event_id('pgtap-address-event-manager'), 'Dorpsstraat 1, Utrecht');
+select pg_temp.sign_in('ev_yakuza');
+select lives_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Kerkstraat 9, Utrecht') on conflict (event_id) do nothing $$, pg_temp.event_id('pgtap-address-event-manager')),
+	'a second insert for an event with an address does nothing'
+);
+select is(pg_temp.address_of('pgtap-address-event-manager'), 'Dorpsstraat 1, Utrecht', 'and leaves its address as it was');
+update public.event_addresses set address = 'Kerkstraat 9, Utrecht' where event_id = pg_temp.event_id('pgtap-address-event-manager');
+select is(pg_temp.address_of('pgtap-address-event-manager'), 'Kerkstraat 9, Utrecht', 'the update after it decides');
+
+-- A member and stand-staff (Evenementen read) add, change and remove none. They have a spot, so they read the address
+-- and only the rules on writing can stop them: without one, RLS would hide the row from the update and the delete.
+select pg_temp.sign_in('ev_member_1');
+select public.sign_up(pg_temp.event_id('pgtap-address-event-manager'));
+select is(
+	(select address from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-event-manager')),
+	'Kerkstraat 9, Utrecht',
+	'a member with a spot reads the address'
+);
+select throws_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Gehackt 1') $$, pg_temp.event_id('pgtap-address-other')),
+	'42501', null, 'a member adds no address'
+);
+update public.event_addresses set address = 'Gehackt 2' where event_id = pg_temp.event_id('pgtap-address-event-manager');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-event-manager');
+select is(pg_temp.address_of('pgtap-address-event-manager'), 'Kerkstraat 9, Utrecht', 'nor changes or removes one');
+
+select pg_temp.sign_in('ev_stand_staff');
+select public.sign_up(pg_temp.event_id('pgtap-address-event-manager'));
+select throws_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Gehackt 1') $$, pg_temp.event_id('pgtap-address-other')),
+	'42501', null, 'stand-staff adds no address'
+);
+update public.event_addresses set address = 'Gehackt 2' where event_id = pg_temp.event_id('pgtap-address-event-manager');
+delete from public.event_addresses where event_id = pg_temp.event_id('pgtap-address-event-manager');
+select is(pg_temp.address_of('pgtap-address-event-manager'), 'Kerkstraat 9, Utrecht', 'nor changes or removes one');
+
+-- Nobody moves an address to another event: the column grants are the same for every signed-in member. So an upsert,
+-- which sets event_id again, is refused, also for an event that has no address yet.
+select pg_temp.sign_in('ev_oyabun');
+select throws_ok(
+	format($$ update public.event_addresses set event_id = %s where event_id = %s $$, pg_temp.event_id('pgtap-address-other'), pg_temp.event_id('pgtap-address-event-manager')),
+	'42501', null, 'nobody moves an address to another event'
+);
+select throws_ok(
+	format($$ insert into public.event_addresses (event_id, address) values (%s, 'Dorpsstraat 1, Utrecht') on conflict (event_id) do update set event_id = excluded.event_id, address = excluded.address $$, pg_temp.event_id('pgtap-address-other')),
+	'42501', null, 'an upsert of an address is refused, as it sets event_id'
+);
+
+-- What a change tells the list: the same address saved again tells nobody, another address tells everyone on it.
+select pg_temp.sign_in('ev_member_1');
+select public.sign_up(pg_temp.event_id('pgtap-address-full'));
+select pg_temp.sign_in('ev_member_2');
+select public.sign_up(pg_temp.event_id('pgtap-address-full'));
+select pg_temp.sign_in('ev_event_manager');
+insert into public.event_addresses (event_id, address) values (pg_temp.event_id('pgtap-address-full'), 'Dorpsstraat 1, Utrecht') on conflict (event_id) do nothing;
+update public.event_addresses set address = 'Dorpsstraat 1, Utrecht' where event_id = pg_temp.event_id('pgtap-address-full');
+select pg_temp.sign_out();
+select is(pg_temp.notifications_of('ev_member_1', 'events'), 0, 'adding an address and saving it again tells nobody');
+select pg_temp.sign_in('ev_event_manager');
+update public.event_addresses set address = 'Kerkstraat 9, Utrecht' where event_id = pg_temp.event_id('pgtap-address-full');
+select pg_temp.sign_out();
+select ok(
+	pg_temp.notifications_of('ev_member_1', 'events') = 1 and pg_temp.notifications_of('ev_member_2', 'events') = 1,
+	'another address tells everyone on the list'
 );
 
 select * from finish();

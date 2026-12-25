@@ -11,12 +11,12 @@ import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import type { OwnMember } from '@/data/viewer';
-import { RANK_LABELS } from '@/lib/dashboardModules';
 import { formatDateTitle } from '@/lib/formatDates';
-import { TEAM_GROUP_TITLES } from '@/lib/getTeamGroup';
-import type { MemberCardProps, MemberCardRank, MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
+import { RANK_LABELS, TEAM_GROUP_TITLES } from '@/lib/ranksAndRoles';
+import type { Standing } from '@/modules/members/data/dossier';
+import type { MemberCardProps } from '@/modules/members/data/team';
 import { isCounting, getStanding } from '@/modules/members/lib/getStanding';
-import type { Standing } from '@/modules/members/lib/getStanding';
+import { toCardRank } from '@/modules/members/lib/toCardRank';
 import type { Enums } from '@/types/database.types';
 
 // One of the member's own warns that counts now, for "Waarom" under Jij.
@@ -31,7 +31,7 @@ export type OwnWarn = {
 // What the signed-in member gave on Ko-fi, from all their donations ever.
 export type OwnSupport = {
 	// Their supporter tier; none below € 5 in total.
-	tier?: MemberCardTier;
+	tier?: Enums<'supporter_tier'>;
 	// The day of their first donation; none without one.
 	since?: string;
 	// Everything they ever gave, in cents: 0 without a donation.
@@ -75,11 +75,11 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 			.eq('id', own.id)
 			.single()
 			.throwOnError(),
-		supabase.rpc('my_card_token').throwOnError(),
-		supabase.rpc('my_warns').throwOnError(),
-		supabase.rpc('my_ban').throwOnError(),
+		supabase.rpc('my_card_token', undefined, { get: true }).throwOnError(),
+		supabase.rpc('my_warns', undefined, { get: true }).throwOnError(),
+		supabase.rpc('my_ban', undefined, { get: true }).throwOnError(),
 		// What they gave on Ko-fi (Geld), which a member may not read themselves: always one row.
-		supabase.rpc('my_support').single().throwOnError(),
+		supabase.rpc('my_support', undefined, { get: true }).single().throwOnError(),
 		// Every scan is one visit, to the stand of a con or to a meetup: a card counts at most once per event. RLS lets
 		// a member read their own scans; head: true only counts them, without loading the rows.
 		supabase
@@ -102,7 +102,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	// line: "November 2026".
 	// The generated type cannot know that a column of a function's result can be empty: the tier below € 5 in total,
 	// the first day without a donation.
-	const tier: MemberCardTier | null = supportResult.data.tier;
+	const tier: Enums<'supporter_tier'> | null = supportResult.data.tier;
 	const since: string | null = supportResult.data.since;
 
 	return {
@@ -131,8 +131,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 		isOnThankYouWall: row.show_on_thank_you_wall,
 		answeredSteps: row.answered_card_steps,
 		card: {
-			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
-			rank: row.rank.replace('_', '-') as MemberCardRank,
+			rank: toCardRank(row.rank),
 			rankLabel,
 			name,
 			handle,

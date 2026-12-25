@@ -39,4 +39,6 @@ CREATE FUNCTION public.cons_people (
 		);
 $function$;
 
+COMMENT ON FUNCTION public.cons_people(bigint[]) IS 'The name and photo of the members a page of Cons names, because only Leden and Beheer read every row of the members table. Cons gets any member it asks for; the event team and the staff of an edition get only who keeps the contact with a convention they may read, or who last changed a part of its Informatie or of an edition''s Informatie they may see. Being among the contacts of a con does not give the event team or the staff a member of DAC this way.';
+
 GRANT ALL ON FUNCTION public.cons_people(bigint[]) TO authenticated;

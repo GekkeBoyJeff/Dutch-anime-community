@@ -6,13 +6,102 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { RANK_LABELS, buildViewerMap } from '@/lib/dashboardModules';
-import type { Access, ModuleKey, Rank, ViewerMap } from '@/lib/dashboardModules';
-import { getTeamGroup } from '@/lib/getTeamGroup';
-import type { TeamGroup } from '@/lib/getTeamGroup';
-import type { InternalRole } from '@/lib/internalRoles';
-import { getRoleLabel } from '@/lib/internalRoles';
-import type { DashboardMember } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+import { buildViewerMap } from '@/lib/dashboardModules';
+import { getRoleLabel, getTeamGroup, RANK_LABELS } from '@/lib/ranksAndRoles';
+import type { Database } from '@/types/database.types';
+import type { IconName } from '@/types/shapeNames';
+import type { ButtonProps, DashboardMenuProps } from '@/types/shapes';
+
+type DashboardMember = DashboardMenuProps['member'];
+
+// A link at the foot of the menu, under Help.
+export type DashboardLink = {
+	// The visible text ("Handboek").
+	label: string;
+	// Where it goes.
+	url: string;
+	// The icon before the text.
+	icon: IconName;
+};
+
+// One module of the dashboard (Start, Evenementen, Cons, Apps, Leden, Geld, Inhoud, Berichten, Beheer, and Jij).
+export type DashboardModule = {
+	// The module as the database names it ('money'), to find it by.
+	key: ModuleKey;
+	// The name in the menu ("Geld").
+	label: string;
+	// The icon before the name.
+	icon: IconName;
+	// Where the module opens: the url of its first page, or of the module itself when it has no pages (Start).
+	url: string;
+	// What the signed-in member may do in it (see Access). A module with 'none' is left out of the menu.
+	access: Access;
+	// Its pages, in menu order. Start, Cons and Apps have none: an empty list.
+	pages: ModulePage[];
+	// Whether something new waits in it for the viewer, shown as a red dot on its row and its tab: for a member, a
+	// notification about one of their events that they have not opened yet (src/modules/dashboard/data/menuCounts.ts).
+	// Defaults to false.
+	hasNews?: boolean;
+	// Where the icon stands on the buttons of its pages: after the words ('end') or before them ('start'). Defaults to
+	// the dashboard's own side (DASHBOARD_BUTTONS).
+	buttonIconPosition?: ButtonProps['iconPosition'];
+};
+
+// A module as the database names it ('money' for Geld).
+export type ModuleKey = Database['public']['Enums']['dashboard_module'];
+
+// One page of a module, such as Declaraties under Geld.
+export type ModulePage = {
+	// The name in the menu, the breadcrumb and the tabs ("Declaraties").
+	label: string;
+	// The icon of the page, beside its name in the search (⌘K).
+	icon: IconName;
+	// Where the page is ("/dashboard/geld/declaraties/"). A detail under it (one declaration) has a longer url that
+	// starts with this one, so the page stays marked while you look at the detail.
+	url: string;
+	// How many things wait on the page, beside its name. Leave it out when nothing waits.
+	count?: number;
+	// The page is in the menu but not one of the tabs under the title on a tablet and a phone, such as a page without
+	// a screen yet. Defaults to false.
+	isMenuOnly?: boolean;
+	// Addresses outside this page's own url whose screens belong under it, as details of this page (the plan form
+	// belongs under "Concepten"). Defaults to none.
+	otherUrls?: string[];
+};
+
+// The modules and pages the viewer sees, plus the full map with their access, for finding a page they may not open.
+export type ViewerMap = {
+	modules: DashboardModule[];
+	ownModule: DashboardModule;
+	help: DashboardLink[];
+	allModules: DashboardModule[];
+	// What the viewer may do per module ('events': 'edit'), for a page that shows the buttons that change a module only
+	// with edit access. Hiding a button protects nothing; the database refuses the change to anyone without edit access.
+	access: Record<ModuleKey, Access>;
+	// Whether the viewer has the list of their notifications, behind the bell: everyone with a rank above Lid or an
+	// internal role, the two things the database works their access out from. A Lid without a role has none: their
+	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
+	// their own card in its place, and a red dot on "Evenementen" until they open the event a notification is about.
+	hasNotificationList: boolean;
+};
+
+// What the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes
+// from their rank and internal roles; the database enforces it, the menu only follows it.
+export type Access = 'edit' | 'read' | 'none';
+
+// An internal role as the database names it ('treasurer' for "Penningmeester").
+export type InternalRole = Database['public']['Enums']['internal_role'];
+
+// A rank from Discord ('head_yakuza' for hoofd yakuza).
+export type Rank = Database['public']['Enums']['member_rank'];
+
+// A role of "Beheer › Rollen" as its page's ?id= names it: a rank from Discord ('yakuza') or an internal role
+// ('editor'). The two never share a name.
+export type RoleKey = Rank | InternalRole;
+
+// The groups of the team, each named after what it does: the leaders (oyabun, hoofd yakuza), the moderators
+// (yakuza, trial yakuza), the event team (event manager, stand-staff) and the site (redacteur, web-developer).
+export type TeamGroup = 'leadership' | 'moderation' | 'events' | 'site';
 
 // The signed-in member: as the header of "Jij" shows them, and their member id, rank, roles and team group, which every
 // page that loads the member's own things or decides what they may do takes from here instead of looking them up
@@ -66,7 +155,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			.eq('auth_user_id', session.user.id)
 			.single()
 			.throwOnError(),
-		supabase.rpc('my_access').throwOnError(),
+		supabase.rpc('my_access', undefined, { get: true }).throwOnError(),
 	]);
 
 	const rolesResult = await supabase
@@ -101,7 +190,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			roles,
 			isOyabun: row.rank === 'oyabun',
 			isWebDeveloper,
-			teamGroup: getTeamGroup(row.rank, roles),
+			teamGroup: getTeamGroup(row.rank, roles) as TeamGroup | undefined,
 			avatarUrl,
 		},
 		map: buildViewerMap({
@@ -109,7 +198,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			rank: row.rank,
 			hasInternalRole: roles.length > 0,
 			isWebDeveloper,
-		}),
+		}) as ViewerMap,
 	};
 };
 

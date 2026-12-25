@@ -5,18 +5,24 @@
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
+import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { combineQueries } from '@/lib/combineQueries';
-import type { AddressFieldSection } from '@/materials/dashboard/AddressField/AddressField';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
-import type { ComposerMailbox } from '@/modules/messages/components/MessageComposer/MessageComposer';
-import type { ConversationItem, ConversationMember } from '@/modules/messages/components/MessageConversation/MessageConversation';
-import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, toAnswerItem, toReceivedMailItem } from '@/modules/messages/data/messages';
-import type { ConversationMailRow, MessageDraft } from '@/modules/messages/data/messages';
+import type { MessageTopic } from '@/modules/messages/data/forms';
+import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, sortConversationMails, toConversationItem } from '@/modules/messages/data/messages';
+import type { ConversationItem, ConversationMailRow, ConversationMember, MessageDraft } from '@/modules/messages/data/messages';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
-import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
+import type { IconName } from '@/types/shapeNames';
+
+// A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
+export type ComposerMailbox = {
+	id: number;
+	address: string;
+	// Empty when only the member holds it.
+	otherHolders: string[];
+};
 
 // A conversation as the page shows it.
 export type MailConversation = {
@@ -64,7 +70,7 @@ const loadMail = async (ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [mailboxResult, ownMailboxResult, conversationResult] = await Promise.all([
 		supabase.from('mailboxes').select('id, address, paused_until, last_synced_at').order('address').throwOnError(),
-		supabase.rpc('list_own_mailboxes').throwOnError(),
+		supabase.rpc('list_own_mailboxes', undefined, { get: true }).throwOnError(),
 		supabase
 			.from('mail_conversations')
 			.select(`id, mailbox_id, subject, contact_address, contact_name, last_message_at, archived_at, messages:mail_messages (${CONVERSATION_MAIL_COLUMNS}, topic, read_at)`)
@@ -81,7 +87,7 @@ const loadMail = async (ownMemberId: number) => {
 		loadContactMembers(conversationResult.data.map((conversation) => conversation.contact_address)),
 	]);
 	const conversations: MailConversation[] = conversationResult.data.flatMap(({ messages, ...conversation }) => {
-		const sortedMessages = messages.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
+		const sortedMessages = sortConversationMails(messages);
 		const address = addresses.get(conversation.mailbox_id);
 		const firstMessage = sortedMessages[0];
 		const newestMessage = sortedMessages.at(-1);
@@ -98,7 +104,7 @@ const loadMail = async (ownMemberId: number) => {
 			address,
 			topic: firstMessage.topic,
 			isUnread: sortedMessages.some((message) => message.direction === 'in' && message.read_at === null),
-			items: sortedMessages.map((message) => (message.direction === 'out' ? toAnswerItem(message, writers) : toReceivedMailItem(message))),
+			items: sortedMessages.map((message) => toConversationItem(message, writers)),
 			previewAuthor: newestMessage?.direction === 'out' ? findPreviewAuthor(newestMessage, ownMemberId, writers) : undefined,
 			member: members.get(conversation.contact_address),
 		}];
@@ -140,6 +146,22 @@ export type MailFrame = {
 	knownAddresses: Map<string, string>;
 	// What the fields Aan, Cc and Bcc suggest: each organisation with its addresses, then everyone else who wrote.
 	addressSections: AddressFieldSection[];
+};
+
+// A mail address, with the name of whom it belongs to.
+export type AddressChoice = {
+	address: string;
+	// Whose it is ("Mark Peters"): on its chip before the address, and under it in the suggestions. Defaults to none:
+	// the address alone.
+	name?: string;
+};
+
+// The addresses to suggest under one heading: an organisation with its addresses, or the people who wrote.
+export type AddressFieldSection = {
+	heading: string;
+	// The icon before the heading.
+	icon: IconName;
+	items: AddressChoice[];
 };
 
 // Each organisation of the cons with its addresses, then everyone else who wrote, as Aan, Cc and Bcc suggest them.

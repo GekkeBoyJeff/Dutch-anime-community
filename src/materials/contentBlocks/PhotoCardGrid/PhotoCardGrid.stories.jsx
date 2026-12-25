@@ -1,0 +1,63 @@
+import PhotoCardGrid from './PhotoCardGrid';
+import { photoCardGridEditor } from './PhotoCardGrid.editor';
+
+const meta = {
+	title: 'ContentBlocks/Kaarten/PhotoCardGrid',
+	component: PhotoCardGrid,
+	parameters: {
+		layout: 'fullscreen',
+	},
+};
+
+export default meta;
+
+export const Default = {
+	args: photoCardGridEditor.startProps,
+};
+
+export const TextOnTop = {
+	args: {
+		heading: {
+			label: 'Wat we doen',
+			title: 'Online en in het echt.',
+			intro: 'Kies waar je zin in hebt, en neem gerust iemand mee.',
+		},
+		isTextOnTop: true,
+		items: [
+			{
+				line: 'Elke week op Discord.',
+				title: 'Watchparty’s',
+				url: '/community/',
+				placeholder: 'online',
+			},
+			{
+				line: 'Spelletjes, bios, tekenen.',
+				title: 'Meetups',
+				url: '/agenda/',
+				media: {
+					src: '/media/spelletjesmiddag.webp',
+					alt: '',
+				},
+			},
+			{
+				line: 'Nooit alleen naar een con.',
+				title: 'Samen naar cons',
+				url: '/agenda/',
+				media: {
+					src: '/media/dcc-2024-groep.webp',
+					alt: '',
+					crop: '50% 0%',
+				},
+			},
+			{
+				line: 'Even bijkomen op de con.',
+				title: 'De DAC-stand',
+				url: '/agenda/',
+				media: {
+					src: '/media/dac-stand.webp',
+					alt: '',
+				},
+			},
+		],
+	},
+};

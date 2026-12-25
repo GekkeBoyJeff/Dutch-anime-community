@@ -26,6 +26,6 @@
 	}
 
 	.progress {
-		--progress-color: var(--tint-purple-text);
+		--progress-color: #{$tint-purple-text};
 	}
 }

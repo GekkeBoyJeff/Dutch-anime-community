@@ -5,14 +5,14 @@
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { getFirstName } from '@/lib/getFirstName';
-import type { ArticleFigure } from '@/modules/content/components/Article/Article';
+import type { ArticleFigure } from '@/modules/content/data/sitePosts';
 
 // The most photos a post holds (posts_photo_paths_check): the newest when an event has more.
 const MAX_PHOTOS = 20;
 
 // Loads the first names and Discord photos of an event's staff, for the chips under "Met dank aan".
 export const loadStaff = async (eventId: number): Promise<Person[]> => {
-	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }).throwOnError();
+	const { data } = await getSupabase().rpc('con_staff', { target_event: eventId }, { get: true }).throwOnError();
 
 	return data.map((person) => ({
 		name: getFirstName(person.name),

@@ -6,7 +6,6 @@
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { formatDaysWithMonth } from '@/lib/formatDates';
-import type { UnlinkedConEdition } from '@/modules/cons/components/LinkConEditionsDialog/LinkConEditionsDialog';
 
 // What the system counts of one edition.
 export type EditionNumbers = {
@@ -21,7 +20,7 @@ export type EditionNumbers = {
 // The numbers of each edition of a convention, by the edition's event id; loaded with the convention's page
 // (conventions.ts). Without Cons the database gives none.
 export const loadEditionNumbers = async (conventionId: number): Promise<Map<number, EditionNumbers>> => {
-	const { data } = await getSupabase().rpc('convention_edition_numbers', { target_convention: conventionId }).throwOnError();
+	const { data } = await getSupabase().rpc('convention_edition_numbers', { target_convention: conventionId }, { get: true }).throwOnError();
 
 	return new Map(data.map((row) => [
 		row.event_id,
@@ -31,6 +30,18 @@ export const loadEditionNumbers = async (conventionId: number): Promise<Map<numb
 			costsCents: row.costs_cents ?? undefined,
 		},
 	]));
+};
+
+// A con under Evenementen that is no edition of a convention yet.
+export type UnlinkedConEdition = {
+	// The event of the con.
+	eventId: number;
+	// Its whole name: "Dutch Comic Con Winter 2022".
+	name: string;
+	// Its days with the year: "10 – 11 dec 2022".
+	days: string;
+	// Where it is: "Jaarbeurs Utrecht".
+	place?: string;
 };
 
 // The cons under Evenementen that are no edition of a convention yet, newest first, for "Bestaande con koppelen".
@@ -54,17 +65,11 @@ export const loadUnlinkedConEditions = async (): Promise<UnlinkedConEdition[]> =
 		}]));
 };
 
-// The cons to link, and the convention they become editions of.
-type ConEditionsLink = {
-	conventionId: number;
-	eventIds: number[];
-};
-
 // "Bestaande con koppelen" under "Edities": the chosen cons become editions of the convention, with their staff, roster
 // and sign-ups as they are. The database leaves a con it may not change untouched without an error, so the rows it
 // changed come back and count.
 export const useLinkConEditions = () => useSave({
-	save: async ({ conventionId, eventIds }: ConEditionsLink) => {
+	save: async ({ conventionId, eventIds }: { conventionId: number; eventIds: number[] }) => {
 		const { data } = await getSupabase()
 			.from('con_editions')
 			.update({ convention_id: conventionId })

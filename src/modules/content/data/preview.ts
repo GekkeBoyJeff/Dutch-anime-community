@@ -6,19 +6,18 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { FooterProps } from '@/materials/structures/Footer/Footer';
-import type { ArticlePost } from '@/modules/content/components/Article/Article';
 import { loadContentPeople } from '@/modules/content/data/contentPeople';
 import { loadBlockFills } from '@/modules/content/data/livePage';
 import { loadFramePages } from '@/modules/content/data/pageFrame';
-import type { FramePage } from '@/modules/content/data/pageFrame';
+import type { FramePage, SiteNavigation } from '@/modules/content/data/pageFrame';
+import type { FillBlock, PageBlock } from '@/modules/content/data/sitePages';
 import { SITE_POST_COLUMNS, toArticle } from '@/modules/content/data/sitePosts';
-import type { SiteNavigation } from '@/modules/content/lib/buildNavigation';
+import type { ArticlePost } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
-import type { FillBlock, PageBlock } from '@/modules/content/lib/pageVersion';
 import { loadSiteEvents } from '@/modules/events/data/siteEvents';
 import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
+import type { FooterProps } from '@/types/shapes';
 
 // What the preview shows: a page's blocks with what it holds for its frame (its address, its own menu bar and footer,
 // its current item), a post, or nothing (no such row, or not allowed to see it).
@@ -76,7 +75,7 @@ const loadPost = async (postId: number): Promise<ArticlePost | undefined> => {
 	const people = await loadContentPeople([authorId]);
 	const author = authorId === null ? undefined : people.get(authorId);
 
-	return toArticle(post, post.slug ?? 'voorbeeld', post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
+	return toArticle(post, post.published_at ?? new Date().toISOString(), author?.name ?? 'Verwijderd lid', supabase);
 };
 
 // The page (?pagina=) or the post (?post=) the address names, or nothing without either.

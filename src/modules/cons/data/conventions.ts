@@ -7,14 +7,13 @@
 import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import type { PickedImage } from '@/data/uploadImage';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import type { ConventionAgreement } from '@/modules/cons/components/ConventionAgreements/ConventionAgreements';
-import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import { CONVENTION_LOGO_BUCKET, getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
 import { loadConventionMail, loadConventionMailAddresses } from '@/modules/cons/data/conventionMail';
@@ -25,9 +24,40 @@ import type { EditionNumbers } from '@/modules/cons/data/editions';
 import { findLastChanged, loadPracticalParts, toPracticalChange } from '@/modules/cons/data/practicalParts';
 import type { LoadedPracticalPart, PracticalChange } from '@/modules/cons/data/practicalParts';
 import { getConventionActivities } from '@/modules/cons/lib/conventionActivities';
-import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums, Tables } from '@/types/database.types';
+import type { KeyedListItem } from '@/types/shapeNames';
+
+// Someone who may be chosen to keep the contact: a member who may change Cons.
+export type ConsEditor = {
+	memberId: number;
+	name: string;
+};
+
+// A convention as ConventionDialog ("Nieuwe conventie", "Conventie aanpassen") hands it back: what was typed and
+// chosen. useCreateConvention and useChangeConvention save it.
+export type ConventionDraft = {
+	name: string;
+	// The short name on a member's badge ("DCC"), at most 12 characters.
+	shortName: string;
+	// The colour of the square with its short name and of its members' badges.
+	colour: Enums<'convention_colour'>;
+	// Its logo, stored or just picked. Defaults to none: the square shows the short name.
+	logo?: PickedImage;
+	// What DAC does there: a stand, events or both. At least one is needed.
+	activities: ConventionActivity[];
+	place: string;
+	// How often it comes back: 1 to 4 times a year.
+	editionsPerYear: number;
+	// Its site as typed; empty for none.
+	website: string;
+	// Who at DAC keeps the contact; null for nobody. A new convention leaves it to the database: whoever makes it.
+	contactMemberId: number | null;
+};
+
+// What DAC does at a convention: a stand, events, or both. The database keeps it as two columns, has_stand and
+// has_events; getConventionActivities reads them, and CONVENTION_ACTIVITY_KEYS lists the two in order.
+export type ConventionActivity = 'stand' | 'events';
 
 // One edition of a convention: a con under Evenementen.
 export type ConventionEdition = {
@@ -79,7 +109,6 @@ export type ConventionContact = {
 	role: string;
 	// Who they work for: "Jaarbeurs". Defaults to none.
 	organisation?: string;
-	// Defaults to none.
 	email?: string;
 	// As it was typed: "030 123 45 67". Defaults to none.
 	phone?: string;
@@ -100,6 +129,15 @@ export type ConventionMember = {
 	avatarUrl?: string;
 	// What they do for DAC at this con: "Panels en facturen".
 	role: string;
+};
+
+// One line of what was agreed with the con, with who wrote it down.
+export type ConventionAgreement = {
+	id: number;
+	text: string;
+	createdAt: string;
+	// Who wrote it down. Defaults to none: a member who is gone.
+	writer?: Person;
 };
 
 // One convention with what its page shows.
@@ -223,7 +261,7 @@ export const toListedConvention = (row: ConventionRow, people: Map<number, Perso
 		shortName: row.short_name,
 		colour: row.colour,
 		logoUrl: getConventionLogoUrl(row.logo_path),
-		activities: getConventionActivities(row),
+		activities: getConventionActivities(row) as ConventionActivity[],
 		place: row.place,
 		editionCount: editions.length,
 		firstYear: firstEdition && formatDate(firstEdition.startsAt, 'year'),
@@ -319,7 +357,7 @@ export const conventionQuery = (conventionId: number) => queryOptions({
 // The members who may change Cons, through list_cons_editors(), for "Bij DAC" in "Aanpassen" and for "Iemand van DAC"
 // under "Contacten". Loaded when the button is pressed, so the dialog does not change while it is open.
 export const loadConsEditors = async (): Promise<ConsEditor[]> => {
-	const { data } = await getSupabase().rpc('list_cons_editors').throwOnError();
+	const { data } = await getSupabase().rpc('list_cons_editors', undefined, { get: true }).throwOnError();
 
 	return data.map((editor) => ({
 		memberId: editor.member_id,
@@ -341,11 +379,11 @@ const toConventionColumns = (draft: ConventionDraft) => ({
 
 // The toast when a convention was not saved: a name is taken whatever its capitals (23505), or something else failed.
 const describeSaveFailure = (error: Error, name: string): string => {
-	if ('code' in error && error.code === '23505') {
+	if (hasErrorCode(error, '23505')) {
 		return `Er is al een conventie die ${name.trim()} heet.`;
 	}
 
-	return 'Opslaan lukte niet. Probeer het opnieuw.';
+	return SAVE_FAILURE;
 };
 
 // Saves a convention together with its logo: a logo just picked goes up first, `save` writes the row with the column
@@ -394,15 +432,9 @@ export const useCreateConvention = () => useSave({
 	refresh: [['cons']],
 });
 
-// The convention as it was when "Aanpassen" opened, and what was typed for it there.
-type ConventionChange = {
-	convention: Tables<'conventions'>;
-	draft: ConventionDraft;
-};
-
 // "Aanpassen" on a convention: everything the dialog holds, and who at DAC keeps the contact.
 export const useChangeConvention = () => useSave({
-	save: ({ convention, draft }: ConventionChange) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
+	save: ({ convention, draft }: { convention: Tables<'conventions'>; draft: ConventionDraft }) => saveWithLogo(draft, convention.logo_path, async (logoColumn) => {
 		await getSupabase()
 			.from('conventions')
 			.update({

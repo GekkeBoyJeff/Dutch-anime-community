@@ -1,15 +1,18 @@
 name: Migrate the live database
 
 # Brings the live database up to date when a push to main (develop merged into it) brings new migrations, or when
-# started by hand. The job that writes runs in the environment "live", so it waits for the owner's approval; the run's
-# summary lists the migrations the push adds, and the push itself prints every one it applies. The live site is built
-# by hand (deploy-directadmin.yml, main with live).
+# started by hand; after the migrations it deploys the Edge Functions to the live project when the push changes them.
+# The job that writes runs in the environment "live", so it waits for the owner's approval; the run's summary lists the
+# migrations and function files the push brings, and the push itself prints every migration it applies. The live site
+# is built by hand (deploy-directadmin.yml, main with live).
 on:
   push:
     branches:
       - main
     paths:
       - supabase/migrations/**
+      - supabase/functions/**
+      - supabase/config.toml
   workflow_dispatch:
 
 permissions:
@@ -21,8 +24,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The migration files this push adds, read from git, so the approval shows what it is for. It runs beside the job
-  # below and never holds it up; a migration is named after what it does, so its file name is the description.
+  # The migration files this push adds and the Edge Function files it changes, read from git, so the approval shows what
+  # it is for. It runs beside the job below and never holds it up; a migration is named after what it does, so its file
+  # name is the description.
   list:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -30,26 +34,72 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: List the migrations this push adds
+      - name: List what this push brings
         env:
           BEFORE: ${{ github.event.before }}
         run: |
           echo '### Migrations this push adds' >> "$GITHUB_STEP_SUMMARY"
           git diff --name-only --diff-filter=A "$BEFORE" HEAD -- supabase/migrations | sed 's|.*/|- |' >> "$GITHUB_STEP_SUMMARY"
+          echo '### Edge Function files this push changes' >> "$GITHUB_STEP_SUMMARY"
+          git diff --no-renames --name-only "$BEFORE" HEAD -- supabase/functions supabase/config.toml | sed 's|^|- |' >> "$GITHUB_STEP_SUMMARY"
 
   migrate:
     runs-on: ubuntu-latest
-    # The environment "live" holds DATABASE_URL, the address of the live database. Only main may use it, and the job
-    # waits until the owner approves it in GitHub.
+    # The environment "live" holds DATABASE_URL, the address of the live database; SUPABASE_ACCESS_TOKEN, an access
+    # token of Supabase for the live project only, is a secret of it too, and without it the last step deploys nothing
+    # and says so on the run's summary. Only main may use it, and the job waits until the owner approves it in GitHub.
     environment: live
     steps:
+      # The whole history, so the Edge Functions step can compare with the commit before this push.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: cli
+        run: |
+          version=$(grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' supabase/cli-version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0, pinned: this job holds a database password
         with:
-          version: 2.109.1
+          version: ${{ steps.cli.outputs.version }}
       # Applies, in date order, the migrations the live database does not have yet, and prints each one it applies.
       # --yes answers the CLI's question.
       - name: Push new migrations to the live database
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: supabase db push --db-url "$DATABASE_URL" --yes
+      # After the migrations, each function with its verify_jwt from supabase/config.toml, and only for a push that
+      # changes supabase/functions/ or that file. A step and not a job of its own: a second job in "live" would ask for
+      # a second approval. It looks only at the commits of this push, so a change whose run was cancelled or failed
+      # waits for the next push that changes a function.
+      - name: Deploy the Edge Functions to the live project
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          # The names to deploy to the live project; never empty: without a name the CLI deploys every folder.
+          FUNCTIONS: mail-attachment mail-image mail-sync remove-expired-files send-push trigger-deploy
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          changed=$(git diff --no-renames --name-only "$BEFORE" HEAD -- supabase/functions supabase/config.toml)
+          if [ -z "$changed" ]; then
+            echo 'This push changes no Edge Function.'
+            exit 0
+          fi
+          # Nothing deletes a function on the project (no --prune): one whose folder this push removes keeps running.
+          # A folder whose name starts with _ holds shared code, not a function.
+          for folder in $(git ls-tree -d --name-only "$BEFORE" supabase/functions/); do
+            case $folder in supabase/functions/_*) continue ;; esac
+            if [ ! -d "$folder" ]; then
+              echo "- \`${folder##*/}\` is no longer in the repository, but keeps running on the live project if it ran there: delete it there by hand." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "- Not deployed to the live project: $FUNCTIONS. The secret SUPABASE_ACCESS_TOKEN is missing in the environment live." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # The project ref is the first part of the address, https://<ref>.supabase.co; masked, as the CLI prints it.
+          ref=${PROJECT_URL#https://}
+          ref=${ref%%.*}
+          echo "::add-mask::$ref"
+          supabase functions deploy $FUNCTIONS --project-ref "$ref" --use-api
+          echo "- Deployed to the live project: $FUNCTIONS" >> "$GITHUB_STEP_SUMMARY"

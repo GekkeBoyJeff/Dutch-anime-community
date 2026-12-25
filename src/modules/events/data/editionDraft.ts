@@ -7,27 +7,25 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { PickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
-import { getEditionName } from '@/modules/cons/lib/getEditionName';
-import type { PickedStaff } from '@/modules/events/components/AddStaffDialog/AddStaffDialog';
-import type { ProgrammePartDraft } from '@/modules/events/components/EditionProgrammeStep/EditionProgrammeStep';
+import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
+import type { ConEditionSettings } from '@/modules/events/data/conEdition';
 import { drawConventionPicture } from '@/modules/events/data/conventionPicture';
 import { buildEventRow, getSavedText, getStoredAddress, insertEvent, loadEventDraftSource, saveWithPhoto, toEventDraft } from '@/modules/events/data/eventDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { buildProgrammeRow, toProgrammePartValue } from '@/modules/events/data/programme';
+import type { ProgrammePartValue } from '@/modules/events/data/programme';
+import type { PickedStaff } from '@/modules/events/data/staff';
 import { getConDayHours } from '@/modules/events/lib/calculateConDay';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 import type { Enums, Tables } from '@/types/database.types';
 
-// One day of a con while it is made or changed: its date, and its opening hours as the fields give them.
-export type ConDayDraft = {
-	// The date ("2026-11-21").
+// A day of a con with its opening hours: the date as the database writes it ("2026-11-21") and times of day ("10:00").
+export type ConDayTimes = {
 	day: string;
-	// When the stand opens ("10:00").
 	opensAt: string;
-	// When the stand closes ("17:00").
 	closesAt: string;
 };
 
@@ -37,58 +35,59 @@ type StaffDraft = PickedStaff & {
 	id?: number;
 };
 
-// A con beside its event: which convention it is an edition of, its days, its staff, the roster settings and what
-// staff needs to know on the day.
-export type ConDraft = {
-	// The convention it is an edition of; null for a one-off con ("Geen conventie").
-	conventionId: number | null;
-	// The days with their opening hours.
-	days: ConDayDraft[];
-	// Who helps at the stand.
+// A con as the steps change it: its row in con_editions, with its days and its staff. The steps leave event_id and
+// roster_sent_at alone. The least and the most per block are null while they are typed. What each holds is said with
+// its value in EMPTY_CON_DRAFT.
+export type ConDraft = Omit<ConEditionSettings, 'event_id' | 'roster_sent_at' | 'min_per_block' | 'max_per_block'> & {
+	min_per_block: number | null;
+	max_per_block: number | null;
+	days: ConDayTimes[];
 	staff: StaffDraft[];
-	// How long one block is, in minutes.
-	blockMinutes: number;
-	// How many people a block needs; fewer is a gap.
-	minPerBlock: number | null;
-	// How many people fit in a block; then it is full.
-	maxPerBlock: number | null;
-	// "2026-11-18T23:59", or empty for "until the con starts".
-	signupClosesAt: string;
-	// When setting up starts ("2026-11-21T08:30"), or empty.
-	setupAt: string;
-	// The staff entrance ("Hal 7"), or empty.
-	staffEntrance: string;
-	// The stand ("F12, Fan Village"), or empty.
-	stand: string;
-	// Whether visitors need their own con ticket.
-	isConTicketNeeded: boolean;
-	// Where the con tickets are sold, or empty.
-	ticketUrl: string;
-	// Whether the event team puts everyone in the roster, instead of the staff choosing its own blocks.
-	isTeamFillingRoster: boolean;
 };
 
-// A new con: no convention ("Geen conventie"), blocks of 2 hours, 3 to 6 people per
-// block, and nothing else filled in.
+// A new con: no convention ("Geen conventie"), blocks of 2 hours, 3 to 6 people per block, and nothing else filled in.
 export const EMPTY_CON_DRAFT: ConDraft = {
-	conventionId: null,
+	// The convention it is an edition of; null for a one-off con ("Geen conventie").
+	convention_id: null,
+	// How long one block is, in minutes.
+	block_minutes: 120,
+	// How many people a block needs; fewer is a gap.
+	min_per_block: 3,
+	// How many people fit in a block; then it is full.
+	max_per_block: 6,
+	// Until when the staff chooses its blocks or passes on when it can; null for "until the con starts".
+	signup_closes_at: null,
+	// When setting up starts, or null.
+	setup_at: null,
+	// The staff entrance ("Hal 7"), or empty.
+	staff_entrance: null,
+	// The stand ("F12, Fan Village"), or empty.
+	stand: null,
+	// Whether visitors need their own con ticket.
+	needs_con_ticket: false,
+	// Where the con tickets are sold, or empty.
+	ticket_url: null,
+	// Whether the event team puts everyone in the roster, instead of the staff choosing its own blocks.
+	team_fills_roster: false,
+	// The days with their opening hours.
 	days: [],
+	// Who helps at the stand.
 	staff: [],
-	blockMinutes: 120,
-	minPerBlock: 3,
-	maxPerBlock: 6,
-	signupClosesAt: '',
-	setupAt: '',
-	staffEntrance: '',
-	stand: '',
-	isConTicketNeeded: false,
-	ticketUrl: '',
-	isTeamFillingRoster: false,
 };
 
 // What a one-off con without a name is called while it is a draft: the database asks every event for a name. The steps
 // read it back as no name, so they still ask for one.
 const UNNAMED_EDITION = 'Nieuwe editie';
+
+// A part of the programme as the steps hold it until the edition is saved.
+export type ProgrammePartDraft = ProgrammePartValue & {
+	// Tells the parts apart.
+	key: string;
+	// Its row, once it is saved.
+	id?: number;
+	// Which day of the con it is on, counted from 0, so it stays on that day when the dates move.
+	dayIndex: number;
+};
 
 // A con as its steps hold it: the event, the con, and its programme.
 export type EditionDraft = {
@@ -137,28 +136,20 @@ export type NewEditionStart = {
 	};
 };
 
-// A moment as a datetime-local field writes it, in Dutch time ("2026-11-18T23:59").
-const toMomentField = (value: string | null): string => {
-	if (!value) {
-		return '';
-	}
-
-	return getDutchMoment(value);
-};
-
 // Loads a con's settings, days and staff.
 const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 	const supabase = getSupabase();
 	const [settingsResult, daysResult, staffResult] = await Promise.all([
 		supabase.from('con_editions').select('*').eq('event_id', eventId).single().throwOnError(),
 		supabase.from('con_edition_days').select('*').eq('event_id', eventId).order('day').throwOnError(),
-		supabase.rpc('con_staff', { target_event: eventId }).throwOnError(),
+		supabase.rpc('con_staff', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
-	const settings = settingsResult.data;
+	// The steps leave its event and when its roster was sent alone.
+	const { event_id, roster_sent_at, ...settings } = settingsResult.data;
 
 	return {
-		conventionId: settings.convention_id,
+		...settings,
 		days: daysResult.data.map((day) => ({
 			day: day.day,
 			opensAt: day.opens_at.slice(0, 5),
@@ -172,22 +163,12 @@ const loadConDraft = async (eventId: number): Promise<ConDraft> => {
 			avatarUrl: person.avatar_url ?? undefined,
 			rank: person.rank ?? undefined,
 		})),
-		blockMinutes: settings.block_minutes,
-		minPerBlock: settings.min_per_block,
-		maxPerBlock: settings.max_per_block,
-		signupClosesAt: toMomentField(settings.signup_closes_at),
-		setupAt: toMomentField(settings.setup_at),
-		staffEntrance: settings.staff_entrance ?? '',
-		stand: settings.stand ?? '',
-		isConTicketNeeded: settings.needs_con_ticket,
-		isTeamFillingRoster: settings.team_fills_roster,
-		ticketUrl: settings.ticket_url ?? '',
 	};
 };
 
 // The stored programme of a con as the steps hold it: each part on its day by that day's place among the con's days, so
 // it stays there when the dates move. A part without a day, from before parts had one, is put on every day.
-const toProgrammeParts = (items: Tables<'programme_items'>[], days: ConDayDraft[], hostNames: Map<number, string>): ProgrammePartDraft[] => items.flatMap((item) => {
+const toProgrammeParts = (items: Tables<'programme_items'>[], days: ConDayTimes[], hostNames: Map<number, string>): ProgrammePartDraft[] => items.flatMap((item) => {
 	const itemDays = days.filter((day) => item.day === null || day.day === item.day);
 
 	return itemDays.map((day) => ({
@@ -211,7 +192,7 @@ const loadEdition = async (eventId: number): Promise<SavedEdition | undefined> =
 	const supabase = getSupabase();
 	const [conDraft, people, signups] = await Promise.all([
 		loadConDraft(eventId),
-		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
+		supabase.rpc('event_people', { target_event: eventId }, { get: true }).throwOnError(),
 		// head: true only counts, without reading the rows.
 		supabase.from('signups').select('id', {
 			count: 'exact',
@@ -321,9 +302,9 @@ const loadNewEditionStart = async ({ eventId, copyId, conventionId }: NewEdition
 		return null;
 	}
 
-	const chosenId = conventionId === undefined ? source?.conDraft.conventionId ?? null : conventionId;
+	const chosenId = conventionId === undefined ? source?.conDraft.convention_id ?? null : conventionId;
 	// A copy takes over the con it was made from, until another convention is chosen for it.
-	const copied = eventId === undefined && source?.conDraft.conventionId === chosenId ? source : undefined;
+	const copied = eventId === undefined && source?.conDraft.convention_id === chosenId ? source : undefined;
 	const saved = eventId === undefined ? undefined : source;
 
 	if (chosenId === null) {
@@ -375,20 +356,24 @@ const buildConEventRow = ({ draft, conDraft }: EditionDraft, status: Enums<'even
 	};
 };
 
-// The columns of its settings.
+// A moment to the minute on the Dutch clock, as a field of the steps holds it, written as "…Z". So the database's
+// "…+00:00", and a deadline fixed with "Nu vastzetten" whose seconds no field shows, equal the same minute from a field.
+const toTimestamp = (moment: string | null): string | null => (moment ? parseDutchDateTime(getDutchMoment(moment)).toISOString() : null);
+
+// The columns of its settings, as public.save_con() writes them.
 const buildSettingsRow = (conDraft: ConDraft) => ({
-	convention_id: conDraft.conventionId,
-	block_minutes: conDraft.blockMinutes,
-	min_per_block: conDraft.minPerBlock ?? 1,
+	convention_id: conDraft.convention_id,
+	block_minutes: conDraft.block_minutes,
+	min_per_block: conDraft.min_per_block ?? 1,
 	// A draft is saved while the numbers are still being typed; the most per block is never less than the least.
-	max_per_block: Math.max(conDraft.maxPerBlock ?? 1, conDraft.minPerBlock ?? 1),
-	signup_closes_at: conDraft.signupClosesAt ? parseDutchDateTime(conDraft.signupClosesAt).toISOString() : null,
-	setup_at: conDraft.setupAt ? parseDutchDateTime(conDraft.setupAt).toISOString() : null,
-	staff_entrance: conDraft.staffEntrance.trim() || null,
-	stand: conDraft.stand.trim() || null,
-	needs_con_ticket: conDraft.isConTicketNeeded,
-	ticket_url: conDraft.isConTicketNeeded ? conDraft.ticketUrl.trim() || null : null,
-	team_fills_roster: conDraft.isTeamFillingRoster,
+	max_per_block: Math.max(conDraft.max_per_block ?? 1, conDraft.min_per_block ?? 1),
+	signup_closes_at: toTimestamp(conDraft.signup_closes_at),
+	setup_at: toTimestamp(conDraft.setup_at),
+	staff_entrance: conDraft.staff_entrance?.trim() || null,
+	stand: conDraft.stand?.trim() || null,
+	needs_con_ticket: conDraft.needs_con_ticket,
+	ticket_url: conDraft.needs_con_ticket ? conDraft.ticket_url?.trim() || null : null,
+	team_fills_roster: conDraft.team_fills_roster,
 });
 
 // The columns of a row that differ from the saved row; all of them without one.
@@ -405,7 +390,7 @@ const getChangedColumns = <Row extends object>(row: Row, saved: Row | undefined)
 };
 
 // The days that are new or have other hours, and the dates that go.
-const findDayChanges = (days: ConDayDraft[], saved: ConDayDraft[]) => {
+const findDayChanges = (days: ConDayTimes[], saved: ConDayTimes[]) => {
 	const changed = days.filter((day) => !saved.some((item) => item.day === day.day && item.opensAt === day.opensAt && item.closesAt === day.closesAt));
 	const removed = saved.filter((day) => !days.some((item) => item.day === day.day));
 
@@ -435,7 +420,7 @@ const findStaffChanges = (staff: StaffDraft[], saved: StaffDraft[]) => {
 };
 
 // A part of the programme as it is stored, on its day.
-const buildPartRow = (part: ProgrammePartDraft, days: ConDayDraft[]) => ({
+const buildPartRow = (part: ProgrammePartDraft, days: ConDayTimes[]) => ({
 	...buildProgrammeRow(part),
 	day: days[part.dayIndex]?.day ?? null,
 });
@@ -493,7 +478,7 @@ type EditionSave = {
 	edition: EditionDraft;
 	// The con as it was when the steps opened. Defaults to none: a new edition.
 	saved?: SavedEdition;
-	// What last time's staff brought, for a packing list that is still empty. Defaults to none.
+	// What last time's staff brought, for a packing list that is still empty.
 	packing?: PackingToCopy[];
 };
 
@@ -562,6 +547,6 @@ const REFUSALS = [
 export const useSaveEdition = () => useSave({
 	save: saveEdition,
 	success: ({ status, saved }) => getSavedText(status, saved?.event.status),
-	failure: (error) => REFUSALS.find((refusal) => error.message.startsWith(refusal.error))?.text ?? 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: (error) => REFUSALS.find((refusal) => error.message.startsWith(refusal.error))?.text ?? SAVE_FAILURE,
 	refresh: [['events'], ['money'], ['cons']],
 });

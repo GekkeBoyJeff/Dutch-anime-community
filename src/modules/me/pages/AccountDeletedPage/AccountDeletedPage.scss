@@ -4,7 +4,7 @@
 	min-block-size: 100dvh;
 	padding-block-start: env(safe-area-inset-top);
 	padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-	background-color: var(--secondary);
+	background-color: $secondary;
 	color: $color;
 
 	.account-deleted-bar {
@@ -35,14 +35,14 @@
 		flex-direction: column;
 		margin-inline: spacing(s);
 		padding: spacing(xl) spacing(l) spacing(5xl);
-		border-start-start-radius: var(--panel-radius);
-		border-start-end-radius: var(--panel-radius);
+		border-start-start-radius: $panel-radius;
+		border-start-end-radius: $panel-radius;
 		background-color: $background;
 
 		@include bp(tablet) {
 			margin: 0 spacing(m) spacing(m);
 			padding: spacing(2xl);
-			border-radius: var(--panel-radius);
+			border-radius: $panel-radius;
 		}
 
 		> .empty-state {

@@ -28,3 +28,5 @@ CREATE FUNCTION private.can_scan (
 			)
 	);
 $function$;
+
+COMMENT ON FUNCTION private.can_scan(bigint) IS 'Whether the signed-in member may scan at an event now: at a published con on one of its days, for whoever may change Apps or is on the con''s staff; at a published meetup from its first to its last day, for whoever may change Apps or the event team. The functions of the scanner ask it, and count, show or take back nothing for anyone else.';

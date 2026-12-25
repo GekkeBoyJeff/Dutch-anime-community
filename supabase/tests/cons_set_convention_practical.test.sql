@@ -1,0 +1,227 @@
+-- pgTAP tests for set_convention_practical(): Cons with edit access saves the address and the parts of a convention's
+-- Informatie at once, and anyone else, or a save the table refuses, writes nothing.
+
+begin;
+\ir test_people.psql
+
+select plan(15);
+
+-- ---------------------------------------------------------------------------------------------------
+-- Test people, a con and two conventions, created as the database owner so RLS does not get in the way here
+-- ---------------------------------------------------------------------------------------------------
+
+-- The manager and the editor change Cons, the reader only reads it (through the treasurer role, whose Cons cell is set
+-- to read here), and the staff member stands at an edition of convention A.
+select pg_temp.make_member('sp_manager', 'event_manager');
+select pg_temp.make_member('sp_editor', internal_role => 'editor');
+select pg_temp.make_member('sp_reader', internal_role => 'treasurer');
+select pg_temp.make_member('sp_staff', 'stand_staff');
+
+update public.module_access set access = 'read' where internal_role = 'treasurer' and module = 'cons';
+
+insert into public.conventions (name, short_name, has_stand, has_events, place, address)
+values
+	('Practical A pgtap', 'PA', true, false, 'Jaarbeurs Utrecht', 'Oud adres 1, Utrecht'),
+	('Practical B pgtap', 'PB', false, true, 'World Forum, Den Haag', null);
+
+insert into public.events (slug, kind, status, name, starts_at, ends_at, place)
+values ('pgtap-practical-a1', 'con', 'published', 'Practical A zomer', now() + interval '30 days', now() + interval '31 days', 'Jaarbeurs Utrecht');
+
+create function pg_temp.convention_id(convention_name text)
+returns bigint
+language sql
+security definer
+as $$
+	select id from public.conventions where name = convention_name;
+$$;
+
+update public.con_editions set convention_id = pg_temp.convention_id('Practical A pgtap')
+where event_id = (select id from public.events where slug = 'pgtap-practical-a1');
+
+insert into public.staff (event_id, member_id)
+select id, pg_temp.member_id('sp_staff') from public.events where slug = 'pgtap-practical-a1';
+
+-- Three parts of A and one of B, each last changed by the manager.
+insert into public.convention_practical_parts (convention_id, position, title, facts, updated_by)
+values
+	(pg_temp.convention_id('Practical A pgtap'), 1, 'Parkeren en ov', '[{"label": "Auto", "value": "P1"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical A pgtap'), 2, 'Afspraken', '[{"label": "Stand", "value": "Halve prijs"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical A pgtap'), 3, 'De stand', '[{"label": "Maat", "value": "3 × 3 meter"}]', pg_temp.member_id('sp_manager')),
+	(pg_temp.convention_id('Practical B pgtap'), 1, 'Parkeren', '[]', pg_temp.member_id('sp_manager'));
+
+-- Read as the owner, so a test can name a part the signed-in person may not see.
+create function pg_temp.part_id(part_title text)
+returns bigint
+language sql
+security definer
+as $$
+	select id from public.convention_practical_parts where title = part_title;
+$$;
+
+create function pg_temp.updated_by(part_title text)
+returns text
+language sql
+security definer
+as $$
+	select member.discord_handle
+	from public.convention_practical_parts as part
+	join public.members as member on member.id = part.updated_by
+	where part.title = part_title;
+$$;
+
+-- What a convention's Informatie holds now, as the owner reads it: its address, then each part in order.
+create function pg_temp.practical(convention_name text)
+returns text
+language sql
+security definer
+as $$
+	select coalesce(convention.address, '(geen adres)') || ' | ' || coalesce(
+		string_agg(part.position::text || ' ' || part.title || ' ' || part.facts::text, ' | ' order by part.position),
+		'(geen onderdelen)'
+	)
+	from public.conventions as convention
+	left join public.convention_practical_parts as part on part.convention_id = convention.id
+	where convention.name = convention_name
+	group by convention.address;
+$$;
+
+-- The parts of a convention as the screen sends them back unchanged: in order, each with its id.
+create function pg_temp.listed_parts(convention_name text)
+returns jsonb
+language sql
+security definer
+as $$
+	select jsonb_agg(
+		jsonb_build_object('id', part.id, 'title', part.title, 'facts', part.facts)
+		order by part.position
+	)
+	from public.convention_practical_parts as part
+	where part.convention_id = pg_temp.convention_id(convention_name);
+$$;
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Cons with edit access saves the whole Informatie
+-- ---------------------------------------------------------------------------------------------------
+
+-- "Parkeren en ov" stays as it is, "Afspraken" goes, "De stand" moves up with a line more, the part of B is named but
+-- must stay B's, and "Regels van de con" is new.
+select pg_temp.sign_in('sp_editor');
+select lives_ok(
+	format(
+		$$
+			select public.set_convention_practical(%s, '  Jaarbeursplein 6, Utrecht ', %L::jsonb)
+		$$,
+		pg_temp.convention_id('Practical A pgtap'),
+		jsonb_build_array(
+			jsonb_build_object('id', pg_temp.part_id('Parkeren en ov'), 'title', 'Parkeren en ov', 'facts', '[{"label": "Auto", "value": "P1"}]'::jsonb),
+			jsonb_build_object('id', pg_temp.part_id('De stand'), 'title', 'De stand', 'facts', '[{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'::jsonb),
+			jsonb_build_object('id', pg_temp.part_id('Parkeren'), 'title', 'Overgenomen', 'facts', '[]'::jsonb),
+			jsonb_build_object('title', 'Regels van de con', 'facts', '[{"label": "Verkoop", "value": "Geen eten"}]'::jsonb)
+		)
+	),
+	'an editor of Cons saves the address and the parts of Informatie'
+);
+
+select is(
+	pg_temp.practical('Practical A pgtap'),
+	'Jaarbeursplein 6, Utrecht'
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 4 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
+	'the address is trimmed, a part left out is removed, a changed part is saved, a new one is added, in the order sent'
+);
+select is(pg_temp.updated_by('Parkeren en ov'), 'sp_manager', 'an unchanged part keeps who changed it last');
+select is(pg_temp.updated_by('De stand'), 'sp_editor', 'a changed part is stamped with who saved it');
+select is(pg_temp.updated_by('Regels van de con'), 'sp_editor', 'a new part is stamped with who added it');
+select is(
+	pg_temp.practical('Practical B pgtap'),
+	'(geen adres) | 1 Parkeren []',
+	'a part of another convention is not changed, even when its id is sent'
+);
+
+-- The manager sends everything back unchanged, with a blank address.
+select pg_temp.sign_in('sp_manager');
+select public.set_convention_practical(pg_temp.convention_id('Practical A pgtap'), '   ', pg_temp.listed_parts('Practical A pgtap'));
+
+select is(
+	pg_temp.practical('Practical A pgtap'),
+	'(geen adres)'
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 3 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
+	'a blank address is none, and the parts close up in the order sent'
+);
+select is(pg_temp.updated_by('De stand'), 'sp_editor', 'a save that changes nothing about a part does not stamp it');
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Who is refused, and a save the table refuses
+-- ---------------------------------------------------------------------------------------------------
+
+select pg_temp.sign_in('sp_reader');
+select throws_ok(
+	format(
+		$$ select public.set_convention_practical(%s, 'Ergens anders 1', '[]'::jsonb) $$,
+		pg_temp.convention_id('Practical A pgtap')
+	),
+	'42501', null, 'read access to Cons does not change Informatie'
+);
+
+select pg_temp.sign_in('sp_staff');
+select throws_ok(
+	format(
+		$$ select public.set_convention_practical(%s, 'Ergens anders 1', '[]'::jsonb) $$,
+		pg_temp.convention_id('Practical A pgtap')
+	),
+	'42501', null, 'nor does the staff of an edition, who only reads them'
+);
+
+select pg_temp.sign_in('sp_editor');
+select throws_ok(
+	$$ select public.set_convention_practical(-1, 'Ergens anders 1', '[]'::jsonb) $$,
+	'42501', null, 'a convention that does not exist is refused'
+);
+select throws_ok(
+	format(
+		$$ select public.set_convention_practical(%s, 'Ergens anders 1', %L::jsonb) $$,
+		pg_temp.convention_id('Practical A pgtap'),
+		jsonb_build_array(jsonb_build_object('title', repeat('x', 61), 'facts', '[]'::jsonb))
+	),
+	'23514', null, 'the table refuses a title of more than 60 characters'
+);
+
+select is(
+	pg_temp.practical('Practical A pgtap'),
+	'(geen adres)'
+		|| ' | 1 Parkeren en ov [{"label": "Auto", "value": "P1"}]'
+		|| ' | 2 De stand [{"label": "Maat", "value": "3 × 3 meter"}, {"label": "Wifi", "value": "Geen"}]'
+		|| ' | 3 Regels van de con [{"label": "Verkoop", "value": "Geen eten"}]',
+	'a refused save writes nothing: not the address, and no part removed'
+);
+
+
+-- ---------------------------------------------------------------------------------------------------
+-- Who may call it
+-- ---------------------------------------------------------------------------------------------------
+
+reset role;
+
+select results_eq(
+	$$
+		select role, has_function_privilege(role, 'public.set_convention_practical(bigint, text, jsonb)', 'execute')
+		from (values ('anon'), ('authenticated'), ('service_role')) as caller (role)
+		order by role
+	$$,
+	$$ values ('anon', false), ('authenticated', true), ('service_role', false) $$,
+	'only a signed-in member calls set_convention_practical'
+);
+select is(
+	(select prosecdef from pg_proc where oid = 'public.set_convention_practical(bigint, text, jsonb)'::regprocedure),
+	false,
+	'it runs as the caller, so the policies of Informatie decide'
+);
+
+select * from finish();
+
+rollback;

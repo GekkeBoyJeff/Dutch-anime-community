@@ -15,7 +15,8 @@ CREATE TABLE public.expense_claims (
   rejection_reason  text,
   rejection_message text,
   paid_by           bigint,
-  paid_at           timestamp with time zone
+  paid_at           timestamp with time zone,
+  paid_in_cash      boolean
 );
 
 CREATE INDEX expense_claims_decided_by_idx ON public.expense_claims (decided_by);
@@ -53,6 +54,14 @@ CREATE POLICY "Staff submit their own claims" ON public.expense_claims
     (((member_id = ( SELECT private.current_member_id() AS current_member_id)) AND (( SELECT private.current_rank() AS current_rank) <> 'member'::public.member_rank) AND
     (receipt_path ~~ ((( SELECT private.current_member_id() AS current_member_id))::text || '/%'::text))));
 
+COMMENT ON TABLE public.expense_claims IS 'Money a member paid for DAC and gets back. A member reads their own claims and Geld reads all; approving, rejecting and paying go only through their functions, because the status and who decided are in no insert or update grant, so a new claim is always open.';
+
+COMMENT ON COLUMN public.expense_claims.receipt_path IS 'The receipt in the private bucket receipts, at <member id>/<file name>: a receipt can show an address or a bank card. No member replaces the receipt of a claim or removes it while the claim points at it, so what was approved stays what was submitted. Only the nightly removal of expired files takes it away, from a paid or rejected claim past its keeping period, and then clears this path.';
+
+COMMENT ON COLUMN public.expense_claims.paid_in_cash IS 'How a paid claim was paid: true in cash, false to the account number it had. mark_expense_claims_paid sets it at the moment it marks the claim paid, from whether the claim had an account number then, and a claim that is not paid has none (expense_claims_paid_in_cash_when_paid). It is stored because the account number does not stay: the nightly clean-up removes it from a paid claim, after which the claim could no longer say how it was paid. A member reads it with their own claim and Geld with every claim; no member writes it, because it is in no insert or update grant.';
+
+COMMENT ON POLICY "Staff submit their own claims" ON public.expense_claims IS 'Everyone from stand-staff up submits a claim, always in their own name and with a receipt path in their own folder (<member id>/...), so a claim cannot point at someone else''s file. The policy checks that path, not that the file is in the bucket receipts.';
+
 ALTER TABLE public.expense_claims
   ENABLE ROW LEVEL SECURITY;
 
@@ -79,6 +88,9 @@ ALTER TABLE public.expense_claims
 
 ALTER TABLE public.expense_claims
   ADD CONSTRAINT expense_claims_iban_check CHECK (iban ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'::text);
+
+ALTER TABLE public.expense_claims
+  ADD CONSTRAINT expense_claims_paid_in_cash_when_paid CHECK ((status = 'paid'::public.expense_claim_status) = (paid_in_cash IS NOT NULL));
 
 ALTER TABLE public.expense_claims
   ADD CONSTRAINT expense_claims_pkey PRIMARY KEY (id);

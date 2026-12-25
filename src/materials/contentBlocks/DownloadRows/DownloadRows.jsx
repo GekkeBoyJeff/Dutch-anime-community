@@ -1,0 +1,229 @@
+import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Container from '@/materials/basics/Container/Container';
+import Content from '@/materials/basics/Content/Content';
+import Media from '@/materials/basics/Media/Media';
+import Section from '@/materials/basics/Section/Section';
+import Title from '@/materials/basics/Title/Title';
+import SectionHead from '@/materials/components/SectionHead/SectionHead';
+
+// Where the preview of a row sits: beside the text on a desktop, under it on a tablet and a phone.
+const PREVIEW_SPAN = { desktop: 7 };
+
+const PREVIEW_OFFSET = {
+	desktop: 5,
+};
+
+// The large first cell of a preview, full width on a phone and beside the other two from a tablet.
+const MAIN_SPAN = { tablet: 7 };
+
+// The two cells beside the large first one: next to each other under it on a phone, stacked beside it from a tablet.
+const SIDE_SPAN = {
+	default: 6,
+	tablet: 5,
+};
+
+// The left part of a row: its title, what it is and the download button.
+const DownloadRowsText = ({
+	// The title of the row: 'Het logo'.
+	title,
+	// One or two sentences on what the row offers.
+	text,
+	// The download button, with its line under it.
+	action,
+}) => {
+	return (
+		<Column
+			span={{ desktop: 4 }}
+			className="download-rows-text"
+		>
+			<Title
+				value={title}
+				size={3}
+				element="h3"
+			/>
+			<Content
+				value={text}
+				size="standard"
+			/>
+			<Button
+				variant="outline"
+				url={action.url}
+				download
+				value={action.value}
+			/>
+			{action.note && (
+				<p className="body is-small download-rows-note">{action.note}</p>
+			)}
+		</Column>
+	);
+};
+
+// The largest a logo, the main photo and a photo beside it are drawn, measured on the site. A logo keeps its own shape
+// inside a square of that size.
+const LOGO_SIZE = {
+	default: 281,
+	tablet: 270,
+	desktop: 164,
+};
+const MAIN_IMAGE_SIZE = {
+	default: 703,
+	tablet: 674,
+	desktop: 409,
+};
+const SIDE_IMAGE_SIZE = {
+	default: 346,
+	tablet: 477,
+	desktop: 285,
+};
+
+/**
+ * DownloadRows is the "Downloads" block: rows of a text with a download button beside a preview, such as the logo and
+ * the photos for the press on Contact. The files themselves are ZIPs in public/.
+ */
+const DownloadRows = ({
+	// The section's colour, one of the colorsets. Defaults to Paper ('light').
+	colorset = 'light',
+	// The head of the section (see SectionHead): a word above the title, one sentence with a full stop ('Logo en
+	// foto’s.') and an intro beside it, which may contain a link such as the e-mail address.
+	heading,
+	// The heading level of the block's title: 1 when the block opens the page, so its title is the page's only <h1>; 2
+	// lower on a page. The page sets it from the block's place (PageBlocks). Defaults to 2.
+	level = 2,
+	// The row with the logo, shown on a light, a dark and a warm background so you see it works on each. Leave it out
+	// for none.
+	// title: The title of the row: 'Het logo'.
+	// text: One or two sentences on how to use it.
+	// action: The file with every version of the logo, a ZIP file in public/.
+	//   value: The button text: 'Logo’s downloaden'.
+	//   url: The address of the file: '/downloads/dac-logo.zip'.
+	//   note: A short line under the button on what is in it: 'SVG en PNG, in een ZIP'.
+	// src: The logo for a light background.
+	// srcOnDark: The logo for a dark background.
+	// alt: What the logo shows, for screen readers: 'Het logo van Dutch Anime Community'.
+	logo,
+	// The row with photos for the press. Leave it out for none.
+	// title: The title of the row: 'Foto’s'.
+	// text: One or two sentences on what they show and how to credit them.
+	// action: The file with all the photos.
+	// items: A few of the photos as a preview, each a picture as Media takes it: the first large, the next two beside it.
+	photos,
+	// An id, so a link can jump to this section: 'logo-en-fotos' for 'Logo en foto’s' in the footer.
+	id,
+}) => {
+	return (
+		<Section
+			id={id}
+			colorset={colorset}
+			className="download-rows"
+		>
+			<Container>
+				<SectionHead
+					{...heading}
+					level={level}
+				/>
+
+				{logo && (
+					<Columns>
+						<DownloadRowsText
+							title={logo.title}
+							text={logo.text}
+							action={logo.action}
+						/>
+						<Column
+							span={PREVIEW_SPAN}
+							offset={PREVIEW_OFFSET}
+						>
+							<Columns>
+								<Column
+									span={MAIN_SPAN}
+									className="download-rows-cell is-main"
+								>
+									<div
+										className="download-rows-panel"
+										data-colorset="white"
+									>
+										<Media
+											variant="plain"
+											src={logo.src}
+											alt={logo.alt}
+											size={LOGO_SIZE}
+											ratio="1by1"
+										/>
+									</div>
+								</Column>
+								<Column
+									span={SIDE_SPAN}
+									className="download-rows-cell is-side"
+								>
+									<div
+										className="download-rows-panel"
+										data-colorset="dark"
+									>
+										<Media
+											variant="plain"
+											src={logo.srcOnDark}
+											alt=""
+											size={LOGO_SIZE}
+											ratio="1by1"
+										/>
+									</div>
+								</Column>
+								<Column
+									span={SIDE_SPAN}
+									className="download-rows-cell is-side"
+								>
+									<div
+										className="download-rows-panel"
+										data-colorset="primary"
+									>
+										<Media
+											variant="plain"
+											src={logo.src}
+											alt=""
+											size={LOGO_SIZE}
+											ratio="1by1"
+										/>
+									</div>
+								</Column>
+							</Columns>
+						</Column>
+					</Columns>
+				)}
+
+				{photos && (
+					<Columns>
+						<DownloadRowsText
+							title={photos.title}
+							text={photos.text}
+							action={photos.action}
+						/>
+						<Column
+							span={PREVIEW_SPAN}
+							offset={PREVIEW_OFFSET}
+						>
+							<Columns>
+								{(photos.items ?? []).map((photo, index) => (
+									<Column
+										key={photo.src}
+										span={index === 0 ? MAIN_SPAN : SIDE_SPAN}
+										className={index === 0 ? 'download-rows-cell is-main' : 'download-rows-cell is-side'}
+									>
+										<Media
+											{...photo}
+											size={index === 0 ? MAIN_IMAGE_SIZE : SIDE_IMAGE_SIZE}
+											ratio={index === 0 ? '4by3' : '16by10'}
+										/>
+									</Column>
+								))}
+							</Columns>
+						</Column>
+					</Columns>
+				)}
+			</Container>
+		</Section>
+	);
+};
+
+export default DownloadRows;

@@ -36,4 +36,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.finish_mail_sync(jsonb) IS 'Lets go of the mailboxes a run of mail-sync claimed and stores how it went, for mail-sync alone (service_role). Security definer because mail-sync may update only old_mail_swept_on of mailboxes, so this function and start_mail_sync, which sets the claim, are the only ways it writes the other columns.';
+
 GRANT ALL ON FUNCTION public.finish_mail_sync(jsonb) TO service_role;

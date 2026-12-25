@@ -102,6 +102,10 @@ CREATE POLICY "Who may use the mailbox reads its mail" ON public.mail_messages
   TO authenticated
   USING (private.can_use_mailbox(mailbox_id));
 
+COMMENT ON TABLE public.mail_messages IS 'The mail of DAC''s mailboxes, read by whoever may use the mailbox, who only marks what came in read or unread (the column grant). There is no insert grant for the browser: mail-sync (the secret key) stores what the mail server holds, and reply_to_message() and send_new_mail() write an answer only for whoever may answer it.';
+
+COMMENT ON POLICY "The Oyabun reads the mail of a form's conversation" ON public.mail_messages IS 'This policy lets who may use the forms read the answers to a form and the replies to it by mail, and no other mail of the mailbox; other mail they read only when they may use that mailbox. The policy looks at the conversation, never at mail_messages itself, which would make the policy call itself.';
+
 ALTER TABLE public.mail_messages
   ENABLE ROW LEVEL SECURITY;
 

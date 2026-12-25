@@ -1,0 +1,356 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { useDashboard } from '@/hooks/useDashboard';
+import { findModule, getModuleLabel } from '@/lib/dashboardModules';
+import { formatWhen } from '@/lib/formatDates';
+import { formatList } from '@/lib/formatList';
+import { formatPeople } from '@/lib/formatPeople';
+import { getFirstName } from '@/lib/getFirstName';
+import { ACCESS_ORDER, getRoleLabel, INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
+import Button from '@/materials/basics/Button/Button';
+import Column from '@/materials/basics/Column/Column';
+import Columns from '@/materials/basics/Columns/Columns';
+import Tag from '@/materials/basics/Tag/Tag';
+import Title from '@/materials/basics/Title/Title';
+import Card from '@/materials/components/Card/Card';
+import EmptyState from '@/materials/components/EmptyState/EmptyState';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import Modal from '@/materials/components/Modal/Modal';
+import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
+import Hint from '@/materials/dashboard/Hint/Hint';
+import { internalRolesQuery, useRemoveRole } from '@/modules/access/data/internalRoleHolders';
+import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
+
+import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
+
+// What taking a role away does, in words: "Name ziet Inhoud en Cons dan niet meer en kan Evenementen alleen nog lezen.
+// Wat Name maakte blijft staan." It compares, per module the role gives, the role's access with what the member keeps
+// through their rank and other roles.
+const describeRemoval = (holder, loaded) => {
+	const firstName = getFirstName(holder.name);
+	const otherRoles = loaded.holders
+		.filter((held) => held.memberId === holder.memberId && held.role !== holder.role)
+		.map((held) => held.role);
+	const onlyRead = [];
+	const gone = [];
+
+	for (const cell of loaded.cells.filter((item) => item.internal_role === holder.role && item.access !== 'none')) {
+		const kept = getHighestAccess(loaded.cells, cell.module, {
+			rank: holder.rank,
+			roles: otherRoles,
+		}).access;
+
+		if (ACCESS_ORDER.indexOf(kept) >= ACCESS_ORDER.indexOf(cell.access)) {
+			continue;
+		}
+
+		const label = getModuleLabel(cell.module);
+
+		if (kept === 'read') {
+			onlyRead.push(label);
+		} else {
+			gone.push(label);
+		}
+	}
+
+	const made = `Wat ${firstName} maakte blijft staan.`;
+
+	if (gone.length > 0 && onlyRead.length > 0) {
+		return `${firstName} ziet ${formatList(gone)} dan niet meer en kan ${formatList(onlyRead)} alleen nog lezen. ${made}`;
+	}
+
+	if (gone.length > 0) {
+		return `${firstName} ziet ${formatList(gone)} dan niet meer. ${made}`;
+	}
+
+	if (onlyRead.length > 0) {
+		return `${firstName} kan ${formatList(onlyRead)} dan alleen nog lezen. ${made}`;
+	}
+
+	return `${firstName} houdt dezelfde toegang via de rang. ${made}`;
+};
+
+// The card "Mensen met een interne rol": each person with their rank and role, and "Afhalen".
+const RoleHoldersCard = ({
+	// Everyone with an internal role, one row per role they hold.
+	items,
+	// Whether the viewer may take this role away.
+	canChange,
+	// Asks before taking a role away from someone.
+	onRemove,
+}) => (
+	<Card
+		variant="outline"
+		title="Mensen met een interne rol"
+		className="internal-roles-holders"
+	>
+		{items.length === 0 && (
+			<EmptyState
+				amelia="peeking"
+				text="Nog niemand heeft een interne rol."
+			/>
+		)}
+		<ul>
+			{items.map((holder) => (
+				<ListItem
+					key={`${holder.memberId}-${holder.role}`}
+					avatar={{ src: holder.avatarUrl }}
+					title={holder.name}
+					sub={`${RANK_LABELS[holder.rank]} in Discord`}
+					tag={{
+						value: getRoleLabel(holder.role),
+						tone: 'purple',
+						isPill: true,
+					}}
+					actions={canChange(holder.role)
+						? [{
+							variant: 'text',
+							value: 'Afhalen',
+							ariaLabel: `${getRoleLabel(holder.role)} afhalen bij ${holder.name}`,
+							onClick: () => onRemove(holder),
+						}]
+						: undefined}
+				/>
+			))}
+		</ul>
+	</Card>
+);
+
+// The card "Wat een interne rol geeft": the three roles, each opening its own panel.
+const RoleOverviewCard = ({
+	// Opens the panel of one role.
+	onOpen,
+}) => (
+	<Card
+		variant="outline"
+		title="Wat een interne rol geeft"
+	>
+		<ul>
+			{INTERNAL_ROLES.map((entry) => (
+				<ListItem
+					key={entry.key}
+					mark={{
+						icon: entry.icon,
+						tone: entry.tone,
+					}}
+					title={entry.label}
+					sub={entry.description}
+					trailingIcon="chevron-right"
+					onClick={() => onOpen(entry.key)}
+				/>
+			))}
+		</ul>
+	</Card>
+);
+
+// The panel of one role: what it gives, per access level, and who has it.
+const RolePanel = ({
+	// The role the panel is about.
+	role,
+	// Who has the role.
+	holders,
+	// The access cells of the role, to list what it gives.
+	cells,
+	// Shows "Rol geven" at the bottom.
+	canGive,
+	// Goes back to the overview of the three roles.
+	onClose,
+	// Opens "Rol geven" with this role chosen.
+	onGive,
+}) => (
+	<Card
+		variant="outline"
+		ariaLabel={getRoleLabel(role)}
+	>
+		<div className="internal-roles-panel-head">
+			<div className="internal-roles-panel-text">
+				<Title
+					value={getRoleLabel(role)}
+					size={4}
+					element="h2"
+				/>
+				<p className="body is-small internal-roles-panel-sub">Interne rol · gegeven in Beheer</p>
+			</div>
+			<Tag
+				value={formatPeople(holders.length)}
+				isPill
+			/>
+			<Button
+				variant="secondary"
+				icon="close"
+				ariaLabel="Terug naar alle rollen"
+				onClick={onClose}
+			/>
+		</div>
+
+		{(['edit', 'read']).map((level) => {
+			const levelCells = cells.filter((cell) => cell.access === level);
+
+			return levelCells.length > 0 && (
+				<div
+					key={level}
+					className="internal-roles-panel-part"
+				>
+					<p className="body is-small internal-roles-panel-label">{level === 'edit' ? 'Geeft Bewerken op' : 'Geeft Lezen op'}</p>
+					<ul>
+						{levelCells.map((cell) => (
+							<ListItem
+								key={cell.module}
+								mark={{
+									icon: findModule(cell.module)?.icon ?? 'sliders',
+									tone: 'purple',
+								}}
+								title={getModuleLabel(cell.module)}
+								sub={findModule(cell.module)?.description}
+							/>
+						))}
+					</ul>
+				</div>
+			);
+		})}
+
+		<div className="internal-roles-panel-part">
+			<p className="body is-small internal-roles-panel-label">Wie</p>
+			{holders.length === 0 && <p className="body is-small">Nog niemand.</p>}
+			<ul>
+				{holders.map((holder) => (
+					<ListItem
+						key={holder.memberId}
+						avatar={{ src: holder.avatarUrl }}
+						title={holder.name}
+						sub={`Sinds ${formatWhen(holder.grantedAt, 'day').toLowerCase()}`}
+					/>
+				))}
+			</ul>
+		</div>
+
+		{canGive && (
+			<Button
+				variant="primary"
+				icon="plus"
+				value="Rol geven"
+				isWide
+				onClick={onGive}
+			/>
+		)}
+	</Card>
+);
+
+/**
+ * InternalRolesPage is "Beheer › Interne rollen", at /dashboard/beheer/interne-rollen/: who is "Redacteur",
+ * "Penningmeester" or "Web-developer", and what each role gives. Internal roles are given here, not in Discord; a rank
+ * comes from Discord and does not change here.
+ *
+ * "Rol geven" opens a dialog with a member search; "Afhalen" asks first and says what the member loses. Only the Oyabun
+ * gives or takes away "Web-developer". The database checks all of it (RLS on `member_internal_roles`), writes every
+ * step in the log and tells the member about a new role.
+ */
+const InternalRolesPage = () => {
+	const { access, own } = useDashboard();
+	const internalRoles = useQuery(internalRolesQuery());
+	const removeRole = useRemoveRole();
+	// The role whose panel is open beside the list, or none for the overview of the three roles.
+	const [openRole, setOpenRole] = useState();
+	// The give dialog: closed, or open with a role already chosen (or none).
+	const [giving, setGiving] = useState();
+	const [removing, setRemoving] = useState();
+
+	// Edit access to Beheer gives and takes roles; read access sees them. The database decides either way.
+	const canEdit = access.manage === 'edit';
+	// "Web-developer" is given and taken only by the Oyabun.
+	const canChange = (role) => canEdit && (role !== 'web_developer' || own.isOyabun);
+
+	const handleRemove = () => {
+		if (!removing) {
+			return;
+		}
+
+		return removeRole.mutateAsync(removing, {
+			onSuccess: () => setRemoving(undefined),
+		});
+	};
+
+	return (
+		<DashboardPage
+			className="internal-roles"
+			actions={[
+				{
+					value: 'Rol geven',
+					variant: 'primary',
+					icon: 'plus',
+					disabled: !internalRoles.data,
+					onClick: () => setGiving({}),
+				},
+			]}
+			query={internalRoles}
+			failedText="De interne rollen zijn niet geladen."
+		>
+			{(loaded) => {
+				const openHolders = loaded.holders.filter((held) => held.role === openRole);
+				const openCells = loaded.cells.filter((cell) => cell.internal_role === openRole);
+
+				return (
+					<>
+						<Columns>
+							<Column span={{ desktop: openRole ? 7 : 8 }}>
+								<div className="internal-roles-stack">
+									<RoleHoldersCard
+										items={loaded.holders}
+										canChange={canChange}
+										onRemove={setRemoving}
+									/>
+									<Hint
+										icon="lock"
+										text="Alleen de oyabun geeft iemand de rol web-developer."
+									/>
+								</div>
+							</Column>
+
+							<Column
+								span={{ desktop: openRole ? 5 : 4 }}
+								className="internal-roles-panel"
+							>
+								{!openRole && <RoleOverviewCard onOpen={setOpenRole} />}
+
+								{openRole && (
+									<RolePanel
+										role={openRole}
+										holders={openHolders}
+										cells={openCells}
+										canGive={canChange(openRole)}
+										onClose={() => setOpenRole(undefined)}
+										onGive={() => setGiving({ role: openRole })}
+									/>
+								)}
+							</Column>
+						</Columns>
+
+						{giving && (
+							<GiveRoleDialog
+								initialRole={giving.role}
+								isOyabun={own.isOyabun}
+								onClose={() => setGiving(undefined)}
+							/>
+						)}
+
+						<Modal
+							open={removing !== undefined}
+							onClose={() => setRemoving(undefined)}
+							variant="danger"
+							title={removing ? `${getRoleLabel(removing.role)} afhalen bij ${getFirstName(removing.name)}?` : ''}
+							text={removing ? describeRemoval(removing, loaded) : ''}
+							confirmLabel="Afhalen"
+							isConfirmPending={removeRole.isPending}
+							onConfirm={handleRemove}
+						/>
+					</>
+				);
+			}}
+		</DashboardPage>
+	);
+};
+
+export default InternalRolesPage;

@@ -1,12 +1,11 @@
 // The events the site's content blocks show, each in the shape of its block. A block's loader runs once per page:
 // with the signed-out client in the build, so it reads only what is published, and with the signed-in client in the
-// page editor's preview. contentBlocks.ts gives each block its loader.
+// page editor's preview. contentBlocks.js gives each block its loader.
 
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
-import type { WeeklyEvening } from '@/materials/contentBlocks/WeeklyEventTabs/WeeklyEventTabs';
-import type { BlockLoader } from '@/modules/content/lib/pageVersion';
-import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
+import type { BlockLoader } from '@/modules/content/data/sitePages';
 import { loadSiteEvents } from '@/modules/events/data/siteEvents';
+import type { EventRowsItem, WeeklyEvening } from '@/modules/events/data/siteEvents';
 import { loadWhoGoes } from '@/modules/events/data/whoGoes';
 
 // EventDetail: the one published event its stored slug names.

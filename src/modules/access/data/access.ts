@@ -6,18 +6,26 @@
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import { ACCESS_ORDER, getModuleLabel } from '@/lib/dashboardModules';
-import type { Access } from '@/lib/dashboardModules';
-import type { InternalRole } from '@/lib/internalRoles';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { AccessChange, AccessKeeper } from '@/modules/access/components/SaveAccessDialog/SaveAccessDialog';
-import type { LoadedInternalRoles } from '@/modules/access/data/internalRoleHolders';
+import type { Access, InternalRole } from '@/data/viewer';
+import { getModuleLabel } from '@/lib/dashboardModules';
+import { ACCESS_ORDER } from '@/lib/ranksAndRoles';
+import type { LoadedInternalRoles, RoleHolder } from '@/modules/access/data/internalRoleHolders';
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
-import type { RoleHolder } from '@/modules/access/pages/InternalRolesPage/InternalRolesPage';
 import type { Tables } from '@/types/database.types';
+import type { AvatarProps } from '@/types/shapes';
 
 // One cell of the access table: a rank's or an internal role's access to one module.
 export type AccessCell = Tables<'module_access'>;
+
+// A member who keeps what a change takes away, through another rank or role.
+export type AccessKeeper = {
+	// Their name ("Name Surname").
+	name: string;
+	// The ranks or roles that still give it ("Redacteur").
+	via: string[];
+	// The access they keep: all that is taken away, or only "Lezen".
+	access: Access;
+};
 
 // Who one change affects: how many get the new access, or lose what is taken away, the first few of their faces, and
 // who keeps what is taken away through another rank or role.
@@ -25,6 +33,18 @@ export type AffectedMembers = {
 	count: number;
 	people: AvatarProps[];
 	kept: AccessKeeper[];
+};
+
+// One change waiting in the dialog: the cell, the role's name, the access it gets and who it affects.
+export type AccessChange = {
+	// The cell of the access table that changes, with the access it has now.
+	cell: AccessCell;
+	// The name of the rank or internal role the cell belongs to ("Yakuza").
+	name: string;
+	// The access the cell gets.
+	to: Access;
+	// Who the change affects: how many, the first few faces, and who keeps what is taken away.
+	affected: AffectedMembers;
 };
 
 // How many faces the dialog before "Opslaan" shows per change.
@@ -82,7 +102,7 @@ const findKeepers = (cell: AccessCell, to: Access, roles: LoadedInternalRoles): 
 			keepers.set(reached.holder.memberId, {
 				name: reached.holder.name,
 				via: other.via,
-				access: other.access,
+				access: other.access as Access,
 			});
 		}
 	}

@@ -12,14 +12,63 @@ import { useSave } from '@/data/useSave';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildClaimUrl } from '@/lib/urls/buildMoneyUrls';
-import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
-import type { ClaimRejection } from '@/modules/money/components/RejectClaimDialog/RejectClaimDialog';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson, PeopleNames } from '@/modules/money/data/moneyPeople';
-import type { ClaimStatus } from '@/modules/money/lib/claimStatuses';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
-import type { Tables } from '@/types/database.types';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
+import { GENERAL_LABEL, getEventName } from '@/modules/money/lib/describeCost';
+import type { Enums, Tables } from '@/types/database.types';
+import type { CategoryColor } from '@/types/shapeNames';
+
+// One cost, claim or income in the list.
+export type MoneyListRow = {
+	// Unique in the list, also between a cost and a claim with the same id: 'cost-12', 'claim-4', 'income-3'.
+	key: string;
+	// The day it was paid or came in; it also decides the month it stands under.
+	date: Date;
+	// What it was ("Busje huren") or who it came from ("Name Surname").
+	title: string;
+	// The line under it: the event and who paid ("Dutch Comic Con winter · DAC-rekening").
+	sub: string;
+	// A coloured word at the end of that line: a claim that was paid (good) or is still on its way (waiting), after a
+	// comma; or a Ko-fi name still to link (action), after a dot.
+	note?: {
+		// The words themselves ("declaratie betaald", "Koppelen").
+		text: string;
+		// How it looks: green for good, yellow for waiting, heavier text for something to do.
+		tone: 'good' | 'waiting' | 'action';
+	};
+	// The category, as a Category: its name and the colour of its square.
+	category: {
+		// The name ("Standhuur").
+		value: string;
+		// The colour of its square.
+		color: CategoryColor;
+	};
+	// The amount in cents, so sums stay exact.
+	amountCents: number;
+	// A claim that is not paid yet: it shows in the list, but counts in no total, because a claim becomes a cost only
+	// when it is paid. Defaults to false.
+	isPending?: boolean;
+	// The row's own page, such as a claim's, opened as a link.
+	url?: string;
+	// Opens the row to change it, such as a cost in a panel. Without it and without url the row is only read (no button,
+	// no arrow), as for the event team, who cannot change a cost.
+	onSelect?: () => void;
+};
+
+// A claim to reject: which one, who claimed it (for the toast), why, and the word to the member.
+type ClaimRejection = {
+	claimId: number;
+	claimantName: string;
+	reason: string;
+	// What the member reads beside the reason, when there is one.
+	message?: string;
+};
+
+// Where a claim stands, as the database keeps it (the enum expense_claim_status), with its word and colour in
+// describeClaim.js.
+export type ClaimStatus = Enums<'expense_claim_status'>;
 
 export type ClaimRow = Tables<'expense_claims'>;
 
@@ -48,7 +97,7 @@ export const toClaimRow = (
 	const parts: string[] = [];
 
 	if (isEventShown) {
-		parts.push(claim.event_id === null ? 'Algemeen' : events.get(claim.event_id)?.name ?? 'Algemeen');
+		parts.push(getEventName(claim.event_id, events));
 	}
 
 	if (claimant) {
@@ -111,7 +160,7 @@ const toMoneyClaim = ({ events, ...claim }: ClaimWithEvent, people: Map<number, 
 
 	return {
 		...claim,
-		eventName: events?.name ?? 'Algemeen',
+		eventName: events?.name ?? GENERAL_LABEL,
 		claimant,
 		claimantName: claimant?.name ?? 'Verwijderd lid',
 	};
@@ -145,17 +194,17 @@ const loadClaim = async (claimId: number) => {
 		return null;
 	}
 
-	const people = await loadMoneyPeople([data.member_id, data.decided_by, data.paid_by]);
+	const people = await loadMoneyPeople([data.member_id, data.decided_by]);
 
 	return {
 		claim: toMoneyClaim(data, people),
-		// Who claimed, decided and paid it, for its steps.
+		// Who claimed and decided it, for its steps.
 		people,
 	};
 };
 
-// One claim with the event it was for and who claimed, decided and paid it, for its own page; null when there is no
-// such claim, or when the viewer may not see it.
+// One claim with the event it was for and who claimed and decided it, for its own page; null when there is no such
+// claim, or when the viewer may not see it.
 export const claimQuery = (claimId: number) => queryOptions({
 	queryKey: ['money', 'claims', claimId],
 	queryFn: () => loadClaim(claimId),

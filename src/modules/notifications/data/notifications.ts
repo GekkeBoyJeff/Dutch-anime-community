@@ -9,22 +9,26 @@ import { useEffect, useEffectEvent } from 'react';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { NotificationListItem } from '@/modules/notifications/components/NotificationList/NotificationList';
-import type { Enums } from '@/types/database.types';
+import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
+import type { IconName } from '@/types/shapeNames';
 
-// The icon before a notification, after what it is about.
-const KIND_ICONS: Record<Enums<'notification_kind'>, IconName> = {
-	events: 'calendar',
-	reminders: 'clock',
-	waitlist: 'users',
-	surveys: 'list',
-	moderation: 'flag',
-	expense_claims: 'euro',
-	internal_roles: 'shield',
-	content: 'file',
-	mail: 'mail',
-	forms: 'clipboard',
+// One unread notification as a row of NotificationList, under the bell and on "Meldingen". loadNotifications makes it
+// from a row of the table notifications.
+export type NotificationListItem = {
+	// Unique in the list.
+	id: number;
+	// What happened ("Je declaratie is betaald").
+	title: string;
+	// One line under it with the details ("Treinkaartje · € 18,40").
+	text?: string;
+	// The icon in the small square before it, after what the notification is about.
+	icon?: IconName;
+	// When it came, as the list writes it ("10 min", "Gisteren", "17 nov").
+	when: string;
+	// It came today: it stands under "Vandaag", the others under "Eerder".
+	isToday: boolean;
+	// Where it leads, in the dashboard or on the site. Without it, pressing the row only marks it as read.
+	url?: string;
 };
 
 // How many of the newest notifications the list shows.
@@ -50,7 +54,9 @@ const loadNotifications = async (): Promise<NotificationListItem[]> => {
 			id: row.id,
 			title: row.title,
 			text: row.body ?? undefined,
-			icon: KIND_ICONS[row.kind],
+			// A kind newer than this code (its migration runs before the new site is copied, and a tab may stay open on
+			// the old one) shows without an icon instead of failing the whole list.
+			icon: NOTIFICATION_KINDS[row.kind]?.icon as IconName | undefined,
 			when: formatWhen(row.created_at, 'ago'),
 			isToday,
 			url: row.href ?? undefined,

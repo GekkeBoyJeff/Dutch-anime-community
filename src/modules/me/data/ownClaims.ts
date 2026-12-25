@@ -12,8 +12,8 @@ import { useSave } from '@/data/useSave';
 import { getDutchDay } from '@/lib/formatDates';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
-import { CLAIM_STATUSES } from '@/modules/money/lib/claimStatuses';
-import { GENERAL } from '@/modules/money/lib/getCostGroup';
+import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
+import { GENERAL, GENERAL_LABEL, getEventName } from '@/modules/money/lib/describeCost';
 
 // The form, as it is typed.
 export type ClaimDraft = {
@@ -73,7 +73,7 @@ const loadOwnClaims = async (client: QueryClient, ownMemberId: number) => {
 			id: claim.id,
 			description: claim.description,
 			// The event it was for, or "Algemeen".
-			eventName: claim.event_id === null ? 'Algemeen' : events.get(claim.event_id)?.name ?? 'Algemeen',
+			eventName: getEventName(claim.event_id, events),
 			status: CLAIM_STATUSES[claim.status],
 		})),
 		// The claims as stored, which "Start" narrows to what was paid out lately and what is on its way.
@@ -92,7 +92,7 @@ const loadOwnClaim = async (claimId: number, ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [claimResult, treasurerResult] = await Promise.all([
 		supabase.from('expense_claims').select('*, events (name)').eq('id', claimId).eq('member_id', ownMemberId).maybeSingle().throwOnError(),
-		supabase.rpc('treasurer_name').throwOnError(),
+		supabase.rpc('treasurer_name', undefined, { get: true }).throwOnError(),
 	]);
 
 	if (!claimResult.data) {
@@ -104,16 +104,16 @@ const loadOwnClaim = async (claimId: number, ownMemberId: number) => {
 	return {
 		claim,
 		// A claim for no event, or for one the member may not read, is for "Algemeen".
-		eventName: events?.name ?? 'Algemeen',
-		// Who decided on it and who paid it, for "Afgekeurd door Eva".
-		people: await loadMoneyPeople([claim.decided_by, claim.paid_by]),
+		eventName: events?.name ?? GENERAL_LABEL,
+		// Who decided on it, for "Afgekeurd door Eva".
+		people: await loadMoneyPeople([claim.decided_by]),
 		// The treasurer's first name, for "Eva kijkt ernaar".
 		treasurerName: treasurerResult.data ?? undefined,
 	};
 };
 
-// One of the member's claims, with the event it was for, who decided on it and paid it, and the treasurer's name;
-// null when it is not one of theirs, for a claim's own page.
+// One of the member's claims, with the event it was for, who decided on it, and the treasurer's name; null when it is
+// not one of theirs, for a claim's own page.
 export const ownClaimQuery = (claimId: number, ownMemberId: number) => queryOptions({
 	queryKey: ['me', 'claims', claimId],
 	queryFn: () => loadOwnClaim(claimId, ownMemberId),
@@ -122,7 +122,7 @@ export const ownClaimQuery = (claimId: number, ownMemberId: number) => queryOpti
 const loadClaimForm = async (client: QueryClient, againId: number | undefined, ownMemberId: number) => {
 	const supabase = getSupabase();
 	const [treasurerResult, events] = await Promise.all([
-		supabase.rpc('treasurer_name').throwOnError(),
+		supabase.rpc('treasurer_name', undefined, { get: true }).throwOnError(),
 		client.query(moneyEventsQuery()),
 	]);
 	// An empty form, dated today.

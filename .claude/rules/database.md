@@ -38,11 +38,18 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - Read with a plain select on a table guarded by RLS.
 - Write an SQL function (RPC) only when a write has several steps that must succeed together, or needs a check RLS
   cannot express.
+- Check the shape of JSON in a column in one place: the editor file of what a page stores (blocks, menu bar, footer;
+  `content-blocks.md`); for a column that only one SQL function writes, that function (`submit_form_message()` for
+  `form_messages.fields`); or else the database, with a check that calls a small SQL function
+  (`are_post_figures_valid()` on `posts.figures`), so a wrong shape is refused at the save.
 - In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
   error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
 - One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
-  says what it changes and why.
+  says what it changes and why. The reason for a security rule (who may read, write or call it, why a right is not
+  given, why a function runs as its owner) goes on the object itself with `comment on`, so `supabase/database/` shows
+  it beside the definition, and a migration that drops and makes the object again writes it again; a rule on the files
+  cannot carry one (Supabase owns `storage.objects`), so its reason goes on the column that holds the file's path.
 - **How the database is now** stands in `supabase/database/`: a file per table, function and type, `storage.sql` for who may do
   what with the files, `jobs.sql` for what runs by itself. Read there, not in the migrations.
 - That folder and `src/types/database.types.ts` follow from the migrations: the workflow "Database files" adds them to the pull
@@ -52,11 +59,48 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 
 - pgTAP, locally: `colima start`, `supabase db start` (only the database), `supabase test db`. pgTAP cannot run against
   a hosted project: its runner sits in a Docker container that cannot reach the pooler.
+- Docker, and the Supabase CLI with it, needs the socket of the colima profile whose `colima status -p <profile>`
+  prints a "docker socket" line (`colima list` may show more than one as running): set `DOCKER_HOST` to that value.
+- `supabase test db` from a folder the virtual machine cannot see (colima shares the home folder, not `/tmp`) finds 0
+  files and still exits 0: read the number of files and tests it prints, not its exit code.
 - There is no seed. Every test file is one transaction that rolls back and makes all its own rows, Home included (the
   database refuses Home without its menu bar and footer). A test never assumes rows a migration does not make.
+- A test goes in a file of its subject, never in a new file per migration: beside the tests of the same table or
+  function, or, for a table or function without tests yet, in `supabase/tests/<subject>.test.sql`, which that test
+  starts when there is none. `<subject>` is the subject's folder in `src/modules`, followed by the part it is about when
+  the subject's files have one (`events_roster`, `messages_mail`); its other files start with that name and `_`. The
+  tests of what removes old data across every subject go in files that start with `data_removal`.
+- A test that makes people or signs in reads the shared helper on the line after `begin;`: `\ir test_people.psql`. It
+  makes everyone before anyone signs in, as only the database owner may write `auth.users`:
+  `select pg_temp.make_member('handle');`, with a rank, an internal role or a name only when a check needs one
+  (`make_member('handle', 'yakuza')`, `make_member('handle', internal_role => 'editor')`). Then
+  `pg_temp.sign_in('handle')`, `sign_out()`, `as_anon()` and `as_service()` choose who runs what follows, and
+  `pg_temp.member_id('handle')` finds a member whoever is signed in.
+- A file with several groups of checks builds what they share once, takes `savepoint shared_setup;` and rolls back to
+  it after every group but the last, so no group sees another's rows. When one fails, read the list of failed tests:
+  pgTAP's own closing line counts only the last group.
 
 ## Trying things with data
 
-- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in Storybook, "3. Adding things › Trying it with data".
+- `npm run dev` with `LOCAL_DEV=true` works on the test project. The steps are in the README, "Start".
 - The route tests (`e2e/`) run on the local Supabase (`supabase start`) and make their own members and pages.
 - Test accounts exist only in the test project. Their addresses and password never go into anything that is in git.
+
+## Adding a table, a column or an Edge Function
+
+- **A table**: one migration with the table, `revoke all` and the grants it needs, and its RLS policies; a pgTAP test for
+  every policy. A table with one row per row of another (one per post, one per event, one per member) keeps the column
+  that names that row out of the update grant, so an upsert that writes over a row is refused. When colleagues share
+  that row, its save adds it only when it is missing (`upsert` with `ignoreDuplicates`), then updates the columns a
+  member may change with `.select(…).single()`, so a row removed in between fails the save (`saveAddress` in
+  `eventDraft.ts`, `savePartnership` in `posts.ts`).
+- **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
+  field on the screen.
+- **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
+  and, when the browser calls it, the call in a data file. A message from outside (a webhook) is laid beside a JSON
+  Schema in its folder, in the words of `scripts/schemaWords.mjs` (`kofiPayment.schema.js`), after the check of who
+  calls; it refuses only a form the function cannot read, and its test beside it (`kofiPayment.test.ts`) runs in
+  `npm test`. Its name goes in the `FUNCTIONS` list of the workflow of each
+  project that runs it (`deploy-directadmin.yml` for test, `migrate-live.yml` for live), and GitHub deploys it after the
+  merge (README, "Checks and deploy"). Its secrets are set by hand per project (`reference/projects.md` of the skill
+  write-migration).

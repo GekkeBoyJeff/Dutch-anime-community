@@ -4,17 +4,18 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import type { LoadedEvent } from '@/modules/events/data/events';
-import { loadEvents } from '@/modules/events/data/events';
-import { EVERYONE_AGE, getStoredAgeNote } from '@/modules/events/lib/getStoredAgeNote';
-import { orderProgramme } from '@/modules/events/lib/orderProgramme';
+import { loadEventsFromRows, loadSignUps } from '@/modules/events/data/events';
+import { loadProgramme } from '@/modules/events/data/programme';
+import { EVERYONE_AGE, getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
 import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
 // What the form holds. Dates and times are as the browser's date and time fields give them ("2026-12-06", "14:30").
@@ -95,7 +96,7 @@ const readStoredAge = (ageNote: string | null) => {
 };
 
 // The form filled in from an existing event. For a weekly event this is its first time, not its next.
-export const toEventDraft = ({ event, address }: EventDraftSource): EventDraft => {
+export const toEventDraft = ({ event, address }: { event: Tables<'events'>; address?: string }): EventDraft => {
 	const startsAt = event.starts_at ? new Date(event.starts_at) : undefined;
 	const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 
@@ -131,17 +132,17 @@ export const toEventDraft = ({ event, address }: EventDraftSource): EventDraft =
 // Loads a saved event with its address and programme; undefined when it does not exist or the viewer may not see it.
 export const loadEventDraftSource = async (eventId: number): Promise<EventDraftSource | undefined> => {
 	const supabase = getSupabase();
-	const [eventResult, addressResult, programmeResult] = await Promise.all([
+	const [eventResult, addressResult, programme] = await Promise.all([
 		supabase.from('events').select('*').eq('id', eventId).maybeSingle().throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
+		loadProgramme(eventId),
 	]);
 
 	return eventResult.data
 		? {
 			event: eventResult.data,
 			address: addressResult.data?.address,
-			programme: orderProgramme(programmeResult.data),
+			programme,
 		}
 		: undefined;
 };
@@ -161,13 +162,16 @@ const loadEventDraft = async (eventId: number | undefined, ownMemberId: number):
 		return { draft: EMPTY_EVENT_DRAFT };
 	}
 
-	const [source, events] = await Promise.all([loadEventDraftSource(eventId), loadEvents(ownMemberId, eventId)]);
-	const loaded = events[0];
+	const [source, signUps] = await Promise.all([loadEventDraftSource(eventId), loadSignUps(eventId)]);
+	const event = source?.event;
 
-	// A con is changed in the steps it is made in ("Nieuwe editie").
-	if (!source || !loaded || source.event.kind === 'con') {
+	// A con is changed in the steps it is made in ("Nieuwe editie"), and only a draft of one is without a date.
+	if (!source || !event?.starts_at || event.kind === 'con') {
 		return null;
 	}
+
+	// starts_at is written out again so the type knows what the check above found: the event has a date.
+	const [loaded] = await loadEventsFromRows([{ ...event, starts_at: event.starts_at }], signUps, ownMemberId);
 
 	return {
 		draft: toEventDraft(source),
@@ -273,7 +277,7 @@ const insertUnderFreeSlug = async (name: string, insert: (slug: string) => Promi
 		try {
 			return await insert(slug);
 		} catch (error) {
-			const isSlugTaken = error instanceof Error && 'code' in error && error.code === '23505';
+			const isSlugTaken = hasErrorCode(error, '23505');
 
 			if (!isSlugTaken) {
 				throw error;
@@ -303,7 +307,10 @@ export const insertEvent = (values: TablesInsert<'events'>): Promise<number> => 
 export const getStoredAddress = (draft: EventDraft): string | null => (draft.hasPrivateAddress && draft.address.trim()) || null;
 
 // Makes the address match the form: added, changed or taken away. The address has its own table, so RLS can show it
-// only to those with a spot.
+// only to those with a spot. The column grants let the event team change the address, never event_id, which an upsert
+// that writes over a row sets too: so the upsert only adds a missing row and the update sets the address. When two of
+// the team save at once the last address stays; when one takes it away between the other's two requests, the update
+// finds no row and that save fails.
 const saveAddress = async (eventId: number, draft: EventDraft) => {
 	const addresses = getSupabase().from('event_addresses');
 	const address = getStoredAddress(draft);
@@ -316,7 +323,8 @@ const saveAddress = async (eventId: number, draft: EventDraft) => {
 	await addresses.upsert({
 		event_id: eventId,
 		address,
-	}).throwOnError();
+	}, { ignoreDuplicates: true }).throwOnError();
+	await addresses.update({ address }).eq('event_id', eventId).select('event_id').single().throwOnError();
 };
 
 // A copy ("Dupliceren") takes over the programme of the event it was copied from.
@@ -444,7 +452,7 @@ export const getSavedText = (status: Enums<'event_status'>, oldStatus: Enums<'ev
 export const useSaveEventDraft = () => useSave({
 	save: saveEventDraft,
 	success: ({ status, source, isCopy }) => getSavedText(status, findEditedEvent(source, isCopy)?.status),
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	// The save has several steps, some of which may have saved, and a colleague may have changed the event meanwhile.
 	refreshAfterFailure: true,
 	refresh: [['events'], ['money']],

@@ -12,3 +12,5 @@ begin
 	return new;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.refuse_thank_you_wall_without_support() IS 'Trigger on members that refuses switching a name on for the Thank you wall without a donation. Security definer, because the member who saves may not execute the rule, and without access to Geld may not read the Ko-fi names and incomes it looks at.';

@@ -1,0 +1,434 @@
+.day-calendar {
+	--day-calendar-hour: 3.25rem;
+	--day-calendar-gutter: 2.75rem;
+	--day-calendar-side: 0rem;
+	--day-calendar-counts: 4.75rem;
+
+	font-variant-numeric: tabular-nums;
+
+	@include bp(tablet) {
+		--day-calendar-hour: 3rem;
+		--day-calendar-gutter: 3.5rem;
+	}
+
+	&.has-side {
+		@include bp(tablet) {
+			--day-calendar-side: 11.25rem;
+		}
+	}
+
+	.day-calendar-head {
+		display: flex;
+		align-items: flex-end;
+		padding-block-end: spacing(s);
+		border-block-end: $line solid $border;
+
+		.day-calendar-heading {
+			@include type(caption);
+
+			min-inline-size: 0;
+			padding-inline: spacing(s);
+			font-weight: $weight-semibold;
+			color: $color-secondary;
+			white-space: nowrap;
+
+			&.is-gutter {
+				flex: none;
+				inline-size: var(--day-calendar-gutter);
+				padding: 0;
+			}
+
+			&.is-side {
+				flex: 0.82 1 0;
+
+				@include bp(tablet) {
+					flex: none;
+					inline-size: var(--day-calendar-side);
+				}
+			}
+
+			&.is-main {
+				flex: 1.18 1 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+
+				@include bp(tablet) {
+					flex: 1 1 0;
+				}
+			}
+
+			&.is-counts {
+				flex: none;
+				inline-size: var(--day-calendar-counts);
+				padding-inline-end: spacing(xs);
+				text-align: end;
+			}
+
+			.day-calendar-heading-sub {
+				margin-inline-start: spacing(s);
+				font-weight: $weight-medium;
+				color: $color-tertiary;
+			}
+		}
+	}
+
+	.day-calendar-body {
+		position: relative;
+		display: flex;
+		block-size: calc(var(--day-calendar-minutes) * var(--day-calendar-hour) / 60);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-block: 0;
+			inset-inline: var(--day-calendar-gutter) 0;
+			background: repeating-linear-gradient(to bottom, $border 0, $border $line, transparent $line, transparent var(--day-calendar-hour));
+			pointer-events: none;
+		}
+
+		.day-calendar-gutter {
+			position: relative;
+			flex: none;
+			inline-size: var(--day-calendar-gutter);
+
+			.day-calendar-hour {
+				@include type(caption);
+
+				position: absolute;
+				inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
+				inset-inline-end: spacing(s);
+				translate: 0 -50%;
+				color: $color-tertiary;
+			}
+		}
+
+		.day-calendar-column {
+			position: relative;
+			min-inline-size: 0;
+			border-inline-start: $line solid $border;
+
+			&.is-side {
+				flex: 0.82 1 0;
+
+				@include bp(tablet) {
+					flex: none;
+					inline-size: var(--day-calendar-side);
+				}
+			}
+
+			&.is-main {
+				flex: 1.18 1 0;
+
+				@include bp(tablet) {
+					flex: 1 1 0;
+				}
+			}
+
+			.day-calendar-entry {
+				@include type(caption);
+
+				position: absolute;
+				inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
+				inset-inline-start: calc(var(--day-calendar-lane) * 100% / var(--day-calendar-lanes) + spacing(xs));
+				display: flex;
+				flex-direction: column;
+				inline-size: calc(100% / var(--day-calendar-lanes) - spacing(s));
+				block-size: calc(var(--day-calendar-length) * var(--day-calendar-hour) / 60 - spacing(xs));
+				padding: spacing(xs) spacing(s);
+				border-radius: $rounded-xs;
+				background-color: $border;
+				color: $color;
+				overflow: hidden;
+
+				--avatar-ring-color: #{$border};
+
+				.day-calendar-entry-button {
+					display: flex;
+					flex-direction: column;
+					flex: 1;
+					min-block-size: 0;
+					margin: calc(-1 * spacing(xs)) calc(-1 * spacing(s));
+					padding: spacing(xs) spacing(s);
+					text-align: start;
+					color: inherit;
+				}
+
+				.day-calendar-entry-title {
+					display: flex;
+					align-items: center;
+					gap: spacing(xs);
+					min-inline-size: 0;
+
+					.day-calendar-entry-name {
+						min-inline-size: 0;
+						font-weight: $weight-semibold;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+				}
+
+				.day-calendar-entry-text {
+					color: $color-secondary;
+				}
+
+				.day-calendar-entry-faces {
+					display: flex;
+					margin-block-start: spacing(xs);
+
+					.avatar + .avatar,
+					.avatar + .day-calendar-entry-open,
+					.day-calendar-entry-open + .day-calendar-entry-open {
+						margin-inline-start: calc(-1 * spacing(xs));
+					}
+
+					.day-calendar-entry-open {
+						display: inline-grid;
+						place-items: center;
+						flex: none;
+						inline-size: 1.5rem;
+						block-size: 1.5rem;
+						border: $line-strong dashed currentColor;
+						border-radius: $rounded-full;
+						font-weight: $weight-semibold;
+					}
+				}
+
+				.checkbox {
+					position: absolute;
+					inset-block-start: spacing(xs);
+					inset-inline-end: spacing(xs);
+				}
+
+				&.has-checkbox {
+					.day-calendar-entry-title {
+						padding-inline-end: spacing(xl);
+					}
+				}
+
+				&.is-mine {
+					background-color: $selected;
+					color: $on-selected;
+
+					--avatar-ring-color: #{$selected};
+
+					.day-calendar-entry-text {
+						color: color-mix(in srgb, #{$on-selected} 72%, transparent);
+					}
+				}
+
+				&.is-past,
+				&.is-full {
+					background-color: $tag;
+					color: $color-tertiary;
+
+					--avatar-ring-color: #{$tag};
+
+					.day-calendar-entry-text {
+						color: $color-tertiary;
+					}
+				}
+
+				&.is-mine.is-past {
+					background-color: $color-tertiary;
+					color: $on-selected;
+				}
+
+				&.is-new {
+					background-color: $tint-green;
+					box-shadow: inset 0 0 0 $line-strong $tint-green-text;
+					color: $tint-green-text;
+
+					--avatar-ring-color: #{$tint-green};
+
+					.day-calendar-entry-text {
+						color: $tint-green-text;
+					}
+				}
+
+				&.is-asked {
+					background-color: $tint-yellow;
+					box-shadow: inset 0 0 0 $line-strong $tint-yellow-text;
+					color: $tint-yellow-text;
+
+					--avatar-ring-color: #{$tint-yellow};
+
+					.day-calendar-entry-text {
+						color: $tint-yellow-text;
+					}
+				}
+
+				&.is-leaving {
+					background-color: $tint-purple;
+					box-shadow: inset 0 0 0 $line-strong $tint-purple-text;
+					color: $tint-purple-text;
+
+					--avatar-ring-color: #{$tint-purple};
+
+					.day-calendar-entry-text {
+						color: $tint-purple-text;
+					}
+				}
+
+				&.is-open {
+					justify-content: center;
+					border: $line-strong dashed $tint-red-text;
+					background-color: $background;
+					color: $tint-red-text;
+
+					--avatar-ring-color: #{$background};
+
+					.day-calendar-entry-text {
+						color: $tint-red-text;
+					}
+				}
+
+				&.is-free {
+					justify-content: center;
+					border: $line-strong dashed $border-strong;
+					background-color: $background;
+					color: $color-secondary;
+
+					--avatar-ring-color: #{$background};
+				}
+
+				&.has-wait {
+					--day-calendar-wait-size: calc(var(--day-calendar-wait) * var(--day-calendar-hour) / 60);
+
+					padding-block-start: calc(var(--day-calendar-wait-size) + spacing(xs));
+
+					&::before {
+						content: '';
+						position: absolute;
+						inset: 0 0 auto;
+						block-size: var(--day-calendar-wait-size);
+						background: repeating-linear-gradient(-45deg, $tint-yellow 0 0.375rem, $background 0.375rem 0.75rem);
+					}
+				}
+
+				&.is-selected {
+					box-shadow: 0 0 0 $ring $background, 0 0 0 calc(#{$ring} * 2) $color;
+				}
+
+				&.is-moment {
+					block-size: auto;
+					padding: spacing(xs) spacing(xs) 0;
+					border-block-start: $line-strong solid $color;
+					border-radius: 0;
+					background: none;
+
+					&.is-past {
+						border-block-start-color: $border-strong;
+					}
+
+					.day-calendar-entry-title {
+						.day-calendar-entry-name {
+							white-space: normal;
+						}
+					}
+				}
+			}
+
+			&.has-lanes {
+				.day-calendar-entry {
+					.day-calendar-entry-text {
+						overflow: hidden;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+				}
+			}
+
+			&.is-side {
+				.day-calendar-entry {
+					background-color: $control;
+					box-shadow: inset 0 0 0 $line $border-strong;
+
+					&.is-past {
+						background-color: $card;
+						box-shadow: inset 0 0 0 $line $border;
+					}
+
+					&.is-moment {
+						background: none;
+						box-shadow: none;
+					}
+				}
+			}
+		}
+
+		.day-calendar-counts {
+			position: relative;
+			flex: none;
+			inline-size: var(--day-calendar-counts);
+			border-inline-start: $line solid $border;
+
+			.day-calendar-count {
+				position: absolute;
+				inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
+				inset-inline: spacing(s) spacing(xs);
+				display: flex;
+				flex-direction: column;
+				align-items: flex-end;
+				justify-content: center;
+				block-size: calc(var(--day-calendar-length) * var(--day-calendar-hour) / 60);
+				text-align: end;
+
+				.day-calendar-count-value {
+					@include type(body);
+
+					font-weight: $weight-semibold;
+				}
+
+				.day-calendar-count-text {
+					@include type(caption);
+
+					color: $color-tertiary;
+				}
+
+				&.is-short {
+					.day-calendar-count-value,
+					.day-calendar-count-text {
+						color: $tint-red-text;
+					}
+				}
+
+				&.is-past {
+					.day-calendar-count-value {
+						color: $color-tertiary;
+					}
+				}
+			}
+		}
+
+		.day-calendar-stretch {
+			position: absolute;
+			inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
+			inset-inline: calc(var(--day-calendar-gutter) + var(--day-calendar-side)) 0;
+			border-block-start: $line solid $border-strong;
+			pointer-events: none;
+		}
+
+		.day-calendar-now {
+			position: absolute;
+			inset-block-start: calc(var(--day-calendar-start) * var(--day-calendar-hour) / 60);
+			inset-inline: var(--day-calendar-gutter) 0;
+			z-index: $z-base;
+			border-block-start: $line-strong solid $tint-red-text;
+			pointer-events: none;
+
+			.day-calendar-now-time {
+				@include type(caption);
+
+				position: absolute;
+				inset-inline-start: calc(-1 * var(--day-calendar-gutter) + spacing(xs));
+				translate: 0 -50%;
+				padding-inline: spacing(xs);
+				border-radius: $rounded-full;
+				background-color: $tint-red-text;
+				font-weight: $weight-semibold;
+				color: $background-white;
+			}
+		}
+	}
+}

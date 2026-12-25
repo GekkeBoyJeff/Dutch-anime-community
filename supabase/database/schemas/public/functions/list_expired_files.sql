@@ -58,4 +58,6 @@ CREATE FUNCTION public.list_expired_files()
 		);
 $function$;
 
+COMMENT ON FUNCTION public.list_expired_files() IS 'The files the nightly clean-up must remove that still exist: receipts past their period, every file left in card-banners and pictionary-pictures, files in convention-documents older than a day that no convention document points at, and files in mail-answer-files older than a day that no mail attachment points at. It is for the Edge Function remove-expired-files alone (service_role), which removes them through the Storage API because SQL cannot. It reads storage.objects, so a night that failed halfway finds the rest again.';
+
 GRANT ALL ON FUNCTION public.list_expired_files() TO service_role;

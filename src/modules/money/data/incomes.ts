@@ -9,14 +9,18 @@ import type { QueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { FoundMoneyMember } from '@/modules/members/data/memberSearches';
-import type { MoneyListRow } from '@/modules/money/components/MoneyList/MoneyList';
+import type { MoneyListRow } from '@/modules/money/data/claims';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
-import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
-import type { Tables } from '@/types/database.types';
+import type { Enums, Tables } from '@/types/database.types';
+import type { CategoryColor } from '@/types/shapeNames';
+
+// The kind of an income, as the database keeps it (the enum income_kind); INCOME_KINDS (incomeKinds.js) gives its
+// words and colour.
+export type IncomeKind = Enums<'income_kind'>;
 
 export type IncomeRow = Tables<'incomes'>;
 
@@ -96,7 +100,7 @@ export const toIncomeRow = (income: IncomeRow, loaded: LoadedIncomes, onSelect: 
 		: undefined,
 	category: {
 		value: INCOME_KINDS[income.kind].label,
-		color: INCOME_KINDS[income.kind].color,
+		color: INCOME_KINDS[income.kind].color as CategoryColor,
 	},
 	amountCents: income.amount_cents,
 	onSelect,

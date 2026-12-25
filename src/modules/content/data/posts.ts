@@ -1,20 +1,21 @@
 // The posts of "Inhoud › Posts": the list, one post in its editor, adding, saving as you type and publishing. The
 // editors read and write every post (RLS); publish_post() sets the address, the date and who wrote it.
 
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
+import { useAutosave } from '@/data/useAutosave';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { EventOption, PartnershipDraft } from '@/modules/content/components/PostSettings/PostSettings';
 import { loadContentPeople } from '@/modules/content/data/contentPeople';
 import { loadStaff } from '@/modules/content/data/thanks';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
+import type { TagProps } from '@/types/shapes';
 
 // One post as the list shows it: its title, its kind and status in words, and the day it was published or last saved.
 export type PostListRow = {
@@ -100,14 +101,33 @@ export const useAddPost = () => useSave({
 	refresh: [postsQuery().queryKey],
 });
 
+// A paid partnership while it is being filled in: the amount in cents (0 while empty) and the last day (yyyy-mm-dd).
+export type PartnershipDraft = {
+	amountCents: number;
+	liveUntil: string;
+};
+
+// An event to pick: its name, and its name with its days ("Dutch Comic Con winter · 21 – 22 november").
+export type EventOption = {
+	id: number;
+	name: string;
+	// Its days: "21 – 22 november".
+	days: string;
+	label: string;
+};
+
 // Everything the editor starts with.
 export type LoadedPost = {
 	post: Tables<'posts'>;
 	partnership: PartnershipDraft | null;
 	events: EventOption[];
 	author?: Person;
-	// The staff of a thank-you post's event, so a name that is switched off still shows.
-	staff: Person[];
+	// The staff of each event the post was loaded with or given in its editor, newest first: a thank-you post shows the
+	// staff of its own event, so a name that is switched off still shows.
+	staff: {
+		eventId: number | null;
+		people: Person[];
+	}[];
 };
 
 const loadPost = async (postId: number, ownMemberId: number, client: QueryClient): Promise<LoadedPost | null> => {
@@ -153,7 +173,12 @@ const loadPost = async (postId: number, ownMemberId: number, client: QueryClient
 			};
 		}),
 		author: people.get(authorId),
-		staff,
+		staff: [
+			{
+				eventId: post.event_id,
+				people: staff,
+			},
+		],
 	};
 };
 
@@ -170,6 +195,12 @@ export type PostDraft = {
 	post: Tables<'posts'>;
 	// The paid partnership, or null when it is off.
 	partnership: PartnershipDraft | null;
+};
+
+// The draft as the editor saves it: with the paid partnership as their screen showed it when they began to change the
+// post, so a save can tell whether they changed it.
+export type PostDraftToSave = PostDraft & {
+	openedPartnership: PartnershipDraft | null;
 };
 
 // The fields of a post that are saved, from the post as it is on screen.
@@ -190,7 +221,29 @@ const getSavedFields = (post: Tables<'posts'>): TablesUpdate<'posts'> => ({
 	thanks_names: post.thanks_names,
 });
 
-// Saves the partnership when it is filled in, or removes it when it was switched off; one half filled in waits.
+// What a save does with the paid partnership: undefined leaves it alone (also while it is half filled in), null removes
+// it, and a partnership writes it. It is written only when the draft's differs from `saved`, the one this editor last
+// knew the database to hold, or when `saved` is 'unknown' because a write of it failed: so a save of only the title
+// leaves alone a partnership a colleague set meanwhile. A post saved without a partner always gets the draft's, which is
+// then off, because its save writes the whole post and publish_post() refuses a partnership without a partner.
+export const findPartnershipToSave = ({ post, partnership }: PostDraft, saved: PartnershipDraft | null | 'unknown'): PartnershipDraft | null | undefined => {
+	const isSame = saved !== 'unknown' && partnership?.amountCents === saved?.amountCents && partnership?.liveUntil === saved?.liveUntil;
+
+	if (post.is_with_partner && isSame) {
+		return undefined;
+	}
+
+	if (partnership !== null && (partnership.amountCents === 0 || !partnership.liveUntil)) {
+		return undefined;
+	}
+
+	return partnership;
+};
+
+// Saves the partnership, or removes it when it is null. A member may change the amount and the last day, never post_id
+// (the column grants), which an upsert that writes over a row sets as well: so the upsert only adds a missing row and
+// the update sets the two values. When two editors save at once the last values stay; when one takes the partnership
+// away between the other's two requests, the update finds no row and that save fails.
 const savePartnership = async (postId: number, partnership: PartnershipDraft | null): Promise<void> => {
 	const partnerships = getSupabase().from('post_partnerships');
 
@@ -200,19 +253,20 @@ const savePartnership = async (postId: number, partnership: PartnershipDraft | n
 		return;
 	}
 
-	if (partnership.amountCents === 0 || !partnership.liveUntil) {
-		return;
-	}
+	const values = {
+		amount_cents: partnership.amountCents,
+		live_until: partnership.liveUntil,
+	};
 
 	await partnerships.upsert({
 		post_id: postId,
-		amount_cents: partnership.amountCents,
-		live_until: partnership.liveUntil,
-	}).throwOnError();
+		...values,
+	}, { ignoreDuplicates: true }).throwOnError();
+	await partnerships.update(values).eq('post_id', postId).select('post_id').single().throwOnError();
 };
 
-// Saves the post and its partnership, and returns the moment the post was saved.
-const savePost = async ({ post, partnership }: PostDraft): Promise<string> => {
+// Saves the post, and returns the moment it was saved.
+const savePost = async (post: Tables<'posts'>): Promise<string> => {
 	const { data } = await getSupabase()
 		.from('posts')
 		.update(getSavedFields(post))
@@ -221,84 +275,77 @@ const savePost = async ({ post, partnership }: PostDraft): Promise<string> => {
 		.single()
 		.throwOnError();
 
-	await savePartnership(post.id, partnership);
-
 	return data.updated_at;
 };
 
-// Saves a post as its editor holds it, with its paid partnership: usePostAutosave calls it after every pause in typing.
-// Its answer, the post's new updated_at, goes into the post's cache, so "Concept · opgeslagen 14:02" follows without
-// loading the post again; only the list loads again. A failed save shows as a line above the post, not as a toast.
-const useSavePost = (postId: number, ownMemberId: number) => {
+// Changes the post in its cache. A load of the post still on its way is stopped first: it may have read the post before
+// the change, and would put that back.
+const changeCachedPost = async (queryClient: QueryClient, postId: number, ownMemberId: number, change: (loaded: LoadedPost) => LoadedPost) => {
+	const { queryKey } = postQuery(postId, ownMemberId);
+
+	await queryClient.cancelQueries({ queryKey });
+	queryClient.setQueryData(queryKey, (loaded) => loaded && change(loaded));
+};
+
+// Saves a post as it is typed (useAutosave), and its paid partnership only when this editor changed it
+// (findPartnershipToSave): the editor has no save button, and the preview and publishing call flush first. What each
+// write saved goes into the post's cache: "Concept · opgeslagen om 10:42" follows without loading the post again, and an
+// editor opened again from the cache, also from its copy on the device, starts from what is saved. Only the list loads
+// again; a failed save shows as a line above the post, not as a toast.
+export const usePostAutosave = (draft: PostDraftToSave | undefined, ownMemberId: number) => {
 	const queryClient = useQueryClient();
+	// The paid partnership this editor's last save of it wrote. Until then it is undefined, and the one their screen opened
+	// with (openedPartnership) counts. From the start of a write until it worked it is 'unknown'.
+	const savedPartnership = useRef<PartnershipDraft | null | 'unknown'>(undefined);
 
-	return useMutation({
-		mutationFn: savePost,
-		onSuccess: (updatedAt) => {
-			queryClient.setQueryData(postQuery(postId, ownMemberId).queryKey, (loaded) => loaded && {
+	return useAutosave(draft, async (toSave) => {
+		const updatedAt = await savePost(toSave.post);
+
+		// Before the partnership is written, so a write of it that fails leaves the post in the cache as it was saved.
+		await changeCachedPost(queryClient, toSave.post.id, ownMemberId, (loaded) => ({
+			...loaded,
+			post: {
+				...loaded.post,
+				...getSavedFields(toSave.post),
+				updated_at: updatedAt,
+			},
+		}));
+
+		const partnership = findPartnershipToSave(toSave, savedPartnership.current === undefined ? toSave.openedPartnership : savedPartnership.current);
+
+		if (partnership !== undefined) {
+			savedPartnership.current = 'unknown';
+			await savePartnership(toSave.post.id, partnership);
+			savedPartnership.current = partnership;
+			await changeCachedPost(queryClient, toSave.post.id, ownMemberId, (loaded) => ({
 				...loaded,
-				post: {
-					...loaded.post,
-					updated_at: updatedAt,
-				},
-			});
+				partnership,
+			}));
+		}
 
-			// Only the list (exact), not this post, which the editor holds.
-			return queryClient.invalidateQueries({
-				queryKey: postsQuery().queryKey,
-				exact: true,
-			});
-		},
+		// Only the list (exact), not this post, which the editor holds.
+		await queryClient.invalidateQueries({
+			queryKey: postsQuery().queryKey,
+			exact: true,
+		});
 	});
 };
 
-// How long after the last keystroke the post is saved.
-const SAVE_DELAY = 800;
+// Puts the staff of the event chosen for a thank-you post first in the post's cache, before the staff of the events it
+// had: the editor shows the staff of the event on screen, also when it opens again from the cache.
+export const useShowChosenStaff = (postId: number, ownMemberId: number) => {
+	const queryClient = useQueryClient();
 
-// Saves a post as you type: a change waits until the typing stops (SAVE_DELAY), then useSavePost saves it. The editor
-// has no save button, and the preview and publishing must read the post as it is on screen, so flushSave saves what
-// still waits at once.
-export const usePostAutosave = (postId: number, ownMemberId: number) => {
-	const save = useSavePost(postId, ownMemberId);
-	// Refs, not state: the timer and the waiting post must survive a render without causing one.
-	const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const pending = useRef<PostDraft>(undefined);
-
-	// Saves SAVE_DELAY after the last call; every new call starts the wait again.
-	const scheduleSave = (draft: PostDraft) => {
-		pending.current = draft;
-		clearTimeout(saveTimer.current);
-		saveTimer.current = setTimeout(() => {
-			pending.current = undefined;
-			save.mutate(draft);
-		}, SAVE_DELAY);
-	};
-
-	// Saves what still waits for its timer, before the preview or publishing reads the post.
-	const flushSave = async () => {
-		clearTimeout(saveTimer.current);
-
-		if (!pending.current) {
-			return;
-		}
-
-		const waiting = pending.current;
-
-		pending.current = undefined;
-
-		try {
-			await save.mutateAsync(waiting);
-		} catch {
-			// A failed save shows in the line above the post (hasSaveFailed); the preview and publishing go on with the post
-			// as it was saved last.
-		}
-	};
-
-	return {
-		hasSaveFailed: save.isError,
-		scheduleSave,
-		flushSave,
-	};
+	return (eventId: number, people: Person[]) => changeCachedPost(queryClient, postId, ownMemberId, (loaded) => ({
+		...loaded,
+		staff: [
+			{
+				eventId,
+				people,
+			},
+			...loaded.staff.filter((known) => known.eventId !== eventId),
+		],
+	}));
 };
 
 // Which post, and the last part of its address on the site ("/nieuws/<slug>").
@@ -320,6 +367,6 @@ export const usePublishPost = () => useSave({
 	save: publishPost,
 	success: 'Gepubliceerd. Hij staat op Nieuws en op Home.',
 	// 23505: another post already has this address.
-	failure: (error) => ('code' in error && error.code === '23505' ? 'Dit adres bestaat al. Pas de titel aan.' : 'De post is niet gepubliceerd. Probeer het nog eens.'),
+	failure: (error) => (hasErrorCode(error, '23505') ? 'Dit adres bestaat al. Pas de titel aan.' : 'De post is niet gepubliceerd. Probeer het nog eens.'),
 	refresh: [postsQuery().queryKey, ['money']],
 });

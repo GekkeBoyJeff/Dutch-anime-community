@@ -1,17 +1,51 @@
 // What: the one way a dashboard save is written. useSave runs the save, says in a toast what happened (with "Ongedaan
 // maken" when it can be undone) or that it failed, and loads again the queries in `refresh`; the save stays pending
-// until they have loaded, so a form shows the saved data without flashing back to the old values. useSaveSwitch
-// (below) saves a switch or tick at once, without "Opslaan".
+// until they have loaded, so a form shows the saved data without flashing back to the old values. When one of them
+// does not load, a toast says that what is on screen is not up to date. useSaveSwitch (below) saves a switch or tick
+// at once, without "Opslaan".
 // Why: every module saves, tells and refreshes the same way, so a save is a few lines in its subject file instead of a
 // file of its own.
 // Use: export const useRemoveNote = () => useSave({ save: (noteId: number) => getSupabase().rpc(…).throwOnError(),
 // success: 'Notitie verwijderd.', failure: 'Verwijderen lukte niet. Probeer het opnieuw.', refresh: [['members']] });
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { QueryKey } from '@tanstack/react-query';
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import { notify } from '@/lib/notify';
-import type { NotificationItem } from '@/lib/notify';
+
+// A toast: a short line at the bottom of the screen that confirms what happened or says that something went wrong,
+// with "Ongedaan maken" when it can be undone. notify() (notify.js) shows it; the success of a save may give one.
+export type NotificationItem = {
+	// The short sentence that confirms what happened ("Gepubliceerd. Het staat op de site en in de agenda.").
+	title: string;
+	// 'done' for something that worked (a tick), 'error' for something that went wrong (a warning sign).
+	// Defaults to 'done'.
+	type?: 'done' | 'error';
+	// Shows "Ongedaan maken" in the toast, and is called when it is pressed.
+	onUndo?: () => void;
+};
+
+// The failure toast of a save that has no better words for what went wrong.
+export const SAVE_FAILURE = 'Opslaan lukte niet. Probeer het opnieuw.';
+
+// The toast after a save that worked, when a part on screen did not load again and still shows what it had before.
+const NOT_UPDATED: NotificationItem = {
+	type: 'error',
+	title: 'Gelukt, maar wat je ziet is niet bijgewerkt. Open de pagina opnieuw.',
+};
+
+// Loads the queries under these keys again, and resolves once each has loaded or failed: true when none failed. Only
+// those on screen ('active') load and are watched; the others are marked as old and load when they are shown.
+// invalidateQueries resolves either way, and with throwOnError it rejects at the first failure, before the other
+// queries of its key have loaded, so the failures are counted on the queries themselves.
+const loadAgain = async (queryClient: QueryClient, keys: QueryKey[]) => {
+	const queries = keys.flatMap((queryKey) => queryClient.getQueryCache().findAll({ queryKey, type: 'active' }));
+	const failuresBefore = queries.map((query) => query.state.errorUpdateCount);
+
+	await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+
+	return queries.every((query, index) => query.state.errorUpdateCount === failuresBefore[index]);
+};
 
 type SaveOptions<TSaved, TResult> = {
 	// A Supabase call ends in .throwOnError(), so a database error makes the save fail.
@@ -36,19 +70,22 @@ export const useSave = <TSaved = void, TResult = unknown>({
 	refreshAfterFailure = false,
 }: SaveOptions<TSaved, TResult>) => {
 	const queryClient = useQueryClient();
-	const loadAgain = () => Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
 	return useMutation({
 		mutationFn: async (saved: TSaved) => save(saved),
 		// The returned promise keeps the save pending until the queries have loaded again.
-		onSuccess: (result, saved) => {
+		onSuccess: async (result, saved) => {
 			const toast = typeof success === 'function' ? success(saved, result) : success;
 
 			if (toast) {
 				notify(typeof toast === 'string' ? { title: toast } : toast);
 			}
 
-			return loadAgain();
+			const hasLoaded = await loadAgain(queryClient, refresh);
+
+			if (!hasLoaded) {
+				notify(NOT_UPDATED);
+			}
 		},
 		// With refreshAfterFailure, the returned promise keeps a failed save pending until the queries have loaded again.
 		onError: (error, saved) => {
@@ -59,7 +96,7 @@ export const useSave = <TSaved = void, TResult = unknown>({
 				});
 			}
 
-			return refreshAfterFailure ? loadAgain() : undefined;
+			return refreshAfterFailure ? loadAgain(queryClient, refresh) : undefined;
 		},
 	});
 };
@@ -82,7 +119,8 @@ type SwitchOptions<TSwitch> = {
 };
 
 // A switch or tick that saves by itself (the push choices, the packing list, "Mee naar huis" on Start): it moves at once,
-// goes back with a toast when saving fails, and its data loads again after the last of several quick switches.
+// goes back with a toast when saving fails, and its data loads again after the last of several quick switches, with a
+// toast when it does not load.
 export const useSaveSwitch = <TSwitch,>({
 	queryKey,
 	mutationKey,
@@ -107,9 +145,14 @@ export const useSaveSwitch = <TSwitch,>({
 				title: failure,
 			});
 		},
-		onSettled: async () => {
+		onSettled: async (_result, error) => {
 			if (queryClient.isMutating({ mutationKey }) === 1) {
-				await queryClient.invalidateQueries({ queryKey: refresh });
+				const hasLoaded = await loadAgain(queryClient, [refresh]);
+
+				// A switch that went back has said so in its own toast.
+				if (!hasLoaded && !error) {
+					notify(NOT_UPDATED);
+				}
 			}
 		},
 	});

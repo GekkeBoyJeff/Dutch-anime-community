@@ -64,6 +64,8 @@ CREATE FUNCTION public.who_goes (
 	where event.slug = any (target_slugs) and event.status = 'published';
 $function$;
 
+COMMENT ON FUNCTION public.who_goes(text[]) IS 'Who goes to the events the site shows: how many have a spot, how many spots are left, how many wait and whether there is a waiting list, the signed-in member''s own place (it only ever tells someone about themselves), and the first name and card photo of the first five members with a spot who have an account and turned that on (shows_in_who_goes). Security definer because anon may not read signups, members or whether an event has a waiting list; it returns these things only.';
+
 GRANT ALL ON FUNCTION public.who_goes(text[]) TO anon;
 
 GRANT ALL ON FUNCTION public.who_goes(text[]) TO authenticated;

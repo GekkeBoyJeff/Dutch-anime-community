@@ -70,7 +70,7 @@ const MEDIA_QUERY = `
 				genres
 				synonyms
 				title { english romaji }
-				coverImage { extraLarge color }
+				coverImage { extraLarge }
 				relations {
 					edges {
 						relationType(version: 2)
@@ -161,7 +161,6 @@ const compactMedia = (media) => ({
 	synonyms: media.synonyms ?? [],
 	title_english: media.title?.english ?? null,
 	cover: media.coverImage?.extraLarge ?? null,
-	color: media.coverImage?.color ?? null,
 	prequel: pickPrequel(media),
 });
 
@@ -194,14 +193,14 @@ const resolveRelease = async () => {
 
 // Asks AniList, with one query, for every id the cache does not hold yet, and returns how many batches failed. An id
 // AniList does not know is stored as false, so the next run does not ask for it again.
-const fillCache = async ({ label, query, malIds, cache, cachePath, compact }) => {
+const fillCache = async (malIds, cache) => {
 	const missingIds = malIds.filter((id) => !(id in cache));
-	console.log(`→ ${label}: ${malIds.length - missingIds.length} cached, ${missingIds.length} to fetch`);
+	console.log(`→ AniList media: ${malIds.length - missingIds.length} cached, ${missingIds.length} to fetch`);
 
 	let failedBatches = 0;
 	for (let batchStart = 0; batchStart < missingIds.length; batchStart += ANILIST_BATCH_SIZE) {
 		const batchIds = missingIds.slice(batchStart, batchStart + ANILIST_BATCH_SIZE);
-		const batchMedia = await fetchAniListBatch(query, batchIds);
+		const batchMedia = await fetchAniListBatch(MEDIA_QUERY, batchIds);
 
 		if (batchMedia === null) {
 			// Leave these ids out of the cache so the next run retries them.
@@ -210,7 +209,7 @@ const fillCache = async ({ label, query, malIds, cache, cachePath, compact }) =>
 			const mediaById = new Map(batchMedia.map((media) => [media.idMal, media]));
 			for (const id of batchIds) {
 				const media = mediaById.get(id);
-				cache[id] = media ? compact(media) : false;
+				cache[id] = media ? compactMedia(media) : false;
 			}
 		}
 
@@ -218,11 +217,11 @@ const fillCache = async ({ label, query, malIds, cache, cachePath, compact }) =>
 		process.stdout.write(`\r   ${doneCount}/${missingIds.length} · failed batches ${failedBatches}`);
 
 		// Persist every 20 batches so an interrupted run loses little work.
-		if ((batchStart / ANILIST_BATCH_SIZE) % 20 === 19) await saveCache(cachePath, cache);
+		if ((batchStart / ANILIST_BATCH_SIZE) % 20 === 19) await saveCache(MEDIA_CACHE_PATH, cache);
 		if (doneCount < missingIds.length) await sleep(ANILIST_DELAY_MS);
 	}
 	if (missingIds.length > 0) process.stdout.write('\n');
-	await saveCache(cachePath, cache);
+	await saveCache(MEDIA_CACHE_PATH, cache);
 	return failedBatches;
 };
 
@@ -237,7 +236,6 @@ const buildCatalogEntry = (anime, malId, aniListMedia) => ({
 	year: anime.animeSeason?.year ?? null,
 	season: anime.animeSeason?.season ?? null,
 	picture: aniListMedia.cover ?? anime.picture ?? null,
-	color: aniListMedia.color,
 	genres: aniListMedia.genres,
 	popularity: aniListMedia.popularity,
 	prequel: aniListMedia.prequel,
@@ -302,14 +300,7 @@ const main = async () => {
 	const animeByMalId = pickAnimeByMalId(await downloadManamiEntries(release));
 
 	const mediaCache = await loadCache(MEDIA_CACHE_PATH);
-	const mediaFailures = await fillCache({
-		label: 'AniList media',
-		query: MEDIA_QUERY,
-		malIds: Array.from(animeByMalId.keys()),
-		cache: mediaCache,
-		cachePath: MEDIA_CACHE_PATH,
-		compact: compactMedia,
-	});
+	const mediaFailures = await fillCache(Array.from(animeByMalId.keys()), mediaCache);
 	if (mediaFailures > 0) {
 		// Refuse to write a half-enriched catalog: it would silently drop popular titles from search. Re-running
 		// resumes from the cache.

@@ -1,0 +1,46 @@
+const responsiveSpanSchema = {
+	anyOf: [
+		{
+			enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+		},
+		{
+			type: 'object',
+			additionalProperties: false,
+			properties: {
+				default: {
+					enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+				},
+				tablet: {
+					enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+				},
+				desktop: {
+					enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+				},
+			},
+		},
+	],
+};
+
+export const columnSchema = {
+	title: 'Column',
+	type: 'object',
+	additionalProperties: false,
+	properties: {
+		span: {
+			...responsiveSpanSchema,
+			description: 'How many of the 12 columns the cell takes: one number for every screen width, or one per screen such as `{ tablet: 6, desktop: 4 }`. Leave it out for the full width.',
+		},
+		offset: {
+			...responsiveSpanSchema,
+			description: 'How many empty columns come before the cell: one number for every screen width, or one per screen such as `{ tablet: 6, desktop: 4 }`.',
+		},
+		children: {
+			description: 'The content of the cell.',
+			kind: 'node',
+		},
+		className: {
+			description: 'Extra class names on the root element, for the consumer\'s own styling.',
+			type: 'string',
+		},
+	},
+};

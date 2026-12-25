@@ -22,7 +22,7 @@ begin
 		end if;
 
 		update public.expense_claims
-		set status = 'paid', paid_by = private.current_member_id(), paid_at = now()
+		set status = 'paid', paid_by = private.current_member_id(), paid_at = now(), paid_in_cash = claim.iban is null
 		where id = claim.id;
 
 		insert into public.costs (event_id, description, amount_cents, spent_on, expense_claim_id, created_by)
@@ -50,5 +50,7 @@ begin
 	return marked;
 end;
 $function$;
+
+COMMENT ON FUNCTION public.mark_expense_claims_paid(bigint[]) IS 'Marks approved claims as paid, for Geld with edit access, all or nothing; each becomes a cost at that moment, never earlier. Paying your own approved claim is allowed: someone else approved it. Security definer because nobody may update a claim or write that cost directly.';
 
 GRANT ALL ON FUNCTION public.mark_expense_claims_paid(bigint[]) TO authenticated;

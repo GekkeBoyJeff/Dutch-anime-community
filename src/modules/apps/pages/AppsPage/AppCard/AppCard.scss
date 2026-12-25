@@ -1,0 +1,142 @@
+.app-card {
+	position: relative;
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	gap: spacing(m);
+	block-size: 100%;
+	padding: spacing(s) spacing(s) spacing(s) spacing(l);
+	border-radius: $card-radius;
+	background-color: $background;
+	color: $color;
+	box-shadow: inset 0 0 0 $line $border;
+	transition:
+		box-shadow $speed $ease,
+		transform $speed $ease;
+
+	@include bp(tablet) {
+		flex-direction: column;
+		align-items: stretch;
+		gap: spacing(l);
+		padding: spacing(s) spacing(s) spacing(xl);
+	}
+
+	.app-card-picture {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: 7rem;
+		block-size: 7rem;
+		overflow: hidden;
+		border-radius: $rounded-s;
+		background-color: $tag;
+
+		@include bp(tablet) {
+			inline-size: auto;
+			block-size: 12.25rem;
+		}
+
+		.media {
+			--media-radius: #{$rounded-xs};
+			border-radius: $rounded-xs;
+			box-shadow:
+				0 0 0 0.25rem $background,
+				$card-shadow-hover;
+		}
+
+		&.is-laptop .media {
+			inline-size: 5.75rem;
+			block-size: 3.59375rem;
+
+			@include bp(tablet) {
+				inline-size: 12.5rem;
+				block-size: 7.8125rem;
+			}
+		}
+
+		&.is-phone .media {
+			inline-size: 2.75rem;
+			block-size: 5.9375rem;
+
+			@include bp(tablet) {
+				inline-size: 4.875rem;
+				block-size: 10.5625rem;
+			}
+		}
+	}
+
+	.app-card-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: spacing(xs);
+		min-inline-size: 0;
+
+		@include bp(tablet) {
+			padding-inline: spacing(m);
+		}
+
+		.app-card-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: spacing(m);
+
+			.app-card-title .interactive {
+				@include stretched-link {
+					border-radius: inherit;
+				}
+
+				&:focus-visible {
+					outline: none;
+				}
+			}
+
+			> .icon {
+				flex: none;
+				color: $color-tertiary;
+				transition:
+					color $speed-fast $ease,
+					transform $speed $ease;
+
+				@include bp(tablet, true) {
+					display: none;
+				}
+			}
+		}
+
+		.app-card-text {
+			color: $color-secondary;
+		}
+
+		.meta {
+			margin-block-start: spacing(s);
+			color: $color-tertiary;
+		}
+	}
+
+	&.is-linked {
+		@media (hover: hover) {
+			&:has(.app-card-title .interactive:hover) {
+				box-shadow:
+					inset 0 0 0 $line $border-strong,
+					$card-shadow-hover;
+				transform: translateY($lift-card);
+
+				.app-card-body .app-card-head > .icon {
+					color: $color;
+					transform: translateX(0.1875rem);
+				}
+			}
+		}
+
+		&:has(.app-card-title .interactive:focus-visible) {
+			box-shadow:
+				inset 0 0 0 $line $border-strong,
+				$card-shadow-hover;
+			transform: translateY($lift-card);
+			@include focus-outline;
+		}
+	}
+}

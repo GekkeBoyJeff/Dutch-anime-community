@@ -1,148 +1,122 @@
-// The surveys of "Inhoud › Enquêtes": the list, one survey with its pages of questions, its numbers and its open
-// answers (also narrowed to who gave an answer, to the answer that opened a follow-up question, or to a searched text),
-// and making, changing, sending and closing a survey. A con's "Enquête" page loads its numbers and the results per
-// question here too, and "Start" what members want. Whoever has access to "Inhoud" reads every survey, and its numbers
-// and open answers without names through survey_results() and survey_open_answers(); edit access changes a draft, reads
-// the responses for the export and sees who answered with a name, and send_survey() and close_survey() check it all
-// again.
+// The surveys of "Inhoud › Enquêtes": the list, one survey with its pages of questions, and making, changing, sending
+// and closing a survey; also what "Nieuwe enquête" opens with on a con's "Na afloop". Whoever has access to "Inhoud"
+// reads every survey; edit access makes a survey (RLS on surveys) and changes a draft, and send_survey() and
+// close_survey() check it all again. What the answers add up to loads in surveyResults.ts.
 
-import { infiniteQueryOptions, keepPreviousData, queryOptions, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { loadInPages } from '@/data/loadInPages';
 import { getSupabase } from '@/data/supabase';
+import { useAutosave } from '@/data/useAutosave';
 import { useSave } from '@/data/useSave';
 import { formatPeople } from '@/lib/formatPeople';
-import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SendSurveyAudience } from '@/modules/surveys/components/SendSurveyDialog/SendSurveyDialog';
-import type { SurveyAnswerProps } from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
-import type { SurveyOpenAnswerItem } from '@/modules/surveys/components/SurveyOpenAnswerList/SurveyOpenAnswerList';
-import type { SurveyReportAnswers } from '@/modules/surveys/components/SurveyReport/SurveyReport';
-import type { SurveyFollowUpResult, SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyResultPageItem } from '@/modules/surveys/components/SurveyResults/SurveyResults';
-import { describeOpeningAnswer, describeSurveySkip, listOpeningAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
-import { describeFillMode } from '@/modules/surveys/lib/fillModes';
+import type { EventRow } from '@/modules/events/data/events';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
-import type {
-	StoredSurveyPage,
-	SurveyAnswer,
-	SurveyAnswers,
-	SurveyAsked,
-	SurveyCondition,
-	SurveyFollowUp,
-	SurveyQuestion,
-} from '@/modules/surveys/lib/surveyPages';
-import { listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
+import type { RadioGroupProps } from '@/types/shapes';
+
+type RadioGroupOption = RadioGroupProps['items'][number];
+
+// One page of a survey, as stored in surveys.pages.
+export type StoredSurveyPage = {
+	// Unique within the survey, like a question's key.
+	key: string;
+	// The page's name; may be empty.
+	title: string;
+	// Without one the page always shows.
+	rule?: SurveyPageRule;
+	questions: SurveyQuestion[];
+};
+
+// One answer: the place of the choice for one choice, yes or no and a list ("Iets anders" at items.length), the score
+// for a score, the places of the ticked choices for several choices, the text for an open question.
+export type SurveyAnswer = number | number[] | string;
+
+// A filled-in survey's answers by question key, as stored in survey_responses.answers and sent to
+// submit_survey_response(). A skipped question has no key.
+export type SurveyAnswers = {
+	[questionKey: string]: SurveyAnswer;
+};
+
+// Something a member is asked: a question or a follow-up question, which share SurveyAskedFields.
+export type SurveyAsked = SurveyQuestion | SurveyFollowUp;
+
+// What a question and a follow-up question both have.
+type SurveyAskedFields = {
+	// Unique within the survey, and kept by a copy: the answers are stored by it.
+	key: string;
+	kind: SurveyQuestionKind;
+	// The question as it is asked.
+	title: string;
+	// Whether it must be answered when it shows.
+	isRequired: boolean;
+	// The choices, in order; an answer is a choice's place, from 0. Two for yes or no, none for a score or open text.
+	items: string[];
+	// One choice, several choices or a list: "Iets anders" as the last choice, at the place items.length.
+	hasOther?: boolean;
+	// Shows the choices in another order to each member.
+	isShuffled?: boolean;
+	// Several choices: how many may be ticked at most.
+	maxChoices?: number;
+	// A score: 1 to 5 or 1 to 10.
+	scaleMax?: 5 | 10;
+	// A score: the words at its lowest and highest end.
+	lowLabel?: string;
+	highLabel?: string;
+	// A list: a search above its choices.
+	hasSearch?: boolean;
+	// Open text: a box of several lines instead of one.
+	isLong?: boolean;
+	// Open text: how many characters it takes, at most 2000 (the default).
+	maxLength?: number;
+};
+
+// One condition about an earlier answer: of a page's rule, or a filter on the results.
+export type SurveyCondition = SurveyShowWhen & {
+	// The question or follow-up question whose answer it looks at, on an earlier page.
+	questionKey: string;
+};
+
+// How a condition looks at an answer: it is one of the values (several choices: one of them is ticked), it is none of
+// them, the question was answered, or it was not (also when it did not show). "is" and "is_not" hold only for an
+// answer; an open answer is only "filled" or "empty".
+export type SurveyConditionOperator = 'is' | 'is_not' | 'filled' | 'empty';
+
+// A question that shows under an answer to the question above it, one level deep.
+export type SurveyFollowUp = SurveyAskedFields & {
+	showWhen: SurveyShowWhen;
+};
+
+// A page shows when every condition holds; otherwise the member goes on to the page otherwisePageKey names (a later
+// one), or else to the next page.
+export type SurveyPageRule = {
+	conditions: SurveyCondition[];
+	otherwisePageKey?: string;
+};
+
+// One question on a page of a survey, as surveys.pages stores it: what it shares with a follow-up question, and the
+// follow-up questions under it. The editor saves it with its page (useSurveyPagesAutosave).
+export type SurveyQuestion = SurveyAskedFields & {
+	followUps: SurveyFollowUp[];
+};
+
+// One choice (round buttons), several choices (boxes to tick), yes or no, a score, one choice from a long list with a
+// search, or open text.
+export type SurveyQuestionKind = 'single' | 'multiple' | 'yes_no' | 'rating' | 'list' | 'open';
+
+// When a follow-up question shows: a test on the answer to the question it hangs under. values are the places of the
+// choices (or the scores) that "is" and "is_not" look for; empty for "filled" and "empty".
+export type SurveyShowWhen = {
+	operator: SurveyConditionOperator;
+	values: number[];
+};
 
 // Every save about a survey loads the surveys again: the list, the survey, its numbers and a con's survey. Only the
 // editor's own saves of the pages do not (useSurveyPagesAutosave).
-const SURVEYS_KEY = ['surveys'];
+export const SURVEYS_KEY = ['surveys'];
 
 // The toast for a change the database did not take.
 const FAILURE = 'Dat lukte niet. Probeer het opnieuw.';
-
-// How many answers to an open question its card of the results shows before "Alle 64", here and on a con's "Enquête"
-// page.
-const OPEN_ANSWERS_SHOWN = 6;
-
-// How many answers to an open follow-up question show under the card of its question, before "Alle 11".
-const FOLLOW_UP_ANSWERS_SHOWN = 2;
-
-// How many open answers the page of one question shows at a time: with the card after them, four rows of three on a
-// desktop. "Meer laden" adds as many.
-const ANSWERS_PER_PAGE = 11;
-
-// What survey_results() gives back: the numbers of a survey, per page and per question in order.
-export type SurveyNumbers = {
-	// How many filled it in.
-	responses: number;
-	// How many of them answered every question they were shown.
-	complete: number;
-	// How many filled it in each way.
-	modes: {
-		anonymous: number;
-		discord_name: number;
-		account: number;
-	};
-	// How many members there are, for "van 4.512 leden".
-	members: number;
-	// How many members got the push when it was sent.
-	audience_count: number | null;
-	// The responses that carry a name, for edit access only: their id, the name and how they were filled in.
-	people: {
-		response: string;
-		name: string;
-		mode: Enums<'survey_fill_mode'>;
-	}[];
-	// Per page: how many people it showed to.
-	pages: {
-		key: string;
-		people: number;
-	}[];
-	// Per question and follow-up question: how many answered it, and per answer it can have (each choice, "Iets anders"
-	// last, or each score) how many picked it; none for an open question.
-	questions: {
-		key: string;
-		answered: number;
-		counts: number[];
-	}[];
-};
-
-// One answer to an open question, as survey_open_answers() gives it.
-export type SurveyOpenAnswer = {
-	text: string;
-	// The answer to the question above a follow-up question that opened it; null for a question of its own.
-	opened_by: SurveyAnswer | null;
-	mode: Enums<'survey_fill_mode'>;
-	// For edit access, the name it was given with; null when anonymous.
-	name: string | null;
-};
-
-// What survey_open_answers() gives back: how many answers match, and one page of them.
-type SurveyOpenAnswerPage = {
-	total: number;
-	answers: SurveyOpenAnswer[];
-};
-
-// Which answers to an open question a list holds.
-export type SurveyAnswerSelection = {
-	// Only of the responses that gave these answers, as the filters on the results narrow them; none: every response.
-	filters: SurveyCondition[];
-	// Under a follow-up question, only the answers that the answer at this place above it opened ("Bij een 2"); null:
-	// all of them.
-	openedBy: number | null;
-	// Only the answers that hold this text, in any case; empty: all of them.
-	search: string;
-};
-
-// Every answer to the question.
-const EVERY_ANSWER: SurveyAnswerSelection = {
-	filters: [],
-	openedBy: null,
-	search: '',
-};
-
-// The value of "Alles" in the choice of the answer that opened a follow-up question.
-export const ALL_ANSWERS = 'all';
-
-// The page of one open question or open follow-up question: the survey with its pages, the question, how many answered
-// it and, for a follow-up question that several answers open, the choice between those answers.
-export type QuestionAnswers = {
-	survey: Tables<'surveys'>;
-	pages: StoredSurveyPage[];
-	// The open question or open follow-up question.
-	asked: SurveyAsked;
-	// The question a follow-up question hangs under; none for a question of its own.
-	parent?: SurveyQuestion;
-	// How many answered it.
-	answered: number;
-	// "Alles", then each answer that opens the follow-up question, each with how many answers it opened ("Bij een 2 ·
-	// 7"); none for a question of its own, or a follow-up question that one answer opens.
-	openings: SegmentedControlItem<string>[];
-};
 
 // A survey as its row and its pages of questions. The database's types know surveys.pages only as JSON; it holds the
 // shape of StoredSurveyPage.
@@ -177,8 +151,8 @@ type NewSurvey = {
 	eventId?: number;
 };
 
-// The most characters a survey's title has (surveys.title).
-const TITLE_MAX_LENGTH = 120;
+// The most characters a survey's title has (surveys.title), also in "Instellingen".
+export const TITLE_MAX_LENGTH = 120;
 
 // What a copy's title ends in: "Hoe was Animecon? (kopie)".
 const COPY_SUFFIX = ' (kopie)';
@@ -201,14 +175,45 @@ const createSurvey = async ({ source, eventId }: NewSurvey): Promise<number> => 
 
 // Makes a draft from "Nieuwe enquête": a copy of an earlier survey, "<titel> (kopie)" with every page, question,
 // follow-up question and rule of it, or a blank "Nieuwe enquête"; from a con's "Na afloop" linked to that con. RLS lets
-// only Inhoud with edit access make it, and link it only to a con, which has at most one survey. Returns its id, so the
-// page opens it in its editor.
+// only Inhoud with edit access make it, and link it only to a con, which has at most one survey. Returns its id, so
+// "Nieuwe enquête" opens it in its editor.
 export const useCreateSurvey = () => useSave({
 	save: createSurvey,
 	failure: FAILURE,
 	// A con's survey also shows on its event ("Na afloop").
 	refresh: [SURVEYS_KEY, ['events']],
 });
+
+// What "Nieuwe enquête" opens with on a con's "Na afloop": every survey to copy, and the one about the latest edition
+// of the same convention before this con, chosen already; none when the con has no convention or those editions had no
+// survey.
+export type NewConSurvey = {
+	items: LoadedSurvey[];
+	chosenId?: number;
+};
+
+// Loaded by the click on "Een enquête?", so the dialog does not change while it is open. The surveys are the list of
+// "Inhoud › Enquêtes", from the cache when it is fresh.
+export const loadNewConSurvey = async (client: QueryClient, event: EventRow, conventionId: number | null): Promise<NewConSurvey> => {
+	const items = await client.query(surveysQuery());
+
+	if (conventionId === null) {
+		return { items };
+	}
+
+	const { data } = await getSupabase()
+		.from('surveys')
+		.select('id, events!inner (starts_at, con_editions!inner (convention_id))')
+		.eq('events.con_editions.convention_id', conventionId)
+		.lt('events.starts_at', event.starts_at)
+		.throwOnError();
+	const newestFirst = data.toSorted((first, second) => (second.events.starts_at ?? '').localeCompare(first.events.starts_at ?? ''));
+
+	return {
+		items,
+		chosenId: newestFirst[0]?.id,
+	};
+};
 
 // RLS hides a draft from whoever has no access to "Inhoud", so it is then null, as a survey that does not exist.
 const loadSurvey = async (surveyId: number): Promise<LoadedSurvey | null> => {
@@ -231,353 +236,10 @@ export const surveyEditorQuery = (surveyId: number) => queryOptions({
 	refetchOnMount: 'always',
 });
 
-// The numbers of a survey, for its results, the page of one open question, a con's "Enquête" page and "Wat leden
-// willen" on "Start"; with filters, only of the responses that gave those answers. survey_results() refuses whoever
-// has no access to "Inhoud", and gives the names of who answered only to edit access.
-export const loadSurveyNumbers = async (surveyId: number, filters: SurveyCondition[] = []): Promise<SurveyNumbers> => {
-	const { data } = await getSupabase().rpc('survey_results', {
-		target_survey: surveyId,
-		filters,
-	}).throwOnError();
-
-	// survey_results() returns jsonb, which the generated types only know as Json.
-	return data as SurveyNumbers;
-};
-
-// What members want: the first choice question of the newest sent survey, with its numbers.
-export type MembersWish = {
-	surveyId: number;
-	surveyTitle: string;
-	responses: number;
-	choices: string[];
-	counts: number[];
-	answered: number;
-	// The survey's first open question, for "Ideeën uit de enquête". Undefined when it has none.
-	openQuestionKey?: string;
-};
-
-// How many of the newest sent surveys are looked at for a choice question.
-const RECENT_SURVEYS = 10;
-
-// A survey with only scores and open questions is skipped.
-const loadMembersWish = async (): Promise<MembersWish | null> => {
-	const { data } = await getSupabase()
-		.from('surveys')
-		.select('id, title, pages')
-		.neq('status', 'draft')
-		.order('sent_at', { ascending: false })
-		.limit(RECENT_SURVEYS)
-		.throwOnError();
-
-	const isChoice = (question: SurveyQuestion) => question.kind === 'single' || question.kind === 'multiple';
-	const surveys = data.map((survey) => ({
-		...survey,
-		questions: (survey.pages as StoredSurveyPage[]).flatMap((page) => page.questions),
-	}));
-	const survey = surveys.find((each) => each.questions.some(isChoice));
-	const choiceQuestion = survey?.questions.find(isChoice);
-
-	if (!survey || !choiceQuestion) {
-		return null;
-	}
-
-	const numbers = await loadSurveyNumbers(survey.id);
-	const choiceNumbers = numbers.questions.find((question) => question.key === choiceQuestion.key);
-
-	return {
-		surveyId: survey.id,
-		surveyTitle: survey.title,
-		responses: numbers.responses,
-		choices: choiceQuestion.items,
-		counts: choiceNumbers?.counts ?? [],
-		answered: choiceNumbers?.answered ?? 0,
-		openQuestionKey: survey.questions.find((question) => question.kind === 'open')?.key,
-	};
-};
-
-// "Wat leden willen" on the leaders' "Start": the first choice question of the newest sent survey that has one, with its
-// numbers (survey_results() gives them to anyone with access to "Inhoud", without names); null when no sent survey has
-// a choice question.
-export const membersWishQuery = () => queryOptions({
-	queryKey: [...SURVEYS_KEY, 'members-wish'],
-	queryFn: loadMembersWish,
-});
-
-// One page of the answers to an open question that the selection holds: from place `skip` on, at most `size`.
-// survey_open_answers() refuses whoever has no access to "Inhoud", and gives the names only to edit access.
-const loadOpenAnswerPage = async (surveyId: number, questionKey: string, selection: SurveyAnswerSelection, skip: number, size: number) => {
-	const { data } = await getSupabase().rpc('survey_open_answers', {
-		target_survey: surveyId,
-		question_key: questionKey,
-		filters: selection.filters,
-		opened_by: selection.openedBy ?? undefined,
-		search: selection.search,
-		skip,
-		size,
-	}).throwOnError();
-
-	// survey_open_answers() returns jsonb, which the generated types only know as Json.
-	return data as SurveyOpenAnswerPage;
-};
-
-// An open answer as its card on the page of all answers shows it: its text, who gave it ("Anoniem", or the name for
-// edit access) and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2").
-const toAnswerItem = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: SurveyQuestion): SurveyOpenAnswerItem => ({
-	text: answer.text,
-	answeredBy: describeFillMode(answer.mode, answer.name),
-	openingAnswer: parent && 'showWhen' in asked ? describeOpeningAnswer(parent, asked, answer.opened_by) : undefined,
-});
-
-// The same answer under its question's results, with who gave it all on one line: "Gaf een 2 · Anoniem".
-const toResultAnswer = (answer: SurveyOpenAnswer, asked: SurveyAsked, parent?: SurveyQuestion): SurveyAnswerProps => {
-	const { text, answeredBy, openingAnswer } = toAnswerItem(answer, asked, parent);
-
-	return {
-		text,
-		caption: openingAnswer ? `${openingAnswer} · ${answeredBy}` : answeredBy,
-	};
-};
-
-// The first answers to an open question or follow-up question, for its card, in the order "Alle N" lists them, each
-// with who gave it. None for another kind, and no request before anyone answered.
-const loadFirstAnswers = async (
-	surveyId: number,
-	asked: SurveyAsked,
-	answered: number,
-	filters: SurveyCondition[],
-	parent?: SurveyQuestion,
-): Promise<SurveyAnswerProps[]> => {
-	if (asked.kind !== 'open' || answered === 0) {
-		return [];
-	}
-
-	const page = await loadOpenAnswerPage(surveyId, asked.key, { ...EVERY_ANSWER, filters }, 0, parent ? FOLLOW_UP_ANSWERS_SHOWN : OPEN_ANSWERS_SHOWN);
-
-	return page.answers.map((answer) => toResultAnswer(answer, asked, parent));
-};
-
-// Every page of a survey with how many it showed to and its questions with their numbers: the results page by page, and
-// the cards of a con's "Enquête" page. Each question has its number, how many its page showed to, its follow-up
-// questions with their numbers, the first answers of what is open with the address of all of them and, for a
-// yes-or-no question a later page's rule looks at, who that rule sent past the page. With filters, everything counts
-// only the responses that gave those answers, and the address of all answers keeps them. survey_results() has an entry
-// for every page and question; one without counts as unanswered. The open answers load side by side.
-export const loadQuestionResults = async (
-	surveyId: number,
-	pages: StoredSurveyPage[],
-	numbers: SurveyNumbers,
-	filters: SurveyCondition[] = [],
-): Promise<SurveyResultPageItem[]> => {
-	const numbersByKey = new Map(numbers.questions.map((entry) => [entry.key, entry]));
-	const peopleByPage = new Map(numbers.pages.map((page) => [page.key, page.people]));
-	const questionNumbers = numberSurveyQuestions(pages);
-
-	const countAnswers = (key: string) => ({
-		answered: numbersByKey.get(key)?.answered ?? 0,
-		counts: numbersByKey.get(key)?.counts ?? [],
-	});
-
-	const loadFollowUp = async (question: SurveyQuestion, followUp: SurveyFollowUp): Promise<SurveyFollowUpResult> => {
-		const counted = countAnswers(followUp.key);
-
-		return {
-			question: followUp,
-			...counted,
-			firstAnswers: await loadFirstAnswers(surveyId, followUp, counted.answered, filters, question),
-			answersUrl: buildSurveyAnswersUrl(surveyId, followUp.key, filters),
-		};
-	};
-
-	const loadQuestion = async (question: SurveyQuestion, people: number): Promise<SurveyQuestionResult> => {
-		const counted = countAnswers(question.key);
-		const [firstAnswers, followUps] = await Promise.all([
-			loadFirstAnswers(surveyId, question, counted.answered, filters),
-			Promise.all(question.followUps.map((followUp) => loadFollowUp(question, followUp))),
-		]);
-
-		return {
-			answersUrl: buildSurveyAnswersUrl(surveyId, question.key, filters),
-			number: questionNumbers.get(question.key) ?? 0,
-			question,
-			shownTo: people,
-			...counted,
-			firstAnswers,
-			followUps,
-			skip: describeSurveySkip(pages, question, counted.counts),
-		};
-	};
-
-	return Promise.all(pages.map(async (page, place) => {
-		const people = peopleByPage.get(page.key) ?? 0;
-
-		return {
-			page,
-			place,
-			people,
-			results: await Promise.all(page.questions.map((question) => loadQuestion(question, people))),
-		};
-	}));
-};
-
-// The numbers of a survey and every question with its own, narrowed by filters. The pages come from the survey's own
-// query, which its page has loaded already.
-const loadSurveyResults = async (surveyId: number, filters: SurveyCondition[], client: QueryClient) => {
-	const [loaded, numbers] = await Promise.all([
-		client.query(surveyQuery(surveyId)),
-		loadSurveyNumbers(surveyId, filters),
-	]);
-
-	return {
-		numbers,
-		resultPages: await loadQuestionResults(surveyId, loaded?.pages ?? [], numbers, filters),
-	};
-};
-
-// The results of a sent survey, of the responses that gave the answers in filters (none: all of them): how many
-// answered and how, who with a name, and page by page how many it showed to and per question its numbers, its follow-up
-// questions and its first open answers. While other filters load, the page keeps the results it showed.
-export const surveyResultsQuery = (surveyId: number, filters: SurveyCondition[] = []) => queryOptions({
-	queryKey: [...SURVEYS_KEY, surveyId, 'results', filters],
-	queryFn: ({ client }) => loadSurveyResults(surveyId, filters, client),
-	placeholderData: keepPreviousData,
-});
-
-// The survey comes from its own query, which its results have loaded already. The counts come from survey_results(), of
-// the responses that answered the question and gave the answers in filters: the question's own count is how many
-// answered it, and the counts of the question above a follow-up question are, per answer, how many of those it opened.
-// They do not follow the search, so they stay put while you type.
-const loadQuestionAnswers = async (surveyId: number, questionKey: string, filters: SurveyCondition[], client: QueryClient): Promise<QuestionAnswers | null> => {
-	const answeredIt: SurveyCondition = {
-		questionKey,
-		operator: 'filled',
-		values: [],
-	};
-	const [loaded, numbers] = await Promise.all([
-		client.query(surveyQuery(surveyId)),
-		loadSurveyNumbers(surveyId, [...filters, answeredIt]),
-	]);
-	const listed = loaded ? listSurveyQuestions(loaded.pages).find((each) => each.asked.key === questionKey) : undefined;
-
-	if (!loaded || !listed || listed.asked.kind !== 'open') {
-		return null;
-	}
-
-	const { asked, parent } = listed;
-	const numbersByKey = new Map(numbers.questions.map((entry) => [entry.key, entry]));
-	const answered = numbersByKey.get(questionKey)?.answered ?? 0;
-	const openingAnswers = parent && 'showWhen' in asked ? listOpeningAnswers(parent, asked) : [];
-	// survey_results() counts the answers of the question above in the order listSurveyAnswers() gives them.
-	const parentAnswers = parent ? listSurveyAnswers(parent) : [];
-	const parentCounts = parent ? numbersByKey.get(parent.key)?.counts ?? [] : [];
-	const openings = openingAnswers.map((answer) => ({
-		value: String(answer.place),
-		label: answer.label,
-		count: parentCounts[parentAnswers.findIndex((each) => each.place === answer.place)] ?? 0,
-	}));
-
-	return {
-		survey: loaded.survey,
-		pages: loaded.pages,
-		asked,
-		parent,
-		answered,
-		openings: openings.length > 0
-			? [
-				{
-					value: ALL_ANSWERS,
-					label: 'Alles',
-					count: answered,
-				},
-				...openings,
-			]
-			: [],
-	};
-};
-
-// The page of one open question or open follow-up question ("Alle 64"), of the responses that gave the answers in
-// filters (none: all of them): the survey, the question, how many answered it and, under a follow-up question that
-// several answers open, how many answers each of them opened. Null when the survey, or an open question by that key in
-// it, does not exist. Its answers load in openAnswersQuery.
-export const questionAnswersQuery = (surveyId: number, questionKey: string, filters: SurveyCondition[] = []) => queryOptions({
-	queryKey: [...SURVEYS_KEY, surveyId, 'answers', questionKey, filters],
-	queryFn: ({ client }) => loadQuestionAnswers(surveyId, questionKey, filters, client),
-});
-
-// The answers to one open question or open follow-up question that the selection holds, eleven at a time ("Meer laden"
-// loads the next), each with who gave it and the answer that opened it, and how many there are. While another selection
-// loads, the list keeps the answers it showed.
-export const openAnswersQuery = (surveyId: number, asked: SurveyAsked, selection: SurveyAnswerSelection, parent?: SurveyQuestion) => infiniteQueryOptions({
-	queryKey: [...SURVEYS_KEY, surveyId, 'answers', asked.key, selection],
-	queryFn: ({ pageParam }) => loadOpenAnswerPage(surveyId, asked.key, selection, pageParam, ANSWERS_PER_PAGE),
-	initialPageParam: 0,
-	getNextPageParam: (lastPage, allPages) => {
-		const loaded = allPages.flatMap((page) => page.answers).length;
-
-		return loaded < lastPage.total ? loaded : undefined;
-	},
-	select: (data) => ({
-		items: data.pages.flatMap((page) => page.answers.map((answer) => toAnswerItem(answer, asked, parent))),
-		count: data.pages.at(-1)?.total ?? 0,
-	}),
-	placeholderData: keepPreviousData,
-});
-
-// Every answer to one open question that the selection holds (none: every answer), also for read access: for the pdf,
-// and for the csv of one question, loaded when its "Exporteren" is pressed.
-export const loadAllOpenAnswers = (surveyId: number, questionKey: string, selection: SurveyAnswerSelection = EVERY_ANSWER) => loadInPages(async (from, to) => {
-	const page = await loadOpenAnswerPage(surveyId, questionKey, selection, from, to - from + 1);
-
-	// loadOpenAnswerPage throws when the database refuses, so there is no error left to pass on.
-	return {
-		data: page.answers,
-		error: null,
-	};
-});
-
-// Every answer to each open question and open follow-up question that has any, in the order of the survey, each
-// with who gave it and, under a follow-up question that several answers open, the answer that opened it ("Gaf een 2 ·
-// Anoniem"); with filters, only of the responses that gave those answers. The pages come from the survey's own query.
-const loadReportAnswers = async (surveyId: number, filters: SurveyCondition[], client: QueryClient): Promise<SurveyReportAnswers[]> => {
-	const loaded = await client.query(surveyQuery(surveyId));
-	const openQuestions = listSurveyQuestions(loaded?.pages ?? []).filter(({ asked }) => asked.kind === 'open');
-	const groups = await Promise.all(openQuestions.map(async ({ asked, parent }) => {
-		const answers = await loadAllOpenAnswers(surveyId, asked.key, {
-			...EVERY_ANSWER,
-			filters,
-		});
-
-		return {
-			asked,
-			parent,
-			items: answers.map((answer) => toResultAnswer(answer, asked, parent)),
-		};
-	}));
-
-	return groups.filter((group) => group.items.length > 0);
-};
-
-// "Alle open antwoorden achteraan" in the pdf of a survey's results, and how many pages they take in "Exporteren":
-// every answer to each open question that has any. survey_open_answers() refuses whoever has no access to "Inhoud", and
-// gives the names only to edit access.
-export const surveyReportAnswersQuery = (surveyId: number, filters: SurveyCondition[] = []) => queryOptions({
-	queryKey: [...SURVEYS_KEY, surveyId, 'report-answers', filters],
-	queryFn: ({ client }) => loadReportAnswers(surveyId, filters, client),
-});
-
-// Every response to a survey with how it was filled in and its answers, for the csv: RLS gives them to edit access
-// only. Loaded when "Exporteren" is pressed.
-export const loadResponses = async (surveyId: number) => {
-	const responses = await loadInPages((from, to) => getSupabase()
-		.from('survey_responses')
-		.select('id, mode, answers')
-		.eq('survey_id', surveyId)
-		.order('id')
-		.range(from, to));
-
-	return responses.map((response) => ({
-		...response,
-		answers: response.answers as SurveyAnswers,
-	}));
+// One group that can get the push, as a card: its name ('Alle leden'), the line under it ('Iedereen', the con's name,
+// '38 mensen') and its icon, with who it is to the database as its value ('everyone', 'scanned' and so on).
+export type SendSurveyAudience = RadioGroupOption & {
+	value: Enums<'survey_audience'>;
 };
 
 // The groups "Enquête versturen" offers the push to, in the order it shows them: every member first; then for a survey
@@ -596,7 +258,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 	};
 
 	if (eventId === null) {
-		const { data: staffCount } = await supabase.rpc('count_staff').throwOnError();
+		const { data: staffCount } = await supabase.rpc('count_staff', undefined, { get: true }).throwOnError();
 
 		return [
 			everyone,
@@ -617,7 +279,7 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 
 	const [conResult, staffResult] = await Promise.all([
 		supabase.from('events').select('name').eq('id', eventId).single().throwOnError(),
-		supabase.rpc('count_staff', { target_event: eventId }).throwOnError(),
+		supabase.rpc('count_staff', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	return [
@@ -637,77 +299,20 @@ export const loadSurveyAudiences = async (eventId: number | null): Promise<SendS
 	];
 };
 
-// How long after the last change a draft's pages are saved, so typing a word is one save and not one per letter.
-const PAGES_SAVE_DELAY = 800;
-
-// The pages of a draft as its editor changes them, saved as a whole: a moment after the last change
-// (PAGES_SAVE_DELAY), and only when they differ from what is saved, so undoing back to them saves again. Saves run one
-// after the other, so an older save never lands after a newer one. A failed save shows in the editor's bar, not as a
-// toast, and the next change saves the pages again. After a save the surveys count as changed without loading again
+// The pages of a draft as its editor changes them, saved as a whole as they are typed (useAutosave); the policy on
+// surveys takes them only while the survey is a draft. After a save the surveys count as changed without loading again
 // (refetchType 'none'): the open editor's own query of this survey does not load again after every save, and "Inhoud ›
-// Enquêtes" loads the list when it opens. "Versturen" calls flushPages first: it saves what still waits and says
-// whether what is on screen is saved. The policy on surveys takes the pages only while the survey is a draft.
-export const useSurveyPagesAutosave = (surveyId: number, openedPages: StoredSurveyPage[], pages: StoredSurveyPage[]) => {
+// Enquêtes" loads the list when it opens.
+export const useSurveyPagesAutosave = (surveyId: number, pages: StoredSurveyPage[]) => {
 	const queryClient = useQueryClient();
-	// The pages as the database holds them, as JSON. A ref, because a save waiting in line compares with what the save
-	// before it stored.
-	const savedPages = useRef(JSON.stringify(openedPages));
-	// The same, for the bar that says whether what is on screen is saved.
-	const [savedText, setSavedText] = useState(() => JSON.stringify(openedPages));
-	const [hasSaveFailed, setHasSaveFailed] = useState(false);
-	// The saves, one after the other.
-	const saving = useRef<Promise<void>>(Promise.resolve());
 
-	// useCallback keeps it the same function between renders, so the effect below runs again only when the pages change.
-	const savePages = useCallback((toSave: StoredSurveyPage[]) => {
-		saving.current = saving.current.then(async () => {
-			const text = JSON.stringify(toSave);
-
-			if (text === savedPages.current) {
-				return;
-			}
-
-			try {
-				await getSupabase().from('surveys').update({ pages: toSave }).eq('id', surveyId).throwOnError();
-				savedPages.current = text;
-				setSavedText(text);
-				setHasSaveFailed(false);
-				queryClient.invalidateQueries({
-					queryKey: surveysQuery().queryKey,
-					refetchType: 'none',
-				});
-			} catch {
-				// The bar says "Niet opgeslagen"; the next change saves the pages again.
-				setHasSaveFailed(true);
-			}
+	return useAutosave(pages, async (toSave) => {
+		await getSupabase().from('surveys').update({ pages: toSave }).eq('id', surveyId).throwOnError();
+		queryClient.invalidateQueries({
+			queryKey: surveysQuery().queryKey,
+			refetchType: 'none',
 		});
-	}, [queryClient, surveyId]);
-
-	useEffect(() => {
-		if (JSON.stringify(pages) === savedPages.current) {
-			return undefined;
-		}
-
-		const timer = setTimeout(() => savePages(pages), PAGES_SAVE_DELAY);
-
-		return () => clearTimeout(timer);
-	}, [pages, savePages]);
-
-	const flushPages = async (): Promise<boolean> => {
-		if (JSON.stringify(pages) !== savedPages.current) {
-			savePages(pages);
-		}
-
-		await saving.current;
-
-		return JSON.stringify(pages) === savedPages.current;
-	};
-
-	return {
-		isSaved: JSON.stringify(pages) === savedText,
-		hasSaveFailed,
-		flushPages,
-	};
+	});
 };
 
 // Which survey, and its new settings.

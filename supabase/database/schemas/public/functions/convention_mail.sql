@@ -68,4 +68,6 @@ CREATE FUNCTION public.convention_mail (
 	order by matching.last_message_at desc;
 $function$;
 
+COMMENT ON FUNCTION public.convention_mail(bigint) IS 'The newest 50 mail conversations of a convention that hold a received mail, found by its addresses, its domains and the e-mail of its contacts, for Cons with edit access; anyone else gets nothing. Security definer so that the caller also sees the conversations of a mailbox they may not use: the start of the newest mail comes only with a conversation whose mailbox the caller may use, the others show only who it is with, its subject, its mailbox and when.';
+
 GRANT ALL ON FUNCTION public.convention_mail(bigint) TO authenticated;

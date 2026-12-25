@@ -796,6 +796,7 @@ export type Database = {
           member_id: number | null
           paid_at: string | null
           paid_by: number | null
+          paid_in_cash: boolean | null
           receipt_date: string
           receipt_path: string | null
           rejection_message: string | null
@@ -815,6 +816,7 @@ export type Database = {
           member_id?: number | null
           paid_at?: string | null
           paid_by?: number | null
+          paid_in_cash?: boolean | null
           receipt_date: string
           receipt_path?: string | null
           rejection_message?: string | null
@@ -834,6 +836,7 @@ export type Database = {
           member_id?: number | null
           paid_at?: string | null
           paid_by?: number | null
+          paid_in_cash?: boolean | null
           receipt_date?: string
           receipt_path?: string | null
           rejection_message?: string | null

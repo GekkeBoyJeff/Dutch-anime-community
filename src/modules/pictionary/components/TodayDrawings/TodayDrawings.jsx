@@ -1,0 +1,122 @@
+import { classNames } from '@/lib/classNames';
+import Icon from '@/materials/basics/Icon/Icon';
+import Title from '@/materials/basics/Title/Title';
+import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import Card from '@/materials/components/Card/Card';
+import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import { formatRoundOutcome, formatRoundTime } from '@/modules/pictionary/lib/savedRound';
+
+// The widest a drawing is shown in each layout.
+const DRAWING_SIZES = {
+	card: 240,
+	row: 480,
+};
+
+// The type step of how a round ended in each layout.
+const OUTCOME_TEXT_SIZES = {
+	card: 'is-caption',
+	row: 'is-small',
+};
+
+// "✓ 0:48" in green when the round was guessed, read out as "Geraden in 0:48"; otherwise "Niet geraden".
+const TodayDrawingOutcome = ({
+	// The seconds it took to guess, or null when nobody guessed it.
+	guessedAfterSeconds,
+	// The layout it stands in, as TodayDrawings' layout.
+	layout,
+}) => {
+	if (guessedAfterSeconds === null) {
+		return <span className={classNames('body', OUTCOME_TEXT_SIZES[layout], 'today-drawings-outcome')}>{formatRoundOutcome(null)}</span>;
+	}
+
+	return (
+		<span className={classNames('body', OUTCOME_TEXT_SIZES[layout], 'today-drawings-outcome', 'is-guessed')}>
+			<Icon name="check" />
+			<VisuallyHidden value={formatRoundOutcome(guessedAfterSeconds)} />
+			<span aria-hidden="true">{formatRoundTime(guessedAfterSeconds)}</span>
+		</span>
+	);
+};
+
+// One round: its drawing on white paper, with its anime and how it ended under it. In the row it is a white card of its
+// own.
+const TodayDrawingItem = ({
+	// The round.
+	item,
+	// The layout it stands in, as TodayDrawings' layout.
+	layout,
+}) => (
+	<li
+		className="today-drawings-item"
+		data-colorset={layout === 'row' ? 'white' : undefined}
+	>
+		<div className="today-drawings-paper">
+			<PhotoPlaceholder
+				media={item.media && { ...item.media, mode: 'fit' }}
+				ratio="4by3"
+				size={DRAWING_SIZES[layout]}
+			/>
+		</div>
+		<p className="today-drawings-caption">
+			<Title
+				text={item.title}
+				size={layout === 'row' ? 'part' : 'caption'}
+				element="span"
+			/>
+			<TodayDrawingOutcome
+				guessedAfterSeconds={item.guessedAfterSeconds}
+				layout={layout}
+			/>
+		</p>
+	</li>
+);
+
+/**
+ * TodayDrawings is the rounds of Anime Pictionary played today on this device: each drawing (for a round drawn on
+ * paper, the anime's cover) with its anime and how its round ended, small on a card under "Vandaag getekend" and how
+ * many rounds there were, or large in a row of cards of their own.
+ */
+const TodayDrawings = ({
+	// Today's rounds, the last one first.
+	items,
+	// How the rounds are laid out: 'card', small on one card with its head, beside the stack; 'row', large, each on a card
+	// of its own in one row, on the "Publieksscherm" between rounds.
+	layout = 'card',
+}) => {
+	if (layout === 'row') {
+		return (
+			<ul
+				className="today-drawings is-row"
+				aria-label="Vandaag getekend"
+			>
+				{items.map((item) => (
+					<TodayDrawingItem
+						key={item.number}
+						item={item}
+						layout={layout}
+					/>
+				))}
+			</ul>
+		);
+	}
+
+	return (
+		<Card
+			title="Vandaag getekend"
+			note={items.length === 1 ? '1 ronde' : `${items.length} rondes`}
+			className="today-drawings"
+		>
+			<ul className="today-drawings-list">
+				{items.map((item) => (
+					<TodayDrawingItem
+						key={item.number}
+						item={item}
+						layout={layout}
+					/>
+				))}
+			</ul>
+		</Card>
+	);
+};
+
+export default TodayDrawings;

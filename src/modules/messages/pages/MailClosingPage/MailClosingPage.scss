@@ -1,6 +1,4 @@
 .mail-closing {
-	display: contents;
-
 	.mail-closing-settings {
 		display: flex;
 		flex-direction: column;
@@ -165,7 +163,7 @@
 		gap: spacing(xl);
 		padding: spacing(l);
 		border-radius: $card-radius;
-		background-color: var(--secondary);
+		background-color: $secondary;
 		@include dot-grid(color-mix(in srgb, #{$color} 6%, transparent), 1.125rem);
 
 		@include bp(tablet) {

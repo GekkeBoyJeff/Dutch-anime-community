@@ -1,0 +1,165 @@
+import { useState } from 'react';
+
+import Button from '@/materials/basics/Button/Button';
+import Media from '@/materials/basics/Media/Media';
+import ListItem from '@/materials/components/ListItem/ListItem';
+import Modal from '@/materials/components/Modal/Modal';
+import Field from '@/materials/forms/Field/Field';
+import Select from '@/materials/forms/Select/Select';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+import { useRemoveMedia, useSaveMedia } from '@/modules/content/data/media';
+import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
+
+// The pages and posts that still show a photo, after "Verwijderen" was refused: the photo can go once it is taken out
+// there, so each one links to its editor. It has no buttons of its own: a row leads on, the cross closes it.
+const MediaUsesDialog = ({
+	// The pages and posts that still show the photo, each a link to its editor. Defaults to none: the dialog is closed.
+	items,
+	// Called when it closes.
+	onClose,
+}) => {
+	const count = items?.length ?? 0;
+	const countInWords = count === 1 ? '1 plek' : `${count} plekken`;
+
+	return (
+		<Modal
+			open={items !== undefined}
+			onClose={onClose}
+			title="Nog in gebruik"
+			text={items && `Deze foto staat nog op ${countInWords}. Haal hem daar eerst weg.`}
+		>
+			<ul>
+				{items?.map(({ key, ...item }) => (
+					<ListItem
+						key={key}
+						{...item}
+						trailingIcon="arrow-right"
+					/>
+				))}
+			</ul>
+		</Modal>
+	);
+};
+
+/**
+ * MediaDrawer is one photo in a drawer: the picture whole, what is on it and its event, and "Verwijderen". Without edit
+ * access it only shows them, and closes with "Sluiten". It saves and removes the photo itself, and closes once that is
+ * done and the library has loaded again. A photo a page or a post still shows is not removed: the drawer stays open,
+ * with a dialog over it that lists where it is.
+ */
+const MediaDrawer = ({
+	// The photo that is open. Defaults to none: the drawer is closed.
+	media,
+	// The choices of the event field.
+	eventItems,
+	// Whether the photo can be changed and removed.
+	canEdit,
+	// Called when it closes, also once the photo is saved or removed.
+	onClose,
+}) => {
+	const saveMedia = useSaveMedia();
+	const removeMedia = useRemoveMedia();
+	// What is typed into the photo, over the photo as it loaded: undefined until something changes.
+	const [draft, setDraft] = useState();
+	// The pages and posts that still show it, once "Verwijderen" was refused.
+	const [uses, setUses] = useState();
+	const shown = draft ?? media;
+
+	// Once the photo is saved or removed: lets go of what was typed, and closes.
+	const handleDone = () => {
+		setDraft(undefined);
+		setUses(undefined);
+		onClose();
+	};
+
+	const handleSave = () => {
+		if (!shown) {
+			return;
+		}
+
+		return saveMedia.mutateAsync(shown, {
+			onSuccess: handleDone,
+		});
+	};
+
+	const handleRemove = () => {
+		if (!shown) {
+			return;
+		}
+
+		removeMedia.mutate(shown, {
+			onSuccess: (found) => {
+				if (found.length > 0) {
+					setUses(found);
+					return;
+				}
+
+				handleDone();
+			},
+		});
+	};
+
+	return (
+		<Modal
+			isDrawer
+			open={media !== undefined}
+			onClose={handleDone}
+			title={shown?.file_name ?? ''}
+			confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
+			isConfirmPending={saveMedia.isPending}
+			isSaving={removeMedia.isPending}
+			onConfirm={canEdit ? handleSave : handleDone}
+		>
+			{shown && (
+				<>
+					<Media
+						src={getMediaUrl(shown.path)}
+						alt={shown.alt ?? ''}
+						ratio="4by3"
+						mode="fit"
+					/>
+					<Field
+						label="Wat staat erop"
+						description="Voor wie de foto niet kan zien."
+					>
+						<TextInput
+							maxLength={300}
+							value={shown.alt ?? ''}
+							disabled={!canEdit}
+							onValueChange={(value) => setDraft({
+								...shown,
+								alt: value,
+							})}
+						/>
+					</Field>
+					<Field label="Bij evenement">
+						<Select
+							items={eventItems}
+							value={shown.event_id === null ? '' : String(shown.event_id)}
+							disabled={!canEdit}
+							onValueChange={(value) => setDraft({
+								...shown,
+								event_id: value ? Number(value) : null,
+							})}
+						/>
+					</Field>
+					{canEdit && (
+						<Button
+							variant="danger"
+							value="Verwijderen"
+							icon="trash"
+							isPending={removeMedia.isPending}
+							onClick={handleRemove}
+						/>
+					)}
+					<MediaUsesDialog
+						items={uses}
+						onClose={() => setUses(undefined)}
+					/>
+				</>
+			)}
+		</Modal>
+	);
+};
+
+export default MediaDrawer;

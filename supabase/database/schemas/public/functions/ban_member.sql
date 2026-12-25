@@ -43,4 +43,6 @@ begin
 end;
 $function$;
 
+COMMENT ON FUNCTION public.ban_member(bigint,text,boolean) IS 'Bans a member from their dossier, for Leden with edit access and never yourself; with also_in_discord Amelia bans them in Discord too. Security definer because the browser may not write bans or the Discord queue itself.';
+
 GRANT ALL ON FUNCTION public.ban_member(bigint, text, boolean) TO authenticated;

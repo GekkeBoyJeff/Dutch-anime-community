@@ -1,3 +1,5 @@
+@use 'materials/forms/fieldControl' as *;
+
 .text-input {
 	@include field-control;
 	display: flex;

@@ -32,31 +32,33 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 
 - **Discord sign-in** is switched on by hand in the test project (see the `config push` trap in
   `.claude/rules/database.md`).
-- **Edge Functions** with their secrets (the list of secrets is in `.env.example`, "Edge Function secrets"):
-  - `trigger-deploy` starts the deploy workflow after something is published: test builds from `develop`, live from
-    `main` (`DEPLOY_SITE`). Publishing and the nightly job build the site this way.
-  - `send-push` sends the push notifications.
-  - `mail-sync` keeps every mailbox in its secrets and "Berichten › Mail" in step every minute, both ways: new mail,
-    read, archive (the server's Archive folder) and deleted (the server's Trash); it sends the answers and puts them in
-    Sent. It writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
+- **Edge Functions** with their secrets (the list of secrets is in `supabase/functions/.env.example`): every folder of
+  `supabase/functions/` except `_shared`. What each one does, who calls it and what it answers stands at the top of its
+  `index.ts`. Besides that:
+  - The nightly build also goes through `trigger-deploy`.
+  - `mail-sync` writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
     mail-sync is deployed there; mail-attachment, mail-sync and mail-image are deployed together, after the migration.
-  - `mail-attachment` fetches a file of a mail from its mailbox when someone opens it; it reads mail-sync's secrets.
-    It also fetches the pictures inside a mail's text (`cid:`), when the mail is shown.
-  - `mail-image` fetches a picture from the web that a mail shows, so the member's browser never asks its sender's
-    server; it needs no secrets.
+  - `mail-attachment` also fetches the pictures inside a mail's text (`cid:`), when the mail is shown.
+  - `mail-image` needs no secrets.
   - `discord-sync`, `kofi-webhook` and `amelia-webhook` exist in the repository; check which project runs them.
-- **The Vault** of a project holds `supabase_url` and `supabase_secret_key`, so the database can call `trigger-deploy`
-  and `send-push`. Without them the scheduled jobs and publishing do nothing there.
+- **The Vault** of a project holds `supabase_url` and `supabase_secret_key`, so the database can call `trigger-deploy`,
+  `send-push`, `mail-sync` and `remove-expired-files`. Without them the scheduled jobs and publishing do nothing there.
 - **Live before go-live:** live gets its pages in its own editor, Home first (with its menu bar and footer), then the
   rest. A migration never brings them from test.
 
 ## Deploying an Edge Function
 
-This writes to a hosted project, so the owner approves it at that moment (CLAUDE.md, "Environment").
+GitHub deploys them after the merge (README, "Checks and deploy"); which names, see the recipe "An Edge Function" in
+`.claude/rules/database.md`.
 
-- `supabase functions deploy <name> --project-ref <ref> --use-api`. `--use-api` bundles the function on Supabase's side;
-  bundling on this machine needs Docker (Colima) running and fails with "failed to open eszip" without it.
 - Whether the platform checks a JWT follows `[functions.<name>] verify_jwt` in `supabase/config.toml`. Functions called
   by the database or by an outside service (with the secret key, or Ko-fi's token) have it off and check the caller
   themselves.
-- Afterwards, `supabase functions list --project-ref <ref>` shows the new version.
+- Nothing deletes a function on a project. When one goes from the repository, its name goes from `FUNCTIONS` too; it
+  keeps running on the project, the run's summary names it, and it is deleted with
+  `supabase functions delete <name> --project-ref <ref>`.
+- A deploy GitHub did not do (the README says when) is done by hand:
+  `supabase functions deploy <name> --project-ref <ref> --use-api`. `--use-api` bundles on Supabase's side; without it
+  the CLI needs Docker (Colima) and fails with "failed to open eszip".
+- By hand, deploying or deleting writes to a hosted project, so the owner approves it at that moment (CLAUDE.md,
+  "Environment").

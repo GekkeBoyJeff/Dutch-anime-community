@@ -4,22 +4,59 @@
 // sending back (approve_page_version() and return_page_version(), only the web developer). Everyone with access to
 // "Inhoud" reads the pages; only the web developer adds and removes them (RLS).
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
+import { useAutosave } from '@/data/useAutosave';
 import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { LivePageVersion } from '@/modules/content/components/PageVersionList/PageVersionList';
 import { loadContentPeople, loadWebDeveloperName } from '@/modules/content/data/contentPeople';
-import { loadSiteLinks } from '@/modules/content/data/siteLinks';
-import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
-import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
+import type { Database, Enums, Json, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+import type { IconName } from '@/types/shapeNames';
+
+// Reads what one kind of block shows, once per page, with the build's client (signed out) or the preview's (signed in),
+// and returns how to fill each block of that kind.
+export type BlockLoader = (supabase: SupabaseClient<Database>) => Promise<FillBlock>;
+
+// Fills one stored block with what was read: the props it gets on top of its stored props. undefined means there is
+// nothing to show, and the site leaves the block out.
+export type FillBlock = (props: PageBlock['props']) => Record<string, unknown> | undefined;
+
+// One block of a page, as stored: which content block, its props, and whether it is hidden. The id keeps a block
+// recognisable between versions. A hidden block stays in the editor but is not on the site.
+export type PageBlock = {
+	id: string;
+	block: string;
+	props: { [key: string]: Json | undefined };
+	hidden?: boolean;
+};
+
+// A version of a page as it is compared and checked: its blocks, its settings, and its own menu bar and footer (none
+// when it follows Home's).
+export type PageContent = {
+	blocks: PageBlock[];
+	settings: PageSettings;
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
+
+// The settings of the page itself (the gear in the editor), stored on the version and live on approval.
+export type PageSettings = {
+	title: string;
+	path: string;
+	description: string;
+	shareImagePath: string;
+	isVisible: boolean;
+	// The address of the menu item that is current on this page ("Actief in het menu"); empty for none.
+	activeMenuUrl: string;
+};
 
 // One page as the list shows it.
 export type PageListRow = {
@@ -36,17 +73,26 @@ export type PageListRow = {
 // The steps a version can be in while it is not live yet.
 const OPEN_STATUSES: Enums<'page_version_status'>[] = ['draft', 'waiting', 'returned'];
 
+// The menu bar and the footer a page has live, read with the page: Home's are the ones every page follows.
+const LIVE_PARTS = 'live_version:page_versions!pages_live_version_id_fkey (navigation, footer)';
+
+// The addresses the live menu bars and footers of these pages link to. A menu item or a footer link is a plain address,
+// so it goes nowhere when the page behind it moves, goes off the site or is removed; the editor warns about that, and
+// so does "Verwijderen" in the list of pages.
+const getLiveSiteLinks = (pages: { live_version: { navigation: Json; footer: Json } | null }[]): string[] => (
+	findSiteLinks(pages.flatMap((page) => [page.live_version?.navigation, page.live_version?.footer]))
+);
+
 const loadSitePages = async () => {
 	const supabase = getSupabase();
-	const [pagesResult, versionsResult, webDeveloperName, siteLinks] = await Promise.all([
-		supabase.from('pages').select('id, path, title, icon, live_version_id').order('created_at').order('id').throwOnError(),
+	const [pagesResult, versionsResult, webDeveloperName] = await Promise.all([
+		supabase.from('pages').select(`id, path, title, icon, live_version_id, ${LIVE_PARTS}`).order('created_at').order('id').throwOnError(),
 		supabase
 			.from('page_versions')
 			.select('id, page_id, status, edited_by, edited_at')
 			.in('status', [...OPEN_STATUSES, 'live'])
 			.throwOnError(),
 		loadWebDeveloperName(),
-		loadSiteLinks(),
 	]);
 
 	const pages = pagesResult.data.map((page): PageListRow => {
@@ -68,7 +114,7 @@ const loadSitePages = async () => {
 		pages,
 		people: await loadContentPeople(pages.map((page) => page.editedBy ?? null)),
 		webDeveloperName,
-		siteLinks,
+		siteLinks: getLiveSiteLinks(pagesResult.data),
 	};
 };
 
@@ -116,8 +162,19 @@ export const useRemoveSitePage = () => useSave({
 	refresh: [sitePagesQuery().queryKey],
 });
 
-// The props of a menu bar or a footer, as stored on a version (navigation, footer).
-export type PartProps = PageBlock['props'];
+// A version of the page that was live, newest first.
+export type LivePageVersion = {
+	id: number;
+	blocks: PageBlock[];
+	// When it went live, and the first name of who approved it.
+	decidedAt: string;
+	approverName: string;
+	// The settings of the page in that version, which "Terugzetten" puts back with the blocks.
+	settings: PageSettings;
+	// The page's own menu bar and footer in that version, put back too. Defaults to none: it followed Home.
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
 
 // The page as it is live, its open version (a draft, waiting, or sent back), the versions that were live, and the
 // names and other pages the editor needs.
@@ -125,11 +182,11 @@ export type LoadedPage = {
 	row: Tables<'pages'>;
 	liveBlocks: PageBlock[];
 	// The page's own menu bar and footer as they are live; none: it follows Home.
-	liveNavigation?: PartProps;
-	liveFooter?: PartProps;
+	liveNavigation?: PageBlock['props'];
+	liveFooter?: PageBlock['props'];
 	// Home's menu bar and footer as they are live: what a page without its own shows, and what "Eigen menubalk" copies.
-	homeNavigation: PartProps;
-	homeFooter: PartProps;
+	homeNavigation: PageBlock['props'];
+	homeFooter: PageBlock['props'];
 	liveVersions: LivePageVersion[];
 	open?: Tables<'page_versions'>;
 	// The first name of who sent the open version, or changed it last before it was sent, or "iemand": "Wat <naam>
@@ -160,27 +217,31 @@ export const getPageSettings = (row: Tables<'pages'> | Tables<'page_versions'>):
 });
 
 // The menu bar or footer stored on a version: the props of Navigation or Footer (JSON), or none when it follows Home.
-export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PartProps | undefined => (
+export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PageBlock['props'] | undefined => (
 	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
 );
 
 // The first name of a person, for "Concept van <naam>", "Wat <naam> veranderde", or "iemand" when they are not known.
 const getFirstNameOrSomeone = (person?: Person): string => (person ? getFirstName(person.name) : 'iemand');
 
+// Every page is read once, with its live menu bar and footer: for the page itself, Home's menu bar and footer, the
+// addresses the others have, and where the live menu bars and footers link to.
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();
-	const [pageResult, versionsResult, pagesResult, homeResult, webDeveloperName, siteLinks] = await Promise.all([
-		supabase.from('pages').select('*').eq('id', pageId).maybeSingle().throwOnError(),
+	const [pagesResult, versionsResult, webDeveloperName] = await Promise.all([
+		supabase.from('pages').select(`*, ${LIVE_PARTS}`).throwOnError(),
 		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }).throwOnError(),
-		supabase.from('pages').select('id, path, is_visible, live_version_id').throwOnError(),
-		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single().throwOnError(),
 		loadWebDeveloperName(),
-		loadSiteLinks(),
 	]);
+	const found = pagesResult.data.find((other) => other.id === pageId);
 
-	if (!pageResult.data) {
+	if (!found) {
 		return null;
 	}
+
+	// The page's own live menu bar and footer come with its live version below, so its row is the page without them.
+	const { live_version: _liveParts, ...row } = found;
+	const home = pagesResult.data.find((other) => other.path === '/');
 
 	const versions = versionsResult.data;
 	const open = versions.find((version) => OPEN_STATUSES.includes(version.status));
@@ -202,19 +263,19 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 			navigation: toPartProps(version.navigation),
 			footer: toPartProps(version.footer),
 		}));
-	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
+	const live = versions.find((version) => version.id === row.live_version_id);
 	const senderId = open?.sent_by ?? open?.edited_by;
 	const otherRecords = pagesResult.data.filter((other) => other.id !== pageId);
 	const pagesOnSite = pagesResult.data.filter((other) => other.is_visible && other.live_version_id !== null);
 
 	return {
-		row: pageResult.data,
+		row,
 		liveBlocks: (live?.blocks ?? []) as PageBlock[],
 		liveNavigation: toPartProps(live?.navigation),
 		liveFooter: toPartProps(live?.footer),
 		// The database keeps both on Home's every version, so they are there as soon as Home is live.
-		homeNavigation: toPartProps(homeResult.data.live_version?.navigation) ?? {},
-		homeFooter: toPartProps(homeResult.data.live_version?.footer) ?? {},
+		homeNavigation: toPartProps(home?.live_version?.navigation) ?? {},
+		homeFooter: toPartProps(home?.live_version?.footer) ?? {},
 		liveVersions,
 		open,
 		senderName: getFirstNameOrSomeone(senderId ? people.get(senderId) : undefined),
@@ -223,7 +284,7 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 		webDeveloperName,
 		takenPaths: otherRecords.map((other) => other.path),
 		sitePaths: pagesOnSite.map((other) => other.path),
-		siteLinks,
+		siteLinks: getLiveSiteLinks(pagesResult.data),
 	};
 };
 
@@ -264,9 +325,6 @@ export type SavedPageDraft = {
 	savedAt?: string;
 };
 
-// How long after the last change the draft is saved.
-const SAVE_DELAY = 800;
-
 // What the editor starts from: the open version holds what the page has now, also when it follows Home (null); without
 // one, the live page.
 export const getOpenedDraft = (page: LoadedPage): PageContent => ({
@@ -276,89 +334,54 @@ export const getOpenedDraft = (page: LoadedPage): PageContent => ({
 	footer: page.open ? toPartProps(page.open.footer) : page.liveFooter,
 });
 
-// The page editor's draft, saved as it is typed: a moment after the last change (SAVE_DELAY), and only when it differs
-// from what is saved, so undoing back to it saves again. Saves run one after the other, so a second save never makes a
-// second version while the first is on its way. A failed save shows as a line in the editor, not as a toast. A step
-// after it (sending, publishing, approving, sending back) calls flushSave first, which gives the version as it is saved;
-// after a step the editor starts over with reset.
+// The page editor's draft, saved as it is typed (useAutosave). A failed save shows as a line in the editor. A step
+// after it (sending, publishing, approving, sending back) calls flushSave first, which gives the version as it is
+// saved; after a step the editor starts over with reset.
 export const usePageDraftAutosave = (page: LoadedPage, draft: PageContent, ownMemberId: number) => {
 	const queryClient = useQueryClient();
 	const [openVersionId, setOpenVersionId] = useState(page.open?.id);
 	const [savedAt, setSavedAt] = useState(page.open?.edited_at);
-	const [hasSaveFailed, setHasSaveFailed] = useState(false);
 	// Whether the viewer changed the open version last: the web developer publishes only a change of their own without
 	// sending it (someone else's draft is theirs to send).
 	const [isDraftMine, setIsDraftMine] = useState(page.open?.edited_by === ownMemberId);
-	// The draft as it is in the database, to save only what changed since.
-	const savedDraft = useRef(JSON.stringify(draft));
-	// Saves run one after the other, so a second save never inserts a second draft while the first is on its way.
-	const saving = useRef<Promise<void>>(Promise.resolve());
 	// The id of the open version, in a ref: a save that is already waiting in line reads the id the save before it made.
 	const openIdRef = useRef(page.open?.id);
 	// When the open version was last saved, in a ref: approving right after a save of the web developer's own sends that
 	// moment as what they looked at.
 	const savedAtRef = useRef(page.open?.edited_at);
 
-	// Saves the draft: a new version the first time, then that version. useCallback keeps it the same function between
-	// renders, so the effect below runs again only when the draft changed.
-	const saveDraft = useCallback((toSave: PageContent) => {
-		saving.current = saving.current.then(async () => {
-			const versionId = openIdRef.current;
-			const row = {
-				blocks: toSave.blocks,
-				title: toSave.settings.title,
-				path: toSave.settings.path,
-				description: toSave.settings.description || null,
-				share_image_path: toSave.settings.shareImagePath || null,
-				is_visible: toSave.settings.isVisible,
-				active_menu_url: toSave.settings.activeMenuUrl || null,
-				navigation: toSave.navigation ?? null,
-				footer: toSave.footer ?? null,
-			};
-			try {
-				const { data } = versionId === undefined
-					? await insertPageDraft({
-						page_id: page.row.id,
-						...row,
-					})
-					: await updatePageDraft(versionId, row);
+	const autosave = useAutosave(draft, async (toSave) => {
+		const versionId = openIdRef.current;
+		const row = {
+			blocks: toSave.blocks,
+			title: toSave.settings.title,
+			path: toSave.settings.path,
+			description: toSave.settings.description || null,
+			share_image_path: toSave.settings.shareImagePath || null,
+			is_visible: toSave.settings.isVisible,
+			active_menu_url: toSave.settings.activeMenuUrl || null,
+			navigation: toSave.navigation ?? null,
+			footer: toSave.footer ?? null,
+		};
+		const { data } = versionId === undefined
+			? await insertPageDraft({
+				page_id: page.row.id,
+				...row,
+			})
+			: await updatePageDraft(versionId, row);
 
-				savedDraft.current = JSON.stringify(toSave);
-				openIdRef.current = data.id;
-				setOpenVersionId(data.id);
-				setSavedAt(data.edited_at);
-				savedAtRef.current = data.edited_at;
-				setIsDraftMine(true);
-				setHasSaveFailed(false);
-				// "Inhoud › Pagina's" shows the step, the time and who changed a page last.
-				queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
-			} catch {
-				// A failed save shows as a line in the editor; the next change saves the whole draft again.
-				setHasSaveFailed(true);
-			}
-		});
-	}, [page.row.id, queryClient]);
+		openIdRef.current = data.id;
+		setOpenVersionId(data.id);
+		setSavedAt(data.edited_at);
+		savedAtRef.current = data.edited_at;
+		setIsDraftMine(true);
+		// "Inhoud › Pagina's" shows the step, the time and who changed a page last.
+		queryClient.invalidateQueries({ queryKey: sitePagesQuery().queryKey });
+	});
 
-	// Saves a moment after the last change, and only what differs from what is saved. It waits for the draft only: a
-	// render for anything else (the pointer over a block) does not push the save back.
-	useEffect(() => {
-		if (JSON.stringify(draft) === savedDraft.current) {
-			return undefined;
-		}
-
-		const timer = setTimeout(() => saveDraft(draft), SAVE_DELAY);
-
-		return () => clearTimeout(timer);
-	}, [draft, saveDraft]);
-
-	// Saves a change that is still waiting for its timer, waits until every save is done, and gives the open version as
-	// it is saved then.
+	// Saves what still waits, waits until every save is done, and gives the open version as it is saved then.
 	const flushSave = async (): Promise<SavedPageDraft> => {
-		if (JSON.stringify(draft) !== savedDraft.current) {
-			saveDraft(draft);
-		}
-
-		await saving.current;
+		await autosave.flush();
 
 		return {
 			versionId: openIdRef.current,
@@ -368,7 +391,7 @@ export const usePageDraftAutosave = (page: LoadedPage, draft: PageContent, ownMe
 
 	// After a step the page has loaded again: the saves start over from it and from the draft made from it.
 	const reset = (loaded: LoadedPage, loadedDraft: PageContent) => {
-		savedDraft.current = JSON.stringify(loadedDraft);
+		autosave.markSaved(loadedDraft);
 		openIdRef.current = loaded.open?.id;
 		setOpenVersionId(loaded.open?.id);
 		setSavedAt(loaded.open?.edited_at);
@@ -379,7 +402,7 @@ export const usePageDraftAutosave = (page: LoadedPage, draft: PageContent, ownMe
 	return {
 		openVersionId,
 		savedAt,
-		hasSaveFailed,
+		hasSaveFailed: autosave.hasSaveFailed,
 		isDraftMine,
 		flushSave,
 		reset,

@@ -1,0 +1,64 @@
+import { fn } from 'storybook/test';
+
+import FileList from './FileList';
+
+// What marks a file that more people read.
+const STORY_TAG = {
+	value: 'Staff ziet dit',
+	tone: 'good-text',
+	icon: 'eye',
+};
+
+// The ⋯ menu of a document.
+const ACTIONS = [
+	{
+		label: 'Naam wijzigen',
+		icon: 'edit',
+		onClick: fn(),
+	},
+	{
+		label: 'Verwijderen',
+		icon: 'trash',
+		isDanger: true,
+		onClick: fn(),
+	},
+];
+
+const meta = {
+	title: 'Dashboard/FileList',
+	component: FileList,
+	args: {
+		items: [
+			{
+				key: '1',
+				name: 'Handleiding standhouders 2027.pdf',
+				sub: '2,4 MB · Name · 4 dec',
+				tag: STORY_TAG,
+				onOpen: fn(),
+				onDownload: fn(),
+				actions: ACTIONS,
+			},
+			{
+				key: '2',
+				name: 'Plattegrond hal 7.pdf',
+				sub: '880 kB · Name · 4 dec',
+				tag: STORY_TAG,
+				onOpen: fn(),
+				onDownload: fn(),
+				actions: ACTIONS,
+			},
+			{
+				key: '3',
+				name: 'Contract stand F12.pdf',
+				sub: '210 kB · Other · 2 dec',
+				onOpen: fn(),
+				onDownload: fn(),
+				actions: ACTIONS,
+			},
+		],
+	},
+};
+
+export default meta;
+
+export const Default = {};

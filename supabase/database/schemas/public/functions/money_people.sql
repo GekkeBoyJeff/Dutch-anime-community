@@ -27,4 +27,6 @@ CREATE FUNCTION public.money_people (
 		);
 $function$;
 
+COMMENT ON FUNCTION public.money_people(bigint[]) IS 'The names, photos, handles and supporter tiers of the members asked for: whoever may open Geld gets any member, and anyone else only who decided on or paid their own expense claims. Security definer because the members table lets only Leden and Beheer read every member and anyone else only their own row, and no member may execute private.supporter_tier.';
+
 GRANT ALL ON FUNCTION public.money_people(bigint[]) TO authenticated;

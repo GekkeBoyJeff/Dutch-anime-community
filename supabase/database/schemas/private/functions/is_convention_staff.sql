@@ -16,4 +16,6 @@ CREATE FUNCTION private.is_convention_staff (
 	);
 $function$;
 
+COMMENT ON FUNCTION private.is_convention_staff(bigint) IS 'Whether the signed-in member is on the staff of one of the convention''s editions. Security definer, like is_con_staff(), so it reads the editions and their staff whatever the caller may see of them; the policies on conventions and their Informatie ask it as the signed-in member.';
+
 GRANT ALL ON FUNCTION private.is_convention_staff(bigint) TO authenticated;

@@ -23,8 +23,8 @@ import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 
 import type { MailSettings } from '../_shared/mailServer.ts';
 import type { MailFolder, SupabaseAdmin } from './folders.ts';
+import { findMailFiles } from './incomingMail.ts';
 import { MAIL_BANNER_HEIGHT, MAIL_BANNER_PNG, MAIL_BANNER_WIDTH } from './mailBanner.ts';
-import { findMailFiles } from './serverChanges.ts';
 
 // A file of an answer: in the bucket (storage_path) until the answer is in Sent.
 type AnswerFile = {
@@ -137,11 +137,17 @@ const loadAnswerFiles = async (admin: SupabaseAdmin, answer: Answer) => {
 	return attachments;
 };
 
-// The whole mail of an answer, with the files given. An answer of plain text without a closing is text only; otherwise a text part (the answer, a blank line, the closing)
-// and an HTML part (the answer with its formatting, or its text as HTML; the cleaned closing and the picture with DAC's
-// name, which travels inside the mail). Its files go along as attachments either way.
+// The whole mail of an answer, with the files given. An answer of plain text without a closing is text only; otherwise
+// a text part (the answer, a blank line, the closing) and an HTML part (the answer with its formatting, or its text as
+// HTML; the cleaned closing and the picture with DAC's name, which travels inside the mail). Its files go along as
+// attachments either way.
 const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof toMailFile>[]): Promise<Buffer> => {
-	const headers = {
+	const isTextOnly = !answer.html && !answer.closing;
+	const answerHtml = answer.html ? cleanMailHtml(answer.html) : textToHtml(answer.body);
+	const closingHtml = answer.closing ? `${cleanMailHtml(answer.closing)}${BANNER_HTML}` : '';
+	const banner = { filename: 'dutch-anime-community.png', content: MAIL_BANNER_PNG, encoding: 'base64', cid: BANNER_CID };
+
+	return new MailComposer({
 		from: `Dutch Anime Community <${from}>`,
 		to: answer.to_address,
 		cc: answer.cc_addresses.length > 0 ? answer.cc_addresses : undefined,
@@ -150,40 +156,9 @@ const composeAnswer = (answer: Answer, from: string, files: ReturnType<typeof to
 		references: answer.reference_ids.length > 0 ? answer.reference_ids : undefined,
 		messageId: answer.message_id ?? undefined,
 		date: new Date(answer.sent_or_received_at),
-	};
-
-	if (!answer.html && !answer.closing) {
-		return new MailComposer({
-			...headers,
-			text: answer.body,
-			attachments: files,
-		}).compile().build();
-	}
-
-	const answerHtml = answer.html ? cleanMailHtml(answer.html) : textToHtml(answer.body);
-
-	if (!answer.closing) {
-		return new MailComposer({
-			...headers,
-			text: answer.body,
-			html: `<!DOCTYPE html><html><body>${answerHtml}</body></html>`,
-			attachments: files,
-		}).compile().build();
-	}
-
-	return new MailComposer({
-		...headers,
-		text: `${answer.body}\n\n${closingToText(answer.closing)}`,
-		html: `<!DOCTYPE html><html><body>${answerHtml}${cleanMailHtml(answer.closing)}${BANNER_HTML}</body></html>`,
-		attachments: [
-			{
-				filename: 'dutch-anime-community.png',
-				content: MAIL_BANNER_PNG,
-				encoding: 'base64',
-				cid: BANNER_CID,
-			},
-			...files,
-		],
+		text: answer.closing ? `${answer.body}\n\n${closingToText(answer.closing)}` : answer.body,
+		html: isTextOnly ? undefined : `<!DOCTYPE html><html><body>${answerHtml}${closingHtml}</body></html>`,
+		attachments: answer.closing ? [banner, ...files] : files,
 	}).compile().build();
 };
 
@@ -241,6 +216,7 @@ export const sendWaitingAnswers = async (admin: SupabaseAdmin, answers: Answer[]
 		};
 	}
 
+	// Port 465, TLS from the start: Edge Functions may not use ports 25 and 587.
 	const transport = nodemailer.createTransport({
 		host: settings.host,
 		port: 465,

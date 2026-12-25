@@ -1,0 +1,91 @@
+import { useState } from 'react';
+
+import { formatWhen } from '@/lib/formatDates';
+import { getFirstName } from '@/lib/getFirstName';
+import Avatar from '@/materials/basics/Avatar/Avatar';
+import FieldWithButton from '@/materials/forms/FieldWithButton/FieldWithButton';
+import TextInput from '@/materials/forms/TextInput/TextInput';
+import { useWriteConventionAgreement } from '@/modules/cons/data/agreements';
+
+// The field and "Opslaan": the line is saved under the name of whoever writes it, and the field empties once it shows
+// in the list.
+const ConventionAgreementForm = ({
+	// The convention the new line is written down for.
+	conventionId,
+}) => {
+	const writeAgreement = useWriteConventionAgreement();
+	const [text, setText] = useState('');
+
+	const handleSave = () => writeAgreement.mutate({
+		conventionId,
+		text,
+	}, {
+		onSuccess: () => setText(''),
+	});
+
+	return (
+		<FieldWithButton
+			action={{
+				value: 'Opslaan',
+				disabled: text.trim() === '',
+				isPending: writeAgreement.isPending,
+				onClick: handleSave,
+			}}
+		>
+			<TextInput
+				size="small"
+				maxLength={1000}
+				placeholder="Schrijf wat er is afgesproken, met wie…"
+				aria-label="Wat er is afgesproken"
+				value={text}
+				onValueChange={setText}
+			/>
+		</FieldWithButton>
+	);
+};
+
+/**
+ * ConventionAgreements is what was agreed with a con, newest first: each line with the face and first name of who wrote
+ * it down and the day, under a one-line field that writes down a new line when the page passes the convention.
+ */
+const ConventionAgreements = ({
+	// The lines to show, newest first.
+	items,
+	// The convention a new line is written down for; the field and "Opslaan" show above the lines only with it, so a
+	// page passes it only to whoever may change Cons. Defaults to none: only the lines.
+	conventionId,
+}) => {
+	return (
+		<div className="convention-agreements">
+			{conventionId !== undefined && <ConventionAgreementForm conventionId={conventionId} />}
+			{items.length > 0 && (
+				<ul className="convention-agreements-list">
+					{items.map((agreement) => (
+						<li
+							key={agreement.id}
+							className="convention-agreements-line"
+						>
+							<Avatar
+								src={agreement.writer?.avatarUrl}
+								size={24}
+							/>
+							<span className="convention-agreements-text">
+								<span className="body is-caption convention-agreements-meta">
+									{agreement.writer && (
+										<span className="convention-agreements-writer">{getFirstName(agreement.writer.name)}</span>
+									)}
+									{agreement.writer && ' · '}
+									{formatWhen(agreement.createdAt, 'day')}
+								</span>
+								<span className="body is-small convention-agreements-value">{agreement.text}</span>
+							</span>
+						</li>
+					))}
+				</ul>
+			)}
+			{items.length === 0 && <p className="body is-small">Nog niets afgesproken.</p>}
+		</div>
+	);
+};
+
+export default ConventionAgreements;

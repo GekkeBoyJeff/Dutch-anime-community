@@ -2,15 +2,71 @@
 // buildPageFrame chooses: the page's own, or Home's when it has none; for an address without a page of its own (an
 // event, a post, sign-in) those of the nearest page above it, with that page's current item.
 // Why: Home holds the menu bar and the footer that every page follows, and a page may hold its own (its editor). The
-// build (livePage.ts) and the preview of a page (Preview.tsx) both draw the frame through here, so they cannot differ.
+// build (livePage.ts) and the preview of a page (Preview.jsx) both draw the frame through here, so they cannot differ.
 // Use: const frame = buildPageFrame(await loadFramePages(supabase), '/nieuws/kom-langs', { teamFaces, nextEvent });
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import type { FooterProps } from '@/materials/structures/Footer/Footer';
-import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
-import { buildNavigation, type NavigationFills, type SiteNavigation } from '@/modules/content/lib/buildNavigation';
+import { buildNavigation } from '@/modules/content/lib/buildNavigation';
 import type { Database } from '@/types/database.types';
+import type { AvatarProps, FooterProps, MenuFeaturedProps, NavigationProps } from '@/types/shapes';
+
+type NavBrand = NavigationProps['brand'];
+type NavLink = NonNullable<NavigationProps['login']>;
+
+// What the menu shows that is not stored, read once while a page is built: the team's faces, and the card of the
+// next event (none when nothing is planned).
+export type NavigationFills = {
+	teamFaces: AvatarProps[];
+	nextEvent?: MenuFeaturedProps;
+};
+
+// The card beside a menu as stored: what Navigation shows (see MenuFeatured), and whether it gets the team's faces.
+export type SiteNavFeatured = MenuFeaturedProps & {
+	// Shows the first faces of Het team on the card (loadTeamFaces in src/modules/members/data/team.ts). Defaults to no
+	// faces.
+	hasTeamFaces?: boolean;
+	// Shows the next event on the card instead of the stored words, or else the next evening that comes back every week
+	// (findNextEventCard in src/modules/events/lib); with neither the menu shows no card. The stored picture stays.
+	// Defaults to the stored card.
+	hasNextEvent?: boolean;
+};
+
+// A menu bar as stored on a page (Home's, or a page's own): the props of Navigation, with the cards as stored.
+export type SiteNavigation = {
+	brand: NavBrand;
+	items?: SiteNavItem[];
+	login?: NavLink;
+	dashboard?: NavLink;
+	support?: NavLink;
+	action?: NavLink;
+};
+
+// An item of the menu bar as stored (see MenuPanelItem). An item that was just added has no name or address yet.
+type SiteNavItem = {
+	// The name in the bar, e.g. "Agenda".
+	value?: string;
+	// One line under the name in the phone and tablet menu. Defaults to none.
+	text?: string;
+	// Where the item goes.
+	url?: string;
+	// The links under the item and the card beside them. Defaults to none.
+	menu?: {
+		items?: SiteNavMenuLink[];
+		featured?: SiteNavFeatured;
+	};
+};
+
+// A link in an item's menu as stored (see MenuPanelPage). A link that was just added in the editor has no name or address
+// yet.
+export type SiteNavMenuLink = {
+	// The page name, e.g. "Regels en veiligheid".
+	value?: string;
+	// One line under the name. Defaults to none.
+	text?: string;
+	// Where the link goes.
+	url?: string;
+};
 
 // What a page holds for the frame.
 export type FramePage = {

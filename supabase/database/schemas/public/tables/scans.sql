@@ -22,6 +22,8 @@ CREATE POLICY "Staff, event team and the member read scans" ON public.scans
   TO authenticated
   USING (((member_id = ( SELECT private.current_member_id() AS current_member_id)) OR ( SELECT private.can_see_con(scans.event_id) AS can_see_con)));
 
+COMMENT ON TABLE public.scans IS 'A member card scanned at a stand, or a visitor counted at a meetup: one visit. The event team and the con''s own staff read the scans of their con and a member reads their own; there is no write grant, so only the functions of the scanner count a visit or take one back.';
+
 ALTER TABLE public.scans
   ENABLE ROW LEVEL SECURITY;
 

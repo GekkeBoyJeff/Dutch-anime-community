@@ -1,0 +1,52 @@
+@use 'tokens' as *;
+@use 'interactions' as *;
+
+@mixin tab-row($tab, $chosen) {
+	display: flex;
+	gap: spacing(xl);
+	border-block-end: $line solid $border;
+
+	#{$tab} {
+		position: relative;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: spacing(s);
+		padding-block: spacing(m);
+		color: $color-secondary;
+		@include type(small);
+		font-weight: $weight-medium;
+		white-space: nowrap;
+		cursor: pointer;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset-inline: 0;
+			inset-block-end: 0;
+			block-size: $line-strong;
+			border-radius: $rounded-full;
+			background-color: transparent;
+			transition: background-color $speed-fast $ease;
+		}
+
+		&:not(#{$chosen}) {
+			@include interactive {
+				color: $color;
+
+				&::after {
+					background-color: $border-strong;
+				}
+			}
+		}
+
+		&:focus-visible {
+			border-radius: $rounded-xs;
+			outline-offset: calc(-1 * #{$ring});
+		}
+
+		&#{$chosen} {
+			color: $color;
+		}
+	}
+}

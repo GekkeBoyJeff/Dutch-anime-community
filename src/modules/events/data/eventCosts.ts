@@ -12,7 +12,7 @@ import type { CostRow } from '@/modules/money/data/costs';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 
-export type EventCosts = {
+export type LoadedEventCosts = {
 	costs: CostRow[];
 	// The claims not paid yet (open, or approved and waiting to be paid): money that will go, but a claim only becomes
 	// a cost once it is paid, so these are in no total.
@@ -25,11 +25,11 @@ export type EventCosts = {
 
 // The costs booked on one event, with who claimed a paid claim, the claims not paid yet, the names of who claimed, and
 // the total.
-export const loadEventCosts = async (eventId: number): Promise<EventCosts> => {
+export const loadEventCosts = async (eventId: number): Promise<LoadedEventCosts> => {
 	const supabase = getSupabase();
 	const [costsResult, claimsResult] = await Promise.all([
 		supabase.from('costs').select('*').eq('event_id', eventId).order('spent_on', { ascending: false }).order('id', { ascending: false }).throwOnError(),
-		supabase.rpc('event_claims', { target_event: eventId }).throwOnError(),
+		supabase.rpc('event_claims', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	const claims = claimsResult.data;
@@ -83,8 +83,8 @@ export const loadPreviousEvent = async (event: EventRow) => {
 };
 
 // An event's "Kosten" tab once it has loaded.
-export type LoadedEventCostsTab = {
-	costs: EventCosts;
+type LoadedEventCostsTab = {
+	costs: LoadedEventCosts;
 	// The event before this one and what it cost, to compare with.
 	previous?: {
 		name: string;

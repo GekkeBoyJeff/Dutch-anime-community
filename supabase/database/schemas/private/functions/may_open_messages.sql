@@ -15,3 +15,5 @@ CREATE FUNCTION private.may_open_messages (
 				and held.internal_role = 'web_developer'
 		);
 $function$;
+
+COMMENT ON FUNCTION private.may_open_messages(bigint) IS 'Whether a member may open Berichten: whoever may hold a mailbox, also before a web developer gives them one, and every web developer, who uses every mailbox. member_access_level() gives it as the access to Berichten, which has no cells in module_access.';

@@ -38,7 +38,7 @@ const loadYearOverview = async (year: number): Promise<LoadedYearOverview> => {
 	const [costs, incomes, overview, start] = await Promise.all([
 		supabase.from('costs').select('event_id, amount_cents').gte('spent_on', `${year}-01-01`).lte('spent_on', `${year}-12-31`).throwOnError(),
 		supabase.from('incomes').select('kind, amount_cents').gte('received_on', `${year}-01-01`).lte('received_on', `${year}-12-31`).throwOnError(),
-		supabase.rpc('year_overview', { target_year: year }).single().throwOnError(),
+		supabase.rpc('year_overview', { target_year: year }, { get: true }).single().throwOnError(),
 		supabase.from('money_years').select('year').eq('year', year).maybeSingle().throwOnError(),
 	]);
 

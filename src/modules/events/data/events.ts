@@ -12,25 +12,123 @@ import type { QueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/data/supabase';
 import { removeImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
+import type { Rank } from '@/data/viewer';
 import { capitalize } from '@/lib/capitalize';
 import { MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate, formatDaysUntil, formatDaysWithMonth, formatTimeSpan } from '@/lib/formatDates';
 import { buildEditEventUrl, buildEventPageUrl } from '@/lib/urls/buildEventUrls';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
-import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
-import type { EventListItem, EventListStatus } from '@/modules/events/components/EventList/EventList';
-import type { SignupPerson } from '@/modules/events/components/SignupList/SignupList';
-import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
+import { loadProgramme } from '@/modules/events/data/programme';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
+import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
-import { formatEventDateLine } from '@/modules/events/lib/formatEventDateLine';
-import { formatFull } from '@/modules/events/lib/formatFull';
-import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Enums, Tables } from '@/types/database.types';
+import type { IconName, PhotoPlaceholderName } from '@/types/shapeNames';
+import type { MediaProps, MenuProps, ProgressProps, TagProps } from '@/types/shapes';
+
+type MenuItem = NonNullable<MenuProps['items']>[number];
+
+// What EventCard shows of one event; toEventCard makes it for the dashboard, and buildListShapes in siteEvents.ts
+// for the site's lists.
+export type EventCardProps = {
+	// The look. Leave it out for the standard card: the photo in 16:10 inside the card, with a margin and its own round
+	// corners, and how soon it is and the cost as see-through tags on it; 'full-bleed' runs the photo in 16:9 to the
+	// card's top and sides, with how soon it is as a round pill in the tag colour of the surface around the card.
+	variant?: EventCardVariant;
+	// The name of the event.
+	title: string;
+	// The date, written out, e.g. "21 november".
+	dateLabel?: string;
+	// The day of the week after the date, e.g. "zaterdag".
+	weekdayLabel?: string;
+	// What happens, in a sentence or two.
+	text?: string;
+	// When, e.g. "Za en zo, hele dag" or "19:30".
+	timeLabel?: string;
+	// Where, e.g. "Jaarbeurs Utrecht" or "Discord, #cinema".
+	placeLabel?: string;
+	// What it costs, shown as a tag on the photo, e.g. "Gratis" or "Eigen conticket".
+	tag?: string;
+	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen".
+	countdown?: string;
+	// Who comes, as a round tag under the time and place: "Aangemeld" (good, with a check), "Wachtlijst · plek 3"
+	// (yellow, with a clock) or "23 aangemeld" with an icon.
+	status?: TagProps;
+	// The photo at the top.
+	media?: MediaProps;
+	// What shows at the top when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for
+	// something online. Defaults to the grey frame.
+	placeholder?: PhotoPlaceholderName;
+	// Who hosts it, e.g. "Het standteam" or "Name Surname organiseert".
+	hostLabel?: string;
+	// The host's photo beside that line, or the DAC logo for the team.
+	hostAvatarUrl?: string;
+	// Where the card leads. The whole card becomes the link.
+	url?: string;
+	// A link that adds the event to your calendar ("In je agenda").
+	calendarUrl?: string;
+};
+
+// The looks a card can have (see EventCardProps).
+type EventCardVariant = 'full-bleed';
+
+// One event as a row of EventList, the list of events of the dashboard ("Overzicht", "Mijn aanmeldingen", "Concepten",
+// "Geweest"). toEventListItem makes it from a loaded event, with how it stands for the viewer.
+export type EventListItem = {
+	// A unique key for the row, such as the event's id.
+	id: string;
+	// The name of the event.
+	title: string;
+	// The kind: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
+	kind: Enums<'event_kind'>;
+	// When it starts, as an ISO date and time. For a weekly event: the next time it happens. Leave it out for a draft
+	// whose days are not chosen yet: it stands under "Nog geen datum".
+	startsAt?: string;
+	// When it ends, as an ISO date and time; on another day for a con. Leave it out when unknown.
+	endsAt?: string;
+	// Whether it happens every week on this weekday ("Elke donderdag"). Defaults to false.
+	isWeekly?: boolean;
+	// Where it is, as everyone may see it ("Den Haag", "Discord #bioscoop").
+	place?: string;
+	// The photo. Without one the row has a cream tile with the icon of its kind.
+	photoUrl?: string;
+	// How it stands (see EventListStatus).
+	status?: EventListStatus;
+	// Where the row leads: the event's page.
+	url: string;
+	// The ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), for those who may change events; not on a phone. Defaults
+	// to none: the row then ends with an arrow.
+	actions?: MenuItem[];
+};
+
+// How an event stands, in two short lines; on a phone one line joined by a dot ("Vol · 3 op de wachtlijst").
+export type EventListStatus = {
+	// The first line: "23 aangemeld", "Je bent aangemeld".
+	value: string;
+	// The line under it: "Geen limiet", "Nog 6 plekken". Defaults to none: a weekly event then says "Elke donderdag"
+	// there, from a tablet up.
+	detail?: string;
+	// How it reads (see EventListTone). Defaults to 'default'.
+	tone?: EventListTone;
+	// An icon, so a colour never stands alone: before the second line, or without one before the first; not on a phone.
+	icon?: IconName;
+	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone.
+	progress?: ProgressProps;
+};
+
+// How a status reads: plain, good news (green, "Je bent aangemeld"), something to watch (warm yellow, "Vol"), or not
+// there yet (muted, "Concept").
+type EventListTone = 'default' | 'good' | 'warning' | 'muted';
+
+// A shift of the viewer at a con: a stretch of the roster's blocks in a row that they stand in, with its day.
+// findNextOwnShift (calculateRoster.js) finds it for "Je volgende shift" and "Jouw shift" on Start.
+export type OwnShift = {
+	day: ConEditionDay;
+	startsAt: Date;
+	endsAt: Date;
+};
 
 // An event with its date, which only a draft can be without (undatedDrafts.ts).
 export type EventRow = Tables<'events'> & { starts_at: string };
@@ -145,37 +243,39 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	};
 };
 
-// Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
-// viewer's member id, for their own place on each list.
-export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
-	const supabase = getSupabase();
-	let eventsRequest = supabase.from('events').select('*').not('starts_at', 'is', null);
-	let signupsRequest = supabase
+// One row of signups as the events read it: who has a spot, is offered one or waits, and since when.
+type SignUpRow = Pick<Tables<'signups'>, 'event_id' | 'member_id' | 'status' | 'created_at' | 'offer_expires_at'>;
+
+// The sign-ups of every event, or of one with `eventId`, in the order they came.
+export const loadSignUps = async (eventId?: number): Promise<SignUpRow[]> => {
+	const request = getSupabase()
 		.from('signups')
 		.select('event_id, member_id, status, created_at, offer_expires_at')
 		.order('created_at')
 		.order('id');
+	const { data } = await (eventId === undefined ? request : request.eq('event_id', eventId)).throwOnError();
 
-	if (eventId !== undefined) {
-		eventsRequest = eventsRequest.eq('id', eventId);
-		signupsRequest = signupsRequest.eq('event_id', eventId);
-	}
+	return data;
+};
 
-	const [eventsResult, signupsResult] = await Promise.all([eventsRequest.throwOnError(), signupsRequest.throwOnError()]);
-
-	const cons = eventsResult.data.filter((event) => event.kind === 'con');
+// The events as the pages use them, from their rows and their sign-ups, in the order they happen. For the cons among
+// them it reads their staff, the gaps in their roster and their stand visits. `ownMemberId` is the viewer's member id,
+// for their own place on each list.
+export const loadEventsFromRows = async (events: EventRow[], signUps: SignUpRow[], ownMemberId: number): Promise<LoadedEvent[]> => {
+	const supabase = getSupabase();
+	const cons = events.filter((event) => event.kind === 'con');
 	const now = new Date();
 	const pastConIds = cons.filter((con) => new Date(con.ends_at ?? con.starts_at) < now).map((con) => con.id);
 	// stand_visits gives every member the number of visits only; the scans themselves stay with the event team.
 	const [conStaffing, visitsResult] = await Promise.all([
 		cons.length > 0 ? loadConStaffing(cons.map((con) => con.id), ownMemberId) : undefined,
-		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }).throwOnError() : undefined,
+		pastConIds.length > 0 ? supabase.rpc('stand_visits', { event_ids: pastConIds }, { get: true }).throwOnError() : undefined,
 	]);
 
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 	const loaded: LoadedEvent[] = [];
 
-	for (const event of eventsResult.data) {
+	for (const event of events) {
 		const startsAt = new Date(event.starts_at);
 		const endsAt = event.ends_at ? new Date(event.ends_at) : undefined;
 
@@ -186,11 +286,11 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 			endsAt?.setDate(endsAt.getDate() + WEEK_IN_DAYS);
 		}
 
-		const signups = signupsResult.data.filter((signup) => signup.event_id === event.id);
-		const waitingList = signups.filter((signup) => signup.status === 'waitlist');
-		const signedUp = signups.filter((signup) => signup.status === 'signed_up').length;
-		const offered = signups.filter((signup) => signup.status === 'offered').length;
-		const own = signups.find((signup) => signup.member_id === ownMemberId);
+		const eventSignUps = signUps.filter((signup) => signup.event_id === event.id);
+		const waitingList = eventSignUps.filter((signup) => signup.status === 'waitlist');
+		const signedUp = eventSignUps.filter((signup) => signup.status === 'signed_up').length;
+		const offered = eventSignUps.filter((signup) => signup.status === 'offered').length;
+		const own = eventSignUps.find((signup) => signup.member_id === ownMemberId);
 		const ownWaitingIndex = waitingList.findIndex((signup) => signup.member_id === ownMemberId);
 
 		loaded.push({
@@ -216,6 +316,14 @@ export const loadEvents = async (ownMemberId: number, eventId?: number): Promise
 	}
 
 	return loaded.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
+};
+
+// Loads every event the viewer may see, in the order they happen. `ownMemberId` is the viewer's member id, for their
+// own place on each list.
+const loadEvents = async (ownMemberId: number): Promise<LoadedEvent[]> => {
+	const [eventsResult, signUps] = await Promise.all([getSupabase().from('events').select('*').not('starts_at', 'is', null).throwOnError(), loadSignUps()]);
+
+	return loadEventsFromRows(eventsResult.data, signUps, ownMemberId);
 };
 
 // Every event under the key ['events', 'list'], one list for "Overzicht", "Concepten", "Mijn aanmeldingen" and "Je
@@ -356,7 +464,7 @@ const buildOwnStatus = (loaded: LoadedEvent): EventListStatus | undefined => {
 
 // How many come to a coming event: full with how many wait, the spots taken and left, or without a limit how many
 // signed up. A weekly event without a limit leaves its second line to the list, which says "Elke donderdag" there.
-const buildSignupStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus => {
+const buildSignUpStatus = (loaded: LoadedEvent, view: EventListView): EventListStatus => {
 	const { event, signedUp, offered, waiting } = loaded;
 	const limit = event.signup_limit;
 
@@ -423,7 +531,7 @@ const buildEventStatus = (loaded: LoadedEvent, view: EventListView): EventListSt
 
 	const ownStatus = view === 'team' ? undefined : buildOwnStatus(loaded);
 
-	return ownStatus ?? buildSignupStatus(loaded, view);
+	return ownStatus ?? buildSignUpStatus(loaded, view);
 };
 
 // Where an event opens from a list: its page, and a con that is still a draft the steps it is made in.
@@ -455,7 +563,7 @@ export type EventCardViewer = {
 	// Whether the viewer plans events (edit access to "Evenementen"): then the pill gives the event team's numbers
 	// instead of the viewer's own place.
 	isEventTeam: boolean;
-	// The viewer's first shift still to come, when the event is a con they stand at. Defaults to none.
+	// The viewer's first shift still to come, when the event is a con they stand at.
 	ownShift?: OwnShift;
 };
 
@@ -582,11 +690,27 @@ export const toEventCard = (loaded: LoadedEvent, now: Date, viewer: EventCardVie
 	};
 };
 
+// One person on the list, with what event_people gives about them.
+export type SignUpPerson = {
+	// The sign-up's own id, also for a sign-up whose member is gone.
+	id: number;
+	// Their name as the dashboard shows it, or "Verwijderd lid".
+	name: string;
+	// Their Discord photo. Defaults to none: Amelia shows.
+	avatarUrl?: string;
+	// Their rank. Defaults to none, for a member who left.
+	rank?: Rank;
+	// Where they stand: a spot, a spot offered, or the waiting list.
+	status: Enums<'signup_status'>;
+	// When they signed up.
+	since: string;
+};
+
 // Everything the page shows about one event.
 export type EventDetails = {
 	loaded: LoadedEvent;
 	programme: Tables<'programme_items'>[];
-	people: SignupPerson[];
+	people: SignUpPerson[];
 	// The names of the people on the event (hosts, the maker, who signed up), by member id.
 	names: Map<number, string>;
 	// The exact address, only for those with a spot and the event team.
@@ -595,31 +719,34 @@ export type EventDetails = {
 	edition: LoadedConEdition | null;
 };
 
-// The event's kind comes first: a con is loaded with its con (which holds the event), any other event on its own, so
-// the event is read once.
+// The event and its sign-ups are read here once. A con then comes with its edition, whose own query (shared with other
+// screens) reads them again and holds the programme. Any other event is built from these rows, and its programme is
+// read on its own.
 const loadEventDetails = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<EventDetails | null> => {
 	const supabase = getSupabase();
-	const [kindResult, programmeResult, peopleResult, signupsResult, addressResult] = await Promise.all([
-		supabase.from('events').select('kind').eq('id', eventId).maybeSingle().throwOnError(),
-		supabase.from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError(),
-		supabase.rpc('event_people', { target_event: eventId }).throwOnError(),
-		supabase.from('signups').select('id, member_id, status, created_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
+	const [eventResult, peopleResult, signupsResult, addressResult] = await Promise.all([
+		// Only a draft of a con can be without a date, and it is made in its steps, not shown here.
+		supabase.from('events').select('*').eq('id', eventId).not('starts_at', 'is', null).maybeSingle().throwOnError(),
+		supabase.rpc('event_people', { target_event: eventId }, { get: true }).throwOnError(),
+		supabase.from('signups').select('id, event_id, member_id, status, created_at, offer_expires_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
 	]);
+	const event = eventResult.data;
 
-	if (!kindResult.data) {
+	if (!event) {
 		return null;
 	}
 
-	const edition = kindResult.data.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
-	const loaded = edition ? edition.loaded : (await loadEvents(ownMemberId, eventId))[0];
+	const edition = event.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
+	const [loaded] = edition ? [edition.loaded] : await loadEventsFromRows([event], signupsResult.data, ownMemberId);
+	const programme = edition ? edition.programme : await loadProgramme(eventId);
 
 	if (!loaded) {
 		return null;
 	}
 
 	const peopleById = new Map(peopleResult.data.map((person) => [person.member_id, person]));
-	const people: SignupPerson[] = signupsResult.data.map((signup) => {
+	const people: SignUpPerson[] = signupsResult.data.map((signup) => {
 		// A sign-up of an event long over can have lost its member: it still counts, as "Verwijderd lid".
 		const person = signup.member_id === null ? undefined : peopleById.get(signup.member_id);
 
@@ -635,7 +762,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 	return {
 		loaded,
-		programme: orderProgramme(programmeResult.data),
+		programme,
 		people,
 		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
 		address: addressResult.data?.address,
@@ -645,7 +772,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 // One event as its page shows it, for a member the event and the sign-up and for the event team its tabs; null when
 // there is no such event or the viewer may not see it. A con comes from conEditionQuery, which "Meenemen", "Mijn
-// blokken" and the scanner share, so every save about events loads both again.
+// blokken" and Start share, so every save about events loads both again.
 export const eventDetailsQuery = (eventId: number, ownMemberId: number) => queryOptions({
 	queryKey: ['events', eventId, 'details'],
 	queryFn: ({ client }) => loadEventDetails(eventId, ownMemberId, client),
@@ -688,7 +815,7 @@ export const toEventToDelete = (loaded: LoadedEvent): EventToDelete => ({
 // The event to delete, and a word to everyone on its list.
 type EventDeletion = {
 	event: EventToDelete;
-	// What everyone on its list reads with the notification. Defaults to none.
+	// What everyone on its list reads with the notification.
 	message?: string;
 };
 

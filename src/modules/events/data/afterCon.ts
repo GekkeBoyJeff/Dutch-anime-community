@@ -5,7 +5,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { loadEventCosts, loadPreviousEvent } from '@/modules/events/data/eventCosts';
-import type { EventCosts } from '@/modules/events/data/eventCosts';
+import type { LoadedEventCosts } from '@/modules/events/data/eventCosts';
 import type { EventRow } from '@/modules/events/data/events';
 import { isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 import type { Database, Tables } from '@/types/database.types';
@@ -20,7 +20,7 @@ export type LoadedAfterCon = {
 		name: string;
 		scanned: number;
 	};
-	costs: EventCosts;
+	costs: LoadedEventCosts;
 	survey?: Tables<'surveys'>;
 	isSurveyOpen: boolean;
 	treasurer?: string;
@@ -30,10 +30,10 @@ const loadAfterCon = async (event: EventRow): Promise<LoadedAfterCon> => {
 	const supabase = getSupabase();
 	const [scansResult, perHourResult, previousEvent, surveyResult, treasurerResult, costs] = await Promise.all([
 		supabase.from('scans').select('is_first_visit').eq('event_id', event.id).throwOnError(),
-		supabase.rpc('scans_per_hour', { target_event: event.id }).throwOnError(),
+		supabase.rpc('scans_per_hour', { target_event: event.id }, { get: true }).throwOnError(),
 		loadPreviousEvent(event),
 		supabase.from('surveys').select('*').eq('event_id', event.id).maybeSingle().throwOnError(),
-		supabase.rpc('treasurer_name').throwOnError(),
+		supabase.rpc('treasurer_name', undefined, { get: true }).throwOnError(),
 		loadEventCosts(event.id),
 	]);
 

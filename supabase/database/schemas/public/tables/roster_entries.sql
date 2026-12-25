@@ -30,6 +30,8 @@ CREATE POLICY "The event team takes someone out while it deals out the roster" O
    FROM public.staff
   WHERE ((staff.id = roster_entries.staff_id) AND private.is_roster_hidden(staff.event_id))))));
 
+COMMENT ON TABLE public.roster_entries IS 'Who stands in which block. While the event team deals out the roster (is_roster_hidden()), the staff does not read it, and only then does the event team take someone out by hand. There is no insert or update grant, so only the functions of the roster put someone in, each with the con locked and the block kept within the most per block, and choose_blocks() also follows the phase (roster_phase()), so that once the roster is fixed the staff only fills a block up to the fewest.';
+
 ALTER TABLE public.roster_entries
   ENABLE ROW LEVEL SECURITY;
 

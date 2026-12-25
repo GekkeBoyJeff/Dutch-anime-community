@@ -4,24 +4,129 @@
 // preview shapes a post the same way. RLS gives anon (the build) the published posts only: never a draft, and never a
 // paid partnership after its last day (end_expired_posts() ends it).
 // Use: const posts = await loadSitePosts(supabase); (the build's client, or the signed-in client in the preview)
-// const article = toArticle(post, slug, publishedAt, authorName, supabase); (one post the caller loaded itself)
+// const article = toArticle(post, publishedAt, authorName, supabase); (one post the caller loaded itself)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cache } from 'react';
 
 import { getBuildSupabase } from '@/data/supabase';
 import { buildNewsArticle } from '@/lib/buildStructuredData';
-import type { StructuredDataNode } from '@/lib/buildStructuredData';
 import { formatDate } from '@/lib/formatDates';
 import { buildPostSitePath } from '@/lib/urls/buildContentUrls';
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
-import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
-import type { PostOverviewItem, PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
-import type { ArticleFigure, ArticlePost } from '@/modules/content/components/Article/Article';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { formatPartnerSite } from '@/modules/content/lib/formatPartnerSite';
-import type { EventReport } from '@/modules/events/lib/buildPastEventPage';
 import type { Database } from '@/types/database.types';
+import type { StructuredDataNode } from '@/types/shapeNames';
+import type { IconFactListProps, MediaProps } from '@/types/shapes';
+
+type IconFact = IconFactListProps['items'][number];
+
+// The kinds of post, which the filters keep. A news post with a paid partner is still news, but lists call it
+// "Samenwerking"; the word "betaald" never shows on the site.
+export type PostKind = 'news' | 'thankYou' | 'partnership';
+
+// One post on the overview: its news card, and its kind for the filters.
+export type PostOverviewItem = PostCardProps & {
+	// The kind of post (see PostKind).
+	kind: PostKind;
+};
+
+// Who wrote a post: the editor who published it.
+type ArticleAuthor = {
+	// Their name, in "Geschreven door …".
+	name: string;
+	// What they do at DAC: 'Redacteur'.
+	role: string;
+};
+
+// One figure of a thank-you post: '412' and 'kaarten gescand'.
+export type ArticleFigure = {
+	// The number, large: '412'.
+	value: string;
+	// What it counts, under the number: 'kaarten gescand'.
+	label: string;
+};
+
+// The partner of a paid partnership, once, in the yellow tag beside the kind: "In samenwerking met …".
+type ArticlePaidBy = {
+	// Their name.
+	name: string;
+	// Their site, behind the name.
+	url?: string;
+};
+
+// A post as the article shows it: the fields of the post editor, with the dates and the author from publishing.
+export type ArticlePost = {
+	// News, a thank-you post, or a paid partnership (shown as "Samenwerking" in lists).
+	kind: PostKind;
+	// When it was published, written out, for lists and cards; the post itself says it in its facts.
+	date: string;
+	// The title, as the page's <h1>.
+	title: string;
+	// The short description under the title, and the line on its card.
+	intro: string;
+	// The photo that fills the head. Defaults to none: the head is in words on white.
+	media?: MediaProps;
+	// Who wrote it, at the bottom.
+	author: ArticleAuthor;
+	// A paid partnership's partner.
+	paidBy?: ArticlePaidBy;
+	// The facts under the photo: when it was placed (and changed), the event it is about, the partner it is with.
+	facts: IconFact[];
+	// The text, with its headings, as simple HTML. Defaults to none: the post shows only its title and description.
+	text?: string;
+	// A thank-you post's figures, photos and staff.
+	thanks?: ArticleThanks;
+};
+
+// The parts of a thank-you post (bedankpost) that come from its event. The editor can leave each one out.
+type ArticleThanks = {
+	// The figures of the con: a number and what it counts. A figure of 0 is left out.
+	figures?: ArticleFigure[];
+	// The photos of the event from Media, newest first: five show in the photo block, the viewer shows all of them.
+	photos?: MediaProps[];
+	// The first names of the staff who want to be on the site.
+	staff?: string[];
+};
+
+// Who wrote the post.
+type PostCardAuthor = {
+	// Their name, e.g. "Name Surname".
+	name: string;
+	// What they do at DAC, e.g. "Redacteur".
+	role?: string;
+	// Their Discord photo.
+	avatarUrl?: string;
+};
+
+// What PostCard shows of one news post; loadSitePosts makes it for every published post, as part of its card
+// (PostOverviewItem).
+export type PostCardProps = {
+	// The headline.
+	title: string;
+	// What kind of post it is, the first word of the line above the title: "Nieuws", "Bedankpost" or "Samenwerking".
+	label: string;
+	// When it was posted, written out, e.g. "12 november". Lists and cards show it; the post itself does not. Defaults to
+	// none.
+	date?: string;
+	// The first lines of the post; the card shows two lines at most.
+	intro?: string;
+	// The photo. Without one the grey frame shows (PhotoPlaceholder).
+	media?: MediaProps;
+	// Who wrote it, shown under the first lines. On the news overview only the newest post gets it.
+	author?: PostCardAuthor;
+	// Where the post leads. The whole post is the link.
+	url?: string;
+};
+
+// The thank-you post of an event: a post on the news pages that names the event.
+export type EventReport = {
+	// The address of the post.
+	url: string;
+	// Its main photo.
+	media?: MediaProps;
+};
 
 // One published post, as an article and as a card.
 export type SitePost = {
@@ -116,9 +221,9 @@ const buildPostFacts = (post: SitePostRow, publishedAt: string, isPaid: boolean)
 	return facts;
 };
 
-// A post as its article, for its page on the site and for the editors' preview. The caller gives its address, when it
-// was published and who wrote it, which a draft in the preview does not have yet.
-export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
+// A post as its article, for its page on the site and for the editors' preview. The caller gives when it was published
+// and who wrote it, which a draft in the preview does not have yet.
+export const toArticle = (post: SitePostRow, publishedAt: string, authorName: string, supabase: SupabaseClient<Database>): ArticlePost => {
 	const isThankYou = post.kind === 'thank_you';
 	const isPaid = post.post_partnerships !== null;
 	let kind: ArticlePost['kind'] = 'news';
@@ -141,7 +246,6 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 	}
 
 	return {
-		slug,
 		kind,
 		date: formatDate(publishedAt, 'day'),
 		title: post.title,
@@ -172,7 +276,7 @@ export const toArticle = (post: SitePostRow, slug: string, publishedAt: string, 
 // because anon may not read the members table. A deleted account shows "Verwijderd lid", as the database names it.
 // cache() (from React) keeps the result for one render, so generateMetadata and the page share a single load.
 export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): Promise<SitePost[]> => {
-	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors').throwOnError()]);
+	const [rows, authorsResult] = await Promise.all([loadPostRows(supabase), supabase.rpc('post_authors', undefined, { get: true }).throwOnError()]);
 
 	const posts: SitePost[] = [];
 
@@ -184,7 +288,7 @@ export const loadSitePosts = cache(async (supabase: SupabaseClient<Database>): P
 		}
 
 		const authorName = authorsResult.data.find((author) => author.post_id === row.id)?.name ?? 'Verwijderd lid';
-		const article = toArticle(row, row.slug, row.published_at, authorName, supabase);
+		const article = toArticle(row, row.published_at, authorName, supabase);
 
 		posts.push({
 			slug: row.slug,

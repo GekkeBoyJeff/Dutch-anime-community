@@ -1,0 +1,13 @@
+.own-signups {
+	.own-signups-coming {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(m);
+
+		> .title {
+			@include bp(tablet) {
+				display: none;
+			}
+		}
+	}
+}

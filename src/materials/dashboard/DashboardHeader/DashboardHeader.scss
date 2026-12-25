@@ -197,7 +197,7 @@
 			margin-block-end: calc(-1 * var(--dashboard-shell-gap, 0px));
 
 			@include bp(tablet) {
-				margin-inline: var(--panel-radius);
+				margin-inline: $panel-radius;
 			}
 		}
 
@@ -217,6 +217,12 @@
 			grid-auto-flow: row dense;
 			align-items: center;
 			column-gap: spacing(m);
+		}
+
+		&.has-actions {
+			@include bp(desktop) {
+				grid-template-columns: minmax(0, 1fr) auto auto;
+			}
 		}
 
 		.dashboard-header-main {
