@@ -50,7 +50,7 @@ const SHARE_MENU = [
 
 // DAC's app icon, as a phone shows it.
 const AppIcon = () => (
-	<div className="finish-card-app">
+	<div className="finish-card-frame-app">
 		<Media
 			variant="plain"
 			src="/media/dac-logo.svg"
@@ -62,7 +62,7 @@ const AppIcon = () => (
 );
 
 /**
- * FinishCardExample is what stands on the stage in place of the card while "Kaart afmaken" asks about notifications:
+ * FinishCardExample is what stands on the stage in place of the card while the question about notifications is asked:
  * two notifications as a phone shows them, or the menu of a phone with the line to press. It is a picture of something,
  * so a screen reader skips it: the words of the step say the same.
  */
@@ -75,13 +75,13 @@ const FinishCardExample = ({
 	if (example === 'share-menu') {
 		return (
 			<div
-				className="finish-card-menu"
+				className="finish-card-frame-menu"
 				aria-hidden="true"
 			>
 				{SHARE_MENU.map((line) => (
 					<p
 						key={line.label}
-						className={classNames('body', 'finish-card-menu-line', line.isChosen && 'is-chosen')}
+						className={classNames('body', 'finish-card-frame-menu-line', line.isChosen && 'is-chosen')}
 					>
 						<Icon name={line.icon} />
 						{line.label}
@@ -94,16 +94,16 @@ const FinishCardExample = ({
 	if (example === 'phone-settings') {
 		return (
 			<div
-				className="finish-card-menu"
+				className="finish-card-frame-menu"
 				aria-hidden="true"
 			>
-				<div className="body finish-card-menu-line">
+				<div className="body finish-card-frame-menu-line">
 					<AppIcon />
 					<strong>DAC</strong>
 				</div>
-				<p className="body finish-card-menu-line is-chosen">
+				<p className="body finish-card-frame-menu-line is-chosen">
 					Sta meldingen toe
-					<span className="finish-card-menu-switch" />
+					<span className="finish-card-frame-menu-switch" />
 				</p>
 			</div>
 		);
@@ -111,21 +111,21 @@ const FinishCardExample = ({
 
 	return (
 		<div
-			className="finish-card-notifications"
+			className="finish-card-frame-notifications"
 			aria-hidden="true"
 		>
 			{NOTIFICATIONS[example].map((notification) => (
 				<div
 					key={notification.title}
-					className="finish-card-notification"
+					className="finish-card-frame-notification"
 				>
 					<AppIcon />
-					<div className="finish-card-notification-text">
-						<p className="body is-caption finish-card-notification-head">
+					<div className="finish-card-frame-notification-text">
+						<p className="body is-caption finish-card-frame-notification-head">
 							<strong>DAC</strong>
 							{notification.time}
 						</p>
-						<p className="body is-small finish-card-notification-title">{notification.title}</p>
+						<p className="body is-small finish-card-frame-notification-title">{notification.title}</p>
 						<p className="body is-small">{notification.text}</p>
 					</div>
 				</div>

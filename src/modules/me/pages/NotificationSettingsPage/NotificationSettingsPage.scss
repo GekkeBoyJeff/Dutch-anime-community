@@ -1,0 +1,14 @@
+.notification-settings {
+	.notification-settings-foot {
+		display: flex;
+		flex-direction: column;
+		gap: spacing(l);
+		margin-block-start: spacing(m);
+
+		> .button {
+			@include bp(tablet) {
+				align-self: flex-start;
+			}
+		}
+	}
+}

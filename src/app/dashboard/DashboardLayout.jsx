@@ -3,10 +3,11 @@
 // DashboardLayout holds every page of the dashboard, at /dashboard/…: it loads who you are and what you may open, sends
 // you to sign in without a session, and puts the page in the dashboard's frame (DashboardShell), with the search (⌘K),
 // the bell's notifications (for a member their own card instead), the transition from one page to the next
-// (usePageTransition.js) and the question before a page with unsaved changes is left (useLeaveGuard). As a Next.js
-// layout it stays on screen while you move between dashboard pages, so your access is loaded only once. It opens with
-// the data it showed last time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed
-// app opens it under a splash screen (OpeningSplash).
+// (usePageTransition.js) and the question before a page with unsaved changes is left (useLeaveGuard). It can open with
+// the screen that asks about notifications, before the page (PushQuestion). As a Next.js layout it stays on screen
+// while you move between dashboard pages, so your access is loaded only once. It opens with the data it showed last
+// time on this device (src/data/dashboardCache.ts) and loads it again behind it. The installed app opens it under a
+// splash screen (OpeningSplash).
 
 // The stylesheet of the dashboard's own components, after the global styles the root layout loads.
 import '@/design-system/dashboardStyles';
@@ -36,6 +37,7 @@ import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/d
 import SearchDialog from '@/modules/dashboard/components/DashboardSearch/SearchDialog';
 import OpeningSplash from '@/modules/dashboard/components/SplashScreen/OpeningSplash';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
+import PushQuestion from '@/modules/me/components/PushQuestion/PushQuestion';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
 import NotificationsPanel from '@/modules/notifications/components/NotificationsPanel/NotificationsPanel';
@@ -314,74 +316,78 @@ const SignedInDashboard = ({
 	const pageButtons = getPageButtons([...dashboard.modules, dashboard.ownModule], menuPath);
 
 	// A tool that fills the screen gets only the dashboard's context and the toasts, once the session and the access are
-	// known.
+	// known. The question about notifications comes in place of the tool or the frame (PushQuestion), with the toasts
+	// beside it.
 	if (isFullScreen) {
 		return (
 			<DashboardProviders
 				dashboard={dashboard}
 				pageMove={pageMove}
 			>
-				{children}
+				<PushQuestion>
+					{children}
+				</PushQuestion>
 				<Notification />
 			</DashboardProviders>
 		);
 	}
 
-	// The frame and what opens over it (the search, the bell's panel, the card, the toasts) take the dashboard's buttons
+	// The frame and what opens over it (the search, the bell's panel, the card) take the dashboard's buttons
 	// (DASHBOARD_BUTTONS), and the open page those of its module (getPageButtons); a full-screen tool, returned above,
-	// keeps the site's.
+	// and the question about notifications keep the site's.
 	return (
 		<DashboardProviders
 			dashboard={dashboard}
 			pageMove={pageMove}
 		>
-			<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
-				<DashboardShell
-					status="success"
-					menu={{
-						modules: dashboard.modules,
-						ownModule: dashboard.ownModule,
-						member,
-						currentPath: menuPath,
-						help: dashboard.help,
-						hasNotificationList: dashboard.hasNotificationList,
-						onSignOut: handleSignOut,
-						onOpenSearch: dashboard.openSearch,
-						onOpenNotifications: handleOpenNotifications,
-						onOpenCard: dashboard.openCard,
-					}}
-					isOnline={isOnline}
-					isClosed={isClosed}
-				>
-					<ButtonDefaultsContext.Provider value={pageButtons}>
-						{children}
-					</ButtonDefaultsContext.Provider>
-				</DashboardShell>
+			<PushQuestion>
+				<ButtonDefaultsContext.Provider value={DASHBOARD_BUTTONS}>
+					<DashboardShell
+						status="success"
+						menu={{
+							modules: dashboard.modules,
+							ownModule: dashboard.ownModule,
+							member,
+							currentPath: menuPath,
+							help: dashboard.help,
+							hasNotificationList: dashboard.hasNotificationList,
+							onSignOut: handleSignOut,
+							onOpenSearch: dashboard.openSearch,
+							onOpenNotifications: handleOpenNotifications,
+							onOpenCard: dashboard.openCard,
+						}}
+						isOnline={isOnline}
+						isClosed={isClosed}
+					>
+						<ButtonDefaultsContext.Provider value={pageButtons}>
+							{children}
+						</ButtonDefaultsContext.Provider>
+					</DashboardShell>
 
-				<PageCommit onCommit={finishPageUpdate} />
+					<PageCommit onCommit={finishPageUpdate} />
 
-				<NotificationsPanel
-					open={isNotificationsOpen}
-					onOpenChange={setIsNotificationsOpen}
-				/>
-
-				{ownCardViewer.card && (
-					<CardViewer
-						open={ownCardViewer.isOpen}
-						items={[{ card: ownCardViewer.card }]}
-						canTurn
-						onOpenChange={ownCardViewer.setIsOpen}
+					<NotificationsPanel
+						open={isNotificationsOpen}
+						onOpenChange={setIsNotificationsOpen}
 					/>
-				)}
 
-				<Notification />
+					{ownCardViewer.card && (
+						<CardViewer
+							open={ownCardViewer.isOpen}
+							items={[{ card: ownCardViewer.card }]}
+							canTurn
+							onOpenChange={ownCardViewer.setIsOpen}
+						/>
+					)}
 
-				<SearchDialog
-					map={map}
-					open={isSearchOpen}
-					onOpenChange={setIsSearchOpen}
-				/>
-			</ButtonDefaultsContext.Provider>
+					<SearchDialog
+						map={map}
+						open={isSearchOpen}
+						onOpenChange={setIsSearchOpen}
+					/>
+				</ButtonDefaultsContext.Provider>
+			</PushQuestion>
+			<Notification />
 		</DashboardProviders>
 	);
 };

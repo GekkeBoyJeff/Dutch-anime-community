@@ -14,13 +14,17 @@ import FinishCardExample from './FinishCardExample';
 const ignoreSubmit = () => {};
 
 /**
- * FinishCardFrame is the full screen of "Kaart afmaken": the member's card on its stage and the question of this step,
- * beside each other from the desktop width. Below it the page never scrolls: the bar on top and the buttons stay in
- * view, a longer question slides its white sheet over the foot of the card, and scrolls inside it when that is not
- * enough. The card keeps its size from step to step. Without room for both (suggestions above the keyboard, a phone on
- * its side) it makes way for the question.
+ * FinishCardFrame is the full screen of "Kaart afmaken", and of the question about notifications that the dashboard can
+ * open with (PushQuestion): the member's card on its stage and the question of this step, beside each other from the
+ * desktop width. Below it the page never scrolls: the bar on top and the buttons stay in view, a longer question slides
+ * its white sheet over the foot of the card, and scrolls inside it when that is not enough. The card keeps its size
+ * from step to step. Without room for both (suggestions above the keyboard, a phone on its side) it makes way for the
+ * question.
  */
 const FinishCardFrame = ({
+	// The root class of the screen or part that draws it, so its stylesheet can style what it puts inside. Defaults to
+	// none.
+	className,
 	// The card as it is now, with what was just filled in.
 	card,
 	// What stands under the card on a wide screen ("Je kaart verandert mee").
@@ -54,12 +58,12 @@ const FinishCardFrame = ({
 
 	return (
 		<main
-			className={classNames('finish-card', `is-${card.rank}`, example && 'has-example')}
+			className={classNames('finish-card-frame', `is-${card.rank}`, example && 'has-example', className)}
 			data-colorset={isWide ? 'secondary' : STAGE_COLORSETS[card.rank]}
 		>
-			<header className="finish-card-top">
+			<header className="finish-card-frame-top">
 				{isWide && (
-					<div className="finish-card-brand">
+					<div className="finish-card-frame-brand">
 						<Media
 							variant="plain"
 							src="/media/dac-logo.svg"
@@ -92,7 +96,7 @@ const FinishCardFrame = ({
 					/>
 				)}
 			</header>
-			<div className="finish-card-body">
+			<div className="finish-card-frame-body">
 				<CardStage
 					card={card}
 					caption={isWide ? caption : undefined}
@@ -100,11 +104,11 @@ const FinishCardFrame = ({
 					{example && <FinishCardExample example={example} />}
 				</CardStage>
 				<section
-					className="finish-card-sheet"
+					className="finish-card-frame-sheet"
 					data-colorset="white"
 				>
 					<Form onSubmit={onSubmit}>
-						<div className="finish-card-question">
+						<div className="finish-card-frame-question">
 							{isWide && backUrl && (
 								<Button
 									variant="secondary"
@@ -114,7 +118,7 @@ const FinishCardFrame = ({
 								/>
 							)}
 							{position && (
-								<div className="finish-card-position">
+								<div className="finish-card-frame-position">
 									<p className="body is-caption">
 										{[`Stap ${position.number} van ${position.count}`, position.note].filter(Boolean).join(' · ')}
 									</p>
@@ -131,10 +135,10 @@ const FinishCardFrame = ({
 								size={isWide ? 2 : 3}
 								element="h1"
 							/>
-							{text && <p className="body finish-card-text">{text}</p>}
-							{children && <div className="finish-card-content">{children}</div>}
+							{text && <p className="body finish-card-frame-text">{text}</p>}
+							{children && <div className="finish-card-frame-content">{children}</div>}
 						</div>
-						<div className="finish-card-actions">
+						<div className="finish-card-frame-actions">
 							{actions.map((action) => (
 								<Button
 									key={action.value}
@@ -143,7 +147,7 @@ const FinishCardFrame = ({
 								/>
 							))}
 						</div>
-						{note && <p className="body is-caption finish-card-note">{note}</p>}
+						{note && <p className="body is-caption finish-card-frame-note">{note}</p>}
 					</Form>
 				</section>
 			</div>
