@@ -29,7 +29,9 @@ export const loadEventCosts = async (eventId: number): Promise<LoadedEventCosts>
 	const supabase = getSupabase();
 	const [costsResult, claimsResult] = await Promise.all([
 		supabase.from('costs').select('*').eq('event_id', eventId).order('spent_on', { ascending: false }).order('id', { ascending: false }).throwOnError(),
-		supabase.rpc('event_claims', { target_event: eventId }).throwOnError(),
+		// event_claims goes as a GET: the gateway and the Supabase client try a GET again when its connection breaks,
+		// never a POST, and a load that fails after a save leaves the costs from before it on screen.
+		supabase.rpc('event_claims', { target_event: eventId }, { get: true }).throwOnError(),
 	]);
 
 	const claims = claimsResult.data;

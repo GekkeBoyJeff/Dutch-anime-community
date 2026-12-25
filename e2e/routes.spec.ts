@@ -1,5 +1,6 @@
 // The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
-// publishing it, saving a post's paid partnership, handing in a claim, signing up for an event and sending a survey.
+// publishing it, saving a post's paid partnership, handing in a claim, adding a cost on an event's "Kosten" tab and
+// changing it, signing up for an event and sending a survey.
 // Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
@@ -160,6 +161,38 @@ test('a member hands in a claim', async ({ page }) => {
 			status: 'open',
 		},
 	]);
+});
+
+test('someone of the event team with Geld adds a cost on the Kosten tab and changes its amount', async ({ page }) => {
+	const member = await makeMember('cost-keeper', {
+		rank: 'event_manager',
+		roles: ['treasurer'],
+	});
+	const meetup = makeMeetup('Meetup met kosten');
+	// The panel by its title: the toast after a save is a dialog too.
+	const panel = page.getByRole('dialog', { name: /^Kosten (toevoegen|aanpassen)$/ });
+	const row = page.getByRole('listitem').filter({ hasText: 'Zaalhuur van de test' });
+	const readCosts = () => queryDatabase(`select description, amount_cents from public.costs where event_id = ${meetup.id}`);
+
+	await signIn(page, member);
+	await page.goto(`/dashboard/evenementen/evenement/?id=${meetup.id}&deel=kosten`);
+	await page.getByRole('button', { name: 'Kosten toevoegen', exact: true }).click();
+	await panel.getByLabel('Bedrag').fill('12,50');
+	await panel.getByLabel('Wat', { exact: true }).fill('Zaalhuur van de test');
+	await panel.getByRole('button', { name: 'Standhuur', exact: true }).click();
+	await panel.getByRole('button', { name: 'Toevoegen', exact: true }).click();
+	await expect(panel).toHaveCount(0);
+	await expect(row).toContainText('€ 12,50');
+	expect(readCosts()).toEqual([{ description: 'Zaalhuur van de test', amount_cents: 1250 }]);
+
+	await row.getByRole('button').click();
+	// Typed before the panel has put the focus in its first field, the new amount lands behind the old one.
+	await expect(panel.getByLabel('Bedrag')).toBeFocused();
+	await panel.getByLabel('Bedrag').fill('15');
+	await panel.getByRole('button', { name: 'Opslaan', exact: true }).click();
+	await expect(panel).toHaveCount(0);
+	await expect(row).toContainText('€ 15,00');
+	expect(readCosts()).toEqual([{ description: 'Zaalhuur van de test', amount_cents: 1500 }]);
 });
 
 test('a member signs up for an event', async ({ page }) => {
