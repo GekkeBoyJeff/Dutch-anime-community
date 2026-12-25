@@ -8,7 +8,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import type { Fact } from '@/materials/components/FactList/FactList';
 import type { PracticalPlace } from '@/modules/cons/components/ConventionPractical/ConventionPractical';
 import type { PracticalDraft } from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
@@ -209,7 +209,7 @@ export const useSaveConventionPractical = () => useSave({
 		})
 		.throwOnError(),
 	success: 'De informatie is opgeslagen.',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });
 
@@ -246,6 +246,6 @@ export const useSaveEditionPractical = () => useSave({
 		})
 		.throwOnError(),
 	success: 'De informatie van deze editie is opgeslagen.',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });

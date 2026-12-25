@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatCount } from '@/lib/formatCount';
 import { formatDaysWithMonth } from '@/lib/formatDates';
 import { formatEuros } from '@/lib/formatEuros';
-import { notify } from '@/lib/notify';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import Stack from '@/materials/basics/Stack/Stack';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
@@ -225,16 +225,7 @@ const ConventionEditions = ({ convention }: ConventionEditionsProps) => {
 	const visibleEditions = group === ALL_EDITIONS ? editions : editions.filter((edition) => getEditionGroup(edition) === group);
 	const sortedEditions = sortEditions(visibleEditions, sort);
 
-	const handleLinkOpen = async () => {
-		try {
-			setUnlinked(await loadUnlinkedConEditions());
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.',
-			});
-		}
-	};
+	const handleLinkOpen = () => loadForDialog(loadUnlinkedConEditions, setUnlinked, 'Niet geladen welke cons je kunt koppelen. Probeer het opnieuw.');
 
 	const handleLink = (eventIds: number[]) => link.mutate({
 		conventionId: convention.convention.id,

@@ -9,7 +9,7 @@ import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import type { OwnMember } from '@/data/viewer';
 import type { PossibleMailboxHolder } from '@/modules/messages/data/mailboxes';
 
@@ -136,7 +136,7 @@ export const useSaveMailClosings = () => useSave({
 		own && saveOwnClosing(ownMemberId, own),
 	]),
 	success: 'Opgeslagen',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['messages', 'closings']],
 	// Two closings are saved side by side, so one may have saved when the other did not.
 	refreshAfterFailure: true,

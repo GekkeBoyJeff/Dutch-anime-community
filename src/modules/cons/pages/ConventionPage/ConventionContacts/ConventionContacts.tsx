@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import type { Person } from '@/data/loadPeople';
 import { useDashboard } from '@/hooks/useDashboard';
-import { notify } from '@/lib/notify';
 import { buildConventionContactUrl } from '@/lib/urls/buildConsUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
@@ -315,19 +315,11 @@ const ConventionMembersBand = ({
 	const [memberRequest, setMemberRequest] = useState<MemberRequest>();
 	const { id, name, contact_member_id: keeperId } = convention.convention;
 
-	const handleAdd = async () => {
-		try {
-			const editors = await loadConsEditors();
-			const listedIds = [keeperId, ...convention.members.map((member) => member.memberId)];
+	const handleAdd = () => loadForDialog(loadConsEditors, (editors) => {
+		const listedIds = [keeperId, ...convention.members.map((member) => member.memberId)];
 
-			setMemberRequest({ editors: editors.filter((editor) => !listedIds.includes(editor.memberId)) });
-		} catch {
-			notify({
-				type: 'error',
-				title: 'Niet geladen wie je kunt kiezen. Probeer het opnieuw.',
-			});
-		}
-	};
+		setMemberRequest({ editors: editors.filter((editor) => !listedIds.includes(editor.memberId)) });
+	}, 'Niet geladen wie je kunt kiezen. Probeer het opnieuw.');
 
 	const handleSave = (draft: ConventionMemberDraft) => {
 		const close = { onSuccess: () => setMemberRequest(undefined) };

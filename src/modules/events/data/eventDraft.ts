@@ -4,10 +4,11 @@
 
 import { queryOptions } from '@tanstack/react-query';
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
 import type { PickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { getDutchDay, getDutchTime } from '@/lib/formatDates';
 import { getImageWidthPath, IMAGE_WIDTHS } from '@/lib/imageWidths.mjs';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
@@ -273,7 +274,7 @@ const insertUnderFreeSlug = async (name: string, insert: (slug: string) => Promi
 		try {
 			return await insert(slug);
 		} catch (error) {
-			const isSlugTaken = error instanceof Error && 'code' in error && error.code === '23505';
+			const isSlugTaken = hasErrorCode(error, '23505');
 
 			if (!isSlugTaken) {
 				throw error;
@@ -444,7 +445,7 @@ export const getSavedText = (status: Enums<'event_status'>, oldStatus: Enums<'ev
 export const useSaveEventDraft = () => useSave({
 	save: saveEventDraft,
 	success: ({ status, source, isCopy }) => getSavedText(status, findEditedEvent(source, isCopy)?.status),
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	// The save has several steps, some of which may have saved, and a colleague may have changed the event meanwhile.
 	refreshAfterFailure: true,
 	refresh: [['events'], ['money']],
