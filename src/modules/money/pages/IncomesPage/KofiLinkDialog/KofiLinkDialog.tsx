@@ -5,33 +5,38 @@ import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import Modal from '@/materials/components/Modal/Modal';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
-import type { FoundMoneyMember } from '@/modules/members/data/memberSearches';
 import { moneyMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
 import type { IncomeRow } from '@/modules/money/data/incomes';
+import { useLinkKofiName } from '@/modules/money/data/incomes';
 
 export type KofiLinkDialogProps = {
 	// The Ko-fi donation whose name is linked.
 	income: IncomeRow;
-	// Shows a spinner on the confirm button while the name is linked.
-	isPending: boolean;
-	// Closes the dialog without linking.
+	// Whether its Ko-fi name is linked to a member already: the link then moves to the member found.
+	hasLink: boolean;
+	// Closes the dialog: without linking, or once the name is linked.
 	onClose: () => void;
-	// Links the Ko-fi name to the member found.
-	onConfirm: (member: FoundMoneyMember) => void;
 };
 
 /**
  * KofiLinkDialog is "Geld › Inkomsten › Ko-fi-naam koppelen": says which member a Ko-fi name belongs to. Every donation
  * under that name, earlier and later, then counts for that member's supporter tier, which gives the rim of their member
- * card. This dialog only asks; the page links the name (useLinkKofiName).
+ * card. The dialog links the name itself (useLinkKofiName) and closes once that is done.
  */
 const KofiLinkDialog = ({
 	income,
-	isPending,
+	hasLink,
 	onClose,
-	onConfirm,
 }: KofiLinkDialogProps) => {
+	const linkKofiName = useLinkKofiName();
+	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
+	// save, and saving those would undo it.
+	const handleClose = () => {
+		if (!linkKofiName.isPending) {
+			onClose();
+		}
+	};
 	const search = useMemberSearch(moneyMemberSearchQuery, (person) => ({
 		value: String(person.id),
 		label: person.name,
@@ -44,18 +49,22 @@ const KofiLinkDialog = ({
 			return;
 		}
 
-		onConfirm(search.chosen);
+		linkKofiName.mutate({
+			name: income.source,
+			member: search.chosen,
+			hasLink,
+		}, { onSuccess: onClose });
 	};
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title="Ko-fi-naam koppelen"
 			text={`${income.source} · ${formatEuros(income.amount_cents)} · ${formatDate(income.received_on, 'day')} · Ko-fi`}
 			confirmLabel="Koppelen"
 			isConfirmDisabled={!search.chosen}
-			isConfirmPending={isPending}
+			isConfirmPending={linkKofiName.isPending}
 			onConfirm={handleConfirm}
 		>
 			<SearchChoice

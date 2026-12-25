@@ -9,9 +9,10 @@ import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { IncomeFields, IncomeRow } from '@/modules/money/data/incomes';
+import type { IncomeRow } from '@/modules/money/data/incomes';
+import { useRemoveIncome, useSaveIncome } from '@/modules/money/data/incomes';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
-import { GENERAL } from '@/modules/money/lib/describeCost';
+import { GENERAL, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
 import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 
@@ -20,23 +21,27 @@ export type IncomeDialogProps = {
 	income?: IncomeRow;
 	// The events an income can belong to, newest first.
 	events: Map<number, MoneyEvent>;
-	// Shows a spinner on the confirm button while the income is saved.
-	isPending: boolean;
-	// Closes the dialog without saving.
+	// Closes the dialog: without saving, or once the income is saved or removed.
 	onClose: () => void;
-	// Saves the income as filled in.
-	onConfirm: (fields: IncomeFields) => void;
-	// Removes the income ("Inkomsten weghalen"); only when changing one.
-	onRemove: (income: IncomeRow) => void;
 };
 
 // The kinds the treasurer adds by hand. Ko-fi is not among them: donations come in by themselves.
 const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contribution', 'other'];
 
+// The form as it is typed, before it becomes the fields of an income.
+type IncomeDraft = {
+	kind: Exclude<IncomeKind, 'kofi'>;
+	source: string;
+	euros: number | null;
+	description: string;
+	date: string;
+	eventId: string;
+};
+
 /**
  * IncomeDialog is "Inkomsten toevoegen" under "Geld › Inkomsten": a sponsor, sales at the stand, a contribution at the
- * door. The same dialog changes or removes one. It only asks; the page saves (useSaveIncome) or removes
- * (useRemoveIncome).
+ * door. The same dialog changes or removes one. It saves the income itself (useSaveIncome) or removes it
+ * (useRemoveIncome), and closes once that is done.
  *
  * Ko-fi donations are not added here: the webhook stores them, and the database refuses a Ko-fi income from the
  * browser. The page mounts the dialog per income, so the form starts fresh each time.
@@ -44,22 +49,35 @@ const MANUAL_KINDS: Exclude<IncomeKind, 'kofi'>[] = ['sale', 'sponsor', 'contrib
 const IncomeDialog = ({
 	income,
 	events,
-	isPending,
 	onClose,
-	onConfirm,
-	onRemove,
 }: IncomeDialogProps) => {
-	const [kind, setKind] = useState<Exclude<IncomeKind, 'kofi'>>(income && income.kind !== 'kofi' ? income.kind : 'sponsor');
-	const [source, setSource] = useState(income?.source ?? '');
-	const [euros, setEuros] = useState<number | null>(income ? income.amount_cents / 100 : null);
-	const [description, setDescription] = useState(income?.description ?? '');
-	const [date, setDate] = useState(income?.received_on ?? getDutchDay(new Date()));
-	const [eventId, setEventId] = useState(income?.event_id ? String(income.event_id) : GENERAL);
+	const saveIncome = useSaveIncome();
+	const removeIncome = useRemoveIncome();
+	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
+	// save, and saving those would undo it.
+	const handleClose = () => {
+		if (!saveIncome.isPending && !removeIncome.isPending) {
+			onClose();
+		}
+	};
+	const [draft, setDraft] = useState<IncomeDraft>(() => ({
+		kind: income && income.kind !== 'kofi' ? income.kind : 'sponsor',
+		source: income?.source ?? '',
+		euros: income ? income.amount_cents / 100 : null,
+		description: income?.description ?? '',
+		date: income?.received_on ?? getDutchDay(new Date()),
+		eventId: income?.event_id ? String(income.event_id) : GENERAL,
+	}));
+
+	const updateDraft = (change: Partial<IncomeDraft>) => setDraft({
+		...draft,
+		...change,
+	});
 
 	const handleConfirm = () => {
-		const amountCents = Math.round((euros ?? 0) * 100);
+		const amountCents = Math.round((draft.euros ?? 0) * 100);
 
-		if (!source.trim() || amountCents <= 0 || !date) {
+		if (!draft.source.trim() || amountCents <= 0 || !draft.date) {
 			notify({
 				type: 'error',
 				title: 'Vul in van wie het kwam, het bedrag en de datum.',
@@ -67,24 +85,27 @@ const IncomeDialog = ({
 			return;
 		}
 
-		onConfirm({
-			kind,
-			source: source.trim(),
-			description: description.trim() || null,
-			amount_cents: amountCents,
-			received_on: date,
-			event_id: eventId === GENERAL ? null : Number(eventId),
-		});
+		saveIncome.mutate({
+			id: income?.id,
+			fields: {
+				kind: draft.kind,
+				source: draft.source.trim(),
+				description: draft.description.trim() || null,
+				amount_cents: amountCents,
+				received_on: draft.date,
+				event_id: draft.eventId === GENERAL ? null : Number(draft.eventId),
+			},
+		}, { onSuccess: onClose });
 	};
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title={income ? 'Inkomsten aanpassen' : 'Inkomsten toevoegen'}
 			text="Donaties via Ko-fi komen vanzelf binnen, met de Ko-fi-naam. Dit is voor de rest."
 			confirmLabel={income ? 'Opslaan' : 'Toevoegen'}
-			isConfirmPending={isPending}
+			isConfirmPending={saveIncome.isPending}
 			onConfirm={handleConfirm}
 			className="income-dialog"
 		>
@@ -98,8 +119,8 @@ const IncomeDialog = ({
 						<Pill
 							key={option}
 							value={INCOME_KINDS[option].label}
-							isActive={kind === option}
-							onClick={() => setKind(option)}
+							isActive={draft.kind === option}
+							onClick={() => updateDraft({ kind: option })}
 						/>
 					))}
 				</div>
@@ -109,16 +130,16 @@ const IncomeDialog = ({
 					<TextInput
 						maxLength={100}
 						placeholder="Name Surname"
-						value={source}
-						onValueChange={setSource}
+						value={draft.source}
+						onValueChange={(value) => updateDraft({ source: value })}
 					/>
 				</Field>
 				<Field label="Bedrag">
 					<NumberField
 						isMoney
 						min={0}
-						value={euros}
-						onValueChange={setEuros}
+						value={draft.euros}
+						onValueChange={(euros) => updateDraft({ euros })}
 					/>
 				</Field>
 			</div>
@@ -126,8 +147,8 @@ const IncomeDialog = ({
 				<TextInput
 					maxLength={200}
 					placeholder="Advertentie in de DAC Krant"
-					value={description}
-					onValueChange={setDescription}
+					value={draft.description}
+					onValueChange={(value) => updateDraft({ description: value })}
 				/>
 			</Field>
 			<div className="income-dialog-pair">
@@ -135,8 +156,8 @@ const IncomeDialog = ({
 					<TextInput
 						type="date"
 						icon="calendar"
-						value={date}
-						onValueChange={setDate}
+						value={draft.date}
+						onValueChange={(value) => updateDraft({ date: value })}
 					/>
 				</Field>
 				<Field label="Bij">
@@ -144,15 +165,15 @@ const IncomeDialog = ({
 						items={[
 							{
 								value: GENERAL,
-								label: 'Algemeen',
+								label: GENERAL_LABEL,
 							},
 							...[...events.values()].map((event) => ({
 								value: String(event.id),
 								label: event.name,
 							})),
 						]}
-						value={eventId}
-						onValueChange={(value) => setEventId(value ?? GENERAL)}
+						value={draft.eventId}
+						onValueChange={(value) => updateDraft({ eventId: value ?? GENERAL })}
 					/>
 				</Field>
 			</div>
@@ -161,7 +182,7 @@ const IncomeDialog = ({
 					variant="danger"
 					icon="trash"
 					value="Inkomsten weghalen"
-					onClick={() => onRemove(income)}
+					onClick={() => removeIncome.mutate(income, { onSuccess: onClose })}
 				/>
 			)}
 		</Modal>

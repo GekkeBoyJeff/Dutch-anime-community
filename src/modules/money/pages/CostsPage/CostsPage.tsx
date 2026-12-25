@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import CostDrawer from '@/modules/money/components/CostDrawer/CostDrawer';
-import { useRemoveCost, useSaveCost } from '@/modules/money/data/costs';
 import type { CostRow } from '@/modules/money/data/costs';
 import { costsOfYearQuery } from '@/modules/money/data/costsOfYear';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
@@ -23,8 +22,6 @@ import CostsOfYear from './CostsOfYear/CostsOfYear';
  */
 const CostsPage = () => {
 	const events = useQuery(moneyEventsQuery());
-	const saveCost = useSaveCost();
-	const removeCost = useRemoveCost();
 	// Starts loading this year together with the events, so CostsOfYear finds it in the cache instead of waiting for
 	// them.
 	usePrefetchQuery(costsOfYearQuery(new Date().getFullYear()));
@@ -58,11 +55,7 @@ const CostsPage = () => {
 							open
 							cost={costInPanel ?? undefined}
 							events={moneyEvents}
-							isSaving={saveCost.isPending}
-							isRemoving={removeCost.isPending}
 							onClose={handleClosePanel}
-							onConfirm={(cost) => saveCost.mutate(cost, { onSuccess: handleClosePanel })}
-							onRemove={(cost) => removeCost.mutate(cost, { onSuccess: handleClosePanel })}
 						/>
 					)}
 				</>
