@@ -38,10 +38,10 @@ jobs:
       - run: npm test
       # The site is built from the pages, events and posts in the hosted test project, the way `npm run build` does
       # with LOCAL_DEV=true. Without a database the build has nothing to render.
-      # STORED_BLOCKS=stop lets a stored block that does not fit its editor file stop the build (content-blocks.md). The
-      # test project holds the migrations of develop and gets a pull request's own only after the merge, so into develop
-      # it stops only without a migration, and into another base it only reports. The commit checked out is the pull
-      # request merged into its base, and its first parent (HEAD^1) is that base.
+      # STORED_VALUES=stop lets a stored block, menu bar or footer that does not fit its editor file stop the build
+      # (content-blocks.md). The test project holds the migrations of develop and gets a pull request's own only after
+      # the merge, so into develop it stops only without a migration, and into another base it only reports. The commit
+      # checked out is the pull request merged into its base, and its first parent (HEAD^1) is that base.
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
@@ -51,9 +51,9 @@ jobs:
         run: |
           migrations=$(git diff --name-only HEAD^1 HEAD -- supabase/migrations)
           if [ "$GITHUB_BASE_REF" = main ]; then
-            export STORED_BLOCKS=stop
+            export STORED_VALUES=stop
           elif [ "$GITHUB_BASE_REF" = develop ] && [ -z "$migrations" ]; then
-            export STORED_BLOCKS=stop
+            export STORED_VALUES=stop
           fi
           npm run build
 

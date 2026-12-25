@@ -5,15 +5,17 @@
 // same payment is ignored.
 //
 // Answers, as JSON { status }: stored (also when it was already); not_configured (KOFI_VERIFICATION_TOKEN is
-// missing), unauthorized (the verification token does not match) and bad_request (no readable payment), storing
-// nothing; error (the database refused).
+// missing), unauthorized (the verification token does not match) and bad_request (no readable payment, or one that does
+// not fit kofiPayment.schema.js), storing nothing; error (the database refused).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
+import { validate } from 'npm:jsonschema@1.5.0';
 
 import { errorResponse, statusResponse } from '../_shared/respond.ts';
+import { kofiPaymentSchema } from './kofiPayment.schema.js';
 
-// The part of Ko-fi's payment that DAC keeps. Ko-fi also sends the e-mail address, the message and more: those are
-// not stored.
+// The part of Ko-fi's payment that DAC keeps, as Ko-fi sends it; what passes besides is in kofiPayment.schema.js. Ko-fi
+// also sends the e-mail address, the message and more: those are not stored.
 type KofiPayment = {
 	verification_token: string;
 	kofi_transaction_id: string;
@@ -58,6 +60,11 @@ export default {
 
 		if (payment.verification_token !== expectedToken) {
 			return statusResponse('unauthorized', 401);
+		}
+
+		// After the token, so a caller without it learns nothing about the shape.
+		if (!validate(payment, kofiPaymentSchema).valid) {
+			return statusResponse('bad_request', 400);
 		}
 
 		// Ko-fi writes the amount as text with a point ("7.50"); the database keeps whole cents.

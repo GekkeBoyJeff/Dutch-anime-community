@@ -17,7 +17,7 @@ import { buildPageSitePath, buildPostSitePath } from '@/lib/urls/buildContentUrl
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
-import { buildPageFrame, loadFramePages, type PageFrame } from '@/modules/content/data/pageFrame';
+import { buildPageFrame, loadFramePages, type PageFrame, type SiteNavigation } from '@/modules/content/data/pageFrame';
 import type { BlockLoader, FillBlock, PageBlock, PageSettings } from '@/modules/content/data/sitePages';
 import { loadPublishedPosts } from '@/modules/content/data/sitePosts';
 import { fillBlock } from '@/modules/content/lib/pageVersion';
@@ -25,11 +25,15 @@ import { loadPublishedEvents } from '@/modules/events/data/siteEvents';
 import { findNextEventCard } from '@/modules/events/lib/findNextEventCard';
 import { loadTeamFaces } from '@/modules/members/data/team';
 import type { Database } from '@/types/database.types';
+import type { FooterProps } from '@/types/shapes';
 
-// A page of the site as the build first reads it: its address and the blocks of its live version, as stored.
+// A page of the site as the build first reads it: its address, and the blocks of its live version as stored, with the
+// menu bar and footer of its own when it has them (Home always has both).
 export type StoredPage = {
 	path: string;
 	blocks: PageBlock[];
+	navigation?: SiteNavigation;
+	footer?: FooterProps;
 };
 
 // A page as the site builds it: its settings and its blocks without the hidden ones.
@@ -38,20 +42,30 @@ export type SitePage = {
 	blocks: PageBlock[];
 };
 
-// The pages that are on the site, for the catch-all page to build: their addresses, and the blocks of their live version
-// as stored, which the build lays beside their editor files (checkStoredBlocks). The site reads only pages with a live
-// version (RLS), so a page that was never approved has no address yet.
+// The pages that are on the site, for the catch-all page to build: their addresses, and the blocks, menu bar and footer
+// of their live version as stored (the menu bar and footer as loadFramePages reads them), which the build lays beside
+// their editor files (checkStoredBlocks). The site reads only pages with a live version (RLS), so a page that was never
+// approved has no address yet.
 export const loadStoredPages = async (): Promise<StoredPage[]> => {
-	const { data } = await getBuildSupabase()
-		.from('pages')
-		.select('path, live_version:page_versions!pages_live_version_id_fkey (blocks)')
-		.eq('is_visible', true)
-		.throwOnError();
+	const [{ data }, framePages] = await Promise.all([
+		getBuildSupabase()
+			.from('pages')
+			.select('path, live_version:page_versions!pages_live_version_id_fkey (blocks)')
+			.eq('is_visible', true)
+			.throwOnError(),
+		loadFramePages(getBuildSupabase()),
+	]);
 
-	return data.map((page) => ({
-		path: page.path,
-		blocks: (page.live_version?.blocks ?? []) as PageBlock[],
-	}));
+	return data.map((page) => {
+		const framePage = framePages.find((candidate) => candidate.path === page.path);
+
+		return {
+			path: page.path,
+			blocks: (page.live_version?.blocks ?? []) as PageBlock[],
+			navigation: framePage?.navigation,
+			footer: framePage?.footer,
+		};
+	});
 };
 
 // One address of the site: its path ('/agenda/'), the title and kind its share card shows, the address of its own
