@@ -48,13 +48,17 @@ heading, quote, table or list (`#`, `>`, `|`, `-`, `*` or `+` with a space after
   (unless the rest it passes on takes it), a required prop that gets a default, and an optional one the component calls
   or reads a field of without testing it.
 - It does not see a computed value (a variable, a call, a field of a row), the value of an HTML attribute (only its
-  name), what a function gets, that `value` is one of `items`, an object from another file (a list in an editor file),
-  in a `const` object of the same file handed over whole (`action={action}`) a name the shape does not take, a name
-  inside an item built elsewhere (`.map()`) only partly, the required props of a story whose `render` does not hand its
-  args to the shape, and the parts of a subject not at all: they have no schema. Beside its own component it compares
-  only the names the component takes out of its argument: not the type, kind or values a prop takes, not the names
-  inside an item or an object, and that a prop is required only when the component calls it or reads a field of it.
-  Nothing else checks those: a shape is JavaScript.
+  name), what a function gets, that `value` is one of `items`, an object another file builds instead of exporting it
+  as a `const` written out, in a `const` object of the code handed over whole (`items={FILL_MODES}`) a name the shape
+  does not take, because other code may read that name (a `const` written in a story or a story data file may hold no
+  such name), a name inside an item built elsewhere (`.map()`) only partly, and the required props of a story whose
+  `render` does not hand its args to the shape. Beside its own component it compares only the names the component
+  takes out of its argument: not the type, kind or values a prop takes, not the names inside an item or an object, and
+  that a prop is required only when the component calls it or reads a field of it. Nothing else checks those: a shape
+  is JavaScript.
+- A part of a subject has no schema: of its uses the check does not see a value, what a spread holds, the args of its
+  stories, any use of a part that takes a rest or hands its props on whole, and a missing prop unless the part calls it
+  or reads a field of it without testing it.
 
 ## A shape and a subject's part
 

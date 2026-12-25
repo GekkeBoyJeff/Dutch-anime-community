@@ -1,9 +1,12 @@
 // What: lays every use of a shape in src/ beside the schema next to it (<Name>.schema.js beside <Name>.jsx): in JSX and
 // in the args of the shape's stories, a name the shape does not take, a required prop that is missing and a value
-// written out in the file that the schema does not allow. It also lays each schema beside its own component (the props
-// the component takes, which of them it gives a default, and where it passes the rest), checks every schema against the
-// closed list of words in schemaWords.mjs (also the schema of a message beside an Edge Function), and names a shape
-// without a schema and a file that imports one.
+// written out, in the file or in a const it imports from another file of src (story data, a list of the code), that the
+// schema does not allow. It also lays each schema beside its own component (the props the component takes, which of
+// them it gives a default, and where it passes the rest), checks every schema against the closed list of words in
+// schemaWords.mjs (also the schema of a message beside an Edge Function), and names a shape without a schema and a file
+// that imports one. A part of a subject (a component of src/modules) has no schema: of each use, only the names are
+// laid beside the part, a name it does not take and, on a tag without a spread, a prop it uses as always given that is
+// missing.
 // Why: a schema says what a shape takes; without this, nothing says which files still use a prop after it was renamed,
 // and nothing keeps a schema equal to its component. It runs the schemas (and the plain list a schema takes from beside
 // its component, such as icons.js for the names of the icons), and reads every other file as it is written without
@@ -44,7 +47,8 @@ const report = (file, node, text, fallback) => {
 	const placed = [node, fallback].find((candidate) => candidate && candidate.pos >= 0 && candidate.getSourceFile?.());
 	const line = placed ? placed.getSourceFile().getLineAndCharacterOfPosition(placed.getStart()).line + 1 : 1;
 
-	(trial ?? messages).push({ file: short(file), line, text });
+	// A value followed into the file it was imported from is named there, where it is written.
+	(trial ?? messages).push({ file: short(placed ? placed.getSourceFile().fileName : file), line, text });
 };
 
 // 2. The attributes of an HTML element, read from @types/react: the names an interface such as HTMLAttributes lists,
@@ -125,6 +129,20 @@ for (const [file, source] of sources) {
 const findImport = (file, name) => sources.get(file).statements.find((statement) => ts.isImportDeclaration(statement)
 	&& (statement.importClause?.name?.text === name || (statement.importClause?.namedBindings?.elements ?? []).some((element) => element.name.text === name)));
 
+// Where an imported name of a file comes from: the file of src (undefined for a package), and the name that file exports
+// it under ('default' for its default export); undefined when the name is not imported.
+const findImported = (file, name) => {
+	const statement = findImport(file, name);
+	const element = statement?.importClause.namedBindings?.elements?.find((each) => each.name.text === name);
+
+	return statement && { from: resolveImport(file, statement.moduleSpecifier.text), exported: element ? (element.propertyName ?? element.name).text : 'default' };
+};
+
+// The declaration a file writes at its top level under this name (`const name = …`).
+const findDeclaration = (file, name) => sources.get(file).statements.filter(ts.isVariableStatement)
+	.flatMap((statement) => statement.declarationList.declarations)
+	.find((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === name);
+
 // The shape a tag in a file stands for: the default export of a component file with a schema, imported by any name, or
 // the component itself inside its own file.
 const findShape = (file, tagName) => {
@@ -132,13 +150,13 @@ const findShape = (file, tagName) => {
 		return shapeByFile.get(file);
 	}
 
-	const statement = findImport(file, tagName);
+	const imported = findImported(file, tagName);
 
-	return statement?.importClause.name?.text === tagName ? shapeByFile.get(resolveImport(file, statement.moduleSpecifier.text)) : undefined;
+	return imported?.exported === 'default' ? shapeByFile.get(imported.from) : undefined;
 };
 
-// 4. What is written in a file. A name declared once in the same file with `const name = <something written>` is
-// followed one step; anything else that is computed is not.
+// 4. What is written in a file. A name declared once in the same file with `const name = <something written>`, or
+// imported from a file of src that exports such a const, is followed one step; anything else that is computed is not.
 const unwrap = (node) => {
 	let current = node;
 
@@ -167,8 +185,17 @@ const findConstant = (identifier) => {
 
 		const [only] = found;
 		const isConstant = found.length === 1 && ts.isVariableDeclaration(only) && only.parent.flags & ts.NodeFlags.Const && only.initializer;
+		let value = isConstant ? unwrap(only.initializer) : undefined;
 
-		constants.set(key, isConstant ? unwrap(only.initializer) : undefined);
+		// A name imported from another file of src: the const that file exports under that name.
+		if (found.length === 0) {
+			const imported = findImported(identifier.getSourceFile().fileName, identifier.text);
+			const declaration = imported?.from && imported.exported !== 'default' ? findDeclaration(imported.from, imported.exported) : undefined;
+
+			value = declaration ? findConstant(declaration.name) : undefined;
+		}
+
+		constants.set(key, value);
 	}
 
 	return constants.get(key);
@@ -288,10 +315,36 @@ const arrayOption = (schema) => (schema.type === 'array' ? schema : (schema.anyO
 // What is written for one name: its value (a node), or true for a prop written without a value (`<Column span>`).
 const BARE = Symbol('a prop without a value');
 
+// Data written for a story: a story file or a story data file (placing-code.md).
+const isStoryData = (file) => /\.stories\.jsx$|StoryData\.js$/.test(file);
+
+// The value a name stands for (a const of its file, or one it imports), or a field of one (`demoImage.src`).
+const followName = (node) => {
+	if (ts.isIdentifier(node)) {
+		return node.text === 'undefined' ? undefined : findConstant(node);
+	}
+
+	const object = ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) ? findConstant(node.expression) : undefined;
+	const property = object && ts.isObjectLiteralExpression(object) ? findKey(object, node.name.text) : undefined;
+
+	return property && unwrap(property.initializer);
+};
+
+// A field read out of story data that the data, written out to the end, does not have (`demoVideo.scr`).
+const isMissingField = (node) => {
+	const owner = ts.isPropertyAccessExpression(node) ? followName(node.expression) : undefined;
+	const isStoryObject = Boolean(owner) && ts.isObjectLiteralExpression(owner) && isStoryData(owner.getSourceFile().fileName);
+
+	return isStoryObject && !readObject(owner).hasUnknownPart && !findKey(owner, node.name.text);
+};
+
 // Lays what is written at `node` beside `schema`.
-// `isFollowed`: the value was reached through a name. Such an object may hold more names than the shape takes; only an
-// object written at the place itself must have none extra.
-const checkValue = (file, node, schema, place, { fallback, depth = 0, isFollowed = false } = {}) => {
+// `canHoldMore`: the value is a constant of the code, reached through its name. It may hold more names than the shape
+// takes, because other code may read them (the columns of a table with how each sorts, the fill modes of a survey with
+// their words), and this check cannot tell whether it does. Data written for a story is for the shape alone, and so is
+// an object written at the place itself. Under a prop that is one thing or another (anyOf), an object written out to
+// the end is laid beside the options whole, so there a constant may not hold more either.
+const checkValue = (file, node, schema, place, { fallback, depth = 0, canHoldMore = false } = {}) => {
 	if (!schema) {
 		return;
 	}
@@ -312,7 +365,7 @@ const checkValue = (file, node, schema, place, { fallback, depth = 0, isFollowed
 		return;
 	}
 
-	const options = { fallback, depth, isFollowed };
+	const options = { fallback, depth, canHoldMore };
 
 	if (ts.isConditionalExpression(current)) {
 		checkValue(file, current.whenTrue, schema, place, options);
@@ -347,11 +400,15 @@ const checkValue = (file, node, schema, place, { fallback, depth = 0, isFollowed
 		return;
 	}
 
-	if (ts.isIdentifier(current)) {
-		const constant = current.text !== 'undefined' && depth < 2 ? findConstant(current) : undefined;
+	if (ts.isIdentifier(current) || ts.isPropertyAccessExpression(current)) {
+		const constant = depth < 2 ? followName(current) : undefined;
 
 		if (constant && (isWritten(constant) || ts.isObjectLiteralExpression(constant) || ts.isArrayLiteralExpression(constant))) {
-			checkValue(file, constant, schema, place, { fallback: current, depth: depth + 1, isFollowed: true });
+			const isCode = !isStoryData(constant.getSourceFile().fileName);
+
+			checkValue(file, constant, schema, place, { fallback: current, depth: depth + 1, canHoldMore: canHoldMore || isCode });
+		} else if (depth < 2 && isMissingField(current)) {
+			report(file, current, `${place}: ${current.getText()} is read here, and ${current.expression.getText()} has no field "${current.name.text}": read one it has, or add it there`, fallback);
 		}
 
 		return;
@@ -393,11 +450,12 @@ const checkValue = (file, node, schema, place, { fallback, depth = 0, isFollowed
 		});
 	}
 
-	// Anything else is computed (a call, a field of something, a text with a value in it): it is not checked.
+	// Anything else is computed (a call, a field of something that is not a const, a text with a value in it): it is not
+	// checked.
 };
 
-// The names and values written in an object literal, a spread of a const object in the same file taken in, and whether
-// a part of it is not written out (then "required" is not checked).
+// The names and values written in an object literal, a spread of a const object (findConstant) taken in, and whether a
+// part of it is not written out (then "required" is not checked).
 const readObject = (object, depth = 0) => {
 	const entries = [];
 	let hasUnknownPart = false;
@@ -428,16 +486,16 @@ const readObject = (object, depth = 0) => {
 };
 
 // The names given at one place beside an object schema: none it does not take, none required missing, each value.
-const checkObject = (file, node, { entries, hasUnknownPart }, schema, place, { isPartial = false, depth = 0, isFollowed = false } = {}) => {
+const checkObject = (file, node, { entries, hasUnknownPart }, schema, place, { isPartial = false, depth = 0, canHoldMore = false } = {}) => {
 	const label = place.endsWith('>') ? place : `${place}:`;
 	const join = (name) => (place.endsWith('>') ? `${place} ${name}` : `${place}.${name}`);
 
 	for (const entry of entries) {
 		if (Object.hasOwn(schema.properties ?? {}, entry.name)) {
-			checkValue(file, entry.value, schema.properties[entry.name], join(entry.name), { fallback: entry.node, depth, isFollowed });
+			checkValue(file, entry.value, schema.properties[entry.name], join(entry.name), { fallback: entry.node, depth, canHoldMore });
 		} else if (typeof schema.additionalProperties === 'object') {
-			checkValue(file, entry.value, schema.additionalProperties, join(entry.name), { fallback: entry.node, depth, isFollowed });
-		} else if (schema.additionalProperties === true || isFollowed) {
+			checkValue(file, entry.value, schema.additionalProperties, join(entry.name), { fallback: entry.node, depth, canHoldMore });
+		} else if (schema.additionalProperties === true || canHoldMore) {
 			continue;
 		} else if (schema.takesHtmlAttributes && listLeftOutAttributes(schema).includes(entry.name)) {
 			report(file, entry.node, `${label} "${entry.name}" is not a name it takes: it has one way to control, onValueChange (components.md, "Props")`);
@@ -568,7 +626,7 @@ const findPlace = (start, { path, word }) => {
 for (const file of files.filter((name) => name.endsWith('.schema.js'))) {
 	const name = basename(file, '.schema.js');
 	const variable = `${toCamel(name)}Schema`;
-	const declaration = sources.get(file).statements.filter(ts.isVariableStatement).flatMap((statement) => statement.declarationList.declarations).find((candidate) => candidate.name.getText() === variable);
+	const declaration = findDeclaration(file, variable);
 	const componentFile = join(dirname(file), `${name}.jsx`);
 	let exported;
 
@@ -694,6 +752,16 @@ const checkTag = (file, node, shape) => {
 	checkProps(file, node, { entries, hasUnknownPart }, shape.schema, `<${shape.name}>`);
 };
 
+// The names written on a tag: each attribute but `key`, and `children` when it has content.
+const readWrittenNames = (tag) => {
+	const hasChildren = ts.isJsxOpeningElement(tag) && tag.parent.children.some((child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces));
+
+	return [
+		...tag.attributes.properties.filter((attribute) => ts.isJsxAttribute(attribute) && attribute.name.getText() !== 'key').map((attribute) => ({ name: attribute.name.getText(), node: attribute })),
+		...(hasChildren ? [{ name: 'children', node: tag }] : []),
+	];
+};
+
 // 7. The args of a shape's stories: the object at `args:` in the meta and in each story, every name and value, and
 // "required" over the meta, the story and the tag of the shape its `render` hands the args to (`<Form {...args}>`), whose
 // JSX is also read as any other use. For props that are one shape or another, the args together fit one of them.
@@ -710,12 +778,7 @@ const readRenderedNames = (file, render, shape) => {
 		const isShapeTag = (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) && ts.isIdentifier(tag.tagName) && findShape(file, tag.tagName.text) === shape;
 
 		if (isShapeTag && tag.attributes.properties.some((attribute) => ts.isJsxSpreadAttribute(attribute) && ts.isIdentifier(attribute.expression) && attribute.expression.text === args.text)) {
-			const hasChildren = ts.isJsxElement(node) && node.children.some((child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces));
-
-			names = [
-				...tag.attributes.properties.filter(ts.isJsxAttribute).map((attribute) => ({ name: attribute.name.getText(), node: attribute })),
-				...(hasChildren ? [{ name: 'children', node: tag }] : []),
-			];
+			names = readWrittenNames(tag);
 		}
 
 		ts.forEachChild(node, visit);
@@ -757,7 +820,9 @@ const checkStories = (file, source) => {
 
 	const readArgs = (object) => {
 		const args = findProperty(object, 'args');
-		const value = args && ts.isPropertyAssignment(args) ? unwrap(args.initializer) : undefined;
+		const written = args && ts.isPropertyAssignment(args) ? unwrap(args.initializer) : undefined;
+		// The whole args taken from a constant (`args: NEXT_CON`): what it holds.
+		const value = written && ts.isIdentifier(written) ? (followName(written) ?? written) : written;
 
 		if (!value) {
 			return { node: object, entries: [], hasUnknownPart: false };
@@ -828,24 +893,18 @@ for (const [file, source] of sources) {
 // 8. Each schema beside its own component: the props the component takes out of its argument (`({ items, size =
 // 'default', ...rest })`, or `const { … } = props` and `props.x`), which of them get a default, and where the rest goes.
 const readComponent = (file, name, depth = 0) => {
-	let component;
+	const declaration = findDeclaration(file, name);
+	const component = declaration?.initializer && unwrap(declaration.initializer);
 
-	for (const statement of sources.get(file).statements.filter(ts.isVariableStatement)) {
-		for (const declaration of statement.declarationList.declarations) {
-			const value = declaration.initializer && unwrap(declaration.initializer);
-
-			if (declaration.name.getText() === name && value && (ts.isArrowFunction(value) || ts.isFunctionExpression(value))) {
-				component = value;
-			}
-		}
-	}
-
-	if (!component) {
+	if (!component || !(ts.isArrowFunction(component) || ts.isFunctionExpression(component))) {
 		return undefined;
 	}
 
 	const takes = new Map();
 	let rest;
+	// Whether the props, taken as one name, are also handed on whole to something other than a tag (`useDraft(props)`),
+	// which may read any name of them.
+	let isPassedWhole = false;
 	const readBinding = (pattern) => {
 		for (const element of pattern.elements) {
 			if (element.dotDotDotToken) {
@@ -871,6 +930,9 @@ const readComponent = (file, name, depth = 0) => {
 				takes.set(node.name.text, { node, hasDefault: false });
 			} else if (ts.isJsxSpreadAttribute(node) && ts.isIdentifier(node.expression) && node.expression.text === props) {
 				rest = props;
+			} else if (ts.isIdentifier(node) && node.text === props && !ts.isPropertyAccessExpression(node.parent) && !ts.isJsxSpreadAttribute(node.parent)
+				&& !(ts.isVariableDeclaration(node.parent) && ts.isObjectBindingPattern(node.parent.name))) {
+				isPassedWhole = true;
 			}
 		}
 
@@ -881,7 +943,9 @@ const readComponent = (file, name, depth = 0) => {
 
 	// A prop the component uses as if it is always given: it calls it or reads a field of it without `?.`, and never
 	// tests it (`&&`, `??`, `?`, `if`, `!`) or gives it a default. Such a prop is required. Inside a function whose
-	// parameter has the same name, the name is that parameter, not the prop.
+	// parameter has the same name, the name is that parameter, not the prop. A prop renamed where it is taken apart
+	// (`offered: offeredList`) is read under its new name.
+	const propByLocal = new Map([...takes].map(([prop, taken]) => [ts.isBindingElement(taken.node) && ts.isIdentifier(taken.node.name) ? taken.node.name.text : prop, prop]));
 	const references = new Map();
 	const listNames = (name) => (ts.isIdentifier(name) ? [name.text] : name.elements?.flatMap((element) => (ts.isOmittedExpression(element) ? [] : listNames(element.name))) ?? []);
 	const findReferences = (node, hidden) => {
@@ -895,9 +959,10 @@ const readComponent = (file, name, depth = 0) => {
 
 		const isPropsField = parameter && ts.isIdentifier(parameter.name) && ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === parameter.name.text;
 		const isPropName = ts.isIdentifier(node) && !ts.isBindingElement(node.parent) && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node);
-		const prop = (isPropsField && node.name.text) || (isPropName && node.text);
+		const written = (isPropsField && node.name.text) || (isPropName && node.text);
+		const prop = isPropsField ? written : propByLocal.get(written);
 
-		if (prop && takes.has(prop) && !hidden.has(prop)) {
+		if (prop && takes.has(prop) && !hidden.has(written)) {
 			const { parent } = node;
 			const found = references.get(prop) ?? { isUsedAsGiven: false, isTested: false };
 			const isReadThrough = (ts.isCallExpression(parent) || ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && parent.expression === node;
@@ -950,7 +1015,7 @@ const readComponent = (file, name, depth = 0) => {
 
 	findRest(component.body);
 
-	return { node: component, takes, rest, restGoesTo };
+	return { node: component, takes, rest, isPassedWhole, restGoesTo };
 };
 
 const namesOf = (schema) => new Set((schema.anyOf ?? [schema]).flatMap((option) => Object.keys(option.properties ?? {})));
@@ -1006,11 +1071,69 @@ for (const [file, shape] of shapeByFile) {
 	}
 }
 
-// 9. What came out: nothing when every use and every schema fits.
+// 9. Every use of a part of a subject (a component in a .jsx file of src/modules, imported or drawn in its own file),
+// which has no schema: only the names. Each name written on a tag, and `children` for its content, is one the part
+// takes out of its argument (section 8), and a tag without a spread gives every prop the part uses as always given. A
+// spread may hold more names than the part takes (one object for two dialogs), so what it holds is not read. A part
+// that takes a rest (`...rest`), or hands its props on whole, takes any name: its uses are not read.
+const MODULES_FOLDER = join(SOURCE_FOLDER, 'modules');
+const parts = new Map();
+// The part a tag stands for: what a .jsx file of src/modules (no story) exports by default or by name, imported by any
+// name, or a component of the file the tag stands in.
+const findPart = (file, tagName) => {
+	const imported = findImported(file, tagName);
+	const from = imported ? imported.from : file;
+	let name = imported?.exported ?? tagName;
+
+	if (!from || !from.startsWith(MODULES_FOLDER) || !from.endsWith('.jsx') || from.includes('.stories.')) {
+		return undefined;
+	}
+
+	if (name === 'default') {
+		name = sources.get(from).statements.find(ts.isExportAssignment)?.expression.getText();
+	}
+
+	const key = `${from}#${name}`;
+
+	if (!parts.has(key)) {
+		parts.set(key, readComponent(from, name));
+	}
+
+	return parts.get(key);
+};
+
+for (const [file, source] of sources) {
+	const visit = (node) => {
+		const tag = (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && ts.isIdentifier(node.tagName) ? node.tagName.text : undefined;
+		const part = tag && /^[A-Z]/.test(tag) ? findPart(file, tag) : undefined;
+
+		if (part && !part.rest && !part.isPassedWhole) {
+			const given = readWrittenNames(node);
+			const hasSpread = node.attributes.properties.some(ts.isJsxSpreadAttribute);
+			const names = [...part.takes.keys()];
+
+			for (const entry of given.filter(({ name }) => !part.takes.has(name))) {
+				report(file, entry.node, `<${tag}> "${entry.name}" is not a name it takes (it takes ${names.join(', ') || 'none'})`);
+			}
+
+			const missing = names.filter((name) => part.takes.get(name).isUsedAsGiven && !given.some((entry) => entry.name === name));
+
+			for (const name of hasSpread ? [] : missing) {
+				report(file, node, `<${tag}> "${name}" is required and missing: <${tag}> uses it as always given (it calls it or reads a field of it, and never tests it), so give it, or let <${tag}> test it`);
+			}
+		}
+
+		ts.forEachChild(node, visit);
+	};
+
+	visit(source);
+}
+
+// 10. What came out: nothing when every use and every schema fits.
 messages.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 
 if (messages.length > 0) {
-	console.error(`Uses of a shape that do not fit its schema, or a schema that does not fit its shape (.claude/rules/components.md, "Schemas"):`);
+	console.error(`Uses of a shape or of a part of a subject that do not fit what it takes, or a schema that does not fit its shape (.claude/rules/components.md, "Schemas"):`);
 	console.error(messages.map((message) => `${message.file}:${message.line}: ${message.text}`).join('\n'));
 	process.exitCode = 1;
 }
