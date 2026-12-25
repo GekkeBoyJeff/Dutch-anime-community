@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 import {
 	ANIME_HINTS,
-	ATTACK_ON_TITAN,
 	STORY_DRAWING,
-	STORY_ROUND_ANSWER,
+	STORY_ENDED_ROUND,
+	STORY_EVENT_NAME,
+	STORY_ROUND,
 	TODAY_DRAWINGS,
 } from '@/modules/pictionary/pictionaryStoryData';
 
@@ -17,18 +17,12 @@ const STARTED_AT = Date.UTC(2099, 2, 7, 13, 0, 0);
 const NOW = STARTED_AT + 18_000;
 
 // Round 12 of the day, Attack on Titan, with its second hint opened.
-const STORY_ROUND: PictionaryRound = {
-	isOwnIdea: false,
-	malId: ATTACK_ON_TITAN.mal_id,
+const STARTED_ROUND = {
+	...STORY_ROUND,
 	drawnHints: [1],
 	number: 12,
 	startedAt: STARTED_AT,
-	extraSeconds: 0,
-	hasNoLimit: false,
 };
-
-// Attack on Titan's cover, as the stories of the stack show it.
-const STORY_COVER = { src: '/media/demo.png' };
 
 const meta: Meta<typeof PictionaryPublicScreen> = {
 	title: 'Dashboard/Pictionary/PictionaryPublicScreen',
@@ -46,7 +40,7 @@ const meta: Meta<typeof PictionaryPublicScreen> = {
 	args: {
 		state: {
 			phase: 'waiting',
-			eventName: STORY_ROUND_ANSWER.eventName ?? undefined,
+			eventName: STORY_EVENT_NAME,
 		},
 		live: null,
 		now: NOW,
@@ -64,6 +58,12 @@ type Story = StoryObj<typeof PictionaryPublicScreen>;
 
 export const Default: Story = {};
 
+export const NotConnected: Story = {
+	args: {
+		isConnected: false,
+	},
+};
+
 export const Waiting: Story = {
 	args: {
 		isFullScreen: true,
@@ -74,7 +74,7 @@ export const Drawing: Story = {
 	args: {
 		state: {
 			phase: 'drawing',
-			round: STORY_ROUND,
+			round: STARTED_ROUND,
 			roundSeconds: 90,
 			drawing: STORY_DRAWING,
 		},
@@ -86,7 +86,7 @@ export const OnPaper: Story = {
 	args: {
 		state: {
 			phase: 'drawing',
-			round: STORY_ROUND,
+			round: STARTED_ROUND,
 			roundSeconds: 90,
 			drawing: null,
 		},
@@ -99,8 +99,8 @@ export const Answer: Story = {
 		state: {
 			phase: 'answer',
 			drawing: STORY_DRAWING,
-			answer: STORY_ROUND_ANSWER,
-			media: STORY_COVER,
+			round: STORY_ENDED_ROUND,
+			eventName: STORY_EVENT_NAME,
 			drawnHints: ANIME_HINTS.slice(1, 2),
 		},
 		isFullScreen: true,
@@ -112,8 +112,8 @@ export const AnswerOnPaper: Story = {
 		state: {
 			phase: 'answer',
 			drawing: null,
-			answer: STORY_ROUND_ANSWER,
-			media: STORY_COVER,
+			round: STORY_ENDED_ROUND,
+			eventName: STORY_EVENT_NAME,
 			drawnHints: ANIME_HINTS.slice(1, 2),
 		},
 		isFullScreen: true,
