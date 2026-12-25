@@ -86,6 +86,9 @@ ALTER TABLE public.posts
   ADD CONSTRAINT posts_figures_check CHECK (jsonb_typeof(figures) = 'array'::text);
 
 ALTER TABLE public.posts
+  ADD CONSTRAINT posts_figures_shape CHECK (private.are_post_figures_valid(figures));
+
+ALTER TABLE public.posts
   ADD CONSTRAINT posts_intro_check CHECK (char_length(intro) <= 160);
 
 ALTER TABLE public.posts
