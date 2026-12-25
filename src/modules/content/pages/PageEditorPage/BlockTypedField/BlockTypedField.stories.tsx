@@ -15,7 +15,7 @@ const meta: Meta<typeof BlockTypedField> = {
 		hint: 'Eén zin, met een punt.',
 		value: 'Anime is leuker met z’n allen.',
 		disabled: false,
-		onChange: fn(),
+		onValueChange: fn(),
 	},
 };
 

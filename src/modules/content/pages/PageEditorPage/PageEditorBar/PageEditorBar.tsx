@@ -1,10 +1,10 @@
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import type { EditorBarTool } from '@/materials/dashboard/EditorBar/EditorBar';
+import { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
 import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
 
 export type PageEditorBarProps = {
@@ -38,25 +38,6 @@ export type PageEditorBarProps = {
 	// publiceren".
 	actions: ButtonProps[];
 };
-
-// The three screens a page can be looked at on, with their icons and names.
-const DEVICES: { device: PreviewDevice; icon: IconName; label: string }[] = [
-	{
-		device: 'computer',
-		icon: 'monitor',
-		label: 'Computer',
-	},
-	{
-		device: 'tablet',
-		icon: 'tablet',
-		label: 'Tablet',
-	},
-	{
-		device: 'phone',
-		icon: 'smartphone',
-		label: 'Telefoon',
-	},
-];
 
 /**
  * PageEditorBar is the bar on top of the page editor: back to the pages and the name of the page, the screen to look at
@@ -135,14 +116,14 @@ const PageEditorBar = ({
 				role="group"
 				aria-label="Bekijk op"
 			>
-				{DEVICES.map((option) => (
+				{(Object.keys(PREVIEW_DEVICES) as PreviewDevice[]).map((option) => (
 					<Button
-						key={option.device}
+						key={option}
 						variant="secondary"
-						icon={option.icon}
-						ariaLabel={option.label}
-						ariaPressed={device === option.device}
-						onClick={() => onDeviceChange(option.device)}
+						icon={PREVIEW_DEVICES[option].icon}
+						ariaLabel={PREVIEW_DEVICES[option].label}
+						ariaPressed={device === option}
+						onClick={() => onDeviceChange(option)}
 					/>
 				))}
 			</div>

@@ -2,7 +2,7 @@
 // once the pointer has moved a few pixels; the page scrolls along near the top and the bottom of the frame; let go,
 // onDrop hears the block and the gap it landed in, and Escape stops it.
 // Why: the preview runs inside the editor's frame, where only it can follow the pointer over the page.
-// Use: const drag = useBlockDrag(canMove, getBlockLabel, (blockId, gap) => …); isAfterDrag() in a click handler.
+// Use: const drag = usePreviewDrag(canMove, getBlockLabel, (blockId, gap) => …); isAfterDrag() in a click handler.
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
@@ -61,7 +61,7 @@ const calculateScrollStep = (y: number): number => {
 
 // getBlockLabel and onDrop are read as they are when they are needed (useEffectEvent), so a new render (the editor
 // sends its marks while the pointer moves) does not break off the drag.
-export const useBlockDrag = (
+export const usePreviewDrag = (
 	isActive: boolean,
 	getBlockLabel: (blockId: string) => string,
 	onDrop: (blockId: string, gap: number) => void,

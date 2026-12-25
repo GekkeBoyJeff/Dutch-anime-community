@@ -4,14 +4,13 @@
 // responds, but never leaves its page.
 // Why: in the editor a click on the preview chooses a block; it must never follow a link, send a form or open a menu of
 // the site.
-// Use: useEditorEvents(marks);
+// Use: usePreviewEvents(marks);
 
 import { useEffect } from 'react';
 
 import { formatShortcut } from '@/hooks/useHotkey';
-import { isAfterDrag } from '@/modules/content/hooks/useBlockDrag';
-import { EDITOR_KEYS } from '@/modules/content/hooks/usePageEditorKeys';
-import { tellEditor, type EditorMarks } from '@/modules/content/lib/previewMessages';
+import { isAfterDrag } from '@/modules/content/hooks/usePreviewDrag';
+import { EDITOR_KEYS, tellEditor, type EditorMarks } from '@/modules/content/lib/previewMessages';
 
 // The events the site in the frame never hears while it is in the editor: presses, clicks and touches; the pointer
 // moving over things (a menu that opens on hover, the member card that turns along); keys; a form being sent or a field
@@ -164,7 +163,7 @@ const passOnKey = (event: KeyboardEvent) => {
 
 // Every listener sits on the window in the capture phase, so it runs before the event reaches the page; stopping it
 // there does not keep the other listeners on the window from running.
-export const useEditorEvents = (marks: EditorMarks) => {
+export const usePreviewEvents = (marks: EditorMarks) => {
 	const isInert = marks.isInert === true;
 	const isEditing = marks.isEditing === true;
 	const hasMenu = marks.hasMenu === true;

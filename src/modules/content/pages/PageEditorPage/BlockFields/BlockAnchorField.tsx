@@ -11,7 +11,7 @@ type BlockAnchorFieldProps = {
 	// Whether the field is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the new anchor, or undefined when the field is emptied.
-	onChange: (value: string | undefined) => void;
+	onValueChange: (value: string | undefined) => void;
 };
 
 /**
@@ -22,7 +22,7 @@ const BlockAnchorField = ({
 	field,
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockAnchorFieldProps) => {
 	const error = findAnchorProblem(value, field.isRequired);
 
@@ -37,7 +37,7 @@ const BlockAnchorField = ({
 				size="compact"
 				value={value}
 				disabled={disabled}
-				onValueChange={(anchor) => onChange(anchor === '' ? undefined : anchor)}
+				onValueChange={(anchor) => onValueChange(anchor === '' ? undefined : anchor)}
 			/>
 		</Field>
 	);

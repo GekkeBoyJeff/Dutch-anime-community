@@ -3,7 +3,7 @@ import { classNames } from '@/lib/classNames';
 import type { ButtonProps } from '@/materials/basics/Button/Button';
 import PreviewBar from '@/materials/dashboard/PreviewBar/PreviewBar';
 import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
-import SitePreview, { DEVICE_SIZES } from '@/modules/content/components/SitePreview/SitePreview';
+import SitePreview, { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
 
 export type PreviewScreenProps = {
 	// The preview page of the site: /voorbeeld/?post=<id>.
@@ -15,22 +15,6 @@ export type PreviewScreenProps = {
 	// Called by "Terug naar bewerken" and by Escape.
 	onClose: () => void;
 };
-
-// The three screens, left to right, with their names.
-const SCREENS: { device: PreviewDevice; label: string }[] = [
-	{
-		device: 'computer',
-		label: 'Computer',
-	},
-	{
-		device: 'tablet',
-		label: 'Tablet',
-	},
-	{
-		device: 'phone',
-		label: 'Telefoon',
-	},
-];
 
 /**
  * PreviewScreen is "Voorbeeld": a post as it will be on the site, over the whole screen, before anything is
@@ -69,19 +53,19 @@ const PreviewScreen = ({
 				]}
 			/>
 			<div className="preview-screen-screens">
-				{SCREENS.map((screen) => (
+				{(Object.keys(PREVIEW_DEVICES) as PreviewDevice[]).map((screen) => (
 					<div
-						key={screen.device}
-						className={classNames('preview-screen-screen', `is-${screen.device}`)}
+						key={screen}
+						className={classNames('preview-screen-screen', `is-${screen}`)}
 						// Each screen takes a share of the width as large as its real width, so all three are shrunk alike and their
 						// text is one size; the share follows the device, which no class can know.
-						style={{ flexGrow: DEVICE_SIZES[screen.device].width }}
+						style={{ flexGrow: PREVIEW_DEVICES[screen].width }}
 					>
-						<p className="body is-small preview-screen-label">{screen.label}</p>
+						<p className="body is-small preview-screen-label">{PREVIEW_DEVICES[screen].label}</p>
 						<SitePreview
 							src={src}
-							device={screen.device}
-							title={`Voorbeeld van ${title} op een ${screen.label.toLowerCase()}`}
+							device={screen}
+							title={`Voorbeeld van ${title} op een ${PREVIEW_DEVICES[screen].label.toLowerCase()}`}
 						/>
 					</div>
 				))}

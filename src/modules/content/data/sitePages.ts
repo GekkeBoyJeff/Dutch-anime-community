@@ -17,9 +17,9 @@ import { notify } from '@/lib/notify';
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import { loadContentPeople, loadWebDeveloperName } from '@/modules/content/data/contentPeople';
-import { loadSiteLinks } from '@/modules/content/data/siteLinks';
+import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
 import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
-import type { Enums, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+import type { Enums, Json, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
 
 // One page as the list shows it.
 export type PageListRow = {
@@ -36,17 +36,26 @@ export type PageListRow = {
 // The steps a version can be in while it is not live yet.
 const OPEN_STATUSES: Enums<'page_version_status'>[] = ['draft', 'waiting', 'returned'];
 
+// The menu bar and the footer a page has live, read with the page: Home's are the ones every page follows.
+const LIVE_PARTS = 'live_version:page_versions!pages_live_version_id_fkey (navigation, footer)';
+
+// The addresses the live menu bars and footers of these pages link to. A menu item or a footer link is a plain address,
+// so it goes nowhere when the page behind it moves, goes off the site or is removed; the editor warns about that, and
+// so does "Verwijderen" in the list of pages.
+const getLiveSiteLinks = (pages: { live_version: { navigation: Json; footer: Json } | null }[]): string[] => (
+	findSiteLinks(pages.flatMap((page) => [page.live_version?.navigation, page.live_version?.footer]))
+);
+
 const loadSitePages = async () => {
 	const supabase = getSupabase();
-	const [pagesResult, versionsResult, webDeveloperName, siteLinks] = await Promise.all([
-		supabase.from('pages').select('id, path, title, icon, live_version_id').order('created_at').order('id').throwOnError(),
+	const [pagesResult, versionsResult, webDeveloperName] = await Promise.all([
+		supabase.from('pages').select(`id, path, title, icon, live_version_id, ${LIVE_PARTS}`).order('created_at').order('id').throwOnError(),
 		supabase
 			.from('page_versions')
 			.select('id, page_id, status, edited_by, edited_at')
 			.in('status', [...OPEN_STATUSES, 'live'])
 			.throwOnError(),
 		loadWebDeveloperName(),
-		loadSiteLinks(),
 	]);
 
 	const pages = pagesResult.data.map((page): PageListRow => {
@@ -68,7 +77,7 @@ const loadSitePages = async () => {
 		pages,
 		people: await loadContentPeople(pages.map((page) => page.editedBy ?? null)),
 		webDeveloperName,
-		siteLinks,
+		siteLinks: getLiveSiteLinks(pagesResult.data),
 	};
 };
 
@@ -116,9 +125,6 @@ export const useRemoveSitePage = () => useSave({
 	refresh: [sitePagesQuery().queryKey],
 });
 
-// The props of a menu bar or a footer, as stored on a version (navigation, footer).
-export type PartProps = PageBlock['props'];
-
 // A version of the page that was live, newest first.
 export type LivePageVersion = {
 	id: number;
@@ -139,11 +145,11 @@ export type LoadedPage = {
 	row: Tables<'pages'>;
 	liveBlocks: PageBlock[];
 	// The page's own menu bar and footer as they are live; none: it follows Home.
-	liveNavigation?: PartProps;
-	liveFooter?: PartProps;
+	liveNavigation?: PageBlock['props'];
+	liveFooter?: PageBlock['props'];
 	// Home's menu bar and footer as they are live: what a page without its own shows, and what "Eigen menubalk" copies.
-	homeNavigation: PartProps;
-	homeFooter: PartProps;
+	homeNavigation: PageBlock['props'];
+	homeFooter: PageBlock['props'];
 	liveVersions: LivePageVersion[];
 	open?: Tables<'page_versions'>;
 	// The first name of who sent the open version, or changed it last before it was sent, or "iemand": "Wat <naam>
@@ -174,27 +180,31 @@ export const getPageSettings = (row: Tables<'pages'> | Tables<'page_versions'>):
 });
 
 // The menu bar or footer stored on a version: the props of Navigation or Footer (JSON), or none when it follows Home.
-export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PartProps | undefined => (
+export const toPartProps = (stored: Tables<'page_versions'>['navigation'] | undefined): PageBlock['props'] | undefined => (
 	stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : undefined
 );
 
 // The first name of a person, for "Concept van <naam>", "Wat <naam> veranderde", or "iemand" when they are not known.
 const getFirstNameOrSomeone = (person?: Person): string => (person ? getFirstName(person.name) : 'iemand');
 
+// Every page is read once, with its live menu bar and footer: for the page itself, Home's menu bar and footer, the
+// addresses the others have, and where the live menu bars and footers link to.
 const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 	const supabase = getSupabase();
-	const [pageResult, versionsResult, pagesResult, homeResult, webDeveloperName, siteLinks] = await Promise.all([
-		supabase.from('pages').select('*').eq('id', pageId).maybeSingle().throwOnError(),
+	const [pagesResult, versionsResult, webDeveloperName] = await Promise.all([
+		supabase.from('pages').select(`*, ${LIVE_PARTS}`).throwOnError(),
 		supabase.from('page_versions').select('*').eq('page_id', pageId).order('id', { ascending: false }).throwOnError(),
-		supabase.from('pages').select('id, path, is_visible, live_version_id').throwOnError(),
-		supabase.from('pages').select('live_version:page_versions!pages_live_version_id_fkey (navigation, footer)').eq('path', '/').single().throwOnError(),
 		loadWebDeveloperName(),
-		loadSiteLinks(),
 	]);
+	const found = pagesResult.data.find((other) => other.id === pageId);
 
-	if (!pageResult.data) {
+	if (!found) {
 		return null;
 	}
+
+	// The page's own live menu bar and footer come with its live version below, so its row is the page without them.
+	const { live_version: _liveParts, ...row } = found;
+	const home = pagesResult.data.find((other) => other.path === '/');
 
 	const versions = versionsResult.data;
 	const open = versions.find((version) => OPEN_STATUSES.includes(version.status));
@@ -216,19 +226,19 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 			navigation: toPartProps(version.navigation),
 			footer: toPartProps(version.footer),
 		}));
-	const live = versions.find((version) => version.id === pageResult.data?.live_version_id);
+	const live = versions.find((version) => version.id === row.live_version_id);
 	const senderId = open?.sent_by ?? open?.edited_by;
 	const otherRecords = pagesResult.data.filter((other) => other.id !== pageId);
 	const pagesOnSite = pagesResult.data.filter((other) => other.is_visible && other.live_version_id !== null);
 
 	return {
-		row: pageResult.data,
+		row,
 		liveBlocks: (live?.blocks ?? []) as PageBlock[],
 		liveNavigation: toPartProps(live?.navigation),
 		liveFooter: toPartProps(live?.footer),
 		// The database keeps both on Home's every version, so they are there as soon as Home is live.
-		homeNavigation: toPartProps(homeResult.data.live_version?.navigation) ?? {},
-		homeFooter: toPartProps(homeResult.data.live_version?.footer) ?? {},
+		homeNavigation: toPartProps(home?.live_version?.navigation) ?? {},
+		homeFooter: toPartProps(home?.live_version?.footer) ?? {},
 		liveVersions,
 		open,
 		senderName: getFirstNameOrSomeone(senderId ? people.get(senderId) : undefined),
@@ -237,7 +247,7 @@ const loadSitePage = async (pageId: number): Promise<LoadedPage | null> => {
 		webDeveloperName,
 		takenPaths: otherRecords.map((other) => other.path),
 		sitePaths: pagesOnSite.map((other) => other.path),
-		siteLinks,
+		siteLinks: getLiveSiteLinks(pagesResult.data),
 	};
 };
 

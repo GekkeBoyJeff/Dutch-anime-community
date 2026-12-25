@@ -73,7 +73,7 @@ const BlockFieldInput = ({
 				requiredMessage="Nodig: beschrijf de foto voor wie hem niet ziet."
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={(text) => onChange(text === '' ? undefined : text)}
+				onValueChange={(text) => onChange(text === '' ? undefined : text)}
 			/>
 		);
 	}
@@ -96,7 +96,7 @@ const BlockFieldInput = ({
 				hint={field.hint}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={(text) => onChange(text === '' ? undefined : text)}
+				onValueChange={(text) => onChange(text === '' ? undefined : text)}
 			/>
 		);
 	}
@@ -107,7 +107,7 @@ const BlockFieldInput = ({
 				field={field}
 				value={getTextValue(value)}
 				disabled={disabled}
-				onChange={onChange}
+				onValueChange={onChange}
 			/>
 		);
 	}
@@ -178,14 +178,12 @@ const BlockFieldInput = ({
 	}
 
 	if (field.kind === 'toggle') {
-		const isOn = value === undefined ? field.isOnByDefault === true : value === true;
-
 		return (
 			<Switch
 				size="compact"
 				label={field.label}
 				description={field.hint}
-				checked={isOn}
+				checked={value === true}
 				disabled={disabled}
 				onCheckedChange={onChange}
 			/>

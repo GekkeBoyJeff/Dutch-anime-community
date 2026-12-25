@@ -19,7 +19,7 @@ type BlockAddressFieldProps = {
 	// Whether the field is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the address as it is typed.
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 };
 
 /**
@@ -34,7 +34,7 @@ const BlockAddressField = ({
 	requiredMessage = 'Vul een adres in.',
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockAddressFieldProps) => {
 	let error = findAddressProblem(value);
 
@@ -55,7 +55,7 @@ const BlockAddressField = ({
 				placeholder={ADDRESS_PLACEHOLDER}
 				value={value}
 				disabled={disabled}
-				onValueChange={onChange}
+				onValueChange={onValueChange}
 			/>
 		</Field>
 	);

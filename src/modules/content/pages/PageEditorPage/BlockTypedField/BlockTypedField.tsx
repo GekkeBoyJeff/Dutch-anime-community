@@ -21,7 +21,7 @@ export type BlockTypedFieldProps = {
 	// Whether the field is locked, for someone who may only read.
 	disabled: boolean;
 	// Called with the text as it is typed.
-	onChange: (value: string) => void;
+	onValueChange: (value: string) => void;
 };
 
 /**
@@ -39,7 +39,7 @@ const BlockTypedField = ({
 	requiredMessage = 'Vul dit in.',
 	value,
 	disabled,
-	onChange,
+	onValueChange,
 }: BlockTypedFieldProps) => {
 	let error: string | undefined;
 
@@ -68,7 +68,7 @@ const BlockTypedField = ({
 					rows={3}
 					value={value}
 					disabled={disabled}
-					onValueChange={onChange}
+					onValueChange={onValueChange}
 				/>
 			)}
 			{!isMultiline && (
@@ -76,7 +76,7 @@ const BlockTypedField = ({
 					size="compact"
 					value={value}
 					disabled={disabled}
-					onValueChange={onChange}
+					onValueChange={onValueChange}
 				/>
 			)}
 		</Field>

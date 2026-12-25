@@ -25,7 +25,6 @@ BLOCKS.TestTimeline = {
 			fields: [
 				{ kind: 'number', path: 'count', label: 'Aantal', min: 0, max: 5000 },
 				{ kind: 'toggle', path: 'isWide', label: 'Breed' },
-				{ kind: 'toggle', path: 'hasDates', label: 'Datums', isOnByDefault: true },
 				{
 					kind: 'choice',
 					path: 'variant',
@@ -157,7 +156,6 @@ describe('findVersionChanges', () => {
 		})]), buildVersion([buildTimeline('b1', {
 			heading: { title: 'Wie we zijn', action: { value: 'Lees meer', url: '/nieuws' } },
 			count: 1.5,
-			hasDates: false,
 			variant: 'picture',
 			icon: '',
 			facts: ['Gratis', 'Elke week'],
@@ -179,7 +177,6 @@ describe('findVersionChanges', () => {
 			['Kop: knop', 'Lees → /agenda', 'Lees meer → /nieuws'],
 			['Instellingen: aantal', '4.512', '1,5'],
 			['Instellingen: breed', 'Aan', 'Uit'],
-			['Instellingen: datums', 'Aan', 'Uit'],
 			['Instellingen: vorm', 'Foto', 'Plaatje'],
 			['Instellingen: icoon', 'star', undefined],
 			['Instellingen: feiten', 'Gratis', 'Gratis · Elke week'],

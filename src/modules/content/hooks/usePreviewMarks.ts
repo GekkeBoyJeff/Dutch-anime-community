@@ -5,11 +5,11 @@
 // Why: a wrapper around a block would break the page's styles, which apply to the sections directly in <main>, so the
 // marks go on the sections themselves as data attributes (Preview.scss draws them), and a click or the pointer can be
 // traced back to its block.
-// Use: useEditorMarks({ marks, blocks, visibleBlocks, drag, isBlockOnly, canMove, scrollRequest });
+// Use: usePreviewMarks({ marks, blocks, visibleBlocks, drag, isBlockOnly, canMove, scrollRequest });
 
 import { useEffect, useRef } from 'react';
 
-import type { FrameDrag } from '@/modules/content/hooks/useBlockDrag';
+import type { FrameDrag } from '@/modules/content/hooks/usePreviewDrag';
 import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import type { EditorMarks } from '@/modules/content/lib/previewMessages';
 
@@ -19,7 +19,7 @@ export type ScrollRequest = {
 	block: ScrollLogicalPosition;
 };
 
-type EditorMarksOptions = {
+type PreviewMarksOptions = {
 	marks: EditorMarks;
 	// Every block of the page in its order, to count where a block dragged in the editor's list lands.
 	blocks: PageBlock[];
@@ -69,7 +69,7 @@ const markDrop = (sections: Element[], gap: number, label?: string) => {
 
 // The marks are set again after every render: the sections are the page's own elements, which React may have drawn
 // anew.
-export const useEditorMarks = ({
+export const usePreviewMarks = ({
 	marks,
 	blocks,
 	visibleBlocks,
@@ -77,7 +77,7 @@ export const useEditorMarks = ({
 	isBlockOnly,
 	canMove,
 	scrollRequest,
-}: EditorMarksOptions) => {
+}: PreviewMarksOptions) => {
 	// The request last scrolled to, so it is followed once; before the first, the page jumps (the frame just opened),
 	// after that it glides to the chosen block.
 	const scrolledRequest = useRef<ScrollRequest>(undefined);
