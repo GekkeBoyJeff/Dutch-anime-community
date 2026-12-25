@@ -307,7 +307,10 @@ export const insertEvent = (values: TablesInsert<'events'>): Promise<number> => 
 export const getStoredAddress = (draft: EventDraft): string | null => (draft.hasPrivateAddress && draft.address.trim()) || null;
 
 // Makes the address match the form: added, changed or taken away. The address has its own table, so RLS can show it
-// only to those with a spot.
+// only to those with a spot. The column grants let the event team change the address, never event_id, which an upsert
+// that writes over a row sets too: so the upsert only adds a missing row and the update sets the address. When two of
+// the team save at once the last address stays; when one takes it away between the other's two requests, the update
+// finds no row and that save fails.
 const saveAddress = async (eventId: number, draft: EventDraft) => {
 	const addresses = getSupabase().from('event_addresses');
 	const address = getStoredAddress(draft);
@@ -320,7 +323,8 @@ const saveAddress = async (eventId: number, draft: EventDraft) => {
 	await addresses.upsert({
 		event_id: eventId,
 		address,
-	}).throwOnError();
+	}, { ignoreDuplicates: true }).throwOnError();
+	await addresses.update({ address }).eq('event_id', eventId).select('event_id').single().throwOnError();
 };
 
 // A copy ("Dupliceren") takes over the programme of the event it was copied from.
