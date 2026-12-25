@@ -29,7 +29,7 @@ What the frame does with one query, a combined one or a detail that may not exis
 
 A query's key starts with its subject, the same word as its folder in `src/modules`: `['notifications']`,
 `['events', eventId]`, `['me', 'claims']`. TanStack Query matches a key by its start, so one word refreshes everything
-about a subject. From `src/modules/members/data/notes.ts`:
+about a subject. From `src/modules/members/data/dossier.ts`:
 
 ```ts
 export const useRemoveNote = () => useSave({

@@ -14,14 +14,14 @@ import DayPicker from '@/materials/forms/DayPicker/DayPicker';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
-import type { ConDayDraft } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/modules/events/lib/calculateConDay';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 
 export type EditionDaysStepProps = {
 	// The days of the edition, in their order.
-	items: ConDayDraft[];
+	items: ConDayTimes[];
 	// How long a block of the roster is, in minutes: a day says how many it gets.
 	blockMinutes: number;
 	// The name of the newest edition, whose opening hours the days take over ("Zomer 2027"). Defaults to none: the days
@@ -30,9 +30,9 @@ export type EditionDaysStepProps = {
 	// Called with the first day after a click on the calendar, and with the first and the last after the next.
 	onPick: (days: string[]) => void;
 	// Called with a day after other hours are chosen.
-	onItemChange: (item: ConDayDraft) => void;
+	onItemChange: (item: ConDayTimes) => void;
 	// Called with the day to take out.
-	onRemove: (item: ConDayDraft) => void;
+	onRemove: (item: ConDayTimes) => void;
 };
 
 // "Za 11 dec" for a day of the con, and "Zaterdag 11 december" above its sheet.
@@ -42,18 +42,29 @@ const formatDayName = (day: string): string => formatDateTitle(day, 'weekdayDay'
 // The weekday after a day, for a day that closes in the night after it ("zondag").
 const formatNextWeekday = (day: string): string => formatDate(`${getNextDay(day)}T12:00:00Z`, 'weekday');
 
+// The times a day can open at, every half hour, and those it can close at: after it opens, and on into the night.
+const buildOpeningTimes = (day: ConDayTimes) => buildTimeChoices(day.day, { value: day.opensAt, hasNight: false });
+const buildClosingTimes = (day: ConDayTimes) => buildTimeChoices(day.day, { after: day.opensAt, value: day.closesAt });
+
 // The day with another opening time. One that would then close before it opens closes half an hour after it.
-const changeOpening = (day: ConDayDraft, opensAt: string): ConDayDraft => ({
-	...day,
-	opensAt,
-	closesAt: isLaterOnDay(day.closesAt, opensAt) ? day.closesAt : addMinutes(opensAt, 30),
-});
+const changeOpening = (day: ConDayTimes, chosen: string | null): ConDayTimes => {
+	const opensAt = chosen ?? day.opensAt;
+
+	return {
+		...day,
+		opensAt,
+		closesAt: isLaterOnDay(day.closesAt, opensAt) ? day.closesAt : addMinutes(opensAt, 30),
+	};
+};
+
+// The day with another closing time.
+const changeClosing = (day: ConDayTimes, chosen: string | null): ConDayTimes => ({ ...day, closesAt: chosen ?? day.closesAt });
 
 type DayHoursProps = {
 	// The day.
-	item: ConDayDraft;
+	item: ConDayTimes;
 	// Called with the day after another time is chosen.
-	onChange: (item: ConDayDraft) => void;
+	onChange: (item: ConDayTimes) => void;
 };
 
 // The two lists of times in the row of a day: from when until when it is open.
@@ -64,27 +75,18 @@ const DayHours = ({
 	<>
 		<Select
 			size="compact"
-			items={buildTimeChoices(item.day, {
-				value: item.opensAt,
-				hasNight: false,
-			})}
+			items={buildOpeningTimes(item)}
 			value={item.opensAt}
 			ariaLabel={`${formatShortDayName(item.day)} open om`}
-			onValueChange={(opensAt) => onChange(changeOpening(item, opensAt ?? item.opensAt))}
+			onValueChange={(opensAt) => onChange(changeOpening(item, opensAt))}
 		/>
 		<span className="body is-small edition-days-step-until">tot</span>
 		<Select
 			size="compact"
-			items={buildTimeChoices(item.day, {
-				after: item.opensAt,
-				value: item.closesAt,
-			})}
+			items={buildClosingTimes(item)}
 			value={item.closesAt}
 			ariaLabel={`${formatShortDayName(item.day)} open tot`}
-			onValueChange={(closesAt) => onChange({
-				...item,
-				closesAt: closesAt ?? item.closesAt,
-			})}
+			onValueChange={(closesAt) => onChange(changeClosing(item, closesAt))}
 		/>
 	</>
 );
@@ -123,25 +125,16 @@ const DaySheet = ({
 		<FieldRow>
 			<Field label="Open om">
 				<Select
-					items={buildTimeChoices(item.day, {
-						value: item.opensAt,
-						hasNight: false,
-					})}
+					items={buildOpeningTimes(item)}
 					value={item.opensAt}
-					onValueChange={(opensAt) => onChange(changeOpening(item, opensAt ?? item.opensAt))}
+					onValueChange={(opensAt) => onChange(changeOpening(item, opensAt))}
 				/>
 			</Field>
 			<Field label="Tot">
 				<Select
-					items={buildTimeChoices(item.day, {
-						after: item.opensAt,
-						value: item.closesAt,
-					})}
+					items={buildClosingTimes(item)}
 					value={item.closesAt}
-					onValueChange={(closesAt) => onChange({
-						...item,
-						closesAt: closesAt ?? item.closesAt,
-					})}
+					onValueChange={(closesAt) => onChange(changeClosing(item, closesAt))}
 				/>
 			</Field>
 		</FieldRow>
@@ -171,9 +164,9 @@ const EditionDaysStep = ({
 	// One day picked is the first and the last day at once, and the calendar waits for the last.
 	const pickedDays = [...new Set([firstDay, lastDay])].filter((day) => day !== undefined);
 
-	const formatBlocks = (day: ConDayDraft): string => formatBlockCount(countBlocksInDay(day, blockMinutes));
+	const formatBlocks = (day: ConDayTimes): string => formatBlockCount(countBlocksInDay(day, blockMinutes));
 	// The line under a day: how many blocks it has, and the day it ends on when it runs into the night.
-	const describeDay = (day: ConDayDraft): string => (isOpenIntoNight(day) ? `${formatBlocks(day)}, tot ${formatNextWeekday(day.day)}` : formatBlocks(day));
+	const describeDay = (day: ConDayTimes): string => (isOpenIntoNight(day) ? `${formatBlocks(day)}, tot ${formatNextWeekday(day.day)}` : formatBlocks(day));
 
 	return (
 		<>

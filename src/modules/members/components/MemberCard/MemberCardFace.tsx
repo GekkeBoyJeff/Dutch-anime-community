@@ -1,9 +1,21 @@
 import type { AnimationEvent, ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import type { Colorset } from '@/materials/basics/Section/Section';
 
 import type { MemberCardRank, MemberCardSide, MemberCardTier } from './MemberCard';
-import { RANK_COLORSETS } from './MemberCard';
+
+// The colours and lines of each rank come from a colorset, so the text on a dark card is light and on a light card
+// dark. The colorsets are the ones in theme.scss.
+const RANK_COLORSETS: Record<MemberCardRank, Colorset> = {
+	member: 'secondary',
+	'stand-staff': 'primary',
+	'event-manager': 'primary',
+	'trial-yakuza': 'light',
+	yakuza: 'dark',
+	'head-yakuza': 'dark',
+	oyabun: 'dark',
+};
 
 type MemberCardFaceDecorationProps = {
 	// The rank: the oyabun's card has a second, inner frame.

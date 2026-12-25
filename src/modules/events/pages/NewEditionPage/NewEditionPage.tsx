@@ -24,9 +24,10 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import ConventionPicker from '@/modules/cons/components/ConventionPicker/ConventionPicker';
-import type { ConDayDraft, ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
+import type { ConDraft, EditionDraft, NewEditionStart, SavedEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_CON_DRAFT, newEditionQuery, useSaveEdition } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatChangeNotice, getChangeEventHeader } from '@/modules/events/lib/describeEventForm';
 import type { Enums } from '@/types/database.types';
 
@@ -112,8 +113,8 @@ const buildStartForm = ({ saved, convention, latest }: NewEditionStart): Edition
 			...(latest?.conDraft ?? EMPTY_CON_DRAFT),
 			days: [],
 			staff: [],
-			signupClosesAt: '',
-			setupAt: '',
+			signup_closes_at: null,
+			setup_at: null,
 		},
 		programme: [],
 	};
@@ -437,7 +438,7 @@ const NewEditionPage = () => {
 		startedFrom: startForm.startedFrom ?? saved,
 		conDraft: {
 			...startForm.conDraft,
-			conventionId,
+			convention_id: conventionId,
 		},
 	};
 	const missing = findMissingParts(current, convention !== undefined);
@@ -544,7 +545,7 @@ const NewEditionPage = () => {
 	};
 
 	// Taking a day out takes its programme with it.
-	const handleRemoveDay = (removed: ConDayDraft) => {
+	const handleRemoveDay = (removed: ConDayTimes) => {
 		const days = current.conDraft.days.filter((day) => day.day !== removed.day);
 
 		changeForm({
@@ -633,7 +634,7 @@ const NewEditionPage = () => {
 	} else if (isCheck && missing.length > 0) {
 		footNote = `Nog nodig om te publiceren: ${missingNames}. Opslaan als concept kan al.`;
 	} else if (isCheck && !isPublished) {
-		footNote = `Na het publiceren krijgt de staff een melding en ${current.conDraft.isTeamFillingRoster ? 'geeft iedereen door wanneer die kan' : 'kiest iedereen zelf blokken'}.`;
+		footNote = `Na het publiceren krijgt de staff een melding en ${current.conDraft.team_fills_roster ? 'geeft iedereen door wanneer die kan' : 'kiest iedereen zelf blokken'}.`;
 	}
 
 	// The first step asks nothing that has to load, so the frame waits for the draft and the newest edition only in the
@@ -675,7 +676,7 @@ const NewEditionPage = () => {
 							className="new-edition-step-content"
 						>
 							<StepHead
-								{...getStepHead(step, latest?.name, current.conDraft.isTeamFillingRoster, isPublished)}
+								{...getStepHead(step, latest?.name, current.conDraft.team_fills_roster, isPublished)}
 								isDesktopOnly={!isPublished}
 							/>
 							{isCheck && isPublished && signupCount > 0 && (
@@ -709,7 +710,7 @@ const NewEditionPage = () => {
 							{step === 'dagen' && (
 								<EditionDaysStep
 									items={current.conDraft.days}
-									blockMinutes={current.conDraft.blockMinutes}
+									blockMinutes={current.conDraft.block_minutes}
 									latestName={latest?.name}
 									onPick={handlePickDays}
 									onItemChange={(changed) => changeCon({ days: current.conDraft.days.map((day) => (day.day === changed.day ? changed : day)) })}

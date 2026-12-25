@@ -27,7 +27,7 @@ export const TeamFills: Story = {
 			...EDITION,
 			conDraft: {
 				...EDITION.conDraft,
-				isTeamFillingRoster: true,
+				team_fills_roster: true,
 			},
 		},
 	},

@@ -13,10 +13,10 @@ import PastEventList from '@/modules/events/components/PastEventList/PastEventLi
 import { eventsQuery, toEventListItem } from '@/modules/events/data/events';
 
 /**
- * OwnSignupsPage is "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed
+ * OwnSignUpsPage is "Evenementen › Mijn aanmeldingen", at /dashboard/evenementen/aanmeldingen/: the events you signed
  * up for or wait for, per month, then the ones you went to; without any, a cream card that leads to the overview.
  */
-const OwnSignupsPage = () => {
+const OwnSignUpsPage = () => {
 	const { own } = useDashboard();
 	const events = useQuery(eventsQuery(own.id));
 
@@ -69,4 +69,4 @@ const OwnSignupsPage = () => {
 	);
 };
 
-export default OwnSignupsPage;
+export default OwnSignUpsPage;

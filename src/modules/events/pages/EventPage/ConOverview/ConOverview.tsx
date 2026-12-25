@@ -13,7 +13,9 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import { toEventDraft } from '@/modules/events/data/eventDraft';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
+import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { findConTasks } from '@/modules/events/lib/findConTasks';
 
 export type ConOverviewProps = {
@@ -144,8 +146,7 @@ const ConOverview = ({
 					{event.status === 'concept' && (
 						<EventPublishChecklist
 							kind={event.kind}
-							hasWhenAndWhere={Boolean(event.place)}
-							hasPhoto={Boolean(event.photo_path)}
+							missing={findMissingEventFields(toEventDraft({ event }))}
 							photoName={event.photo_path?.split('/').at(-1)}
 						/>
 					)}

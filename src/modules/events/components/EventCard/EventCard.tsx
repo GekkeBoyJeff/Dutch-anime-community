@@ -51,8 +51,6 @@ export type EventCardProps = {
 	url?: string;
 	// A link that adds the event to your calendar ("In je agenda").
 	calendarUrl?: string;
-	// Extra class names on the root element, for the consumer's own styling.
-	className?: string;
 };
 
 // The largest the photo is drawn: a card in a row of the agenda, measured on the site.
@@ -85,7 +83,6 @@ const EventCard = ({
 	hostAvatarUrl,
 	url,
 	calendarUrl,
-	className,
 }: EventCardProps) => {
 	const isFullBleed = variant === 'full-bleed';
 	const ratio = isFullBleed ? '16by9' : '16by10';
@@ -106,7 +103,7 @@ const EventCard = ({
 	}
 
 	return (
-		<article className={classNames('event-card', variant && `is-${variant}`, url && 'is-linked', className)}>
+		<article className={classNames('event-card', variant && `is-${variant}`, url && 'is-linked')}>
 			<div className="event-card-photo">
 				<PhotoPlaceholder
 					media={media}

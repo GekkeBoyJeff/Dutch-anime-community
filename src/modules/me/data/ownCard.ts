@@ -13,9 +13,10 @@ import { useSaveSwitch } from '@/data/useSave';
 import type { OwnMember } from '@/data/viewer';
 import { formatDateTitle } from '@/lib/formatDates';
 import { RANK_LABELS, TEAM_GROUP_TITLES } from '@/lib/ranksAndRoles';
-import type { MemberCardProps, MemberCardRank, MemberCardTier } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
 import { isCounting, getStanding } from '@/modules/members/lib/getStanding';
 import type { Standing } from '@/modules/members/lib/getStanding';
+import { toCardRank } from '@/modules/members/lib/toCardRank';
 import type { Enums } from '@/types/database.types';
 
 // One of the member's own warns that counts now, for "Waarom" under Jij.
@@ -30,7 +31,7 @@ export type OwnWarn = {
 // What the signed-in member gave on Ko-fi, from all their donations ever.
 export type OwnSupport = {
 	// Their supporter tier; none below € 5 in total.
-	tier?: MemberCardTier;
+	tier?: Enums<'supporter_tier'>;
 	// The day of their first donation; none without one.
 	since?: string;
 	// Everything they ever gave, in cents: 0 without a donation.
@@ -101,7 +102,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 	// line: "November 2026".
 	// The generated type cannot know that a column of a function's result can be empty: the tier below € 5 in total,
 	// the first day without a donation.
-	const tier: MemberCardTier | null = supportResult.data.tier;
+	const tier: Enums<'supporter_tier'> | null = supportResult.data.tier;
 	const since: string | null = supportResult.data.since;
 
 	return {
@@ -130,8 +131,7 @@ export const loadOwnCard = async (own: OwnMember): Promise<OwnCard> => {
 		isOnThankYouWall: row.show_on_thank_you_wall,
 		answeredSteps: row.answered_card_steps,
 		card: {
-			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
-			rank: row.rank.replace('_', '-') as MemberCardRank,
+			rank: toCardRank(row.rank),
 			rankLabel,
 			name,
 			handle,

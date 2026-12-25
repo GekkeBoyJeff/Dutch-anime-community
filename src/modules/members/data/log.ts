@@ -7,8 +7,8 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { loadLogSteps } from '@/modules/access/data/auditLog';
 
-// The filters of the log; a note belongs to none of them but "Alles".
-export type MemberLogFilter = 'all' | 'warns' | 'bans' | 'links';
+// The filters of the log besides "Alles".
+export type MemberLogFilter = 'warns' | 'bans' | 'links';
 
 // The filter each moderation step shows under. A note belongs to none of them and shows only under "Alles".
 const MODERATION_FILTERS: Record<string, MemberLogFilter> = {
@@ -26,11 +26,11 @@ const loadLog = async () => {
 
 	return steps.map((step) => ({
 		...step,
-		filter: MODERATION_FILTERS[step.action] ?? 'all',
+		filter: MODERATION_FILTERS[step.action],
 	}));
 };
 
-// The newest steps for "Leden › Logboek": who did it, a short Dutch sentence of what, and its filter; the page only
+// The newest steps for "Leden › Logboek": who did it, a short Dutch sentence of what, and its filter; AuditLogTable
 // searches and filters these.
 export const logQuery = () => queryOptions({
 	queryKey: ['members', 'log'],

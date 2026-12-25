@@ -8,7 +8,7 @@ import Modal from '@/materials/components/Modal/Modal';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { DossierNote } from '@/modules/members/data/dossier';
-import { useAddNote, useRemoveNote } from '@/modules/members/data/notes';
+import { useAddNote, useRemoveNote } from '@/modules/members/data/dossier';
 import MemberHistory, { buildNoteEntry } from '@/modules/members/pages/DossierPage/MemberHistory/MemberHistory';
 
 export type MemberNotesTabProps = {

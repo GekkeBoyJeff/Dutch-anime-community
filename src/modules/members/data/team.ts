@@ -17,7 +17,8 @@ import { getRoleName, getTeamGroup, RANK_LABELS, TEAM_GROUP_TITLES } from '@/lib
 import type { InternalRole, RoleKey, TeamGroup } from '@/lib/ranksAndRoles';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import type { BlockLoader } from '@/modules/content/lib/pageVersion';
-import type { MemberCardProps, MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import { toCardRank } from '@/modules/members/lib/toCardRank';
 import type { Database } from '@/types/database.types';
 
 type TeamRow = Database['public']['Functions']['team_members']['Returns'][number];
@@ -59,8 +60,7 @@ const toTeamPerson = (row: TeamRow): TeamPerson | undefined => {
 
 	return {
 		card: {
-			// The database writes ranks with an underscore (head_yakuza), the card with a hyphen (head-yakuza).
-			rank: row.rank.replace('_', '-') as MemberCardRank,
+			rank: toCardRank(row.rank),
 			rankLabel: RANK_LABELS[row.rank],
 			name: row.name,
 			handle: `@${row.handle}`,

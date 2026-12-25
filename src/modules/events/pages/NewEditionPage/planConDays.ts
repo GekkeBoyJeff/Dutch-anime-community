@@ -5,8 +5,9 @@
 // days, so that place has to follow.
 // Use: const days = pickConDays(first, last, before, latestDays); const programme = moveProgramme(parts, before, days);
 
-import type { ConDayDraft, ProgrammePartDraft } from '@/modules/events/data/editionDraft';
+import type { ProgrammePartDraft } from '@/modules/events/data/editionDraft';
 import { getNextDay } from '@/modules/events/lib/calculateConDay';
+import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 
 // The opening hours a day gets when there is no other day to take them from.
 const DEFAULT_HOURS = {
@@ -15,12 +16,12 @@ const DEFAULT_HOURS = {
 };
 
 // Whether two lists of days have a date in common; without one the con moved to other dates.
-const hasSameDate = (days: ConDayDraft[], others: ConDayDraft[]): boolean => days.some((day) => others.some((other) => other.day === day.day));
+const hasSameDate = (days: ConDayTimes[], others: ConDayTimes[]): boolean => days.some((day) => others.some((other) => other.day === day.day));
 
 // Every day from the first to the last. A day that was there before keeps its hours; a con that moved to other dates
 // takes its hours along day by day; another day gets the hours of the same day last time, or of the last day then.
-export const pickConDays = (first: string, last: string, before: ConDayDraft[], latestDays: ConDayDraft[]): ConDayDraft[] => {
-	const days: ConDayDraft[] = [];
+export const pickConDays = (first: string, last: string, before: ConDayTimes[], latestDays: ConDayTimes[]): ConDayTimes[] => {
+	const days: ConDayTimes[] = [];
 
 	for (let day = first; day <= last; day = getNextDay(day)) {
 		days.push({
@@ -45,7 +46,7 @@ export const pickConDays = (first: string, last: string, before: ConDayDraft[], 
 
 // The programme after the days changed: a part stays on its date; on a con that moved to other dates it stays on the
 // same day of the con; and a part on a day that is gone goes with it.
-export const moveProgramme = (parts: ProgrammePartDraft[], before: ConDayDraft[], days: ConDayDraft[]): ProgrammePartDraft[] => {
+export const moveProgramme = (parts: ProgrammePartDraft[], before: ConDayTimes[], days: ConDayTimes[]): ProgrammePartDraft[] => {
 	if (!hasSameDate(days, before)) {
 		return parts;
 	}

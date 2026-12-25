@@ -38,7 +38,7 @@ const escapeCalendarText = (text: string): string => text
 	.replace(/,/g, '\\,')
 	.replace(/\n/g, '\\n');
 
-export const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]): string => {
+const buildCalendarFile = (loadedEvent: CalendarEvent, address: string | undefined, programme: CalendarProgrammeItem[]): string => {
 	const { event } = loadedEvent;
 	const endsAt = loadedEvent.endsAt ?? new Date(loadedEvent.startsAt.getTime() + TWO_HOURS);
 	const programmeLine = programme.map((item) => `${formatProgrammeTime(item, true)} ${item.title}`).join(' · ');

@@ -36,7 +36,7 @@ import { buildRosterCalendar } from '@/modules/events/lib/buildRosterCalendar';
 import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { buildStaffDay, countShortBy, findOwnRequest, isRosterHidden } from '@/modules/events/lib/calculateRoster';
-import { findContactName, formatBlockCount, formatRequestTime, formatSignupDeadline } from '@/modules/events/lib/describeRoster';
+import { findContactName, formatBlockCount, formatRequestTime, formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
 
 import AvailabilityForm from './AvailabilityForm/AvailabilityForm';
 import type { AvailabilityDraft, DayPresence } from './AvailabilityForm/AvailabilityForm';
@@ -562,7 +562,7 @@ const PassedCard = ({
 				/>
 			</Card>
 			<p className="body is-small own-blocks-note">
-				{phase === 'passing' ? `Aanpassen kan ${formatSignupDeadline(settings)}.` : 'Aanpassen kan niet meer: het rooster wordt ingedeeld.'}
+				{phase === 'passing' ? `Aanpassen kan ${formatSignUpDeadline(settings)}.` : 'Aanpassen kan niet meer: het rooster wordt ingedeeld.'}
 			</p>
 		</div>
 	);

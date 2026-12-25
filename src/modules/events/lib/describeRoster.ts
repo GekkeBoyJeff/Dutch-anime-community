@@ -20,14 +20,14 @@ export const formatRequestTime = (request: ConEditionWithdrawal): string => {
 // Until when the staff of a con chooses its blocks or passes on when it can, in words: "tot vrijdag 25 december om
 // 12:00", or "tot de con begint" without a deadline. The notice for the staff, "Mijn blokken" and the strip above the
 // roster all say it, each in its own sentence.
-export const formatSignupDeadline = ({ signup_closes_at: closesAt }: ConEditionSettings): string => (
+export const formatSignUpDeadline = ({ signup_closes_at: closesAt }: ConEditionSettings): string => (
 	closesAt ? `tot ${formatDate(closesAt, 'weekdayDayTime')}` : 'tot de con begint'
 );
 
 const listFirstNames = (people: ConEditionStaff[]): string => formatList(people.map((person) => getFirstName(person.name)));
 
 // Who gets a notification of what the viewer does: whoever has an account, but the viewer themselves.
-export const findNotified = (people: ConEditionStaff[]): ConEditionStaff[] => people.filter((person) => person.memberId !== undefined && !person.isMe);
+const findNotified = (people: ConEditionStaff[]): ConEditionStaff[] => people.filter((person) => person.memberId !== undefined && !person.isMe);
 
 // Whom the event team has to tell itself. Empty when everyone has an account.
 export const formatToTell = (people: ConEditionStaff[]): string => {

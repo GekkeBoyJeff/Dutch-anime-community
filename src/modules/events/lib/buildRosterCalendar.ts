@@ -35,9 +35,9 @@ export type RosterCalendarOptions = {
 	now: Date;
 	// Whether the programme stands beside the roster.
 	hasProgramme: boolean;
-	// The gap or the request worked on beside the calendar: its item gets a ring. Defaults to none.
+	// The gap or the request worked on beside the calendar: its item gets a ring.
 	selected?: { blockId?: number; requestId?: number };
-	// The places planned in during this visit, as `${blockId}:${staffId}`: their person is green. Defaults to none.
+	// The places planned in during this visit, as `${blockId}:${staffId}`: their person is green.
 	newEntries?: Set<string>;
 	// Called by a block that has not started, to see who can stand in it: an open place in it, on a phone the block
 	// itself, and while the roster is dealt out also someone who stands in it. Defaults to none: nothing can be pressed.
@@ -49,7 +49,7 @@ export type RosterCalendarOptions = {
 	// Who decides a request to get out ("Name"), in the viewer's own block that they asked out of. Defaults to none: the
 	// block does not say so.
 	contactName?: string;
-	// Choosing blocks: the blocks get a box to tick and say how many places are left. Defaults to none.
+	// Choosing blocks: the blocks get a box to tick and say how many places are left.
 	choice?: RosterChoice;
 };
 
