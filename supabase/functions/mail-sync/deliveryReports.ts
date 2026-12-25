@@ -14,7 +14,7 @@ import type { simpleParser } from 'npm:mailparser@3.14.1';
 
 import type { SupabaseAdmin } from './folders.ts';
 
-type ParsedMail = Awaited<ReturnType<typeof simpleParser>>;
+export type ParsedMail = Awaited<ReturnType<typeof simpleParser>>;
 
 // What a delivery report says about the mail it is about.
 type DeliveryReport = {

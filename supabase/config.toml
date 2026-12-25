@@ -390,54 +390,39 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
-# Called by the signed-in member from the login page, with their own session token. verify_jwt on: the
-# platform checks that token before the function runs, and the function (auth: 'user') checks it again.
-# Its secrets DISCORD_BOT_TOKEN and DISCORD_GUILD_ID are set only on the hosted project.
+# Called by a signed-in member with their session token: the platform checks it, then the function (auth: 'user').
 [functions.discord-sync]
 verify_jwt = true
 
-# Called by the database (the trigger in migration send_push) with the secret key, not a user's session, so
-# the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets
-# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT are set only on the hosted project.
+# Called by the database with the secret key, not a session: the function (auth: 'secret') checks the key itself.
 [functions.send-push]
 verify_jwt = false
 
-# Called by Amelia (the DAC bot) with the secret key, not a user's session, so the platform's JWT check is off; the
-# function (auth: 'secret') checks the key itself. It needs no secrets of its own.
+# Called by the DAC bot Amelia with the secret key, not a session: the function (auth: 'secret') checks the key itself.
 [functions.amelia-webhook]
 verify_jwt = false
 
-# Called by Ko-fi, which cannot send a Supabase key or a user's session, so the platform's JWT check is off; the
-# function checks Ko-fi's verification token itself. Its secret KOFI_VERIFICATION_TOKEN is set only on the hosted project.
+# Called by Ko-fi, which sends no Supabase key or session: the function checks Ko-fi's verification token itself.
 [functions.kofi-webhook]
 verify_jwt = false
 
-# Called by the database (private.request_deploy() in migration create_content) with the secret key, not a user's
-# session, so the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets
-# GITHUB_DEPLOY_TOKEN, GITHUB_REPOSITORY and DEPLOY_SITE ('test' or 'live') are set only on the hosted projects.
+# Called by the database with the secret key, not a session: the function (auth: 'secret') checks the key itself.
 [functions.trigger-deploy]
 verify_jwt = false
 
-# Called by the database (the pg_cron job in migration create_messages) with the secret key, not a user's session, so
-# the platform's JWT check is off; the function (auth: 'secret') checks the key itself. Its secrets MAIL_HOST and, per
-# mailbox, MAIL_ADDRESS_n with MAIL_PASSWORD_n are set only on the hosted project.
+# Called by the database with the secret key, not a session: the function (auth: 'secret') checks the key itself.
 [functions.mail-sync]
 verify_jwt = false
 
-# Called by the nightly clean-up (scheduled by a later migration than remove_old_personal_data) with the secret key, not
-# a user's session, so the platform's JWT check is off; the function (auth: 'secret') checks the key itself.
+# Called by the nightly job with the secret key, not a session: the function (auth: 'secret') checks the key itself.
 [functions.remove-expired-files]
 verify_jwt = false
 
-# Called by the signed-in member from "Berichten › Mail", with their own session token, to open a file of a mail.
-# verify_jwt on: the platform checks that token before the function runs, and the function (auth: 'user') checks it
-# again. It reads mail-sync's secrets.
+# Called by a signed-in member with their session token: the platform checks it, then the function (auth: 'user').
 [functions.mail-attachment]
 verify_jwt = true
 
-# Called by the signed-in member from "Berichten", with their own session token, to show a picture from the web in a
-# mail. verify_jwt on: the platform checks that token before the function runs, and the function (auth: 'user') checks
-# it again. It needs no secrets.
+# Called by a signed-in member with their session token: the platform checks it, then the function (auth: 'user').
 [functions.mail-image]
 verify_jwt = true
 

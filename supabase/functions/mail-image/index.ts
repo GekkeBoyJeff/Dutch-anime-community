@@ -1,40 +1,23 @@
-// Edge Function mail-image: hands one picture from the web that a mail shows to the dashboard, fetched by this server.
-// A mail that came in shows in "Berichten" with its pictures (MailHtml); a picture on the web is never loaded by the
-// member's browser, so its sender sees neither the member's address nor their browser, only this server asking for it.
-// Called with POST { mail_id, url }: the mail's row and the picture's address as the mail's HTML has it.
+// Edge Function mail-image: hands one picture from the web that a mail shows to the dashboard, fetched by this server,
+// so its sender sees neither the member's address nor their browser. Called with POST { mail_id, url }; the mail is
+// looked up with the caller's own client, so RLS decides, and only one of the first MAX_WEB_PICTURES pictures its
+// stored HTML shows is fetched. Only over https, from a named host on the usual port whose every address is public; at
+// most MAX_REDIRECTS redirects, each checked the same; within TIMEOUT_MS; at most MAX_BYTES; and only a picture of a
+// kind in PICTURE_SIGNATURES, by the type the other server gives and by how the file itself begins.
 //
-// Who may: the caller's own session token (auth: 'user'), and the mail is looked up with the caller's own client, so
-// RLS decides, as for mail-attachment: whoever may use the mailbox finds its mail (private.can_use_mailbox), the Oyabun
-// that of a form's conversation (private.can_use_forms), anyone else nothing. Only one of the first MAX_WEB_PICTURES
-// pictures that mail's stored HTML shows is fetched, so the function fetches nothing else for anyone.
-//
-// What it fetches: only over https, from a named host on the usual port whose every address is a public one, never an
-// IP address, localhost or a name without a dot; at most 3 redirects, each checked the same; within 10 seconds; at most
-// 5 MB; and only a picture of one of PICTURE_SIGNATURES's kinds, by the type the other server gives and by how the file
-// itself begins.
-//
-// Answers with the picture's bytes as application/octet-stream, as mail-attachment does, so supabase-js hands them over
-// as a Blob. Or with JSON { status }:
-//   bad_request    the body has no numeric mail_id or no url
-//   not_found      no such mail, not one the caller may read, or not a picture that mail shows
-//   refused        the address is not one this function fetches, or redirects too often
-//   not_a_picture  the other server answered with something that is not a picture of an allowed kind
-//   too_large      the picture is larger than 5 MB
-//   failed         the other server refused, or did not answer in time
-//   error          the database refused something
+// Answers with the picture's bytes as application/octet-stream, as mail-attachment does, or as JSON { status }:
+// bad_request, not_found (no such mail, or not a picture it shows), refused (not an address this fetches),
+// not_a_picture, too_large, failed (the other server refused, or did not answer in time) or error (the database).
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import sanitizeHtml from 'npm:sanitize-html@2.18.2';
 
+import { fileResponse, statusResponse } from '../_shared/respond.ts';
+import { MAX_WEB_PICTURES, WEB_PREFIX } from '../_shared/webPictures.ts';
+
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 10000;
 const MAX_BYTES = 5 * 1024 * 1024;
-
-// The most pictures from the web of one mail this function fetches, the first ones its HTML shows: mail-sync keeps no
-// more than these in a mail (MAX_WEB_PICTURES in mail-sync/serverChanges.ts).
-const MAX_WEB_PICTURES = 30;
-
-const WEB_PREFIX = /^https:/i;
 
 // Whether a file begins with these characters from a place on, read as bytes.
 const startsWith = (bytes: Uint8Array, offset: number, text: string): boolean => String.fromCharCode(...bytes.subarray(offset, offset + text.length)) === text;
@@ -49,8 +32,6 @@ const PICTURE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
 	'image/avif': (bytes) => startsWith(bytes, 4, 'ftypavif') || startsWith(bytes, 4, 'ftypavis'),
 	'image/bmp': (bytes) => startsWith(bytes, 0, 'BM'),
 };
-
-const statusResponse = (status: string, httpStatus: number): Response => Response.json({ status }, { status: httpStatus });
 
 // The first MAX_WEB_PICTURES pictures from the web a mail's stored HTML shows, as its <img> elements have them.
 // mail-sync cleaned that HTML with sanitize-html, so the same parser reads it the same way.
@@ -279,16 +260,7 @@ const fetchPicture = async (address: URL): Promise<Response> => {
 			return statusResponse('not_a_picture', 415);
 		}
 
-		// A Response takes plain bytes. The headers are for whoever opens this answer straight in a browser: save it,
-		// never guess its type, and run nothing in it.
-		return new Response(bytes, {
-			headers: {
-				'Content-Type': 'application/octet-stream',
-				'Content-Disposition': 'attachment',
-				'X-Content-Type-Options': 'nosniff',
-				'Content-Security-Policy': 'sandbox',
-			},
-		});
+		return fileResponse(bytes);
 	} catch {
 		// The time ran out, or the other server could not be reached.
 		return statusResponse('failed', 502);
