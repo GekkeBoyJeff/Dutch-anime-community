@@ -13,8 +13,13 @@
 		border: 0;
 		background: none;
 		color: inherit;
+		@include type(small);
 		outline: none;
 		appearance: none;
+
+		@media (hover: none) {
+			@include type-size(body);
+		}
 
 		&::placeholder {
 			color: $color-tertiary;
