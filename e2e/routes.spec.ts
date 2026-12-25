@@ -96,6 +96,53 @@ test('an editor makes a post a paid partnership, changes it and switches it off'
 	await expect.poll(readPartnership).toEqual([]);
 });
 
+test('an editor whose screen is older changes the title, and the paid partnership a colleague set stays', async ({ browser }) => {
+	const post = makePost('Een post van twee redacteuren', 'Een partner');
+	const readPartnership = () => queryDatabase(`select amount_cents, live_until::text from public.post_partnerships where post_id = ${post.id}`);
+	const readPost = () => queryDatabase(`select title, intro from public.posts where id = ${post.id}`);
+	const openPost = async (name: string) => {
+		const context = await browser.newContext();
+		const page = await context.newPage();
+
+		await signIn(page, await makeMember(name, { roles: ['editor'] }));
+		await page.goto(`/dashboard/inhoud/posts/post/?id=${post.id}`);
+		await expect(page.getByRole('switch', { name: 'Betaalde samenwerking' })).toBeVisible();
+
+		return page;
+	};
+	const older = await openPost('older-screen');
+	const payer = await openPost('payer');
+
+	await payer.getByRole('switch', { name: 'Betaalde samenwerking' }).click();
+	await payer.getByLabel('Bedrag').fill('150');
+	await payer.getByLabel('Live tot en met').fill('2027-01-31');
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 15000, live_until: '2027-01-31' }]);
+
+	// The second change is saved only after the first save is done, so the partnership is read after the whole of it.
+	await older.getByRole('textbox', { name: 'Titel' }).fill('Een nieuwe titel');
+	await expect.poll(readPost).toEqual([{ title: 'Een nieuwe titel', intro: '' }]);
+	await older.getByRole('textbox', { name: 'Korte beschrijving' }).fill('Een korte beschrijving');
+	await expect.poll(readPost).toEqual([{ title: 'Een nieuwe titel', intro: 'Een korte beschrijving' }]);
+	expect(readPartnership()).toEqual([{ amount_cents: 15000, live_until: '2027-01-31' }]);
+
+	await older.reload();
+	await expect(older.getByLabel('Bedrag')).toHaveValue('150');
+	await older.getByLabel('Bedrag').fill('200');
+	await expect.poll(readPartnership).toEqual([{ amount_cents: 20000, live_until: '2027-01-31' }]);
+
+	// The payer's screen still shows 150: their own changes leave the 200 alone, and switching it off removes it.
+	await payer.getByRole('textbox', { name: 'Titel' }).fill('Een titel van de betaler');
+	await expect.poll(readPost).toEqual([expect.objectContaining({ title: 'Een titel van de betaler' })]);
+	await payer.getByRole('textbox', { name: 'Korte beschrijving' }).fill('Een beschrijving van de betaler');
+	await expect.poll(readPost).toEqual([{ title: 'Een titel van de betaler', intro: 'Een beschrijving van de betaler' }]);
+	expect(readPartnership()).toEqual([{ amount_cents: 20000, live_until: '2027-01-31' }]);
+	await payer.getByRole('switch', { name: 'Betaalde samenwerking' }).click();
+	await expect.poll(readPartnership).toEqual([]);
+
+	await older.context().close();
+	await payer.context().close();
+});
+
 test('a member hands in a claim', async ({ page }) => {
 	const member = await makeMember('claimer', { rank: 'stand_staff' });
 
