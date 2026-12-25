@@ -1,10 +1,27 @@
-// What the forms of an event say: who hears it when a published event changes, the header of the page that changes
-// it, and the age the form stores.
+// What the forms of an event say: what it still needs before it can be published, who hears it when a published event
+// changes, the header of the page that changes it, and the age the form stores.
 
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import type { Tables } from '@/types/database.types';
+
+// What is still missing before the event can be published.
+export type MissingEventFields = {
+	// The name, the date, the time or the place.
+	whenAndWhere: boolean;
+	// The photo, for a meetup or a con (an online event needs none).
+	photo: boolean;
+};
+
+// What an event still needs before it can be published: when and where (its name, date, time and place), and for a
+// meetup or a con its photo, the first thing people see in the agenda. An online event without a photo shows Amelia.
+// The plan form keeps "Publiceren" closed until it is all there and says what is missing; the page of a saved draft
+// reads its row as the form would hold it (toEventDraft) and asks the same.
+export const findMissingEventFields = (draft: EventDraft): MissingEventFields => ({
+	whenAndWhere: !draft.name.trim() || !draft.date || !draft.startTime || !draft.place.trim(),
+	photo: draft.kind !== 'online' && !draft.photo,
+});
 
 // The line that says who hears it when a published event gets another date, time or place: "Verander je de datum, de
 // tijd of de plek, dan krijgen de 5 aanmeldingen een melding." The database tells everyone who signed up (trigger

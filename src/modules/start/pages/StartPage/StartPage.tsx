@@ -8,7 +8,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { DashboardModule } from '@/lib/dashboardModules';
 import { filterModulesByKeys, isClosedToViewer } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
-import { countDaysBetween, formatDate, formatDateTitle } from '@/lib/formatDates';
+import { formatDate, formatDateTitle } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { getFirstName } from '@/lib/getFirstName';
 import { PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
@@ -26,6 +26,7 @@ import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/Query
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
+import { findNextConDay, getBlockHours, isTomorrow } from '@/modules/events/lib/calculateConDay';
 import { findNextOwnShift, isOwnDayDone } from '@/modules/events/lib/calculateRoster';
 import BadgeStamps from '@/modules/me/components/BadgeStamps/BadgeStamps';
 import CardStepsLeft from '@/modules/me/components/CardStepsLeft/CardStepsLeft';
@@ -132,7 +133,7 @@ const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: D
 		return undefined;
 	}
 
-	const when = countDaysBetween(today.day, shift.day.day) === 1 ? 'morgen' : formatDate(shift.day.date, 'weekday');
+	const when = isTomorrow(today, shift.day) ? 'morgen' : formatDate(shift.day.date, 'weekday');
 
 	return `${when} weer om ${formatDate(shift.startsAt, 'time')}`;
 };
@@ -140,16 +141,19 @@ const formatBackAgain = (edition: LoadedConEdition, today: ConEditionDay, now: D
 // When the con opens on its next day, from the start of its first block to the end of its last: "morgen open van 10:00
 // tot 17:00". Undefined on its last day, or when that day has no blocks yet.
 const formatNextOpening = (edition: LoadedConEdition, today: ConEditionDay): string | undefined => {
-	const { days } = edition;
-	const nextDay = days[days.findIndex((day) => day.id === today.id) + 1];
-	const opensAt = nextDay?.blocks[0]?.startsAt;
-	const closesAt = nextDay?.blocks.at(-1)?.endsAt;
+	const nextDay = findNextConDay(edition.days, today);
 
-	if (!nextDay || !opensAt || !closesAt) {
+	if (!nextDay) {
 		return undefined;
 	}
 
-	const when = countDaysBetween(today.day, nextDay.day) === 1 ? 'morgen' : formatDate(nextDay.date, 'weekday');
+	const { opensAt, closesAt } = getBlockHours(nextDay);
+
+	if (!opensAt || !closesAt) {
+		return undefined;
+	}
+
+	const when = isTomorrow(today, nextDay) ? 'morgen' : formatDate(nextDay.date, 'weekday');
 
 	return `${when} open van ${formatDate(opensAt, 'time')} tot ${formatDate(closesAt, 'time')}`;
 };
@@ -171,8 +175,7 @@ const buildHeroHeader = (title: string, facts: string[], actions?: HeaderAction[
 const getConDayHeader = (firstName: string, today: string, edition: LoadedConEdition, day: ConEditionDay, viewer: StartViewer, now: Date): DashboardPageHeader => {
 	const dayNumber = edition.days.findIndex((item) => item.id === day.id) + 1;
 	const isMultiDay = edition.days.length > 1;
-	const opensAt = day.blocks[0]?.startsAt;
-	const closesAt = day.blocks.at(-1)?.endsAt;
+	const { opensAt, closesAt } = getBlockHours(day);
 	const facts = [today];
 
 	if (viewer.canEditEvents && closesAt && now >= closesAt) {

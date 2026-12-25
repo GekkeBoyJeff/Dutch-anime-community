@@ -10,8 +10,10 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
 import EventPublishChecklist from '@/modules/events/components/EventPublishChecklist/EventPublishChecklist';
+import { toEventDraft } from '@/modules/events/data/eventDraft';
 import type { LoadedEvent } from '@/modules/events/data/events';
 import { formatContribution } from '@/modules/events/lib/describeEvent';
+import { findMissingEventFields } from '@/modules/events/lib/describeEventForm';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
 import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
@@ -61,7 +63,7 @@ const buildOnTheDayFacts = (loadedEvent: LoadedEvent, address: string | undefine
 // The line under the bar of "Aanmeldingen". With a limit the bar already says how many came, so the line only says
 // what it cannot: nobody yet or how many without a limit, the spots offered, the waiting list, and who hears when it is
 // full.
-const buildSignupsLine = (loadedEvent: LoadedEvent, contactName: string | undefined): string => {
+const buildSignUpsLine = (loadedEvent: LoadedEvent, contactName: string | undefined): string => {
 	const { event } = loadedEvent;
 	const lines: string[] = [];
 
@@ -137,7 +139,7 @@ const EventTeamOverview = ({
 	onSignUpSheetChange,
 }: EventTeamOverviewProps) => {
 	const { event } = loadedEvent;
-	const signupsLine = buildSignupsLine(loadedEvent, contactName);
+	const signUpsLine = buildSignUpsLine(loadedEvent, contactName);
 
 	return (
 		<Columns>
@@ -155,7 +157,7 @@ const EventTeamOverview = ({
 								ariaLabel={`${loadedEvent.signedUp} van ${event.signup_limit} plekken bezet`}
 							/>
 						)}
-						{signupsLine && <p className="body is-small">{signupsLine}</p>}
+						{signUpsLine && <p className="body is-small">{signUpsLine}</p>}
 					</Card>
 
 					<ProgrammeCard
@@ -171,8 +173,7 @@ const EventTeamOverview = ({
 					{event.status === 'concept' && (
 						<EventPublishChecklist
 							kind={event.kind}
-							hasWhenAndWhere={Boolean(event.place)}
-							hasPhoto={Boolean(event.photo_path)}
+							missing={findMissingEventFields(toEventDraft({ event }))}
 							photoName={event.photo_path?.split('/').at(-1)}
 							spots={event.signup_limit === null ? 'Geen limiet' : String(event.signup_limit)}
 						/>

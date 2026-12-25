@@ -128,7 +128,7 @@ import '@/modules/events/pages/NewEditionPage/EditionRosterStep/EditionRosterSte
 import '@/modules/events/pages/NewEditionPage/EditionStaffStep/EditionStaffStep.scss';
 import '@/modules/events/pages/NewEditionPage/NewEditionPage.scss';
 import '@/modules/events/pages/OwnBlocksPage/OwnBlocksPage.scss';
-import '@/modules/events/pages/OwnSignupsPage/OwnSignupsPage.scss';
+import '@/modules/events/pages/OwnSignUpsPage/OwnSignUpsPage.scss';
 import '@/modules/events/pages/PackingPage/PackingPage.scss';
 import '@/modules/events/pages/BadgeScanPage/BadgeScanPage.scss';
 import '@/modules/cons/pages/ConventionPage/ConventionAgreements/ConventionAgreements.scss';

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
+import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import type { NewEditionStep } from '@/lib/urls/buildEventUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -17,7 +18,7 @@ import EventGoodToKnowFields from '@/modules/events/components/EventGoodToKnowFi
 import EventPreview from '@/modules/events/components/EventPreview/EventPreview';
 import type { ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
-import type { EditionPart, MissingPart } from '@/modules/events/pages/NewEditionPage/describeEdition';
+import type { EditionCheckPart, MissingPart } from '@/modules/events/pages/NewEditionPage/describeEdition';
 import { buildEditionParts } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 // The word on a part's button: "Kiezen" while nothing of it is filled in, "Aanvullen" while something is missing.
@@ -132,7 +133,7 @@ const PlaceDialog = ({
 					<TextInput
 						maxLength={100}
 						placeholder="F12"
-						value={conDraft.stand}
+						value={conDraft.stand ?? ''}
 						onValueChange={(value) => changeCon({ stand: value })}
 					/>
 				</Field>
@@ -140,32 +141,32 @@ const PlaceDialog = ({
 					<TextInput
 						maxLength={100}
 						placeholder="Hal 7"
-						value={conDraft.staffEntrance}
-						onValueChange={(value) => changeCon({ staffEntrance: value })}
+						value={conDraft.staff_entrance ?? ''}
+						onValueChange={(value) => changeCon({ staff_entrance: value })}
 					/>
 				</Field>
 			</FieldRow>
 			<Field label="Opbouw begint">
 				<TextInput
 					type="datetime-local"
-					value={conDraft.setupAt}
-					onValueChange={(value) => changeCon({ setupAt: value })}
+					value={conDraft.setup_at ? getDutchMoment(conDraft.setup_at) : ''}
+					onValueChange={(value) => changeCon({ setup_at: value ? parseDutchDateTime(value).toISOString() : null })}
 				/>
 			</Field>
 			<Switch
 				label="Bezoekers hebben een eigen conticket nodig"
 				description="Op de eventpagina staat het, met een link naar de kaartverkoop"
-				checked={conDraft.isConTicketNeeded}
-				onCheckedChange={(isConTicketNeeded) => changeCon({ isConTicketNeeded })}
+				checked={conDraft.needs_con_ticket}
+				onCheckedChange={(isNeeded) => changeCon({ needs_con_ticket: isNeeded })}
 			/>
-			{conDraft.isConTicketNeeded && (
+			{conDraft.needs_con_ticket && (
 				<Field label="Kaartverkoop">
 					<TextInput
 						type="url"
 						maxLength={300}
 						placeholder="https://"
-						value={conDraft.ticketUrl}
-						onValueChange={(value) => changeCon({ ticketUrl: value })}
+						value={conDraft.ticket_url ?? ''}
+						onValueChange={(value) => changeCon({ ticket_url: value })}
 					/>
 				</Field>
 			)}
@@ -198,7 +199,7 @@ const EditionCheckStep = ({
 	missing,
 	buildStepUrl,
 }: EditionCheckStepProps) => {
-	const [openDialog, setOpenDialog] = useState<EditionPart['dialog']>();
+	const [openDialog, setOpenDialog] = useState<EditionCheckPart['dialog']>();
 	const dialogProps: PartDialogProps = {
 		form,
 		hasConvention: start.convention !== undefined,

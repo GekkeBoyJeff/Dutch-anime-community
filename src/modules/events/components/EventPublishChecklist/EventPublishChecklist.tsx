@@ -1,15 +1,14 @@
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
+import type { MissingEventFields } from '@/modules/events/lib/describeEventForm';
 import type { Enums } from '@/types/database.types';
 
 export type EventPublishChecklistProps = {
 	// The kind: an online event needs no photo.
 	kind: Enums<'event_kind'>;
-	// Whether the name, the date and the place are filled in.
-	hasWhenAndWhere: boolean;
-	// Whether there is a photo.
-	hasPhoto: boolean;
+	// What is still missing (findMissingEventFields).
+	missing: MissingEventFields;
 	// The photo's file name, under "Een foto" once it is known.
 	photoName?: string;
 	// The spots as the team set them ("12", "Geen limiet"). They are never missing (no limit is a choice too), but they
@@ -56,13 +55,13 @@ const RequirementList = ({ items }: RequirementListProps) => (
 
 /**
  * EventPublishChecklist is "Nog nodig om te publiceren": what a draft needs before "Publiceren" works, each line
- * ticked once it is there. It shows in the event form and beside a draft, and follows the same rule as the "Publiceren"
- * button: a place, and for a meetup or a con a photo, which is the first thing people see in the agenda.
+ * ticked once it is there. It shows in the event form and beside a draft, and shows what findMissingEventFields finds
+ * missing, the rule the "Publiceren" button follows too: a name, date, time and place, and for a meetup or a con a
+ * photo, which is the first thing people see in the agenda.
  */
 const EventPublishChecklist = ({
 	kind,
-	hasWhenAndWhere,
-	hasPhoto,
+	missing,
 	photoName,
 	spots,
 	layout = 'card',
@@ -70,7 +69,7 @@ const EventPublishChecklist = ({
 	const requirements: PublishRequirement[] = [
 		{
 			label: 'Naam, datum en plek',
-			isDone: hasWhenAndWhere,
+			isDone: !missing.whenAndWhere,
 		},
 	];
 
@@ -86,7 +85,7 @@ const EventPublishChecklist = ({
 		requirements.push({
 			label: 'Een foto',
 			sub: photoName,
-			isDone: hasPhoto,
+			isDone: !missing.photo,
 		});
 	}
 

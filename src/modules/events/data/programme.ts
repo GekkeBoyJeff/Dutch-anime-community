@@ -1,4 +1,4 @@
-// The programme of an event: the parts the signed-in member hosts, a part as a form holds it and as it is stored, adding
+// The programme of an event: loading it, the parts the signed-in member hosts, a part as a form holds it and as it is stored, adding
 // or changing a part, moving it up or down, and removing it. The programme of a published event is for everyone; the event team changes it (RLS).
 
 import { queryOptions } from '@tanstack/react-query';
@@ -7,6 +7,7 @@ import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import { addMinutes, countMinutesUntil } from '@/modules/events/lib/calculateConDay';
+import { orderProgramme } from '@/modules/events/lib/orderProgramme';
 import type { Tables } from '@/types/database.types';
 
 const loadHostedProgramme = async (ownMemberId: number) => {
@@ -27,6 +28,13 @@ export const hostedProgrammeQuery = (ownMemberId: number) => queryOptions({
 	queryKey: ['events', 'hosted-programme'],
 	queryFn: () => loadHostedProgramme(ownMemberId),
 });
+
+// Loads the programme of one event, its parts in the order they happen.
+export const loadProgramme = async (eventId: number): Promise<Tables<'programme_items'>[]> => {
+	const { data } = await getSupabase().from('programme_items').select('*').eq('event_id', eventId).order('id').throwOnError();
+
+	return orderProgramme(data);
+};
 
 // A saved part as the fields of a form hold it. A host whose name is not known stays the host.
 export const toProgrammePartValue = (item: Tables<'programme_items'>, hostNames: Map<number, string>): ProgrammePartValue => {
