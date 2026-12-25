@@ -241,8 +241,9 @@ export const findPartnershipToSave = ({ post, partnership }: PostDraft, saved: P
 };
 
 // Saves the partnership, or removes it when it is null. A member may change the amount and the last day, never post_id
-// (the column grants), which an upsert that writes over a row sets as well: so the upsert only adds a missing row, and
-// the update sets the two values, which leaves one row with the last values when two editors save at once.
+// (the column grants), which an upsert that writes over a row sets as well: so the upsert only adds a missing row and
+// the update sets the two values. When two editors save at once the last values stay; when one takes the partnership
+// away between the other's two requests, the update finds no row and that save fails.
 const savePartnership = async (postId: number, partnership: PartnershipDraft | null): Promise<void> => {
 	const partnerships = getSupabase().from('post_partnerships');
 
@@ -261,7 +262,7 @@ const savePartnership = async (postId: number, partnership: PartnershipDraft | n
 		post_id: postId,
 		...values,
 	}, { ignoreDuplicates: true }).throwOnError();
-	await partnerships.update(values).eq('post_id', postId).throwOnError();
+	await partnerships.update(values).eq('post_id', postId).select('post_id').single().throwOnError();
 };
 
 // Saves the post, and returns the moment it was saved.

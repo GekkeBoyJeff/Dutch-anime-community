@@ -85,7 +85,11 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 ## Adding a table, a column or an Edge Function
 
 - **A table**: one migration with the table, `revoke all` and the grants it needs, and its RLS policies; a pgTAP test for
-  every policy.
+  every policy. A table with one row per row of another (one per post, one per event, one per member) keeps the column
+  that names that row out of the update grant, so an upsert that writes over a row is refused. When colleagues share
+  that row, its save adds it only when it is missing (`upsert` with `ignoreDuplicates`), then updates the columns a
+  member may change with `.select(…).single()`, so a row removed in between fails the save (`saveAddress` in
+  `eventDraft.ts`, `savePartnership` in `posts.ts`).
 - **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
   field on the screen.
 - **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,

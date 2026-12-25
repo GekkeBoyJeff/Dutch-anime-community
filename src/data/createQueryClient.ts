@@ -6,8 +6,8 @@
 import { QueryClient } from '@tanstack/react-query';
 
 // How long loaded data counts as fresh: a screen opened again within this time shows what it loaded without asking
-// again; later it shows it and loads it again behind it. A save loads its own data again at once, so this only delays
-// what someone else changed in the meantime.
+// again; later it shows it and loads it again behind it. A save loads its own data again or puts what it saved in the
+// cache, so this only delays what someone else changed in the meantime.
 const FRESH_FOR = 30 * 1000;
 
 // `gcTime` is how long data no screen shows stays in the cache. Defaults to TanStack Query's 5 minutes; the dashboard
