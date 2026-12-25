@@ -18,12 +18,17 @@ const SidePanel = ({
 	confirmLabel,
 	isConfirmDisabled = false,
 	isConfirmPending = false,
+	isSaving = false,
 	onConfirm,
 	action,
 	isSheet = false,
 	onClose,
 	className,
 }) => {
+	// Beside the list nothing waits for the promise a button may return, so its failure is dropped here: a save says so
+	// in its own toast. As a sheet, Modal waits for it.
+	const handlePress = (onPress) => (event) => Promise.resolve(onPress?.(event)).catch(() => undefined);
+
 	if (isSheet) {
 		return (
 			<Modal
@@ -34,6 +39,7 @@ const SidePanel = ({
 				cancelLabel=""
 				isConfirmDisabled={isConfirmDisabled}
 				isConfirmPending={isConfirmPending}
+				isSaving={isSaving}
 				action={action}
 				onConfirm={onConfirm}
 				onClose={() => onClose?.()}
@@ -70,6 +76,7 @@ const SidePanel = ({
 							<Button
 								{...action}
 								isWide
+								onClick={handlePress(action.onClick)}
 							/>
 						)}
 						{confirmLabel && (
@@ -78,7 +85,7 @@ const SidePanel = ({
 								isWide
 								disabled={isConfirmDisabled}
 								isPending={isConfirmPending}
-								onClick={onConfirm}
+								onClick={handlePress(onConfirm)}
 							/>
 						)}
 					</div>

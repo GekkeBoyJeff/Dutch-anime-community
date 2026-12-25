@@ -49,6 +49,9 @@ const Popover = ({
 	className,
 }) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
+	// From the tablet up nothing waits for the promise the main button may return, so its failure is dropped here: a
+	// save says so in its own toast. On a phone, Modal waits for it.
+	const handleConfirm = (event) => Promise.resolve(onConfirm?.(event)).catch(() => undefined);
 
 	return (
 		<BasePopover.Root
@@ -130,7 +133,7 @@ const Popover = ({
 											value={confirmLabel}
 											disabled={isConfirmDisabled}
 											isPending={isConfirmPending}
-											onClick={onConfirm}
+											onClick={handleConfirm}
 										/>
 									)}
 								</div>

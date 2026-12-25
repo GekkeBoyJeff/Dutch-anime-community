@@ -226,7 +226,7 @@ const StaffTab = ({
 			return;
 		}
 
-		removeStaff.mutate(leaving, { onSuccess: () => setLeaving(undefined) });
+		return removeStaff.mutateAsync(leaving, { onSuccess: () => setLeaving(undefined) });
 	};
 
 	return (
@@ -274,7 +274,7 @@ const StaffTab = ({
 				takenMemberIds={staff.flatMap((person) => (person.memberId === undefined ? [] : [person.memberId]))}
 				isPending={addStaff.isPending}
 				onClose={() => setIsAddOpen(false)}
-				onConfirm={(person) => addStaff.mutate({
+				onConfirm={(person) => addStaff.mutateAsync({
 					eventId: loaded.event.id,
 					person,
 				}, { onSuccess: () => setIsAddOpen(false) })}

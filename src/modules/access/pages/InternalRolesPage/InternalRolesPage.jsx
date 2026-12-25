@@ -268,7 +268,7 @@ const InternalRolesPage = () => {
 			return;
 		}
 
-		removeRole.mutate(removing, {
+		return removeRole.mutateAsync(removing, {
 			onSuccess: () => setRemoving(undefined),
 		});
 	};

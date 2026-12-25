@@ -290,7 +290,7 @@ const ConventionPage = () => {
 		await loadForDialog(loadConsEditors, (editors) => setEditing({ loaded, editors }), 'Niet geladen wie het contact kan houden. Probeer het opnieuw.');
 	};
 
-	const handleChange = ({ loaded }, draft) => change.mutate({
+	const handleChange = ({ loaded }, draft) => change.mutateAsync({
 		convention: loaded.convention,
 		draft,
 	}, {
@@ -302,7 +302,7 @@ const ConventionPage = () => {
 		setIsDeleteOpen(true);
 	};
 
-	const handleRemove = (loaded) => remove.mutate(loaded.convention, {
+	const handleRemove = (loaded) => remove.mutateAsync(loaded.convention, {
 		onSuccess: () => router.push(CONS_URL),
 	});
 

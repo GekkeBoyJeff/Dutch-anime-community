@@ -28,18 +28,11 @@ const RejectClaimDialog = ({
 	onClose,
 }) => {
 	const rejectClaim = useRejectClaim();
-	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
-	// save, and saving those would undo it.
-	const handleClose = () => {
-		if (!rejectClaim.isPending) {
-			onClose();
-		}
-	};
 	const [reason, setReason] = useState(REASONS[0] ?? 'Anders');
 	const [message, setMessage] = useState('');
 	const firstName = getFirstName(claim.claimantName);
 
-	const handleConfirm = () => rejectClaim.mutate({
+	const handleConfirm = () => rejectClaim.mutateAsync({
 		claimId: claim.id,
 		claimantName: claim.claimantName,
 		reason,
@@ -49,7 +42,7 @@ const RejectClaimDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Declaratie afkeuren"
 			text={`${claim.description} · ${formatEuros(claim.amount_cents)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"

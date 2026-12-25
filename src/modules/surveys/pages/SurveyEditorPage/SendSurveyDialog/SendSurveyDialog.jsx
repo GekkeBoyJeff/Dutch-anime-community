@@ -47,14 +47,6 @@ const SendSurveyDialog = ({
 	// so a second press cannot send twice.
 	const [isFlushing, setIsFlushing] = useState(false);
 
-	// While it saves the pages and sends, the dialog stays open: closed, it would seem to stop the sending, while the
-	// survey is sent all the same.
-	const handleClose = () => {
-		if (!isFlushing && !send.isPending) {
-			onClose();
-		}
-	};
-
 	const handleConfirm = async () => {
 		if (!audience) {
 			return;
@@ -91,7 +83,7 @@ const SendSurveyDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Enquête versturen"
 			text="Daarna kan hij niet meer veranderen: iedereen beantwoordt dezelfde vragen."
 			confirmLabel="Versturen"

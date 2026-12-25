@@ -185,7 +185,7 @@ const SurveyFill = () => {
 	};
 
 	const handleRemove = () => {
-		remove.mutate(surveyId, {
+		return remove.mutateAsync(surveyId, {
 			onSuccess: () => {
 				setAnswersDraft(undefined);
 				fill.refetch();

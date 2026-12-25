@@ -72,20 +72,12 @@ const MediaDrawer = ({
 		onClose();
 	};
 
-	// While its own save or removal runs the drawer stays open: closed and opened again it would hold the photo as it was
-	// before that save, and saving that would undo it.
-	const handleClose = () => {
-		if (!saveMedia.isPending && !removeMedia.isPending) {
-			handleDone();
-		}
-	};
-
 	const handleSave = () => {
 		if (!shown) {
 			return;
 		}
 
-		saveMedia.mutate(shown, {
+		return saveMedia.mutateAsync(shown, {
 			onSuccess: handleDone,
 		});
 	};
@@ -111,11 +103,12 @@ const MediaDrawer = ({
 		<Modal
 			isDrawer
 			open={media !== undefined}
-			onClose={handleClose}
+			onClose={handleDone}
 			title={shown?.file_name ?? ''}
 			confirmLabel={canEdit ? 'Opslaan' : 'Sluiten'}
 			isConfirmPending={saveMedia.isPending}
-			onConfirm={canEdit ? handleSave : handleClose}
+			isSaving={removeMedia.isPending}
+			onConfirm={canEdit ? handleSave : handleDone}
 		>
 			{shown && (
 				<>

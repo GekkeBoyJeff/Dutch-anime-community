@@ -46,9 +46,10 @@ const ShiftLateDialog = ({
 	contactName,
 	// Whether it is being sent.
 	isPending,
-	// Called by "Versturen" with from when they are there, or without a moment when they are on time after all.
+	// Called by "Versturen" with from when they are there, or without a moment when they are on time after all. It
+	// returns the save, which keeps the dialog open while it runs.
 	onReport,
-	// Called by "Versturen" when they cannot come today.
+	// Called by "Versturen" when they cannot come today. It returns the save, as onReport does.
 	onAskOut,
 	// Called when the dialog closes without sending.
 	onClose,
@@ -68,11 +69,10 @@ const ShiftLateDialog = ({
 
 	const handleConfirm = () => {
 		if (choice === 'absent') {
-			onAskOut(note);
-			return;
+			return onAskOut(note);
 		}
 
-		onReport(choice === 'later' ? arrivesAt : undefined, note);
+		return onReport(choice === 'later' ? arrivesAt : undefined, note);
 	};
 
 	return (

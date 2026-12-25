@@ -1107,6 +1107,7 @@ export type ModalProps = {
 	confirmIcon?: IconProps['name'];
 	isConfirmDisabled?: boolean;
 	isConfirmPending?: boolean;
+	isSaving?: boolean;
 	cancelLabel?: string;
 	action?: ButtonProps;
 	onConfirm?: (...args: never[]) => unknown;
@@ -1490,6 +1491,7 @@ export type SidePanelProps = {
 	confirmLabel?: string;
 	isConfirmDisabled?: boolean;
 	isConfirmPending?: boolean;
+	isSaving?: boolean;
 	onConfirm?: (...args: never[]) => unknown;
 	action?: ButtonProps;
 	isSheet?: boolean;

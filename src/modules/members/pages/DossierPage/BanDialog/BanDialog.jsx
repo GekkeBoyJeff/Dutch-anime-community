@@ -24,17 +24,10 @@ const BanDialog = ({
 	onClose,
 }) => {
 	const banMember = useBanMember();
-	// While the ban is being saved the dialog stays open: closed and opened again, a second press would send a second
-	// ban.
-	const handleClose = () => {
-		if (!banMember.isPending) {
-			onClose();
-		}
-	};
 	const [reason, setReason] = useState(startReason);
 	const [isAlsoInDiscord, setIsAlsoInDiscord] = useState(true);
 
-	const handleConfirm = () => banMember.mutate({
+	const handleConfirm = () => banMember.mutateAsync({
 		member,
 		reason: reason.trim(),
 		isAlsoInDiscord,
@@ -43,7 +36,7 @@ const BanDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title={`${member.name} bannen`}
 			variant="danger"
 			confirmLabel="Bannen"

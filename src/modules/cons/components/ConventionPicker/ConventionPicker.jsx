@@ -93,7 +93,7 @@ const ConventionPicker = ({
 	const [isNewOpen, setIsNewOpen] = useState(false);
 	const canCreate = access.cons === 'edit';
 
-	const handleCreate = (convention) => create.mutate(convention, {
+	const handleCreate = (convention) => create.mutateAsync(convention, {
 		onSuccess: (conventionId) => {
 			setIsNewOpen(false);
 			onValueChange(conventionId);

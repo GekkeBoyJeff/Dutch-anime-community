@@ -186,7 +186,7 @@ const EventsOverview = ({
 			return;
 		}
 
-		deleteEvent.mutate({
+		return deleteEvent.mutateAsync({
 			event: eventToDelete,
 			message,
 		}, { onSuccess: () => setEventToDelete(undefined) });

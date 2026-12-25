@@ -58,13 +58,6 @@ const CostDrawer = ({
 }) => {
 	const saveCost = useSaveCost();
 	const removeCost = useRemoveCost();
-	// While its own save runs the panel stays open: closed and opened again it would hold the values from before that
-	// save, and saving those would undo it.
-	const handleClose = () => {
-		if (!saveCost.isPending && !removeCost.isPending) {
-			onClose();
-		}
-	};
 	const [draft, setDraft] = useState(() => buildCostDraft(cost, defaultEventId));
 	const isClaim = cost?.expense_claim_id !== null && cost?.expense_claim_id !== undefined;
 
@@ -85,7 +78,7 @@ const CostDrawer = ({
 			return;
 		}
 
-		saveCost.mutate({
+		return saveCost.mutateAsync({
 			id: cost?.id,
 			fields: {
 				event_id: eventId,
@@ -106,12 +99,13 @@ const CostDrawer = ({
 		<Modal
 			isDrawer
 			open={open}
-			onClose={handleClose}
+			onClose={onClose}
 			title={cost ? 'Kosten aanpassen' : 'Kosten toevoegen'}
 			text="Geld › Kosten"
 			confirmLabel={cost ? 'Opslaan' : 'Toevoegen'}
 			isConfirmDisabled={removeCost.isPending}
 			isConfirmPending={saveCost.isPending}
+			isSaving={removeCost.isPending}
 			onConfirm={handleConfirm}
 			className="cost-drawer"
 		>

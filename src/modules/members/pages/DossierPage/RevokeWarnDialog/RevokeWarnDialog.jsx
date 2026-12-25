@@ -17,16 +17,9 @@ const RevokeWarnDialog = ({
 	onClose,
 }) => {
 	const revokeWarn = useRevokeWarn();
-	// While the warn is being revoked the dialog stays open: closed and opened again, a second press would send
-	// "Intrekken" a second time.
-	const handleClose = () => {
-		if (!revokeWarn.isPending) {
-			onClose();
-		}
-	};
 	const [reason, setReason] = useState('');
 
-	const handleConfirm = () => revokeWarn.mutate({
+	const handleConfirm = () => revokeWarn.mutateAsync({
 		warnId: warn.id,
 		reason: reason.trim(),
 	}, { onSuccess: onClose });
@@ -34,7 +27,7 @@ const RevokeWarnDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Warn intrekken?"
 			text={`${warn.colour === 'yellow' ? 'Gele' : 'Rode'} warn · ${warn.reason}. Deze warn telt dan niet meer mee.`}
 			variant="danger"

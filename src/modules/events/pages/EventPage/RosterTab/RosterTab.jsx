@@ -466,7 +466,7 @@ const TeamRoster = ({
 			return;
 		}
 
-		decideWithdrawal.mutate({
+		return decideWithdrawal.mutateAsync({
 			request: shownRequest,
 			isRemoved,
 			answer: answer.trim() || undefined,
@@ -479,7 +479,7 @@ const TeamRoster = ({
 			return;
 		}
 
-		assignToBlock.mutate({
+		return assignToBlock.mutateAsync({
 			block,
 			people,
 			day: blockDay,
@@ -498,7 +498,7 @@ const TeamRoster = ({
 			return;
 		}
 
-		askStaff.mutate({
+		return askStaff.mutateAsync({
 			block,
 			people,
 		}, {
@@ -585,6 +585,7 @@ const TeamRoster = ({
 											person,
 										})
 										: undefined}
+									isRemoving={removeFromBlock.isPending}
 									onClose={handleClose}
 								/>
 							)}
@@ -609,7 +610,7 @@ const TeamRoster = ({
 				<SendRosterDialog
 					edition={edition}
 					isPending={sendRoster.isPending}
-					onConfirm={() => sendRoster.mutate(eventId, { onSuccess: () => setIsSendOpen(false) })}
+					onConfirm={() => sendRoster.mutateAsync(eventId, { onSuccess: () => setIsSendOpen(false) })}
 					onClose={() => setIsSendOpen(false)}
 				/>
 			)}
@@ -618,7 +619,7 @@ const TeamRoster = ({
 				isTeamFillingRoster={settings.team_fills_roster}
 				isPending={reopenRoster.isPending}
 				onClose={() => setIsReopenOpen(false)}
-				onConfirm={(until) => reopenRoster.mutate({
+				onConfirm={(until) => reopenRoster.mutateAsync({
 					eventId,
 					until,
 				}, { onSuccess: () => setIsReopenOpen(false) })}
