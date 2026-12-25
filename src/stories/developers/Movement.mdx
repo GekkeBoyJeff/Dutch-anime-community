@@ -35,7 +35,8 @@ component's own animation, such as a skeleton's shimmer, wins. A list enters as 
 rows after that.
 The move from one dashboard page to the next is the page transition. A link of the dashboard (Interactive's
 `onNavigate`) hands its navigation to `startPageTransition` of `usePageMove()`, which the dashboard's layout provides
-(`useCreatePageTransition`, in `usePageTransition.ts`); all of its CSS is in
+(`useCreatePageTransition`, in `usePageTransition.ts`); how its pictures leave and come in is in
+`usePageTransition.scss` beside it, and which part of the page becomes which picture, with the new page's wave, in
 `DashboardPage.scss`. The page on screen leaves as a picture (`document.startViewTransition`; React's
 `<ViewTransition>` does not start one here); the new page is the real page underneath, and its wave waits
 `--enter-delay`, with its header fading in. How the old page leaves follows the kind of move (`getPageTransition`, from
@@ -45,8 +46,8 @@ same module it also slides aside while the new cards come from the other side (`
 still and only the tab's marker slides (Tabs' `--tabs-marker-name`). Into a detail, the row or card of the tapped link
 grows into the detail's header, and its face or photo flies into the header's; out of it, the header shrinks into the
 row whose link opens that detail; when there is no such pair, both fade with their pages (usePageTransition says when).
-No list or page says anything about it: a row or card that opens a detail is a stretched link (an absolutely placed
-`::after` over a placed box) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
+No list or page says anything about it: a row or card that opens a detail is a stretched link (the mixin
+`stretched-link`) or the link itself, with at most one Avatar or Media. Nothing else is in the picture: the root has no picture of its
 own (`view-transition-name: none`) and the overlay lets taps through, so the menu and the bars can be tapped
 throughout. The tab bar at the bottom (on a phone and a tablet), with the page's buttons in its card or floating above
 it, and the toasts are named in their own stylesheets and held still above the leaving page; like the new page, they cannot be tapped while the transition runs, which ends at the latest
