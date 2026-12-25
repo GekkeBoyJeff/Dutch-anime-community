@@ -212,7 +212,7 @@ export type ConversationItem = {
 // An answer of DAC as a mail of the conversation: who wrote it (loadAnswerWriters gives their names), the
 // mailbox it went from, short ("info@"), where it went with its copies, its text with its formatting and its closing as
 // they went out, its files, and how far sending got, with the mail server's reason when it was not delivered.
-export const toAnswerItem = (answer: ConversationMailRow, writers: Map<number, string>): ConversationItem => ({
+const toAnswerItem = (answer: ConversationMailRow, writers: Map<number, string>): ConversationItem => ({
 	key: `answer-${answer.id}`,
 	answerId: answer.id,
 	author: findAnswerAuthor(answer, writers),
@@ -236,7 +236,7 @@ const IMAGE_NOTE = /\[image:[^\]]*\]/gi;
 // writes for its pictures), and the files that came with it. A mail with HTML shows that, with the pictures in its
 // text: the parts with a Content-ID, which mail-sync keeps only for a part the HTML shows. Its text stays for a mail
 // without HTML, and is the start on its line and in the list.
-export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => {
+const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem => {
 	const pictures = mail.attachments.filter((attachment) => attachment.content_id !== null);
 	const files = mail.attachments.filter((attachment) => attachment.content_id === null);
 
@@ -258,6 +258,14 @@ export const toReceivedMailItem = (mail: ConversationMailRow): ConversationItem 
 		attachments: files,
 	};
 };
+
+// The mails of a conversation, oldest first, as "Formulieren" and "Mail" show them.
+export const sortConversationMails = <Mail extends ConversationMailRow>(mails: Mail[]): Mail[] => mails.toSorted((first, second) => first.sent_or_received_at.localeCompare(second.sent_or_received_at));
+
+// A mail of a conversation as its item: an answer of DAC (toAnswerItem) or a mail that came in (toReceivedMailItem).
+export const toConversationItem = (mail: ConversationMailRow, writers: Map<number, string>): ConversationItem => (
+	mail.direction === 'out' ? toAnswerItem(mail, writers) : toReceivedMailItem(mail)
+);
 
 // The member whose site account has the mail address of who it is with.
 export type ConversationMember = {

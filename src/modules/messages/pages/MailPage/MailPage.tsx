@@ -26,7 +26,7 @@ import { formatMailboxName, isMailboxPaused } from '@/modules/messages/lib/descr
 import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
 import { buildTopicChoices } from '@/modules/messages/lib/messageTopics';
 
-import { buildMailSearchResults, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
+import { buildMailSearchResults, formatMailCount, MAIL_SEARCH_REACH, matchesMailConversation } from './buildMailSearchResults';
 import type { MailScope, MailSearchHandlers } from './buildMailSearchResults';
 
 // The choices of the Filter: the mailboxes, for whoever may use more than one; the topics; and only the unread ones or
@@ -70,7 +70,7 @@ const findConversationName = (conversation: MailConversation): string => (
 // archive holds. None for the inbox.
 const buildCaption = (count: number, isScoped: boolean, isArchive: boolean): string | undefined => {
 	if (isScoped) {
-		return `${count} ${count === 1 ? 'mail' : 'mails'}, ook uit Archief`;
+		return `${formatMailCount(count)}, ook uit Archief`;
 	}
 
 	return isArchive ? `${count} in het archief, nieuwste eerst` : undefined;
