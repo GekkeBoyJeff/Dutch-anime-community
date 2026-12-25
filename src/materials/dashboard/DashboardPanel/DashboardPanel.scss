@@ -1,10 +1,11 @@
 .dashboard-panel {
 	--dashboard-panel-padding-inline: #{spacing(l)};
+	--dashboard-panel-padding-block-end: #{spacing(2xl)};
 	--data-table-frame: none;
 
 	display: flex;
 	flex-direction: column;
-	padding: spacing(xl) var(--dashboard-panel-padding-inline) spacing(2xl);
+	padding: spacing(xl) var(--dashboard-panel-padding-inline) var(--dashboard-panel-padding-block-end);
 	border-radius: $panel-radius;
 
 	@include bp(tablet) {
@@ -14,6 +15,6 @@
 	}
 
 	@include bp(desktop) {
-		padding-block-end: spacing(3xl);
+		--dashboard-panel-padding-block-end: #{spacing(3xl)};
 	}
 }

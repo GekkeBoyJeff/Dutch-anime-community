@@ -61,12 +61,8 @@
 
 			.message-composer-label {
 				flex: none;
-				inline-size: 2.75rem;
+				inline-size: 5.25rem;
 				color: $color-tertiary;
-
-				@include bp(tablet) {
-					inline-size: 5.25rem;
-				}
 			}
 
 			.message-composer-from {
@@ -199,12 +195,8 @@
 	}
 
 	&.is-expanded {
-		padding: spacing(s);
+		padding: spacing(m) spacing(xl) spacing(l);
 		border-block-start: 0;
-
-		@include bp(tablet) {
-			padding: spacing(m) spacing(xl) spacing(l);
-		}
 
 		.message-composer-box {
 			flex-direction: column;
@@ -217,13 +209,8 @@
 
 			> .rich-text-field {
 				min-block-size: 2lh;
-				max-block-size: min(8lh, 30dvh);
-				padding: spacing(m) spacing(m) 0;
-
-				@include bp(tablet) {
-					max-block-size: 20dvh;
-					padding-inline: spacing(l);
-				}
+				max-block-size: 20dvh;
+				padding: spacing(m) spacing(l) 0;
 			}
 
 			.message-composer-tools {
@@ -249,7 +236,7 @@
 		}
 	}
 
-	&.is-new {
+	&.is-screen {
 		padding: 0;
 		border-block-start: 0;
 
@@ -278,10 +265,6 @@
 			.message-composer-row {
 				@include bp(tablet) {
 					padding-inline-start: spacing(xl);
-				}
-
-				.message-composer-label {
-					inline-size: 5.25rem;
 				}
 			}
 

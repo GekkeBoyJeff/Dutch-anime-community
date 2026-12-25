@@ -44,13 +44,12 @@ const STATE_ICONS = {
 	undelivered: 'error',
 };
 
-// The line under the writer of an open mail, where it went: of an answer "vanaf info@ · aan …", of a mail that came in
-// "aan info@dutchanimecommunity.nl · cc …", with the mailbox short ("aan info@") where `isMailboxShort` asks it, below
-// the desktop width. Empty when it says neither.
+// The line under the writer of an open mail, where it went: of an answer "aan …", of a mail that came in "aan
+// info@dutchanimecommunity.nl", each with "· cc …" after it when it went to copies too, with the mailbox short ("aan
+// info@") where `isMailboxShort` asks it, below the desktop width. Empty when it says neither.
 const formatRoute = (item, isMailboxShort) => {
 	const to = item.to && item.state === 'received' && isMailboxShort ? formatMailboxName(item.to) : item.to;
 	const parts = [
-		item.from && `vanaf ${item.from}`,
 		to && `aan ${to}`,
 		item.cc && item.cc.length > 0 && `cc ${item.cc.join(', ')}`,
 	];
@@ -367,13 +366,15 @@ const ConversationMail = ({
  * click shows the member who has it, whether a form was answered, the button to archive it and a ⋯ menu; under it all
  * its mails, each open, as cards without a line: what they sent on the left (a form of the site as a card of its
  * questions, a mail with HTML as its sender made it, MailHtml) and what DAC sent on the right, with who wrote it, where
- * it went, its formatting, closing and files, how far sending got and a way to send a refused one again; and the field
- * to answer always at the bottom (MessageComposer). Below the desktop width it is a page of its own, with the way back
- * to the list, the button and the ⋯ menu above it. "Formulieren" and "Mail" both show their conversations with it.
+ * it went, its formatting, closing and files, how far sending got and a way to send a refused one again; and the answer
+ * always at the bottom (MessageComposer): the field from the tablet up, the button "Antwoorden" on a phone. Below the
+ * desktop width it is a page of its own, with the way back to the list, the button and the ⋯ menu above it, and it
+ * reaches down to the foot of the white panel. "Formulieren" and "Mail" both show their conversations with it.
  *
- * The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the field, and a new
- * answer appears there; older ones scroll up. A conversation shorter than the chat stands at its top. Below the desktop
- * width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its address.
+ * The chat lays out from its end (column-reverse), so it opens at the newest mail, right above the answer, and a new
+ * answer appears there; older ones scroll up. A conversation shorter than the chat stands at its bottom too. Below the
+ * desktop width the way back, the button and the ⋯ menu stand in a row above the head, and the tag of a form under its
+ * address.
  */
 const MessageConversation = ({
 	// The way back to the list below the desktop width: its words ("Formulieren") and the list's address.
@@ -384,8 +385,8 @@ const MessageConversation = ({
 	contactName,
 	// The address of who it is with, where an answer goes.
 	contactAddress,
-	// The address of the mailbox the conversation is answered from, which the answer field names: a mail's, or contact@
-	// for a form. Defaults to none: the answer field names no mailbox.
+	// The address of the mailbox the conversation is answered from, which the answer names: a mail's, or contact@ for a
+	// form. Defaults to none: the answer names no mailbox.
 	mailboxAddress,
 	// The member whose site account has the address of who it is with, whom a click on the address shows. Defaults to
 	// none: no member has the address, which is then only text.

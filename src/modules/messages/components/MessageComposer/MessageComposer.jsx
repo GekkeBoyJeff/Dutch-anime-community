@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
@@ -100,10 +101,8 @@ const findTaken = (addresses, own) => ADDRESS_ROWS
 		text: `staat al bij ${ADDRESS_ROW_LABELS[row]}`,
 	})));
 
-// "Versturen", with the arrow before the word, or as a round button with the arrow alone.
+// "Versturen", with the arrow before the word.
 const ComposerSend = ({
-	// Whether it is the round button with only the arrow, at the end of an answer on a phone.
-	isRound,
 	// Whether it is off: nothing typed, nobody in Aan, no subject, or the closings still load.
 	disabled,
 	// Whether the files go up and the mail is stored.
@@ -111,21 +110,22 @@ const ComposerSend = ({
 	onClick,
 }) => (
 	<Button
-		value={isRound ? undefined : 'Versturen'}
-		ariaLabel="Versturen"
+		value="Versturen"
 		icon="send"
 		iconPosition="start"
-		size={isRound ? undefined : 'small'}
+		size="small"
 		disabled={disabled}
 		isPending={isPending}
 		onClick={onClick}
 	/>
 );
 
-// The heading of a new mail with the cross that closes it, and on a phone "Versturen".
+// The heading of the screen of a mail with the cross that closes it, and on a phone "Versturen".
 const ComposerHead = ({
-	// Whether the screen is a phone: the cross then stands on the left, "Nieuwe mail" in the middle and "Versturen" on
-	// the right; from the tablet up the cross stands on the right.
+	// "Nieuwe mail", or "Antwoord" for an answer on a phone.
+	heading,
+	// Whether the screen is a phone: the cross then stands on the left, the heading in the middle and "Versturen" on the
+	// right; from the tablet up the cross stands on the right.
 	isPhone,
 	// "Versturen", on a phone.
 	send,
@@ -134,43 +134,38 @@ const ComposerHead = ({
 }) => (
 	<div className="message-composer-head">
 		<Button
-			ariaLabel="Nieuwe mail sluiten"
+			ariaLabel={`${heading} sluiten`}
 			icon="close"
 			variant="outline"
 			onClick={onClose}
 		/>
 		<Title
-			text="Nieuwe mail"
+			text={heading}
 			size={isPhone ? 4 : 3}
 			element="h2"
 		/>
-		{isPhone && (
-			<ComposerSend
-				{...send}
-				isRound={false}
-			/>
-		)}
+		{isPhone && <ComposerSend {...send} />}
 	</div>
 );
 
-// The row "Van" of a new mail: the mailbox it goes from, and with more than one a menu "Versturen vanaf" with each and
-// who holds it.
+// The row "Van" of the screen of a mail: the mailbox it goes from as text, and for a new mail that can go from more than
+// one mailbox a menu "Versturen vanaf" with each and who holds it.
 const ComposerFrom = ({
-	// The mailboxes it can go from.
+	// The address of the mailbox it goes from.
+	address,
+	// The mailboxes to choose from; an answer has none, as it goes from the mailbox of its conversation.
 	mailboxes,
-	// The one chosen.
-	mailbox,
 	// Called with the mailbox chosen.
 	onChoose,
 }) => (
 	<div className="message-composer-row">
 		<span className="body is-small message-composer-label">Van</span>
-		{mailboxes.length === 1 && <span className="body is-small message-composer-from">{mailbox.address}</span>}
+		{mailboxes.length < 2 && <span className="body is-small message-composer-from">{address}</span>}
 		{mailboxes.length > 1 && (
 			<Menu
 				heading="Versturen vanaf"
 				caption="Alleen de mailboxen die je hebt"
-				value={mailbox.address}
+				value={address}
 				items={mailboxes.map((other) => ({
 					label: other.address,
 					icon: 'at-sign',
@@ -186,9 +181,9 @@ const ComposerFrom = ({
 			>
 				<Interactive
 					className="body is-small message-composer-from"
-					ariaLabel={`Versturen vanaf ${mailbox.address}`}
+					ariaLabel={`Versturen vanaf ${address}`}
 				>
-					{mailbox.address}
+					{address}
 					<Icon name="chevron-down" />
 				</Interactive>
 			</Menu>
@@ -243,14 +238,14 @@ const ComposerAddressRows = ({
 	));
 };
 
-// The bottom row of the box: the text's bar, the paperclip, the mailbox it goes from, the bin of a new mail and
+// The bottom row of the box: the text's bar, the paperclip, the mailbox it goes from, the bin of a screen and
 // "Versturen". Below the tablet width the paperclip stands first.
 const ComposerTools = ({
 	// Whether the box is open: before that the row holds only the paperclip.
 	isExpanded,
-	// Whether it is a new mail, with the bin that throws it away.
-	isNew,
-	// Called with the place for the text's bar, once it is there; undefined where the bar stands on a phone's keyboard.
+	// Whether it is the screen of a mail, with the bin that throws it away.
+	isScreen,
+	// Called with the place for the text's bar, once it is there.
 	onTextToolsSlot,
 	// The mailbox it goes from, as the row names it; undefined where the row leaves it out.
 	fromLine,
@@ -262,7 +257,7 @@ const ComposerTools = ({
 	onDiscard,
 }) => (
 	<div className="message-composer-tools">
-		{isExpanded && onTextToolsSlot && (
+		{isExpanded && (
 			<span
 				ref={onTextToolsSlot}
 				className="message-composer-text-tools"
@@ -275,7 +270,7 @@ const ComposerTools = ({
 			onClick={onAttach}
 		/>
 		{isExpanded && fromLine && <p className="body is-caption message-composer-mailbox">vanaf {fromLine}</p>}
-		{isExpanded && isNew && (
+		{isExpanded && isScreen && (
 			<Interactive
 				className="message-composer-tool"
 				icon="trash"
@@ -287,15 +282,24 @@ const ComposerTools = ({
 	</div>
 );
 
+// Draws the screen of a mail on a phone straight under <body>, and the composer anywhere else in its place. The place of
+// the page in the dashboard (DashboardShell) is a layer of its own under the tab bar, so a screen drawn inside it would
+// lie under the tab bar, which would cover its bottom row.
+const ComposerPlace = ({
+	// Whether it is the screen of a mail on a phone, which covers the whole dashboard.
+	isOverlay,
+	// The composer.
+	children,
+}) => (isOverlay ? createPortal(children, document.body) : children);
+
 // The mail while it is written: who it goes to, its subject, text, files and closing, and the mailbox a new mail goes
 // from; whether it is open and ready to send; and sending it. Aan is who the page gives until the member changes it. An
-// answer is open once the focus was in it, or once anything in it is written or chosen, until it is sent; a new mail is
-// always open. There are no drafts: once a mail is stored it is empty again, to who the page gives. It takes the props
-// of MessageComposer.
+// answer is open once it is opened (openAnswer: the focus in its line, or "Antwoorden" on a phone), or once anything in
+// it is written or chosen, until it is sent or thrown away (empty); a new mail is always open. There are no drafts:
+// once a mail is stored it is empty again, to who the page gives. It takes the props of MessageComposer.
 const useComposerDraft = ({
-	// Which of the two. Defaults to answer. 'answer' stands at the bottom of a conversation, a rounded line until it
-	// gets the focus; 'new' is "Nieuwe mail": always open, with its heading, the mailbox it goes from and its subject,
-	// and on a phone a page of its own over the dashboard's bars.
+	// Which of the two: 'answer', at the bottom of a conversation, or 'new', "Nieuwe mail" (MessageComposer says how each
+	// looks). Defaults to answer.
 	variant,
 	// Who it goes to at first: of an answer who the conversation is with, of a new mail who "Mail sturen" was for, or
 	// none.
@@ -317,7 +321,7 @@ const useComposerDraft = ({
 	const [shownRows, setShownRows] = useState([]);
 	const [subject, setSubject] = useState('');
 	const [chosenMailbox, setChosenMailbox] = useState();
-	const [hasFocused, setHasFocused] = useState(false);
+	const [isOpened, setIsOpened] = useState(false);
 	const isNew = variant === 'new';
 	const mailbox = chosenMailbox ?? mailboxes?.[0];
 	const addresses = {
@@ -352,7 +356,7 @@ const useComposerDraft = ({
 		setChosenAddresses({});
 		setShownRows([]);
 		setSubject('');
-		setHasFocused(false);
+		setIsOpened(false);
 	};
 
 	// Stores the mail: a new mail from the mailbox chosen, an answer in its form or conversation. When it fails the save
@@ -410,10 +414,11 @@ const useComposerDraft = ({
 		mailbox,
 		chooseMailbox: setChosenMailbox,
 		isWritten,
-		isExpanded: isNew || hasFocused || isWritten || closing.choice === 'changed' || shownRows.length > 0,
+		isExpanded: isNew || isOpened || isWritten || closing.choice === 'changed' || shownRows.length > 0,
 		canSend: html !== '' && addresses.to.length > 0 && !closing.isLoading && hasWhereItGoes,
 		isSending: sendReply.isPending || sendNewMail.isPending,
-		handleFocus: () => setHasFocused(true),
+		openAnswer: () => setIsOpened(true),
+		empty,
 		send,
 	};
 };
@@ -421,19 +426,23 @@ const useComposerDraft = ({
 /**
  * MessageComposer is a mail of DAC while it is written: who it goes to (Aan, Cc, Bcc), its text with the closing that
  * goes under it and its files, and "Versturen". As an answer it stands at the bottom of every open form and mail
- * conversation (MessageConversation), a rounded line until it gets the focus; as "Nieuwe mail" (MailPage) it also has
- * the mailbox it goes from and its subject.
+ * conversation (MessageConversation): from the tablet up a rounded line until it gets the focus, on a phone the button
+ * "Antwoorden"; as "Nieuwe mail" (MailPage) it also has the mailbox it goes from and its subject.
  *
- * An answer is a rounded line until it is open (useComposerDraft), then a box; a new mail is that box from the start.
- * The text grows with what is typed, up to eight lines on a phone and a fifth of the screen's height on a wider screen
- * (an answer); past that it scrolls inside the box.
+ * The line opens into a box in its place (useComposerDraft). A new mail, and an answer on a phone once "Antwoorden" is
+ * pressed, is the screen of a mail instead: its heading ("Nieuwe mail", or "Antwoord") with the cross, the row "Van"
+ * (an answer's mailbox as fixed text, as it goes from the conversation's mailbox), Aan, Cc and Bcc, a new mail's
+ * subject, the text and the bottom row with the bin; on a phone a page of its own over the dashboard with "Versturen"
+ * in its heading, from the tablet up a card in the place of the conversation. The text grows with what is typed, up to
+ * a fifth of the screen's height in the box of an answer; past that it scrolls inside the box. While it is being sent
+ * it stays open.
  */
 const MessageComposer = (props) => {
 	// useComposerDraft takes the same props and explains variant, to, target, mailboxes and onSent.
 	const {
 		variant = 'answer',
-		// The address of the mailbox an answer goes from, which it names ("vanaf …"): a mail's, or contact@ for a form.
-		// Defaults to none: a new mail, which has its own choice.
+		// The address of the mailbox an answer goes from, which it names ("vanaf …" in its box, "Van" on the screen of a
+		// phone): a mail's, or contact@ for a form. Defaults to none: a new mail, which has its own choice.
 		mailboxAddress,
 		mailboxes = [],
 		// What the fields Aan, Cc and Bcc suggest while typing.
@@ -449,16 +458,20 @@ const MessageComposer = (props) => {
 	const isPhone = useMediaQuery(PHONE_QUERY);
 	const fileInput = useRef(null);
 	const [isDiscardOpen, setIsDiscardOpen] = useState(false);
-	// The place in the bottom row where the text's bar stands: from the tablet up, and in a new mail on a phone too; an
-	// answer on a phone has it on the keyboard.
+	// The place in the bottom row where the text's bar stands.
 	const [textToolsSlot, setTextToolsSlot] = useState(null);
 	const isNew = variant === 'new';
-	const hasTextToolsSlot = !isPhone || isNew;
-	// On a phone a new mail has "Versturen" in its heading, and its bottom row leaves out the mailbox it goes from.
-	const isSendInHead = isPhone && isNew;
+	// On a phone an open answer is the same screen as a new mail; from the tablet up it opens in its place.
+	const isScreen = isNew || (isPhone && draft.isExpanded);
+	const isOverlay = isPhone && isScreen;
+	const isAnswerScreen = isOverlay && !isNew;
+	const screen = useRef(null);
+	const answerButtonPlace = useRef(null);
+	const wasAnswerScreen = useRef(false);
 	const fromAddress = isNew ? draft.mailbox?.address : mailboxAddress;
-	// The mailbox it goes from as the bottom row names it: in full from the tablet up while open, else in short.
-	const fromLine = fromAddress && (isPhone || !draft.isExpanded) ? formatMailboxName(fromAddress) : fromAddress;
+	// The mailbox it goes from, after "vanaf": in short in the closed line, in full in the bottom row of the open box. A
+	// phone shows neither, as its screen has the row "Van".
+	const fromLine = fromAddress && !draft.isExpanded ? formatMailboxName(fromAddress) : fromAddress;
 
 	// The input is emptied after each pick, so the same file can be picked again.
 	const handleFilesPicked = (change) => {
@@ -466,127 +479,175 @@ const MessageComposer = (props) => {
 		change.currentTarget.value = '';
 	};
 
-	// The cross and the bin of a new mail: at once when nothing is written, else after "Mail weggooien?".
+	// Throws the mail away: a new mail is closed, an answer is empty again (on a phone the button "Antwoorden" once more).
+	const throwAway = () => {
+		if (isNew) {
+			onClose?.();
+			return;
+		}
+
+		draft.empty();
+	};
+
+	// The cross and the bin of a screen: at once when nothing is written, else after "Mail weggooien?". While the mail is
+	// being sent the screen stays open, so a send that fails keeps the mail as written, and a new mail that is stored
+	// opens the conversation it started (the call after its save only runs while the screen is drawn).
 	const handleDiscard = () => {
+		if (draft.isSending) {
+			return;
+		}
+
 		if (draft.isWritten) {
 			setIsDiscardOpen(true);
 			return;
 		}
 
-		onClose?.();
+		throwAway();
 	};
 
-	// On a phone a new mail is a page of its own over the dashboard: the page behind it stands still, and Escape does
-	// what the cross does.
-	useOverlay(isNew && isPhone && open, handleDiscard);
+	// On a phone the screen is a page of its own over the dashboard: the page behind it stands still, and Escape does what
+	// the cross does.
+	useOverlay(isOverlay && open, handleDiscard);
+
+	// On a phone "Antwoorden" leaves the page while the screen of the answer is open, which would leave the focus on
+	// <body>: the screen opens with the focus in its text, and once it closes (the cross, the bin, Escape or a send) the
+	// focus goes back to "Antwoorden".
+	useEffect(() => {
+		if (isAnswerScreen) {
+			screen.current?.querySelector('[role="textbox"]')?.focus();
+		} else if (wasAnswerScreen.current) {
+			answerButtonPlace.current?.querySelector('button')?.focus();
+		}
+
+		wasAnswerScreen.current = isAnswerScreen;
+	}, [isAnswerScreen]);
 
 	const send = {
-		isRound: isPhone,
 		disabled: !draft.canSend,
 		isPending: draft.isSending,
 		onClick: draft.send,
 	};
 
-	return (
-		<div
-			className={classNames('message-composer', draft.isExpanded && 'is-expanded', isNew && 'is-new', !open && 'is-hidden')}
-			onFocus={draft.handleFocus}
-		>
-			{isNew && (
-				<ComposerHead
-					isPhone={isPhone}
-					send={send}
-					onClose={handleDiscard}
-				/>
-			)}
-			<div className="message-composer-box">
-				{isNew && draft.mailbox && (
-					<ComposerFrom
-						mailboxes={mailboxes}
-						mailbox={draft.mailbox}
-						onChoose={draft.chooseMailbox}
-					/>
-				)}
-				{draft.isExpanded && (
-					<ComposerAddressRows
-						isPhone={isPhone}
-						addresses={draft.addresses}
-						shownRows={draft.shownRows}
-						sections={addressSections}
-						onChange={draft.changeAddresses}
-						onShowRow={draft.showRow}
-					/>
-				)}
-				{isNew && (
-					<div className="message-composer-row">
-						<span className="body is-small message-composer-label">Onderwerp</span>
-						<TextInput
-							value={draft.subject}
-							onValueChange={draft.setSubject}
-							aria-label="Onderwerp"
-							variant="plain"
-						/>
-					</div>
-				)}
-				<RichTextField
-					value={draft.html}
-					onValueChange={draft.setHtml}
-					ariaLabel={isNew ? 'Tekst van de mail' : `Antwoord aan ${draft.addresses.to[0]?.address ?? ''}`}
-					placeholder={buildPlaceholder(variant, draft.addresses.to)}
-					variant="plain"
-					barTarget={hasTextToolsSlot ? textToolsSlot : undefined}
-				/>
-				{!draft.isExpanded && !isPhone && fromLine && <p className="body is-caption message-composer-mailbox">vanaf {fromLine}</p>}
-				{draft.isExpanded && (
-					<ComposerClosing
-						isPhone={isPhone}
-						closing={draft.closing}
-					/>
-				)}
-				{draft.isExpanded && draft.files.length > 0 && (
-					<FileTiles
-						items={draft.files.map((file, index) => ({
-							key: `${index}-${file.name}`,
-							name: file.name,
-							sub: formatFileSize(file.size),
-							onOpen: () => openChosenFile(file),
-							onRemove: () => draft.removeFile(file),
-						}))}
-					/>
-				)}
-				<ComposerTools
-					isExpanded={draft.isExpanded}
-					isNew={isNew}
-					onTextToolsSlot={hasTextToolsSlot ? setTextToolsSlot : undefined}
-					fromLine={isSendInHead ? undefined : fromLine}
-					send={isSendInHead ? undefined : send}
-					onAttach={() => fileInput.current?.click()}
-					onDiscard={handleDiscard}
+	if (isPhone && !isScreen) {
+		return (
+			<div
+				ref={answerButtonPlace}
+				className="message-composer"
+			>
+				<Button
+					value="Antwoorden"
+					icon="reply"
+					isWide
+					onClick={draft.openAnswer}
 				/>
 			</div>
-			<input
-				ref={fileInput}
-				type="file"
-				multiple
-				hidden
-				onChange={handleFilesPicked}
-			/>
-			{isNew && (
-				<Modal
-					open={isDiscardOpen}
-					title="Mail weggooien?"
-					text={buildDiscardText(draft.addresses.to[0])}
-					variant="danger"
-					confirmLabel="Weggooien"
-					cancelLabel="Verder schrijven"
-					onConfirm={() => {
-						setIsDiscardOpen(false);
-						onClose?.();
-					}}
-					onClose={() => setIsDiscardOpen(false)}
+		);
+	}
+
+	return (
+		<ComposerPlace isOverlay={isOverlay}>
+			<div
+				ref={screen}
+				className={classNames('message-composer', draft.isExpanded && 'is-expanded', isScreen && 'is-screen', !open && 'is-hidden')}
+				onFocus={draft.openAnswer}
+			>
+				{isScreen && (
+					<ComposerHead
+						heading={isNew ? 'Nieuwe mail' : 'Antwoord'}
+						isPhone={isPhone}
+						send={send}
+						onClose={handleDiscard}
+					/>
+				)}
+				<div className="message-composer-box">
+					{isScreen && fromAddress && (
+						<ComposerFrom
+							address={fromAddress}
+							mailboxes={mailboxes}
+							onChoose={draft.chooseMailbox}
+						/>
+					)}
+					{draft.isExpanded && (
+						<ComposerAddressRows
+							isPhone={isPhone}
+							addresses={draft.addresses}
+							shownRows={draft.shownRows}
+							sections={addressSections}
+							onChange={draft.changeAddresses}
+							onShowRow={draft.showRow}
+						/>
+					)}
+					{isNew && (
+						<div className="message-composer-row">
+							<span className="body is-small message-composer-label">Onderwerp</span>
+							<TextInput
+								value={draft.subject}
+								onValueChange={draft.setSubject}
+								aria-label="Onderwerp"
+								variant="plain"
+							/>
+						</div>
+					)}
+					<RichTextField
+						value={draft.html}
+						onValueChange={draft.setHtml}
+						ariaLabel={isNew ? 'Tekst van de mail' : `Antwoord aan ${draft.addresses.to[0]?.address ?? ''}`}
+						placeholder={buildPlaceholder(variant, draft.addresses.to)}
+						variant="plain"
+						barTarget={textToolsSlot}
+					/>
+					{!draft.isExpanded && fromLine && <p className="body is-caption message-composer-mailbox">vanaf {fromLine}</p>}
+					{draft.isExpanded && (
+						<ComposerClosing
+							isPhone={isPhone}
+							closing={draft.closing}
+						/>
+					)}
+					{draft.isExpanded && draft.files.length > 0 && (
+						<FileTiles
+							items={draft.files.map((file, index) => ({
+								key: `${index}-${file.name}`,
+								name: file.name,
+								sub: formatFileSize(file.size),
+								onOpen: () => openChosenFile(file),
+								onRemove: () => draft.removeFile(file),
+							}))}
+						/>
+					)}
+					<ComposerTools
+						isExpanded={draft.isExpanded}
+						isScreen={isScreen}
+						onTextToolsSlot={setTextToolsSlot}
+						fromLine={isPhone ? undefined : fromLine}
+						send={isPhone ? undefined : send}
+						onAttach={() => fileInput.current?.click()}
+						onDiscard={handleDiscard}
+					/>
+				</div>
+				<input
+					ref={fileInput}
+					type="file"
+					multiple
+					hidden
+					onChange={handleFilesPicked}
 				/>
-			)}
-		</div>
+				{isScreen && (
+					<Modal
+						open={isDiscardOpen}
+						title="Mail weggooien?"
+						text={buildDiscardText(draft.addresses.to[0])}
+						variant="danger"
+						confirmLabel="Weggooien"
+						cancelLabel="Verder schrijven"
+						onConfirm={() => {
+							setIsDiscardOpen(false);
+							throwAway();
+						}}
+						onClose={() => setIsDiscardOpen(false)}
+					/>
+				)}
+			</div>
+		</ComposerPlace>
 	);
 };
 

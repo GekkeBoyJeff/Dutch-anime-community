@@ -219,6 +219,12 @@
 			column-gap: spacing(m);
 		}
 
+		&.has-actions {
+			@include bp(desktop) {
+				grid-template-columns: minmax(0, 1fr) auto auto;
+			}
+		}
+
 		.dashboard-header-main {
 			@include bp(desktop) {
 				display: contents;
