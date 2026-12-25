@@ -83,7 +83,7 @@ export const loadPreviousEvent = async (event: EventRow) => {
 };
 
 // An event's "Kosten" tab once it has loaded.
-export type LoadedEventCostsTab = {
+type LoadedEventCostsTab = {
 	costs: LoadedEventCosts;
 	// The event before this one and what it cost, to compare with.
 	previous?: {

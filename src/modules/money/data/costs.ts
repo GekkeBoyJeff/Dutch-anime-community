@@ -17,7 +17,7 @@ import { toClaimRow } from '@/modules/money/data/claims';
 import type { ClaimSummary } from '@/modules/money/data/claims';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import type { PeopleNames } from '@/modules/money/data/moneyPeople';
-import { COST_CATEGORIES, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
+import { COST_CATEGORIES, getEventName } from '@/modules/money/lib/describeCost';
 import type { Tables } from '@/types/database.types';
 
 // A cost with, for a paid claim, who claimed it.
@@ -42,7 +42,7 @@ export const toCostRow = (
 	const parts: string[] = [];
 
 	if (isEventShown) {
-		parts.push(cost.event_id === null ? GENERAL_LABEL : events.get(cost.event_id)?.name ?? GENERAL_LABEL);
+		parts.push(getEventName(cost.event_id, events));
 	}
 
 	if (cost.paid_with) {

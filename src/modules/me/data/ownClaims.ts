@@ -13,7 +13,7 @@ import { getDutchDay } from '@/lib/formatDates';
 import { moneyEventsQuery } from '@/modules/money/data/moneyEvents';
 import { loadMoneyPeople } from '@/modules/money/data/moneyPeople';
 import { CLAIM_STATUSES } from '@/modules/money/lib/describeClaim';
-import { GENERAL, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
+import { GENERAL, GENERAL_LABEL, getEventName } from '@/modules/money/lib/describeCost';
 
 // The form, as it is typed.
 export type ClaimDraft = {
@@ -73,7 +73,7 @@ const loadOwnClaims = async (client: QueryClient, ownMemberId: number) => {
 			id: claim.id,
 			description: claim.description,
 			// The event it was for, or "Algemeen".
-			eventName: claim.event_id === null ? GENERAL_LABEL : events.get(claim.event_id)?.name ?? GENERAL_LABEL,
+			eventName: getEventName(claim.event_id, events),
 			status: CLAIM_STATUSES[claim.status],
 		})),
 		// The claims as stored, which "Start" narrows to what was paid out lately and what is on its way.

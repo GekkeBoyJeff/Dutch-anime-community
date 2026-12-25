@@ -219,11 +219,10 @@ export const loadEventsFromRows = async (events: EventRow[], signUps: SignUpRow[
 	return loaded.toSorted((first, second) => first.startsAt.getTime() - second.startsAt.getTime());
 };
 
-// Loads every event the viewer may see, or only one with `eventId`, in the order they happen. `ownMemberId` is the
-// viewer's member id, for their own place on each list.
-export const loadEvents = async (ownMemberId: number, eventId?: number): Promise<LoadedEvent[]> => {
-	const request = getSupabase().from('events').select('*').not('starts_at', 'is', null);
-	const [eventsResult, signUps] = await Promise.all([(eventId === undefined ? request : request.eq('id', eventId)).throwOnError(), loadSignUps(eventId)]);
+// Loads every event the viewer may see, in the order they happen. `ownMemberId` is the viewer's member id, for their
+// own place on each list.
+const loadEvents = async (ownMemberId: number): Promise<LoadedEvent[]> => {
+	const [eventsResult, signUps] = await Promise.all([getSupabase().from('events').select('*').not('starts_at', 'is', null).throwOnError(), loadSignUps()]);
 
 	return loadEventsFromRows(eventsResult.data, signUps, ownMemberId);
 };
@@ -674,7 +673,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 
 // One event as its page shows it, for a member the event and the sign-up and for the event team its tabs; null when
 // there is no such event or the viewer may not see it. A con comes from conEditionQuery, which "Meenemen", "Mijn
-// blokken" and the scanner share, so every save about events loads both again.
+// blokken" and Start share, so every save about events loads both again.
 export const eventDetailsQuery = (eventId: number, ownMemberId: number) => queryOptions({
 	queryKey: ['events', eventId, 'details'],
 	queryFn: ({ client }) => loadEventDetails(eventId, ownMemberId, client),
