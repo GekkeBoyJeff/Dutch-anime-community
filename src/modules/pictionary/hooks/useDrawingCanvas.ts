@@ -9,8 +9,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
+import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { drawStroke, getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { DrawingSize, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { DrawingSize } from '@/modules/pictionary/lib/renderDrawing';
 
 // 'fill' takes the whole box, for the canvas the player draws on; 'fit' keeps the drawing's shape, to show it.
 type DrawingCanvasFit = 'fill' | 'fit';

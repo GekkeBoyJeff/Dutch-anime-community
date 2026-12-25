@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps, ButtonVariant } from '@/materials/basics/Button/Button';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
 import type { TitleProps } from '@/materials/basics/Title/Title';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
+import type { ButtonProps, ButtonVariant } from '@/types/shapes';
 
 // The surfaces a card can have (see CardProps).
 type CardVariant = 'outline' | 'filled' | 'inset' | 'plain';

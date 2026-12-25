@@ -5,10 +5,10 @@
 // way, so a change here changes all of them.
 // Use: const summary = formatBlockSummary(block); const name = getItemLine(list, item);
 
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getAllFields, getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { BlockEditor, BlockList } from '@/modules/content/lib/blockEditor';
 import { getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 // "4 momenten", "1 vraag".
 export const formatItemCount = (items: unknown, noun: [string, string]): string => {

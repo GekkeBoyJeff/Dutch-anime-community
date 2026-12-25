@@ -2,10 +2,8 @@
 // Why: "Geld › Inkomsten", the income form and the year overview show a kind the same way everywhere.
 // Use: INCOME_KINDS[income.kind].label
 
-import type { CategoryColor } from '@/materials/dashboard/Category/Category';
-import type { Enums } from '@/types/database.types';
-
-export type IncomeKind = Enums<'income_kind'>;
+import type { IncomeKind } from '@/modules/money/data/incomes';
+import type { CategoryColor } from '@/types/shapes';
 
 // The kinds of income, as a category and as a line of the year overview.
 export const INCOME_KINDS: Record<IncomeKind, { label: string; yearLabel: string; color: CategoryColor }> = {

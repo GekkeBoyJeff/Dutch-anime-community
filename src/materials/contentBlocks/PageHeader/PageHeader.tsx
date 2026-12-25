@@ -1,8 +1,8 @@
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset } from '@/types/shapes';
 
 export type PageHeaderProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').

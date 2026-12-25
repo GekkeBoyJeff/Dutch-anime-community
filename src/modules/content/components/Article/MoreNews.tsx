@@ -1,8 +1,8 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
+import type { PostCardProps } from '@/modules/content/data/sitePosts';
+import type { MediaSize } from '@/types/shapes';
 
 type MoreNewsProps = {
 	// The other newest posts, as the news cards have them; each shows as a row.

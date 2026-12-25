@@ -6,9 +6,9 @@
 // Use: downloadCsv(buildSurveyCsv(questions, responses), `${makeAddressPart(survey.title)}.csv`);
 // formatSurveyAnswer(question, answers[question.key])
 
+import type { SurveyAnswer, SurveyAnswers, SurveyAsked } from '@/modules/surveys/data/surveys';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
-import type { SurveyAnswer, SurveyAnswers, SurveyAsked } from '@/modules/surveys/lib/surveyPages';
 import type { Enums } from '@/types/database.types';
 
 // One response as a row of the csv takes it.

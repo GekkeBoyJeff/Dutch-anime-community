@@ -8,11 +8,11 @@
 import { formatWhen } from '@/lib/formatDates';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { SearchFieldResult, SearchFieldResults } from '@/materials/dashboard/SearchField/SearchField';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
 import type { MailConversation, MailFrame } from '@/modules/messages/data/mail';
 import { NO_SUBJECT, removeGreeting } from '@/modules/messages/lib/formatMessageText';
+import type { IconName } from '@/types/shapes';
 
 // What the search narrowed the list to: an organisation of the cons with its addresses, or one address with its name.
 export type MailScope = {

@@ -1,10 +1,10 @@
 import { formatDate } from '@/lib/formatDates';
 import { OWN_CARD_URL } from '@/lib/urls/buildOwnUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import type { OwnCard } from '@/modules/me/data/ownCard';
 import { getStandingTag } from '@/modules/members/lib/getStanding';
+import type { IconName } from '@/types/shapes';
 
 // The line under the status: no warns, until when the last warn counts, or since when the member is banned.
 const formatStatusLine = (own: OwnCard): string => {

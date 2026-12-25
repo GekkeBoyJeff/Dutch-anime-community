@@ -13,13 +13,13 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Pill from '@/materials/basics/Pill/Pill';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import EventRows from '@/modules/events/components/EventRows/EventRows';
-import type { EventRowsItem, EventRowsKind } from '@/modules/events/components/EventRows/EventRows';
+import type { EventRowsItem, EventRowsKind } from '@/modules/events/data/siteEvents';
 import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
 import type { WhoGoes } from '@/modules/events/data/whoGoes';
+import type { Colorset } from '@/types/shapes';
 
 export type EventTimelineProps = {
 	// The head: the label, the title and the intro. As the first block of the agenda page it is the head of the page,

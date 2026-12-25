@@ -14,12 +14,12 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import MediaTile from '@/modules/content/components/MediaTile/MediaTile';
 import { MAX_MEDIA_SIZE, MEDIA_FILE_TYPES, mediaWithEventsQuery, useUploadMedia } from '@/modules/content/data/media';
 import { getMediaUrl } from '@/modules/content/data/mediaPhotos';
 import { buildEventItems } from '@/modules/events/lib/buildEventItems';
 import type { Tables } from '@/types/database.types';
+import type { SelectOption } from '@/types/shapes';
 
 import MediaDrawer from './MediaDrawer';
 

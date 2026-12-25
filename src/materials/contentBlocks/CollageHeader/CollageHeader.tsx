@@ -1,16 +1,14 @@
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
+import type { Action, Colorset, MediaProps, MediaRatio, MediaSize } from '@/types/shapes';
 
 // One photo of the collage.
 export type CollageHeaderPhoto = MediaProps & {

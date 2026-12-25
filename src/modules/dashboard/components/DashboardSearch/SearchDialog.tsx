@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import type { ViewerMap } from '@/data/viewer';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getSearchablePages } from '@/lib/dashboardModules';
-import type { ViewerMap } from '@/lib/dashboardModules';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { searchResultsQuery } from '@/modules/dashboard/data/search';
+import type { SearchResult } from '@/modules/dashboard/data/search';
 import { getSearchKinds } from '@/modules/dashboard/lib/getSearchKinds';
 
 import DashboardSearch from './DashboardSearch';
-import type { SearchResult } from './DashboardSearch';
 
 // How long after the last key the search asks the database.
 const SEARCH_DELAY = 250;

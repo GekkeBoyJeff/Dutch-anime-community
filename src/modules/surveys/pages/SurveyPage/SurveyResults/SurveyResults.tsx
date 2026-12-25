@@ -23,10 +23,10 @@ import SurveyPageList from '@/modules/surveys/components/SurveyPageList/SurveyPa
 import SurveyResultCard, { isWideSurveyResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
 import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
 import { NO_FILTERS, surveyResultsQuery } from '@/modules/surveys/data/surveyResults';
+import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/data/surveys';
 import { describeSurveyAnswers, describeSurveyFilters, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode, FILL_MODES } from '@/modules/surveys/lib/fillModes';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
-import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers, listSurveyQuestions, numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveyCounts } from '@/modules/surveys/pages/SurveyPage/describeSurveyCounts';
 import SurveyResultPageHead from '@/modules/surveys/pages/SurveyPage/SurveyResultPageHead/SurveyResultPageHead';

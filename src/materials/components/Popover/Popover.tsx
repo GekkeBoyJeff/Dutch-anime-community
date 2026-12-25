@@ -10,11 +10,10 @@ import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Title from '@/materials/basics/Title/Title';
 import Modal from '@/materials/components/Modal/Modal';
+import type { AvatarProps, ButtonProps } from '@/types/shapes';
 
 // How the panel looks:
 // panel: the title as a heading over fields, with room around them.

@@ -6,14 +6,12 @@ import { useRouter } from 'next/navigation';
 
 import { getSession } from '@/data/session';
 import { buildEventSitePath } from '@/lib/urls/buildEventUrls';
-import type { EventDetailProps } from '@/materials/contentBlocks/EventDetail/EventDetail';
 import EventDetail from '@/materials/contentBlocks/EventDetail/EventDetail';
+import type { CalendarEvent, CalendarProgrammeItem, EventDetailProps, EventSignUpFacts } from '@/modules/events/data/siteEvents';
 import { useEventAddress } from '@/modules/events/data/useEventAddress';
 import { useWhoGoes } from '@/modules/events/data/useWhoGoes';
-import type { CalendarEvent, CalendarProgrammeItem } from '@/modules/events/lib/buildCalendarFile';
 import { downloadCalendarFile } from '@/modules/events/lib/buildCalendarFile';
 import { buildEventSignUp } from '@/modules/events/lib/buildEventSignUp';
-import type { EventSignUpFacts } from '@/modules/events/lib/buildEventSignUp';
 
 export type ConnectedEventProps = {
 	// The event, as the page hands it over.

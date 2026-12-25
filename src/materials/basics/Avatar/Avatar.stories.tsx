@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import type { AvatarSize } from '@/types/shapes';
+
 import Avatar from './Avatar';
-import type { AvatarSize } from './Avatar';
 
 // The five sizes, smallest first, for the size control.
 const SIZES: AvatarSize[] = [24, 32, 40, 48, 64];

@@ -4,15 +4,15 @@ import { useState } from 'react';
 import { useDashboard } from '@/hooks/useDashboard';
 import { formatFileSize } from '@/lib/formatFileSize';
 import { buildConventionUrl } from '@/lib/urls/buildConsUrls';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
 import ConventionPractical from '@/modules/cons/components/ConventionPractical/ConventionPractical';
 import ConventionPracticalEditor from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import type { PracticalDraft } from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
 import { downloadConventionDocument, openConventionDocument } from '@/modules/cons/data/documents';
 import { editionPracticalQuery, useSaveEditionPractical } from '@/modules/cons/data/practicalParts';
+import type { PracticalDraft } from '@/modules/cons/data/practicalParts';
 import { formatPracticalChange } from '@/modules/cons/lib/formatPracticalChange';
+import type { ButtonProps } from '@/types/shapes';
 
 export type ConPracticalProps = {
 	// The con under Evenementen, whose files for the staff show and whose own Informatie is changed here.

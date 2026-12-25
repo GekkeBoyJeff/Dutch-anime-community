@@ -5,7 +5,6 @@
 import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
-import type { Responsive } from '@/lib/responsive';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -13,12 +12,11 @@ import Container from '@/materials/basics/Container/Container';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset, MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 import PhotoViewer from './PhotoViewer/PhotoViewer';
 

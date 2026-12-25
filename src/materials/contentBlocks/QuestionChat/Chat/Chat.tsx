@@ -1,9 +1,9 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import ChatMessage from '@/materials/components/ChatMessage/ChatMessage';
 import type { ChatMessageProps } from '@/materials/components/ChatMessage/ChatMessage';
+import type { MediaProps, MediaSize } from '@/types/shapes';
 
 export type ChatProps = {
 	// The channel on top, without the hash: 'welkom'. Leave it out for no bar on top.

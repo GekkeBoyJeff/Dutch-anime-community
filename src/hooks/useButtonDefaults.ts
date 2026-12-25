@@ -6,7 +6,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { ButtonSize } from '@/materials/basics/Button/Button';
+import type { ButtonSize } from '@/types/shapes';
 
 // The size and the icon side a frame gives every button inside it that names none of its own.
 export type ButtonDefaults = {

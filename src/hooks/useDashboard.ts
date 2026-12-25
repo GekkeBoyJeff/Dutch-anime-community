@@ -6,8 +6,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { OwnMember } from '@/data/viewer';
-import type { ViewerMap } from '@/lib/dashboardModules';
+import type { OwnMember, ViewerMap } from '@/data/viewer';
 
 // What the layout hands to every page: the signed-in member's map of the dashboard (src/lib/dashboardModules.ts),
 // with the counts beside the pages, a way to open the search and their own card, and a way to tell the menu which page

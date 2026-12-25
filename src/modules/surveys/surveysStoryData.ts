@@ -1,11 +1,10 @@
 import { buildSurveyAnswersUrl } from '@/lib/urls/buildSurveyUrls';
-import type { SurveyQuestionResult } from '@/modules/surveys/components/SurveyResultCard/SurveyResultCard';
-import type { SurveyNumbers, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
+import type { SurveyNumbers, SurveyQuestionResult, SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
+import type { StoredSurveyPage, SurveyFollowUp, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeSurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
 import { findSurveyProblems } from '@/modules/surveys/lib/findSurveyProblems';
 import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
-import type { StoredSurveyPage, SurveyFollowUp, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 import type { Tables } from '@/types/database.types';
 
 // A question with one choice, as "Wat leden willen" on Start shows the first of the newest survey.

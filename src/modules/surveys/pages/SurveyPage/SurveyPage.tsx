@@ -16,9 +16,9 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import { surveyQuery, useCloseSurvey } from '@/modules/surveys/data/surveys';
+import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/data/surveys';
 import { readSurveyFilters } from '@/modules/surveys/lib/readSurveyFilters';
 import { SURVEY_AUDIENCE_LABELS } from '@/modules/surveys/lib/surveyAudiences';
-import type { StoredSurveyPage, SurveyCondition } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyStatusTag, isSurveyOpen } from '@/modules/surveys/lib/surveyStatus';
 import type { Tables } from '@/types/database.types';
 

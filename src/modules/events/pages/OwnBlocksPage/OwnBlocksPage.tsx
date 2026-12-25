@@ -11,7 +11,6 @@ import { formatDate, formatDateTitle, formatTimeOfDay, formatTimeSpan } from '@/
 import { formatHours } from '@/lib/formatHours';
 import { buildEventPageUrl, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import Alert from '@/materials/basics/Alert/Alert';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Card from '@/materials/components/Card/Card';
@@ -37,6 +36,7 @@ import { buildRosterNotice } from '@/modules/events/lib/buildRosterNotice';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { buildStaffDay, countShortBy, findOwnRequest, isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { findContactName, formatBlockCount, formatRequestTime, formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
+import type { ButtonProps } from '@/types/shapes';
 
 import AvailabilityForm from './AvailabilityForm/AvailabilityForm';
 import type { AvailabilityDraft, DayPresence } from './AvailabilityForm/AvailabilityForm';

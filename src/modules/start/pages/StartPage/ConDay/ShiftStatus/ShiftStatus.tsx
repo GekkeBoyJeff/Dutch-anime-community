@@ -4,9 +4,9 @@ import { formatDate } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import { useReportLate } from '@/modules/events/data/conDay';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { OwnShift } from '@/modules/events/data/events';
 import { useRequestWithdrawal } from '@/modules/events/data/roster';
 import { findLateArrival } from '@/modules/events/lib/calculateRoster';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import { findContactName } from '@/modules/events/lib/describeRoster';
 
 import ShiftLateDialog from './ShiftLateDialog/ShiftLateDialog';

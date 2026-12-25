@@ -10,53 +10,11 @@ import { type AnimationEvent as ReactAnimationEvent, type CSSProperties, type Mo
 import { useOverlay } from '@/hooks/useOverlay';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuFeatured from '@/materials/components/MenuFeatured/MenuFeatured';
-import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
-
-// A page in a group of the menu.
-export type MenuPanelPage = {
-	// The page name, e.g. "Regels en veiligheid".
-	value: string;
-	// One line under the name, e.g. "De huisregels en hoe je iets meldt".
-	text?: string;
-	// Where the link goes.
-	url: string;
-	// How many things wait on the page, as a number at the end of its row.
-	count?: number;
-	// Whether the visitor is on this page or on a page under it: the link is marked and read out as the current page.
-	// Defaults to false.
-	isActive?: boolean;
-};
-
-// The pages under a row of the menu, and a highlighted block beside them.
-export type MenuPanelGroup = {
-	// The pages, in order.
-	items: MenuPanelPage[];
-	// The highlighted block beside the pages, in the second column on a tablet (the layout 'columns').
-	featured?: MenuFeaturedProps;
-};
-
-// A row of the menu: a page, or a group of pages under its name.
-export type MenuPanelItem = {
-	// The page name, e.g. "Agenda".
-	value: string;
-	// One line under the name, e.g. "Meetups, online avonden en de cons".
-	text?: string;
-	// Where the page is. A row with a group is a page too: its name goes there.
-	url: string;
-	// The pages under this one: in place under its row, or in the second column on a tablet (the layout 'columns').
-	// Defaults to none: the row is a plain link.
-	menu?: MenuPanelGroup;
-	// Whether this row is the current one. A plain row is then marked and read out as the current page; a group's row
-	// only while you are on the group's own address. Defaults to false.
-	isActive?: boolean;
-	// Whether something new waits under this row: a red dot at its end, read out as "nieuws". Defaults to false.
-	hasNews?: boolean;
-};
+import type { ButtonProps, MenuPanelItem, MenuPanelPage } from '@/types/shapes';
 
 export type MenuPanelProps = {
 	// The id of the menu, for the aria-controls of the button that opens it.

@@ -11,10 +11,9 @@ import { hasErrorCode } from '@/data/hasErrorCode';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { removeImage, storePickedImage } from '@/data/uploadImage';
+import type { PickedImage } from '@/data/uploadImage';
 import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth } from '@/lib/formatDates';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
-import type { ConsEditor, ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import { CONVENTION_LOGO_BUCKET, getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
 import { loadConventionMail, loadConventionMailAddresses } from '@/modules/cons/data/conventionMail';
@@ -25,9 +24,40 @@ import type { EditionNumbers } from '@/modules/cons/data/editions';
 import { findLastChanged, loadPracticalParts, toPracticalChange } from '@/modules/cons/data/practicalParts';
 import type { LoadedPracticalPart, PracticalChange } from '@/modules/cons/data/practicalParts';
 import { getConventionActivities } from '@/modules/cons/lib/conventionActivities';
-import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { Enums, Tables } from '@/types/database.types';
+import type { KeyedListItem } from '@/types/shapes';
+
+// Someone who may be chosen to keep the contact: a member who may change Cons.
+export type ConsEditor = {
+	memberId: number;
+	name: string;
+};
+
+// A convention as ConventionDialog ("Nieuwe conventie", "Conventie aanpassen") hands it back: what was typed and
+// chosen. useCreateConvention and useChangeConvention save it.
+export type ConventionDraft = {
+	name: string;
+	// The short name on a member's badge ("DCC"), at most 12 characters.
+	shortName: string;
+	// The colour of the square with its short name and of its members' badges.
+	colour: Enums<'convention_colour'>;
+	// Its logo, stored or just picked. Defaults to none: the square shows the short name.
+	logo?: PickedImage;
+	// What DAC does there: a stand, events or both. At least one is needed.
+	activities: ConventionActivity[];
+	place: string;
+	// How often it comes back: 1 to 4 times a year.
+	editionsPerYear: number;
+	// Its site as typed; empty for none.
+	website: string;
+	// Who at DAC keeps the contact; null for nobody. A new convention leaves it to the database: whoever makes it.
+	contactMemberId: number | null;
+};
+
+// What DAC does at a convention: a stand, events, or both. The database keeps it as two columns, has_stand and
+// has_events; getConventionActivities reads them, and CONVENTION_ACTIVITY_KEYS lists the two in order.
+export type ConventionActivity = 'stand' | 'events';
 
 // One edition of a convention: a con under Evenementen.
 export type ConventionEdition = {

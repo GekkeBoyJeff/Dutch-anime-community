@@ -4,11 +4,11 @@ import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset } from '@/types/shapes';
 
 // A text link after the status, to the Help mee form: 'Geef je op', 'Laat het weten'.
 export type StatusTableLink = {

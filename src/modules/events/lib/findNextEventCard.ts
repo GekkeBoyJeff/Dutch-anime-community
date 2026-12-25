@@ -3,8 +3,8 @@
 // Why: the menu then keeps itself up to date; a card typed by hand stays on an evening long after it stopped.
 // Use: const card = findNextEventCard(await loadSiteEvents(supabase)); (the events in the order they happen next)
 
-import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
 import type { SiteEvent } from '@/modules/events/data/siteEvents';
+import type { MenuFeaturedProps } from '@/types/shapes';
 
 export const findNextEventCard = (events: SiteEvent[]): MenuFeaturedProps | undefined => {
 	const nextEvent = events.find((event) => event.isComing);

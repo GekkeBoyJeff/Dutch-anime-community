@@ -3,36 +3,8 @@ import type { CSSProperties } from 'react';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-
-// Who wrote the post.
-export type PostCardAuthor = {
-	// Their name, e.g. "Name Surname".
-	name: string;
-	// What they do at DAC, e.g. "Redacteur".
-	role?: string;
-	// Their Discord photo.
-	avatarUrl?: string;
-};
-
-export type PostCardProps = {
-	// The headline.
-	title: string;
-	// What kind of post it is, the first word of the line above the title: "Nieuws", "Bedankpost" or "Samenwerking".
-	label: string;
-	// When it was posted, written out, e.g. "12 november". Lists and cards show it; the post itself does not. Defaults to
-	// none.
-	date?: string;
-	// The first lines of the post; the card shows two lines at most.
-	intro?: string;
-	// The photo. Without one the grey frame shows (PhotoPlaceholder).
-	media?: MediaProps;
-	// Who wrote it, shown under the first lines. On the news overview only the newest post gets it.
-	author?: PostCardAuthor;
-	// Where the post leads. The whole post is the link.
-	url?: string;
-};
+import type { PostCardProps } from '@/modules/content/data/sitePosts';
 
 // The print leans a little, each post its own way, so a row of cards looks like loose photos. The angle
 // follows from the title, so a post leans the same way wherever it shows up.

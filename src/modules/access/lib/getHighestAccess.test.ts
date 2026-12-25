@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { Access, InternalRole, Rank } from '@/lib/ranksAndRoles';
+import type { Access, InternalRole, Rank } from '@/data/viewer';
 import type { AccessCell } from '@/modules/access/data/access';
 
 import { getHighestAccess } from './getHighestAccess';

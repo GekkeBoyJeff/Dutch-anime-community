@@ -9,12 +9,10 @@ import DrawingView from '@/modules/pictionary/components/DrawingView/DrawingView
 import RoundClock from '@/modules/pictionary/components/RoundClock/RoundClock';
 import RoundStamp from '@/modules/pictionary/components/RoundStamp/RoundStamp';
 import TodayDrawings from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
-import type { TodayDrawing } from '@/modules/pictionary/components/TodayDrawings/TodayDrawings';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
+import type { DrawingStroke, EndedRound, PictionaryDrawing, TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import { HINT_KINDS } from '@/modules/pictionary/lib/hintShape';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
-import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 import { formatRoundOutcome, getRoundClock, getRoundDay, getRoundOutcomeTone } from '@/modules/pictionary/lib/savedRound';
 

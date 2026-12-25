@@ -2,9 +2,9 @@ import { formatPeople } from '@/lib/formatPeople';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import type { SurveyResultPageItem } from '@/modules/surveys/data/surveyResults';
+import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import { describeSurveyRule } from '@/modules/surveys/lib/describeSurveyCondition';
 import { hasSurveyPageRule } from '@/modules/surveys/lib/surveyPages';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyResultPageHeadProps = {
 	// The page with how many it showed to.

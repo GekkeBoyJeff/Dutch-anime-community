@@ -1,6 +1,5 @@
 import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -13,6 +12,7 @@ import { formatContribution } from '@/modules/events/lib/describeEvent';
 import { getStoredAgeNote } from '@/modules/events/lib/describeEventForm';
 import type { MissingEventFields } from '@/modules/events/lib/describeEventForm';
 import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
+import type { IconName } from '@/types/shapes';
 
 export type EventPreviewProps = {
 	// The form as it is filled in now.

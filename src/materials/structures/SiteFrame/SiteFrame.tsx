@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';
-import type { FooterProps } from '@/materials/structures/Footer/Footer';
 import Footer from '@/materials/structures/Footer/Footer';
-import type { NavigationProps } from '@/materials/structures/Navigation/Navigation';
 import Navigation from '@/materials/structures/Navigation/Navigation';
+import type { FooterProps, NavigationProps } from '@/types/shapes';
 
 import SiteFrameScroll from './SiteFrameScroll';
 

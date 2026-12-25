@@ -12,10 +12,9 @@
 import { useState } from 'react';
 
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
-import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
+import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useRoundNow } from '@/modules/pictionary/hooks/useRoundNow';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { EMPTY_DRAWING } from '@/modules/pictionary/lib/renderDrawing';
 import { clearRound, loadRound, OWN_IDEA_TITLE, saveRound } from '@/modules/pictionary/lib/savedRound';
 import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';

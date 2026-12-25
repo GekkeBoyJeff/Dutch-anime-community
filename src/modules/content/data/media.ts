@@ -11,11 +11,11 @@ import { getSupabase } from '@/data/supabase';
 import { removeImage, uploadImage } from '@/data/uploadImage';
 import { useSave } from '@/data/useSave';
 import { buildPageEditorUrl, buildPostUrl } from '@/lib/urls/buildContentUrls';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import { MEDIA_BUCKET } from '@/modules/content/data/mediaPhotos';
 import { UNTITLED_POST } from '@/modules/content/data/posts';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { Tables } from '@/types/database.types';
+import type { KeyedListItem } from '@/types/shapes';
 
 // The photo types the media bucket takes.
 export const MEDIA_FILE_TYPES = 'image/jpeg,image/png,image/webp,image/svg+xml';

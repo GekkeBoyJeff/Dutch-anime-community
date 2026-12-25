@@ -1,6 +1,5 @@
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
 import type { DossierMember } from '@/modules/members/data/dossier';
-import type { TeamPerson } from '@/modules/members/data/team';
+import type { MemberCardProps, TeamPerson } from '@/modules/members/data/team';
 
 // A member as their dossier loads them, in the server and without a photo: the one the dialogs of the dossier (a warn,
 // a ban, a link) and its overview are about.

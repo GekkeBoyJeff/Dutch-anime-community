@@ -5,13 +5,14 @@
 // problems of a page's rule from the rest.
 // Why: the editor greys out "Versturen" and points at what is wrong, such as a rule that no longer holds because the
 // question it looks at changed, before send_survey() refuses it. The two must agree, so the tests beside this file hold
-// the cases of the pgTAP tests. What the types of surveyPages.ts already rule out (a page that is not an object, a kind
+// the cases of the pgTAP tests. What the types of surveys.ts already rule out (a page that is not an object, a kind
 // that is not one of the six, true or false written as text, a follow-up question with follow-up questions of its own)
 // is not checked again.
 // Use: const problems = findSurveyProblems(pages); const isSendable = problems.length === 0;
 // const brokenRules = problems.filter(isSurveyRuleProblem);
 
 import { capitalize } from '@/lib/capitalize';
+import type { StoredSurveyPage, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
 import {
 	getSurveyQuestionTitle,
@@ -25,7 +26,7 @@ import {
 	numberSurveyQuestions,
 	trimSpaces,
 } from '@/modules/surveys/lib/surveyPages';
-import type { StoredSurveyPage, SurveyListedQuestion, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyListedQuestion } from '@/modules/surveys/lib/surveyPages';
 
 // What is wrong: one kind for each refusal of the database, with its words there.
 export type SurveyProblemKind =

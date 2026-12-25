@@ -1,5 +1,5 @@
 import { classNames } from '@/lib/classNames';
-import type { LetterMarkTone } from '@/materials/basics/LetterMark/LetterMark';
+import type { LetterMarkTone } from '@/types/shapes';
 
 // The stamp's size: 's' in a row of small stamps (46 px), 'm' in a card (78 px), 'l' on a page of its own (72 px on a
 // phone, 112 px from the tablet up).

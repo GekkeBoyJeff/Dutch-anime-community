@@ -1,5 +1,5 @@
+import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/data/surveys';
 import { isSurveyConditionMet } from '@/modules/surveys/lib/findShownSurveyPages';
-import type { StoredSurveyPage, SurveyAnswer, SurveyAnswers } from '@/modules/surveys/lib/surveyPages';
 
 import SurveyQuestionStep from './SurveyQuestionStep/SurveyQuestionStep';
 

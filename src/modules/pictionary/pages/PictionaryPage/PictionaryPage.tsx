@@ -9,7 +9,6 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import { getDutchDay } from '@/lib/formatDates';
 import { PICTIONARY_LIBRARY_URL } from '@/lib/urls/buildPictionaryUrls';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import type { ToolBarClock } from '@/materials/dashboard/ToolBar/ToolBar';
 import PictionaryFrame from '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame';
@@ -18,14 +17,15 @@ import type { AnimeCatalogAndHints, CatalogAnime } from '@/modules/pictionary/da
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
 import { pictionaryEventsQuery } from '@/modules/pictionary/data/pictionaryEvents';
 import { todayRoundsQuery, useAddTodayRound, useNameTodayRound } from '@/modules/pictionary/data/todayRounds';
+import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useSendPublicScreen } from '@/modules/pictionary/hooks/useSendPublicScreen';
 import { findAnimeHints } from '@/modules/pictionary/lib/findAnimeHints';
 import type { PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
 import { getScreenStatus, openPublicScreen } from '@/modules/pictionary/lib/publicScreen';
 import { getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 import { ADD_SECONDS, addSeconds, formatRoundTime, getRoundClock } from '@/modules/pictionary/lib/savedRound';
 import type { PictionaryRound, RoundDrawnTime } from '@/modules/pictionary/lib/savedRound';
+import type { ButtonProps } from '@/types/shapes';
 
 import AnimeChooser from './AnimeChooser/AnimeChooser';
 import { downloadDrawing } from './downloadDrawing';

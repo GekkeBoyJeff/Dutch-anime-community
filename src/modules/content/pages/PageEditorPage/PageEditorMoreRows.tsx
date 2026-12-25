@@ -1,5 +1,5 @@
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import ListItem from '@/materials/components/ListItem/ListItem';
+import type { IconName } from '@/types/shapes';
 
 import type { PageEditorPanelKey } from './usePageEditorChoice';
 

@@ -5,78 +5,17 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import IconFactList from '@/materials/components/IconFactList/IconFactList';
-import type { IconFact } from '@/materials/components/IconFactList/IconFactList';
 import Hero from '@/materials/contentBlocks/Hero/Hero';
 import PageHeader from '@/materials/contentBlocks/PageHeader/PageHeader';
 import PhotoMosaic from '@/materials/contentBlocks/PhotoMosaic/PhotoMosaic';
-import type { PostKind } from '@/materials/contentBlocks/PostOverview/PostOverview';
-import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
+import type { ArticlePost, PostCardProps } from '@/modules/content/data/sitePosts';
 
 import MoreNews from './MoreNews';
 import ShareLinks from './ShareLinks';
-
-// Who wrote a post: the editor who published it.
-export type ArticleAuthor = {
-	// Their name, in "Geschreven door …".
-	name: string;
-	// What they do at DAC: 'Redacteur'.
-	role: string;
-};
-
-// One figure of a thank-you post: '412' and 'kaarten gescand'.
-export type ArticleFigure = {
-	// The number, large: '412'.
-	value: string;
-	// What it counts, under the number: 'kaarten gescand'.
-	label: string;
-};
-
-// The parts of a thank-you post (bedankpost) that come from its event. The editor can leave each one out.
-export type ArticleThanks = {
-	// The figures of the con: a number and what it counts. A figure of 0 is left out.
-	figures?: ArticleFigure[];
-	// The photos of the event from Media, newest first: five show in the photo block, the viewer shows all of them.
-	photos?: MediaProps[];
-	// The first names of the staff who want to be on the site.
-	staff?: string[];
-};
-
-// The partner of a paid partnership, once, in the yellow tag beside the kind: "In samenwerking met …".
-export type ArticlePaidBy = {
-	// Their name.
-	name: string;
-	// Their site, behind the name.
-	url?: string;
-};
-
-// A post as the article shows it: the fields of the post editor, with the dates and the author from publishing.
-export type ArticlePost = {
-	// News, a thank-you post, or a paid partnership (shown as "Samenwerking" in lists).
-	kind: PostKind;
-	// When it was published, written out, for lists and cards; the post itself says it in its facts.
-	date: string;
-	// The title, as the page's <h1>.
-	title: string;
-	// The short description under the title, and the line on its card.
-	intro: string;
-	// The photo that fills the head. Defaults to none: the head is in words on white.
-	media?: MediaProps;
-	// Who wrote it, at the bottom.
-	author: ArticleAuthor;
-	// A paid partnership's partner.
-	paidBy?: ArticlePaidBy;
-	// The facts under the photo: when it was placed (and changed), the event it is about, the partner it is with.
-	facts: IconFact[];
-	// The text, with its headings, as simple HTML. Defaults to none: the post shows only its title and description.
-	text?: string;
-	// A thank-you post's figures, photos and staff.
-	thanks?: ArticleThanks;
-};
 
 export type ArticleProps = {
 	// The post.

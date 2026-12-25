@@ -7,8 +7,8 @@
 // and of the menu, so a page further along that order comes from the right.
 // Use: const kind = getPageTransition(modules, new URL(window.location.href), new URL(url, window.location.href));
 
+import type { DashboardModule } from '@/data/viewer';
 import { DASHBOARD_URL, findPlace, isFullScreenPage } from '@/lib/dashboardModules';
-import type { DashboardModule } from '@/lib/dashboardModules';
 
 // The kinds of move. usePageTransition.scss gives each its look: the page fades out ('switch'), slides aside as well
 // ('forward', 'back', while DashboardPage.scss brings the new page in from the other side), or fades while the row and

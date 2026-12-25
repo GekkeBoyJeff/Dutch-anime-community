@@ -14,9 +14,9 @@ import DayPicker from '@/materials/forms/DayPicker/DayPicker';
 import Field from '@/materials/forms/Field/Field';
 import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import Select from '@/materials/forms/Select/Select';
+import type { ConDayTimes } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
 import { addMinutes, countBlocksInDay, getNextDay, isLaterOnDay, isOpenIntoNight } from '@/modules/events/lib/calculateConDay';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatBlockCount } from '@/modules/events/lib/describeRoster';
 
 export type EditionDaysStepProps = {

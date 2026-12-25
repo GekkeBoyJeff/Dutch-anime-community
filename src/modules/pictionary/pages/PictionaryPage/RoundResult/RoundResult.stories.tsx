@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { OWN_IDEA_TITLE } from '@/modules/pictionary/lib/savedRound';
 import {
 	ANIME_HINTS,

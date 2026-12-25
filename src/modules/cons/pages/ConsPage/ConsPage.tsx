@@ -15,11 +15,9 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import DataTable from '@/materials/dashboard/DataTable/DataTable';
 import type { DataTableItem } from '@/materials/dashboard/DataTable/DataTable';
 import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
-import type { ConventionDraft } from '@/modules/cons/components/ConventionDialog/ConventionDialog';
 import ConventionDialog from '@/modules/cons/components/ConventionDialog/ConventionDialog';
-import type { ListedConvention } from '@/modules/cons/data/conventions';
+import type { ConventionActivity, ConventionDraft, ListedConvention } from '@/modules/cons/data/conventions';
 import { conventionsQuery, useCreateConvention } from '@/modules/cons/data/conventions';
-import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS, formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount } from '@/modules/cons/lib/describeConventionEditions';
 

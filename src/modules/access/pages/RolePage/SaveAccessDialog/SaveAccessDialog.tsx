@@ -1,8 +1,8 @@
+import type { Access } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
 import { ACCESS_LABELS, ACCESS_ORDER } from '@/lib/ranksAndRoles';
-import type { Access } from '@/lib/ranksAndRoles';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import Modal from '@/materials/components/Modal/Modal';
 import type { AccessChange } from '@/modules/access/data/access';

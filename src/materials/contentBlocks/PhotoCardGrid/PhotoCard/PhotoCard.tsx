@@ -1,9 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import type { MediaProps, MediaSize, PhotoPlaceholderName } from '@/types/shapes';
 
 export type PhotoCardProps = {
 	// What the photo is of, e.g. "De DAC Meet" or "Spelletjesmiddag".

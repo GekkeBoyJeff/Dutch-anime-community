@@ -1,24 +1,11 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import type { TodayDrawing } from '@/modules/pictionary/data/todayRounds';
 import { formatRoundOutcome, formatRoundTime } from '@/modules/pictionary/lib/savedRound';
-
-// One round of today, as the card shows it.
-export type TodayDrawing = {
-	// Its number of the day, which tells the rounds apart.
-	number: number;
-	// The anime that was drawn.
-	title: string;
-	// The seconds it took to guess, or null when nobody guessed it.
-	guessedAfterSeconds: number | null;
-	// The drawing, or the anime's cover for a round drawn on paper. Defaults to none: an empty frame, for a round of an
-	// anime without a cover.
-	media?: MediaProps;
-};
 
 // How the rounds are laid out: 'card', small on one card with its head, beside the stack; 'row', large, each on a card
 // of its own in one row, on the "Publieksscherm" between rounds.

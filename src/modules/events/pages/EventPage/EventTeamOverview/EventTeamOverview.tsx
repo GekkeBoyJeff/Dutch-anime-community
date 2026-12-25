@@ -5,7 +5,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Stack from '@/materials/basics/Stack/Stack';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import CountBar from '@/materials/dashboard/CountBar/CountBar';
@@ -18,6 +17,7 @@ import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/Progra
 import type { SignUpSheet } from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 import type { Tables } from '@/types/database.types';
+import type { Fact } from '@/types/shapes';
 
 export type EventTeamOverviewProps = {
 	// The meetup or online evening, with its numbers.

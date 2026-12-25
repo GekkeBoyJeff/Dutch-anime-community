@@ -12,7 +12,6 @@ import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
@@ -20,54 +19,13 @@ import Field from '@/materials/forms/Field/Field';
 import Form from '@/materials/forms/Form/Form';
 import type { FormValues } from '@/materials/forms/Form/Form';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { submitFormMessage } from '@/modules/messages/data/contactForm';
+import type { ContactFormContent, ContactFormField } from '@/modules/messages/data/siteForms';
 import { isOwnFormField } from '@/modules/messages/lib/contactFormFields';
 import type { Database } from '@/types/database.types';
-
-// One field of the contact form.
-export type ContactFormField = {
-	// What kind of field: a line of text, an e-mail address, a choice or a message of several lines.
-	kind: 'text' | 'email' | 'select' | 'message';
-	// The key the value is sent under: 'name'.
-	name: string;
-	// The label above the field: 'Naam'.
-	label: string;
-	// The grey text in an empty field: 'Je naam'.
-	placeholder?: string;
-	// For a choice: the choices to pick from.
-	items?: SelectOption[];
-	// For a choice: the option chosen at the start.
-	defaultValue?: string;
-	// The form cannot be sent while this field is empty. Defaults to false.
-	required?: boolean;
-	// The most characters a text field or a message takes, as the database allows: 200 for the subject. Defaults to
-	// no limit.
-	maxLength?: number;
-	// Takes the whole row from the tablet up. A text field and an e-mail field sit two to a row; a choice and a
-	// message always take the whole row. Defaults to false.
-	isWide?: boolean;
-};
-
-// What the form holds: its name for Berichten, its fields as data, the line about your data, and the button. The form
-// sends itself to the Oyabun under Berichten, so its fields must include `name`, `email`, `topic` (a choice whose
-// values are the topics: 'contact', 'cons', 'partners', 'pers', 'help_mee'), `subject` (a line of text, the title of
-// the message in Berichten) and `message`, and may include `discord_handle` (the sender's Discord name, which Berichten
-// shows with the form). Any other field goes along under its label and shows in Berichten as a row of its own.
-export type ContactFormContent = {
-	// Its name in "Berichten › Formulieren" ("Help mee"), which a message takes along so the form is known again on
-	// another page; the visitor does not see it. Defaults to none: a message then keeps no form name.
-	name?: string;
-	// The fields, in order.
-	fields: ContactFormField[];
-	// The line under the fields, about what happens with your data. May contain a link: 'Meer in de
-	// <a href="/privacy/">privacyverklaring</a>.'.
-	note?: string;
-	// The text on the button: 'Verstuur'.
-	submit: string;
-};
+import type { Colorset } from '@/types/shapes';
 
 // One other way to reach DAC, beside the form.
 export type ContactFormContact = {

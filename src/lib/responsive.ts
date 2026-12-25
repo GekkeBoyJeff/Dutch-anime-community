@@ -1,20 +1,14 @@
-// What: the type of a prop that can change with the screen width, such as a column's span or a photo's shape, the
-// function that turns it into CSS classes, and the one that fills in every screen width.
+// What: the function that turns a prop that can change with the screen width, such as a column's span or a photo's
+// shape, into CSS classes, and the one that fills in every screen width.
 // Why: Column, MemberCard, UserChip and Media all take such a prop, and their stylesheets read the classes in the same
 // order as `bp()` in _tokens.scss, so every component writes them the same way.
 // Use: className={buildResponsiveClasses('is', span)} with span = { tablet: 6, desktop: 4 } → 'is-6-tablet is-4-desktop'
 //      const ratios = getBreakpointValues(ratio, '16by10'); ratios.tablet
 
+import type { Responsive } from '@/types/shapes';
+
 // The screen widths a responsive value can name, from the phone up.
 export type Breakpoint = 'default' | 'tablet' | 'desktop';
-
-// One value for every screen width, or one per screen such as `{ default: x, desktop: y }`: x on a phone and a
-// tablet, y on a desktop. `default` is the phone; each value holds from that width up, until a wider one sets another.
-export type Responsive<Value> = Value | {
-	default?: Value;
-	tablet?: Value;
-	desktop?: Value;
-};
 
 // A responsive value with every screen width filled in.
 export type BreakpointValues<Value> = Record<Breakpoint, Value>;

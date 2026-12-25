@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import type { FieldSection } from '@/modules/content/lib/blockEditor';
 import { formatBlockSummary } from '@/modules/content/lib/blockLines';
 import { copyWithValueAt, filterVisibleSections, isShown } from '@/modules/content/lib/blockValues';
 import { findRequiredPaths } from '@/modules/content/lib/pageProblems';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 import PageEditorPanel from '@/modules/content/pages/PageEditorPage/PageEditorPanel/PageEditorPanel';
 import PageEditorPanelGroup from '@/modules/content/pages/PageEditorPage/PageEditorPanelGroup/PageEditorPanelGroup';
+import type { MenuItem } from '@/types/shapes';
 
 import BlockFieldInput, { BlockFieldSlot } from './BlockFieldInput';
 

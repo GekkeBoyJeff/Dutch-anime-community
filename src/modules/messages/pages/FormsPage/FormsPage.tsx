@@ -10,7 +10,6 @@ import type { FilterChoice, FilterChoiceSection } from '@/lib/filterByChoices';
 import { formatList } from '@/lib/formatList';
 import { matchesSearch } from '@/lib/matchesSearch';
 import { CLOSING_URL, FORMS_URL } from '@/lib/urls/buildMessageUrls';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import type { EmptyStateProps } from '@/materials/components/EmptyState/EmptyState';
 import Modal from '@/materials/components/Modal/Modal';
 import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
@@ -24,6 +23,7 @@ import type { MessageChange } from '@/modules/messages/data/messages';
 import { useChangeMessage } from '@/modules/messages/data/messages';
 import { FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib/describeMailbox';
 import { removeGreeting } from '@/modules/messages/lib/formatMessageText';
+import type { TagProps } from '@/types/shapes';
 
 // The pages a form was filled in on, each once, in the order they first came.
 const listFilledPages = (forms: FormMessage[]): string[] => [...new Set(forms.map((form) => form.filledOn))];

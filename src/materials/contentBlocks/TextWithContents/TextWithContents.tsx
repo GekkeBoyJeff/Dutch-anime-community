@@ -8,10 +8,10 @@ import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset } from '@/types/shapes';
 
 // One part of the statement, with its own heading in the list "Op deze pagina".
 export type TextWithContentsPart = {

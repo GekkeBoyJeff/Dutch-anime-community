@@ -12,7 +12,10 @@ import type { ConversationFormNotice, ConversationItem, ConversationMember } fro
 import type { SiteForm } from '@/modules/messages/data/siteForms';
 import { loadSiteForms } from '@/modules/messages/data/siteForms';
 import { TOPICS } from '@/modules/messages/lib/messageTopics';
-import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
+import type { Database } from '@/types/database.types';
+
+// What a message is about: the forms of the site, and the [Topic] in the subject of a mail.
+export type MessageTopic = Database['public']['Enums']['message_topic'];
 
 // A form as the page shows it.
 export type FormMessage = {

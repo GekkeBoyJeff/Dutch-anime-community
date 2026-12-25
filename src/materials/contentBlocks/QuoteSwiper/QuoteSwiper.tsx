@@ -1,11 +1,11 @@
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Note from '@/materials/components/Note/Note';
 import type { NoteProps } from '@/materials/components/Note/Note';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import Swiper from '@/materials/components/Swiper/Swiper';
+import type { Colorset } from '@/types/shapes';
 
 import QuoteCard from './QuoteCard/QuoteCard';
 import type { QuoteCardMember } from './QuoteCard/QuoteCard';

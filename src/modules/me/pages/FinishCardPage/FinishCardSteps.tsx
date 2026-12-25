@@ -4,7 +4,6 @@ import { DASHBOARD_URL } from '@/lib/dashboardModules';
 import { getFirstName } from '@/lib/getFirstName';
 import { buildFinishCardUrl } from '@/lib/urls/buildOwnUrls';
 import Alert from '@/materials/basics/Alert/Alert';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Chip from '@/materials/components/Chip/Chip';
 import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutField';
 import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
@@ -14,6 +13,7 @@ import type { OwnCard } from '@/modules/me/data/ownCard';
 import type { OwnDetails } from '@/modules/me/data/ownDetails';
 import { useAnswerCardStep } from '@/modules/me/data/ownDetails';
 import type { PushDevice } from '@/modules/me/data/push';
+import type { ButtonProps } from '@/types/shapes';
 
 import FinishCardFrame from './FinishCardFrame';
 import NotificationsStep from './NotificationsStep';

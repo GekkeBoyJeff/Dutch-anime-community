@@ -11,12 +11,20 @@ import type { QueryData } from '@supabase/supabase-js';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { buildDossierUrl } from '@/lib/urls/buildMemberUrls';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { Fact } from '@/materials/components/FactList/FactList';
-import type { MailHtmlProps } from '@/modules/messages/components/MessageInbox/MessageConversation/MailHtml/MailHtml';
 import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
 import { toPlainText } from '@/modules/messages/lib/formatMessageText';
 import { cutQuotedHtml, cutQuotedReply } from '@/modules/messages/lib/replyMarker';
+import type { AvatarProps, Fact } from '@/types/shapes';
+
+// What MailHtml shows of a mail that came in with HTML; toReceivedMailItem makes it.
+export type MailHtmlProps = {
+	// The mail's row, which mail-image checks the member may read before it fetches a picture from the web.
+	mailId: number;
+	// The mail's HTML as mail-sync cleaned and stored it, without the quote of an earlier mail (cutQuotedHtml).
+	html: string;
+	// The parts of the mail its HTML shows as pictures (cid:), fetched from the mailbox like its files.
+	pictures: ConversationAttachment[];
+};
 
 // What a menu item does.
 export type MessageChange = 'archive' | 'unarchive' | 'unread';

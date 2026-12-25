@@ -9,50 +9,14 @@ import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import SurveyAnswer from '@/modules/surveys/components/SurveyAnswer/SurveyAnswer';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
-import type { SurveyOpenAnswerItem } from '@/modules/surveys/data/surveyResults';
-import type { SurveySkip } from '@/modules/surveys/lib/describeSurveyCondition';
+import type { SurveyFollowUpResult, SurveyOpenAnswerItem, SurveyQuestionResult } from '@/modules/surveys/data/surveyResults';
+import type { SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { formatAnswerCount } from '@/modules/surveys/lib/formatAnswerCount';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
-import type { SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle } from '@/modules/surveys/lib/surveyPages';
 
-import type { SurveyFollowUpCount } from './SurveyQuestionChart/SurveyQuestionChart';
 import SurveyQuestionChart from './SurveyQuestionChart/SurveyQuestionChart';
-
-// One follow-up question with its numbers and, when it is open, its first answers.
-export type SurveyFollowUpResult = SurveyFollowUpCount & {
-	// How many gave each answer it can have, in order; none when it is open.
-	counts: number[];
-	// Its first answers with who gave them, when it is open; none otherwise.
-	firstAnswers: SurveyOpenAnswerItem[];
-	// The page of all its answers, for "Alle 11" when it is open. Defaults to none: no link, as on paper.
-	answersUrl?: string;
-};
-
-// One question of a survey with its numbers, its follow-up questions and, for an open question, its first answers.
-export type SurveyQuestionResult = {
-	// The page of all its answers, for "Alle 64" when it is open. Defaults to none: no link, as on paper.
-	answersUrl?: string;
-	// Its number in the survey, from 1.
-	number: number;
-	question: SurveyQuestion;
-	// How many answered it.
-	answered: number;
-	// How many its page showed to, for "148 antwoorden van 152" when fewer answered.
-	shownTo: number;
-	// How many gave each answer it can have (each choice, "Iets anders" last, or each score), in order; none for an open
-	// question.
-	counts: number[];
-	// The first answers to an open question with who gave them; none for any other question.
-	firstAnswers: SurveyOpenAnswerItem[];
-	followUps: SurveyFollowUpResult[];
-	// For a yes-or-no question a later page's rule looks at: who that rule sent past the page.
-	skip?: SurveySkip;
-	// A long list shows every answer instead of its five most picked with "Alle 12 keuzes", as on paper, where nothing
-	// can be clicked. Defaults to false.
-	isEveryChoiceShown?: boolean;
-};
 
 export type SurveyResultCardProps = {
 	// The question with its numbers, follow-up questions and first answers.

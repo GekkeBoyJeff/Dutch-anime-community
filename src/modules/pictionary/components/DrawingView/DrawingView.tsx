@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
+import type { PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { useDrawingCanvas } from '@/modules/pictionary/hooks/useDrawingCanvas';
-import type { PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
 
 export type DrawingViewProps = {
 	// The drawing to show, also while it is being made.

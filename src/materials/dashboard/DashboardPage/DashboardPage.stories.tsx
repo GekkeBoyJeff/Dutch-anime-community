@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Card from '@/materials/components/Card/Card';
 import ListItem from '@/materials/components/ListItem/ListItem';
+import type { IconName } from '@/types/shapes';
 
 import DashboardPage from './DashboardPage';
 import type { DashboardPageHeader, DashboardPageWithQuery } from './DashboardPage';

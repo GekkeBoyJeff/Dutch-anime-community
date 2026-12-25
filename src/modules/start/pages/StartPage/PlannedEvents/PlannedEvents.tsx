@@ -4,7 +4,7 @@ import Card from '@/materials/components/Card/Card';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import Swiper from '@/materials/components/Swiper/Swiper';
 import EventCard from '@/modules/events/components/EventCard/EventCard';
-import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
+import type { EventCardProps } from '@/modules/events/data/events';
 
 export type PlannedEventsProps = {
 	// The coming events: a member's own first, then by date; the event team's by date.

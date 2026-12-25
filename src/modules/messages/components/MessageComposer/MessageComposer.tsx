@@ -19,7 +19,7 @@ import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { openChosenFile } from '@/modules/messages/data/attachments';
-import type { AddressChoice, AddressFieldSection } from '@/modules/messages/data/mail';
+import type { AddressChoice, AddressFieldSection, ComposerMailbox } from '@/modules/messages/data/mail';
 import { useSendNewMail } from '@/modules/messages/data/mail';
 import type { MessageDraft, MessageTarget } from '@/modules/messages/data/messages';
 import { useSendReply } from '@/modules/messages/data/messages';
@@ -28,14 +28,6 @@ import { formatMailboxName, FORMS_MAILBOX_ADDRESS } from '@/modules/messages/lib
 import type { AddressFieldTaken } from './AddressField/AddressField';
 import AddressField from './AddressField/AddressField';
 import ComposerClosing, { useComposerClosing } from './ComposerClosing';
-
-// A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
-export type ComposerMailbox = {
-	id: number;
-	address: string;
-	// Empty when only the member holds it.
-	otherHolders: string[];
-};
 
 // 'answer' stands at the bottom of a conversation, a rounded line until it gets the focus; 'new' is "Nieuwe mail":
 // always open, with its heading, the mailbox it goes from and its subject, and on a phone a page of its own over the

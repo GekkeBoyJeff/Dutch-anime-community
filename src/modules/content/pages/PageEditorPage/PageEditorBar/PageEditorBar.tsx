@@ -1,11 +1,10 @@
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EditorBar from '@/materials/dashboard/EditorBar/EditorBar';
 import type { EditorBarTool } from '@/materials/dashboard/EditorBar/EditorBar';
 import { PREVIEW_DEVICES } from '@/modules/content/components/SitePreview/SitePreview';
 import type { PreviewDevice } from '@/modules/content/components/SitePreview/SitePreview';
+import type { ButtonProps, TagProps } from '@/types/shapes';
 
 export type PageEditorBarProps = {
 	// The name of the page ("Over DAC").

@@ -3,10 +3,10 @@ import { getFirstName } from '@/lib/getFirstName';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
+import type { OwnShift } from '@/modules/events/data/events';
 import { useTickTakeHomeItem } from '@/modules/events/data/packing';
 import { findNextConDay } from '@/modules/events/lib/calculateConDay';
 import { buildStaffDay } from '@/modules/events/lib/calculateRoster';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
 import ShiftCard from '@/modules/start/pages/StartPage/ConDay/ShiftCard/ShiftCard';
 
 type TakeHomeListProps = {

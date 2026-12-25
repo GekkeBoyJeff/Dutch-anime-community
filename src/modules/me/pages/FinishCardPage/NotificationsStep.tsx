@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { isInstalledApp } from '@/lib/isInstalledApp';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import type { PushDevice } from '@/modules/me/data/push';
 import { tellPushResult, useSubscribeToPush } from '@/modules/me/data/push';
+import type { ButtonProps, IconName } from '@/types/shapes';
 
 import FinishCardFrame from './FinishCardFrame';
 import type { FinishCardFrameProps, FinishCardPosition } from './FinishCardFrame';

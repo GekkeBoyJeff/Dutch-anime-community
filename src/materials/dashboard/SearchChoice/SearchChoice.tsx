@@ -1,10 +1,10 @@
 import InlineError from '@/materials/components/InlineError/InlineError';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { ListItemProps } from '@/materials/components/ListItem/ListItem';
 import Field from '@/materials/forms/Field/Field';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { RadioGroupOption, RadioGroupProps } from '@/materials/forms/RadioGroup/RadioGroup';
+import type { RadioGroupProps } from '@/materials/forms/RadioGroup/RadioGroup';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { ListItemProps, RadioGroupOption } from '@/types/shapes';
 
 // How the last search went.
 export type SearchChoiceStatus = 'none' | 'failed';

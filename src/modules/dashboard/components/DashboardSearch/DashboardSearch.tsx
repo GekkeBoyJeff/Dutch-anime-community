@@ -9,69 +9,16 @@ import { useHotkey } from '@/hooks/useHotkey';
 import { useOverlay } from '@/hooks/useOverlay';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
-import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Pill from '@/materials/basics/Pill/Pill';
 import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Spinner from '@/materials/basics/Spinner/Spinner';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-
-// What a result is: a member, an event, a convention, someone at a con, a document of a con, a page of the dashboard,
-// or something to do ("Warn geven aan …").
-export type SearchKind = 'member' | 'event' | 'convention' | 'contact' | 'document' | 'page' | 'action';
-
-// A fact in the preview of a result ("Laatst gezien · Vandaag").
-export type SearchFact = {
-	// What the fact is about ("Laatst gezien").
-	label: string;
-	// The fact ("Vandaag").
-	value: string;
-};
-
-// What the preview beside the results shows for the chosen result, on a tablet and a desktop.
-export type SearchPreview = {
-	// The line under the name in the preview ("@namesurname · Lid").
-	subtitle?: string;
-	// A few facts.
-	facts?: SearchFact[];
-	// The buttons at the foot of the preview ("Dossier", "Warn geven").
-	actions?: ButtonProps[];
-};
-
-// One result.
-export type SearchResult = {
-	// A unique id.
-	id: string;
-	// What it is (see SearchKind). It decides the group and the scope it is under.
-	kind: SearchKind;
-	// The name ("Name Surname", "Kerst-watchparty", "Warn geven aan Name Surname"). Someone at a con shows its letters.
-	title: string;
-	// One line under the name ("@namesurname · lid sinds maart 2023").
-	detail?: string;
-	// Where choosing it goes: the result is a link to it.
-	url: string;
-	// For a member: their photo. Without it Amelia shows.
-	avatarUrl?: string;
-	// For a convention: its logo, or its short name ('DCC') in a square of its colour, in place of an icon. The search
-	// sets its size.
-	letterMark?: LetterMarkProps;
-	// For anything but a member, someone at a con or a convention: the icon, shown in a small coloured square. Defaults
-	// to a page icon ('file').
-	icon?: IconName;
-	// A status at the end of the row, such as a warn or "Gekoppeld".
-	tag?: TagProps;
-	// The key that does it, for something to do ("W").
-	shortcut?: string;
-	// What the preview shows when this result is chosen. Without it there is no preview.
-	preview?: SearchPreview;
-};
+import type { SearchKind, SearchResult } from '@/modules/dashboard/data/search';
 
 export type DashboardSearchProps = {
 	// Whether the search is open.

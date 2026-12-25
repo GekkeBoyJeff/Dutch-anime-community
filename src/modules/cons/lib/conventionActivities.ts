@@ -5,14 +5,13 @@
 // database keeps them as two columns, has_stand and has_events, of which at least one is on.
 // Use: CONVENTION_ACTIVITIES.stand.label → "Stand"; formatConventionActivities(['stand', 'events']) → "Stand en events".
 
-import type { TagTone } from '@/materials/basics/Tag/Tag';
+import type { ConventionActivity } from '@/modules/cons/data/conventions';
 import type { Tables } from '@/types/database.types';
+import type { TagTone } from '@/types/shapes';
 
 // What DAC can do at a convention, in the order the dialog, the tags and the filter show them: a stand of its own on
 // the show floor, and events in the con's rooms.
-export const CONVENTION_ACTIVITY_KEYS = ['stand', 'events'] as const;
-
-export type ConventionActivity = (typeof CONVENTION_ACTIVITY_KEYS)[number];
+export const CONVENTION_ACTIVITY_KEYS = ['stand', 'events'] as const satisfies readonly ConventionActivity[];
 
 // One thing DAC can do at a convention, as the dashboard shows it.
 type ConventionActivityText = {

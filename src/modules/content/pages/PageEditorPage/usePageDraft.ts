@@ -3,7 +3,8 @@
 // and to its settings.
 
 import { useEditHistory } from '@/hooks/useEditHistory';
-import type { PageBlock, PageContent, PageSettings, PartId } from '@/modules/content/lib/pageVersion';
+import type { PageBlock, PageContent, PageSettings } from '@/modules/content/data/sitePages';
+import type { PartId } from '@/modules/content/lib/pageVersion';
 
 export const usePageDraft = (opened: PageContent) => {
 	const history = useEditHistory<PageContent>(opened);

@@ -10,11 +10,11 @@ import { useState } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Popover from '@/materials/components/Popover/Popover';
 import Field from '@/materials/forms/Field/Field';
 import TextInput from '@/materials/forms/TextInput/TextInput';
+import type { IconName } from '@/types/shapes';
 
 // One tool the field adds to the bar, such as "Tussenkop".
 export type TextToolbarItem = {

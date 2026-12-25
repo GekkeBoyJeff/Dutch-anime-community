@@ -1,6 +1,6 @@
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
+import type { IconName } from '@/types/shapes';
 
 // One step in the breadcrumb trail.
 export type Crumb = {

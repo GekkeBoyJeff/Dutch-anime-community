@@ -5,12 +5,12 @@ import Title from '@/materials/basics/Title/Title';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
 import Combobox from '@/materials/forms/Combobox/Combobox';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/data/surveys';
 import { listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
+import type { RadioGroupOption } from '@/types/shapes';
 
 export type SurveyQuestionStepProps = {
 	// The question or follow-up question on screen.

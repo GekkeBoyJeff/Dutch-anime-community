@@ -3,8 +3,8 @@ import { fn } from 'storybook/test';
 
 import { faqListEditor } from '@/materials/contentBlocks/FaqList/FaqList.editor';
 import { BLOCK_MENU_ITEMS, HEADER_BLOCK, HOME_NAVIGATION, MEDIA_TEXT_BLOCK } from '@/modules/content/contentStoryData';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import { copyWithValueAt } from '@/modules/content/lib/blockValues';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 import BlockList from './BlockList';
 

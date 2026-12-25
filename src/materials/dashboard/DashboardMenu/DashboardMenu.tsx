@@ -3,13 +3,13 @@
 import type { Ref } from 'react';
 import { useState } from 'react';
 
+import type { DashboardLink, DashboardModule, ModulePage } from '@/data/viewer';
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { classNames } from '@/lib/classNames';
 import { DASHBOARD_URL, findPlace, getPagePath } from '@/lib/dashboardModules';
-import type { DashboardLink, DashboardModule, ModulePage, DashboardPlace } from '@/lib/dashboardModules';
+import type { DashboardPlace } from '@/lib/dashboardModules';
 import { NOTIFICATIONS_URL } from '@/lib/urls/buildNotificationUrls';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
@@ -18,19 +18,9 @@ import Shortcut from '@/materials/basics/Shortcut/Shortcut';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
 import MenuPanel from '@/materials/components/MenuPanel/MenuPanel';
-import type { MenuPanelItem } from '@/materials/components/MenuPanel/MenuPanel';
+import type { AvatarProps, DashboardMember, MenuPanelItem } from '@/types/shapes';
 
 import UserChip from './UserChip/UserChip';
-
-// Who is signed in, shown at the foot of the menu.
-export type DashboardMember = {
-	// Their name ("Name Surname").
-	name: string;
-	// Their rank and internal roles, under the name ("Yakuza · penningmeester").
-	role: string;
-	// Their Discord photo. Without it Amelia shows.
-	avatarUrl?: string;
-};
 
 export type DashboardMenuProps = {
 	// The modules, in menu order. The ones without access are left out; below the desktop width the first three get a

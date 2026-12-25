@@ -1,10 +1,8 @@
 // A claim in words: where it stands, its account number in short, the line on a claim of your own, and whether its
 // receipt is a picture or a PDF.
 
-import type { TagTone } from '@/materials/basics/Tag/Tag';
-import type { Enums } from '@/types/database.types';
-
-export type ClaimStatus = Enums<'expense_claim_status'>;
+import type { ClaimStatus } from '@/modules/money/data/claims';
+import type { TagTone } from '@/types/shapes';
 
 // The steps of a claim, each with its Dutch word and the colour of its tag. Geld, Jij and Start show where a claim
 // stands the same way.

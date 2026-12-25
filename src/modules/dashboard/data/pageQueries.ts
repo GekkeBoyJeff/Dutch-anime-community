@@ -15,8 +15,8 @@
 
 import type { QueryClient } from '@tanstack/react-query';
 
-import type { OwnMember } from '@/data/viewer';
-import { DASHBOARD_URL, isClosedToViewer, type ViewerMap } from '@/lib/dashboardModules';
+import type { OwnMember, ViewerMap } from '@/data/viewer';
+import { DASHBOARD_URL, isClosedToViewer } from '@/lib/dashboardModules';
 import { AUDIT_LOG_URL, INTERNAL_ROLES_URL, ROLE_URL, ROLES_URL } from '@/lib/urls/buildAccessUrls';
 import { CONS_URL, CONVENTION_URL } from '@/lib/urls/buildConsUrls';
 import { MEDIA_URL, POST_URL, POSTS_URL, SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';

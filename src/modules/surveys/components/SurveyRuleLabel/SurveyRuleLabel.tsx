@@ -1,17 +1,15 @@
 import { useState } from 'react';
 
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagTone } from '@/materials/basics/Tag/Tag';
 import Popover from '@/materials/components/Popover/Popover';
+import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { changeSurveyPageRule, findSurveyQuestionHolding, restoreSurveyQuestion } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyRuleFrom } from '@/modules/surveys/lib/describeSurveyCondition';
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import { numberSurveyQuestions } from '@/modules/surveys/lib/surveyPages';
+import type { ButtonProps, IconName, TagTone } from '@/types/shapes';
 
 import SurveyConditionFields from './SurveyConditionFields/SurveyConditionFields';
 

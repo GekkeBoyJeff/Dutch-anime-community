@@ -1,22 +1,6 @@
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-
-// One line of the list.
-export type IconFact = {
-	// The icon before the line: 'calendar', 'map-pin', 'ticket', 'users'.
-	icon: IconName;
-	// Words before a link: 'Samen met'.
-	lead?: string;
-	// The line: 'Zaterdag 17 januari', 'Geplaatst op 12 november 2026', or the link's text.
-	value: string;
-	// Where the line links, underlined; an address on another site opens in a new tab. Defaults to none: plain words.
-	url?: string;
-	// The grey line under it: '13:00 tot 18:00', 'Bijgewerkt op 13 november om 10:15'.
-	note?: string;
-	// A word in a grey box after the line, for what is filled in later: 'publicatiedatum'.
-	placeholder?: string;
-};
+import type { IconFact } from '@/types/shapes';
 
 export type IconFactListProps = {
 	// The facts, in order.

@@ -1,5 +1,5 @@
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 
 import BlockFields from './BlockFields/BlockFields';
 import type { BlockFieldFocusRequest } from './BlockFields/BlockFields';

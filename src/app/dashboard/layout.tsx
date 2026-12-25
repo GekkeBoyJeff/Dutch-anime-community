@@ -21,7 +21,7 @@ import { createQueryClient } from '@/data/createQueryClient';
 import { DASHBOARD_CACHE_OPTIONS, forgetDashboardCopy, KEPT_FOR, loadViewerAfterRestore } from '@/data/dashboardCache';
 import { followSignOut, signOutEverywhere } from '@/data/session';
 import { viewerQuery } from '@/data/viewer';
-import type { LoadedViewer, OwnMember } from '@/data/viewer';
+import type { DashboardModule, LoadedViewer, OwnMember, ViewerMap } from '@/data/viewer';
 import { ButtonDefaultsContext } from '@/hooks/useButtonDefaults';
 import { DashboardContext } from '@/hooks/useDashboard';
 import type { DashboardValue } from '@/hooks/useDashboard';
@@ -34,7 +34,6 @@ import {
 	isClosedToViewer,
 	isFullScreenPage,
 } from '@/lib/dashboardModules';
-import type { DashboardModule, ViewerMap } from '@/lib/dashboardModules';
 import { notify } from '@/lib/notify';
 import Notification from '@/materials/components/Notification/Notification';
 import DashboardShell, { DASHBOARD_BUTTONS, getPageButtons } from '@/materials/dashboard/DashboardShell/DashboardShell';
@@ -44,7 +43,7 @@ import type { MenuCounts } from '@/modules/dashboard/data/menuCounts';
 import { getMenuCounts, menuCountQueries } from '@/modules/dashboard/data/menuCounts';
 import { ownCardQuery } from '@/modules/me/data/ownCard';
 import CardViewer from '@/modules/members/components/CardViewer/CardViewer';
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/data/team';
 import NotificationsPanel from '@/modules/notifications/components/NotificationsPanel/NotificationsPanel';
 
 type DashboardLayoutProps = {

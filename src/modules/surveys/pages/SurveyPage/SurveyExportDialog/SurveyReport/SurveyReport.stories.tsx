@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import type { SurveyReportAnswers } from '@/modules/surveys/data/surveyResults';
+import type { SurveyFollowUp } from '@/modules/surveys/data/surveys';
 import { describeFillMode } from '@/modules/surveys/lib/fillModes';
-import type { SurveyFollowUp } from '@/modules/surveys/lib/surveyPages';
 import {
 	NUMBERS,
 	OPEN_ANSWERS,

@@ -5,14 +5,13 @@ import type { OwnMember } from '@/data/viewer';
 import { CLOSING_URL } from '@/lib/urls/buildMessageUrls';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import RichTextField from '@/materials/forms/RichTextField/RichTextField';
 import MailBanner from '@/modules/messages/components/MailBanner/MailBanner';
 import { closingsQuery } from '@/modules/messages/data/closings';
 import { fillClosing, summarizeClosing } from '@/modules/messages/lib/fillClosing';
+import type { IconName, MenuItem } from '@/types/shapes';
 
 // The closings the member picks from the choice of a closing: DAC's, their own, or none.
 type PickableClosing = 'everyone' | 'own' | 'none';

@@ -1,7 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import { COLORSET_NAMES, SECTION_COLORSETS } from '@/modules/content/lib/blockEditor';
+import type { Colorset } from '@/types/shapes';
 
 type BlockColorsetFieldProps = {
 	// The chosen colorset, or empty for the colour the block has itself.

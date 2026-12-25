@@ -4,6 +4,7 @@
 // sending back (approve_page_version() and return_page_version(), only the web developer). Everyone with access to
 // "Inhoud" reads the pages; only the web developer adds and removes them (RLS).
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -15,11 +16,47 @@ import { useSave } from '@/data/useSave';
 import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import { SITE_PAGES_URL } from '@/lib/urls/buildContentUrls';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import { loadContentPeople, loadWebDeveloperName } from '@/modules/content/data/contentPeople';
 import { findSiteLinks } from '@/modules/content/lib/findSiteLinks';
-import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
-import type { Enums, Json, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+import type { Database, Enums, Json, Tables, TablesInsert, TablesUpdate } from '@/types/database.types';
+import type { IconName } from '@/types/shapes';
+
+// Reads what one kind of block shows, once per page, with the build's client (signed out) or the preview's (signed in),
+// and returns how to fill each block of that kind.
+export type BlockLoader = (supabase: SupabaseClient<Database>) => Promise<FillBlock>;
+
+// Fills one stored block with what was read: the props it gets on top of its stored props. undefined means there is
+// nothing to show, and the site leaves the block out.
+export type FillBlock = (props: PageBlock['props']) => Record<string, unknown> | undefined;
+
+// One block of a page, as stored: which content block, its props, and whether it is hidden. The id keeps a block
+// recognisable between versions. A hidden block stays in the editor but is not on the site.
+export type PageBlock = {
+	id: string;
+	block: string;
+	props: { [key: string]: Json | undefined };
+	hidden?: boolean;
+};
+
+// A version of a page as it is compared and checked: its blocks, its settings, and its own menu bar and footer (none
+// when it follows Home's).
+export type PageContent = {
+	blocks: PageBlock[];
+	settings: PageSettings;
+	navigation?: PageBlock['props'];
+	footer?: PageBlock['props'];
+};
+
+// The settings of the page itself (the gear in the editor), stored on the version and live on approval.
+export type PageSettings = {
+	title: string;
+	path: string;
+	description: string;
+	shareImagePath: string;
+	isVisible: boolean;
+	// The address of the menu item that is current on this page ("Actief in het menu"); empty for none.
+	activeMenuUrl: string;
+};
 
 // One page as the list shows it.
 export type PageListRow = {

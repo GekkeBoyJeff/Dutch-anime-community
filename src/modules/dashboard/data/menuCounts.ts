@@ -9,7 +9,7 @@ import { queryOptions } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
-import type { ViewerMap } from '@/lib/dashboardModules';
+import type { ViewerMap } from '@/data/viewer';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { DRAFT_EVENTS_URL, EVENTS_URL } from '@/lib/urls/buildEventUrls';
 import { FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';

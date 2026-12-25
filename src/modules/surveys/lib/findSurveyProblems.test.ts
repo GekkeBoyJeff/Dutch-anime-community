@@ -1,13 +1,13 @@
 // Tests for what stops a survey from being sent (findSurveyProblems), with the cases of the pgTAP tests of its SQL twin,
 // private.find_survey_problem() (supabase/tests/surveys.test.sql, "What is wrong with a survey"), in their order and on
 // the same survey: the first problem found is the one the database refuses with, named by the words it uses there and
-// found by its kind and where it is, not by its Dutch words. A case that changes here changes there too. Six cases there are about JSON that the types of surveyPages.ts rule out (a
+// found by its kind and where it is, not by its Dutch words. A case that changes here changes there too. Six cases there are about JSON that the types of surveys.ts rule out (a
 // page that is text, the kind "slider", "ja" for true or false twice, a choice that is a number, a follow-up question
 // with follow-up questions of its own), so they are not here.
 
 import { describe, expect, it } from 'vitest';
 
-import type { StoredSurveyPage, SurveyQuestion } from '@/modules/surveys/lib/surveyPages';
+import type { StoredSurveyPage, SurveyQuestion } from '@/modules/surveys/data/surveys';
 import { TEST_SURVEY_PAGES } from '@/modules/surveys/lib/surveyTestPages';
 
 import { findSurveyProblems, isSurveyRuleProblem } from './findSurveyProblems';

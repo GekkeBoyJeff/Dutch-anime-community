@@ -14,10 +14,9 @@ import FilterBar from '@/materials/dashboard/FilterBar/FilterBar';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import NumberTile from '@/materials/dashboard/NumberTile/NumberTile';
 import MoneyList from '@/modules/money/components/MoneyList/MoneyList';
-import type { IncomeRow } from '@/modules/money/data/incomes';
+import type { IncomeKind, IncomeRow } from '@/modules/money/data/incomes';
 import { formatIncomeSub, incomesQuery, toIncomeRow } from '@/modules/money/data/incomes';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
-import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
 
 import IncomeDialog from './IncomeDialog/IncomeDialog';
 import KofiLinkDialog from './KofiLinkDialog/KofiLinkDialog';

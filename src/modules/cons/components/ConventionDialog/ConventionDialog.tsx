@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-import type { PickedImage } from '@/data/uploadImage';
 import Button from '@/materials/basics/Button/Button';
 import Modal from '@/materials/components/Modal/Modal';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -9,38 +8,11 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { ConventionActivity } from '@/modules/cons/lib/conventionActivities';
+import type { ConsEditor, ConventionDraft } from '@/modules/cons/data/conventions';
 import { CONVENTION_ACTIVITIES, CONVENTION_ACTIVITY_KEYS } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionsPerYear } from '@/modules/cons/lib/describeConventionEditions';
-import type { Enums } from '@/types/database.types';
 
 import ConventionMarkField from './ConventionMarkField/ConventionMarkField';
-
-// A convention as the dialog hands it back: what was typed and chosen.
-export type ConventionDraft = {
-	name: string;
-	// The short name on a member's badge ("DCC"), at most 12 characters.
-	shortName: string;
-	// The colour of the square with its short name and of its members' badges.
-	colour: Enums<'convention_colour'>;
-	// Its logo, stored or just picked. Defaults to none: the square shows the short name.
-	logo?: PickedImage;
-	// What DAC does there: a stand, events or both. At least one is needed.
-	activities: ConventionActivity[];
-	place: string;
-	// How often it comes back: 1 to 4 times a year.
-	editionsPerYear: number;
-	// Its site as typed; empty for none.
-	website: string;
-	// Who at DAC keeps the contact; null for nobody. A new convention leaves it to the database: whoever makes it.
-	contactMemberId: number | null;
-};
-
-// Someone who may be chosen to keep the contact: a member who may change Cons.
-export type ConsEditor = {
-	memberId: number;
-	name: string;
-};
 
 export type ConventionDialogProps = {
 	// The convention to change, as it is saved. Defaults to none: "Nieuwe conventie".

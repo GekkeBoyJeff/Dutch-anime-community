@@ -11,11 +11,11 @@ import { getSupabase } from '@/data/supabase';
 import { useAutosave } from '@/data/useAutosave';
 import { useSave } from '@/data/useSave';
 import { formatDate, formatDaysWithMonth, formatWhen } from '@/lib/formatDates';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import { loadContentPeople } from '@/modules/content/data/contentPeople';
 import { loadStaff } from '@/modules/content/data/thanks';
 import { eventChoicesQuery } from '@/modules/events/data/eventChoices';
 import type { Enums, Tables, TablesUpdate } from '@/types/database.types';
+import type { TagProps } from '@/types/shapes';
 
 // One post as the list shows it: its title, its kind and status in words, and the day it was published or last saved.
 export type PostListRow = {

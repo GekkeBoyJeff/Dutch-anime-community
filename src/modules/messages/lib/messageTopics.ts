@@ -4,10 +4,7 @@
 // Use: const label = TOPICS.find((topic) => topic.value === form.topic)?.label; removeTopicMarker(mail.subject)
 
 import type { FilterChoiceSection } from '@/lib/filterByChoices';
-import type { Database } from '@/types/database.types';
-
-// What a message is about: the forms of the site, and the [Topic] in the subject of a mail.
-export type MessageTopic = Database['public']['Enums']['message_topic'];
+import type { MessageTopic } from '@/modules/messages/data/forms';
 
 // The topics, with their name. Each name is also
 // its [Topic] in a subject: private.set_mail_topic() reads a mail's topic from it and reply_to_message() writes it

@@ -11,17 +11,23 @@ import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
 import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
-import type { ProgrammePartValue } from '@/modules/events/components/ProgrammePartFields/ProgrammePartFields';
 import type { ConEditionSettings } from '@/modules/events/data/conEdition';
 import { drawConventionPicture } from '@/modules/events/data/conventionPicture';
 import { buildEventRow, getSavedText, getStoredAddress, insertEvent, loadEventDraftSource, saveWithPhoto, toEventDraft } from '@/modules/events/data/eventDraft';
 import type { EventDraft } from '@/modules/events/data/eventDraft';
 import { buildProgrammeRow, toProgrammePartValue } from '@/modules/events/data/programme';
+import type { ProgrammePartValue } from '@/modules/events/data/programme';
 import type { PickedStaff } from '@/modules/events/data/staff';
 import { getConDayHours } from '@/modules/events/lib/calculateConDay';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { isSamePerson } from '@/modules/events/lib/isSamePerson';
 import type { Enums, Tables } from '@/types/database.types';
+
+// A day of a con with its opening hours: the date as the database writes it ("2026-11-21") and times of day ("10:00").
+export type ConDayTimes = {
+	day: string;
+	opensAt: string;
+	closesAt: string;
+};
 
 // One person on its staff: a member or just a name.
 type StaffDraft = PickedStaff & {

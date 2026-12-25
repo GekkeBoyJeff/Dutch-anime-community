@@ -5,6 +5,7 @@
 // revoked or merged into a red one.
 // Use: .select(`id, ${STANDING_COLUMNS}`); then const standing = getStanding(member.warns, member.bans.length > 0);
 
+import type { Standing } from '@/modules/members/data/dossier';
 import type { Database } from '@/types/database.types';
 
 type WarnColour = Database['public']['Enums']['warn_colour'];
@@ -25,12 +26,6 @@ export const STANDING_COLUMNS = 'warns!warns_member_id_fkey(colour, counts_until
 
 // The red warn that makes a ban: the third that counts. give_warn() proposes the ban at the same count.
 export const RED_WARNS_FOR_A_BAN = 3;
-
-export type Standing = {
-	yellow: number;
-	red: number;
-	isBanned: boolean;
-};
 
 // The status pill's words and colour, as getStandingTag gives them.
 export type StandingTag = {

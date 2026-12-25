@@ -4,24 +4,7 @@
 // edition the same way.
 // Use: const parts = mergeEditionParts(conventionParts, editionParts); parts.filter((part) => !part.isHidden)
 
-import type { Fact } from '@/materials/components/FactList/FactList';
-import type { PracticalDraftPart } from '@/modules/cons/components/ConventionPracticalEditor/PracticalPartFields';
-import type { LoadedPracticalPart } from '@/modules/cons/data/practicalParts';
-import type { Enums } from '@/types/database.types';
-
-// One row of what an edition holds of its own: a part of the convention hidden or changed, or a part of its own.
-export type EditionPart = {
-	// Its row.
-	id: number;
-	// The part of the convention it stands for. Defaults to none: a part of the edition's own.
-	conventionPartId?: number;
-	// Whether that part of the convention is hidden for the edition.
-	isHidden: boolean;
-	// The name, icon and lines it shows instead. Defaults to none: a hidden part.
-	title?: string;
-	icon?: Enums<'practical_part_icon'>;
-	facts?: Fact[];
-};
+import type { EditionPart, LoadedPracticalPart, PracticalDraftPart } from '@/modules/cons/data/practicalParts';
 
 export const mergeEditionParts = (conventionParts: LoadedPracticalPart[], editionParts: EditionPart[]): PracticalDraftPart[] => {
 	const parts: PracticalDraftPart[] = [];

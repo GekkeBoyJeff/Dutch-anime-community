@@ -6,12 +6,12 @@ import Container from '@/materials/basics/Container/Container';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
-import type { EventRowsItem } from '@/modules/events/components/EventRows/EventRows';
 import EventRows from '@/modules/events/components/EventRows/EventRows';
+import type { EventRowsItem } from '@/modules/events/data/siteEvents';
+import type { Colorset } from '@/types/shapes';
 
 export type EventListBlockProps = {
 	// The section head: the label, the title, the intro and the link to the whole agenda ("Hele agenda"). The link stands

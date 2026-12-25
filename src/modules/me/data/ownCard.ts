@@ -13,9 +13,9 @@ import { useSaveSwitch } from '@/data/useSave';
 import type { OwnMember } from '@/data/viewer';
 import { formatDateTitle } from '@/lib/formatDates';
 import { RANK_LABELS, TEAM_GROUP_TITLES } from '@/lib/ranksAndRoles';
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { Standing } from '@/modules/members/data/dossier';
+import type { MemberCardProps } from '@/modules/members/data/team';
 import { isCounting, getStanding } from '@/modules/members/lib/getStanding';
-import type { Standing } from '@/modules/members/lib/getStanding';
 import { toCardRank } from '@/modules/members/lib/toCardRank';
 import type { Enums } from '@/types/database.types';
 

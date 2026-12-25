@@ -3,11 +3,10 @@ import type { CSSProperties } from 'react';
 import { formatShare } from '@/lib/calculatePercent';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
+import type { ButtonProps, IconName } from '@/types/shapes';
 
 // A note beside the words of a row, in a small pill: the follow-up question the answer opens ("Waarom niet? · 14"); or
 // only its icon, with its words read out, where the same note stands on several rows.

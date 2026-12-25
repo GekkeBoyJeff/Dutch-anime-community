@@ -1,9 +1,8 @@
 import { AMELIA_PHOTO } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
-
-import type { MemberCardSize } from './MemberCard';
+import type { MemberCardSize } from '@/modules/members/data/team';
+import type { MediaSize } from '@/types/shapes';
 
 // How wide the photo is drawn on each size of card, measured on the site.
 const PHOTO_SIZES: Record<MemberCardSize, MediaSize> = {

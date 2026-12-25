@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { SearchChoiceStatus } from '@/materials/dashboard/SearchChoice/SearchChoice';
-import type { RadioGroupOption } from '@/materials/forms/RadioGroup/RadioGroup';
+import type { RadioGroupOption } from '@/types/shapes';
 
 export const useMemberSearch = <Row, Key extends QueryKey>(
 	getQuery: (search: string) => UseQueryOptions<Row[], Error, Row[], Key>,

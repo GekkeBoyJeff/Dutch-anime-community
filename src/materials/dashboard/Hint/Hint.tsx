@@ -1,5 +1,5 @@
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { IconName } from '@/types/shapes';
 
 export type HintProps = {
 	// The line itself ("Naam, Discord-naam en rang komen uit Discord.").

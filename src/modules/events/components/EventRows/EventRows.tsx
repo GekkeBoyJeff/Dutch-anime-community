@@ -2,53 +2,11 @@ import { classNames } from '@/lib/classNames';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
+import type { EventRowsItem } from '@/modules/events/data/siteEvents';
 import { EVENT_KIND_LABELS } from '@/modules/events/lib/eventKinds';
-import type { Enums } from '@/types/database.types';
-
-// The kinds of event, as the database knows them.
-export type EventRowsKind = Enums<'event_kind'>;
-
-// One event on the line.
-export type EventRowsItem = {
-	// What kind of event it is, written before the time: 'Meetup · 19:30'.
-	kind: EventRowsKind;
-	// The day of the month, written big: '6'.
-	day: string;
-	// The day of the week, short, under the day: 'Za', or 'Vr–zo' for an event of more days.
-	weekday: string;
-	// The month and the year it falls in: 'December' and '2026'. The first event's month is the heading of the rows.
-	month: string;
-	year: string;
-	// The month in short: 'jan'. Written in gold above the day when the event falls in a later month than the one
-	// before it.
-	shortMonth: string;
-	// When it starts: '19:30', or 'hele dag'.
-	time: string;
-	// The name of the event: 'Samen naar de bios'.
-	title: string;
-	// Where it is: 'Kinepolis Leiden', or the channel on Discord: 'Discord, #cinema'.
-	place: string;
-	// What it costs: 'Gratis', 'Eigen kaartje'. Leave it out to show no cost.
-	cost?: string;
-	// How many places are left, when the host set a limit. Written after the cost in gold: 'Gratis · nog 4 plekken', or
-	// 'vol' when none are.
-	placesLeft?: number;
-	// Whether it is the next event: its card is larger, with "Eerstvolgende" and the countdown. Defaults to false.
-	isNext?: boolean;
-	// How long until it starts, beside "Eerstvolgende": 'over 7 dagen'.
-	countdown?: string;
-	// The photo, shown slightly tilted in the card (the "print").
-	media?: MediaProps;
-	// What the print shows when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for something
-	// online. Without a photo and without this there is no print.
-	placeholder?: PhotoPlaceholderName;
-	// The event's own page. The whole card is the link.
-	url?: string;
-};
+import type { MediaSize } from '@/types/shapes';
 
 export type EventRowsProps = {
 	// The events, in date order.

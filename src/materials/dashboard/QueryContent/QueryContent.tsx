@@ -1,16 +1,7 @@
 import type { ReactNode } from 'react';
 
 import InlineError from '@/materials/components/InlineError/InlineError';
-
-// The part of a query's result it reads: TanStack Query's useQuery gives it as it is.
-export type QueryContentQuery<T> = {
-	// 'pending' while it loads the first time, 'error' when that failed, 'success' once it has loaded.
-	status: 'pending' | 'error' | 'success';
-	// The data, undefined until it has loaded.
-	data: T | undefined;
-	// Loads it again, for the retry.
-	refetch: () => unknown;
-};
+import type { QueryContentQuery } from '@/types/shapes';
 
 export type QueryContentProps<T> = {
 	// The part's query, as useQuery gives it.

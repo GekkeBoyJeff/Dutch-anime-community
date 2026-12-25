@@ -8,14 +8,14 @@
 import { capitalize } from '@/lib/capitalize';
 import { formatCount } from '@/lib/formatCount';
 import { getFileName } from '@/lib/getFileName';
-import type { Colorset } from '@/materials/basics/Section/Section';
+import type { PageBlock, PageContent, PageSettings } from '@/modules/content/data/sitePages';
 import { getAllFields, getBlockDefinition } from '@/modules/content/lib/blockDefinitions';
 import { COLORSET_NAMES } from '@/modules/content/lib/blockEditor';
 import type { BlockEditor, BlockField, BlockList, FieldSection } from '@/modules/content/lib/blockEditor';
 import { formatItemCount, getBlockTitle, getItemLine } from '@/modules/content/lib/blockLines';
 import { getItemsAt, getTextValue, getValueAt, isShown } from '@/modules/content/lib/blockValues';
 import { getBlocksWithOwnParts } from '@/modules/content/lib/pageVersion';
-import type { PageBlock, PageContent, PageSettings } from '@/modules/content/lib/pageVersion';
+import type { Colorset } from '@/types/shapes';
 
 // What the editor's fields change in a block: paths that hold a plain value (text, a number, yes or no), paths that hold
 // a list of text (the benefits of an amount), and lists whose items may be added, removed and changed, each item with

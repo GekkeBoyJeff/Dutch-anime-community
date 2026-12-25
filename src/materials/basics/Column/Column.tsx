@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses } from '@/lib/responsive';
-import type { Responsive } from '@/lib/responsive';
+import type { Responsive } from '@/types/shapes';
 
 // A number of the 12 grid columns.
 export type ColumnSpan = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;

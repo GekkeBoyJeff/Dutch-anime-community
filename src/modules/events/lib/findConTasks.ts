@@ -7,9 +7,9 @@
 import { buildCountTag } from '@/lib/buildCountTag';
 import { countDaysAgo, formatDate, formatDateTitle, formatTimeSpan } from '@/lib/formatDates';
 import { buildEventPageUrl, buildPackingUrl } from '@/lib/urls/buildEventUrls';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildStaffDay, countShortBy, findOpenAsk, findRosterGaps } from '@/modules/events/lib/calculateRoster';
+import type { KeyedListItem } from '@/types/shapes';
 
 // When someone asked to get out of the roster: "vandaag", "gisteren" or "op 18 november".
 const formatAskedWhen = (createdAt: string): string => {

@@ -7,11 +7,10 @@ import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';
 import Field from '@/materials/forms/Field/Field';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { DossierMember } from '@/modules/members/data/dossier';
+import type { DossierMember, LinkKind } from '@/modules/members/data/dossier';
 import { useAddLink } from '@/modules/members/data/dossier';
 import { linkedMemberSearchQuery } from '@/modules/members/data/memberSearches';
 import { useMemberSearch } from '@/modules/members/hooks/useMemberSearch';
-import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 import { isDiscordMessageUrl } from '@/modules/members/pages/DossierPage/isDiscordMessageUrl';
 

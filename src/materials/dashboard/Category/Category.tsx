@@ -1,7 +1,5 @@
 import { classNames } from '@/lib/classNames';
-
-// The colour of a category's square. It only tells categories apart; it never means good or bad.
-export type CategoryColor = 'purple' | 'blue' | 'yellow' | 'teal' | 'pink' | 'green' | 'grey' | 'light-grey';
+import type { CategoryColor } from '@/types/shapes';
 
 export type CategoryProps = {
 	// The name of the category ("Materiaal").

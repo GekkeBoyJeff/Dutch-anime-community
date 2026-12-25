@@ -5,11 +5,10 @@ import { useState } from 'react';
 
 import Button from '@/materials/basics/Button/Button';
 import Container from '@/materials/basics/Container/Container';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset, MediaProps } from '@/types/shapes';
 
 import SlidingRow from './SlidingRow/SlidingRow';
 import type { SlidingItem } from './SlidingRow/SlidingRow';

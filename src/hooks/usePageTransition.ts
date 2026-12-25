@@ -18,7 +18,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 
-import type { ViewerMap } from '@/lib/dashboardModules';
+import type { ViewerMap } from '@/data/viewer';
 import { getPageTransition } from '@/lib/getPageTransition';
 import type { PageTransition } from '@/lib/getPageTransition';
 

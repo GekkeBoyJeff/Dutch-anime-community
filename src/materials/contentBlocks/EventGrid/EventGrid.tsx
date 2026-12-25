@@ -2,11 +2,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
 import EventCard from '@/modules/events/components/EventCard/EventCard';
-import type { EventCardProps } from '@/modules/events/components/EventCard/EventCard';
+import type { EventCardProps } from '@/modules/events/data/events';
+import type { Colorset } from '@/types/shapes';
 
 export type EventGridProps = {
 	// The section's colour, one of the colorsets. Defaults to White ('white').

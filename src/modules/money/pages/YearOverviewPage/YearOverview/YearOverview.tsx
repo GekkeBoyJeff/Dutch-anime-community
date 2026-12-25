@@ -10,7 +10,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import Modal from '@/materials/components/Modal/Modal';
 import PrintHead from '@/materials/dashboard/PrintHead/PrintHead';
 import PrintSheet from '@/materials/dashboard/PrintSheet/PrintSheet';
@@ -22,6 +21,7 @@ import { useSaveStartBalance, yearOverviewQuery } from '@/modules/money/data/yea
 import type { LoadedYearOverview } from '@/modules/money/data/yearOverview';
 import { GENERAL, getCostGroup } from '@/modules/money/lib/describeCost';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
+import type { Fact } from '@/types/shapes';
 
 export type YearOverviewProps = {
 	// The year chosen in the switch. Everything here shows the year that has loaded, which lags while the next one

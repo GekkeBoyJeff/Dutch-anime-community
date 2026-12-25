@@ -5,11 +5,11 @@ import { useState } from 'react';
 
 import { matchesSearch } from '@/lib/matchesSearch';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import MarkedText from '@/materials/basics/MarkedText/MarkedText';
 import Chip from '@/materials/components/Chip/Chip';
 import type { AddressChoice, AddressFieldSection } from '@/modules/messages/data/mail';
+import type { IconName } from '@/types/shapes';
 
 // An address another field of the same mail holds already, which the suggestions show grey with where it stands.
 export type AddressFieldTaken = {

@@ -6,16 +6,34 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
+import type { Access, InternalRole, ModuleKey, Rank, RoleKey } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
-import type { ModuleKey } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
 import { ACCESS_LABELS, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { Access, InternalRole, Rank, RoleKey } from '@/lib/ranksAndRoles';
-import type { AuditLogItem } from '@/modules/access/components/AuditLogTable/AuditLogTable';
 import { getDetailText } from '@/modules/access/lib/getDetailText';
-import type { LinkKind } from '@/modules/members/lib/linkKinds';
+import type { LinkKind } from '@/modules/members/data/dossier';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
 import type { Tables } from '@/types/database.types';
+
+// One step of the audit log.
+export type AuditLogItem = {
+	// A key that stays the same for this step.
+	id: number;
+	// When it happened, as stored; the table writes it as "Vandaag 9:07" or "5 mrt, 14:20".
+	createdAt: string;
+	// Who did it: "Name Surname (@name_surname)", "Amelia" or "Database".
+	who: string;
+	// Their photo. Defaults to none: Amelia shows.
+	whoAvatarUrl?: string;
+	// What was done, as a short sentence: "Rode warn voor Name Surname".
+	what: string;
+	// The module it belongs to, on a tag in the column "Module": "Leden". Defaults to none; when no step has one, the
+	// column is left out.
+	module?: string;
+	// The value of the filter it shows under besides "Alles", one of the table's filters. Defaults to none: it shows
+	// only under "Alles".
+	filter?: string;
+};
 
 // A step of the audit log, as far as it names members.
 type LogStepMembers = {

@@ -15,7 +15,7 @@ import DashboardHeader from '@/materials/dashboard/DashboardHeader/DashboardHead
 import type { DashboardHeaderProps } from '@/materials/dashboard/DashboardHeader/DashboardHeader';
 import DashboardPanel from '@/materials/dashboard/DashboardPanel/DashboardPanel';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
+import type { QueryContentQuery } from '@/types/shapes';
 
 // The header as a page gives it, and as a get…Header(data) returns it: the header's own props, without the modules and
 // the "Jij" module, which the frame takes from the layout.

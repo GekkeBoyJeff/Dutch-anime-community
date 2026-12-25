@@ -6,7 +6,6 @@ import { formatCount } from '@/lib/formatCount';
 import { formatEuros } from '@/lib/formatEuros';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import { buildEventPageUrl } from '@/lib/urls/buildEventUrls';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
@@ -18,9 +17,7 @@ import Stack from '@/materials/basics/Stack/Stack';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
-import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import type { ConventionContact, ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import { formatConventionActivities, getConventionActivities } from '@/modules/cons/lib/conventionActivities';
@@ -29,6 +26,7 @@ import ConventionAgreements from '@/modules/cons/pages/ConventionPage/Convention
 import { buildContactKeeperItem } from '@/modules/cons/pages/ConventionPage/ConventionContacts/ConventionContacts';
 import { formatContactLine } from '@/modules/cons/pages/ConventionPage/ConventionContactSheet/ConventionContactSheet';
 import { buildConventionDocumentItem } from '@/modules/cons/pages/ConventionPage/ConventionDocuments/ConventionDocuments';
+import type { ButtonProps, Fact, KeyedListItem } from '@/types/shapes';
 
 export type ConventionOverviewProps = {
 	// The convention with its editions, the people around it and what was agreed, as its page loaded it.

@@ -5,16 +5,7 @@ import type { SyntheticEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { mailPictureQuery } from '@/modules/messages/data/attachments';
-import type { ConversationAttachment } from '@/modules/messages/data/messages';
-
-export type MailHtmlProps = {
-	// The mail's row, which mail-image checks the member may read before it fetches a picture from the web.
-	mailId: number;
-	// The mail's HTML as mail-sync cleaned and stored it, without the quote of an earlier mail (cutQuotedHtml).
-	html: string;
-	// The parts of the mail its HTML shows as pictures (cid:), fetched from the mailbox like its files.
-	pictures: ConversationAttachment[];
-};
+import type { MailHtmlProps } from '@/modules/messages/data/messages';
 
 // The pictures the frame waits for: a part of the mail (cid:), or a picture on the web over https. Every other address
 // stays as it is, and the frame's policy loads none of them.

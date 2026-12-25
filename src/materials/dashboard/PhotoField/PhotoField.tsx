@@ -2,7 +2,7 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
+import type { MediaProps } from '@/types/shapes';
 
 export type PhotoFieldProps = {
 	// The photo. Defaults to none: the frame is empty.

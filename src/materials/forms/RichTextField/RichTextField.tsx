@@ -14,9 +14,9 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
 import TextToolbar from '@/materials/forms/TextToolbar/TextToolbar';
 import type { TextToolbarItem, TextToolbarProps } from '@/materials/forms/TextToolbar/TextToolbar';
+import type { MediaProps } from '@/types/shapes';
 
 // A stand-in the text may hold, put in by a tool of its own.
 export type RichTextToken = {

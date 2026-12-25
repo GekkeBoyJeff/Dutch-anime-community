@@ -12,61 +12,9 @@ import type { CSSProperties } from 'react';
 import { breakpoints } from '@/design-system/breakpoints.mjs';
 import { classNames } from '@/lib/classNames';
 import { buildResponsiveClasses, getBreakpointValues } from '@/lib/responsive';
-import type { Breakpoint, Responsive } from '@/lib/responsive';
+import type { Breakpoint } from '@/lib/responsive';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-
-// The shape of a frame, as width by height: '16by9' is 16 wide and 9 high. Each has a class in Media.scss
-// ($media-ratios in _tokens.scss).
-export type MediaRatio = '1by1' | '4by3' | '3by4' | '2by3' | '4by5' | '16by10' | '16by9' | '16by7' | '9by4' | '3by1';
-
-// The largest width a picture takes on the screen, in CSS pixels: one number, or one per screen width from the phone
-// up, such as { default: 360, tablet: 720, desktop: 1080 }.
-export type MediaSize = number | {
-	default: number;
-	tablet?: number;
-	desktop?: number;
-};
-
-// The props of one picture or video. Other components (a card, the hero) take a `MediaProps` for their picture and
-// hand it to <Media/> with their own size and ratio.
-export type MediaProps = {
-	// A picture or a video file. Defaults to 'image'.
-	type?: 'image' | 'video';
-	// The address of the picture or the video.
-	src: string;
-	// What it shows, for screen readers; empty for a decorative picture. Defaults to ''.
-	alt?: string;
-	// framed shows it in a frame of the shape below; plain shows a picture at its own size without a frame, for a logo or
-	// an illustration. A video is always framed. Defaults to 'framed'.
-	variant?: 'framed' | 'plain';
-	// The frame's shape, or for a plain picture the shape of the file: one for every screen width, or one per screen
-	// such as { default: '1by1', tablet: '16by9' }. Defaults to '16by10'.
-	ratio?: Responsive<MediaRatio>;
-	// The largest width the picture takes per screen width. With it the browser loads the smallest width of the image
-	// that is sharp enough; a plain picture needs it for its width and height. Defaults to none: the file as it is.
-	size?: MediaSize;
-	// fill crops the picture to fill the frame, or a plain picture's root; fit shows all of it. Defaults to 'fill'.
-	mode?: 'fill' | 'fit';
-	// The point that stays in view when the frame crops, as a CSS object-position: one for every screen width, or one
-	// per screen. Defaults to the top centre, '50% 0%', where faces usually are.
-	crop?: Responsive<string>;
-	// For a video: the picture shown until the video plays. Without autoplay it carries a play button, and the video
-	// loads only when that is pressed.
-	poster?: string;
-	// For a video: plays as soon as it can, muted and looping (browsers only allow autoplay without sound); the poster
-	// shows until it starts. Defaults to false.
-	autoplay?: boolean;
-	// One line of text under the frame.
-	caption?: string;
-	// Loads at once and ahead of other pictures, instead of when scrolled into view; only for the first picture on a
-	// page. Defaults to false.
-	isEager?: boolean;
-	// Loads with the page and draws in the same frame as it, without fading in: for a small picture that is usually in
-	// the browser's cache already, such as a face, so it never blinks when you go to another page. Defaults to false.
-	isInstant?: boolean;
-	// Extra classes on the figure, for the consumer's own placement.
-	className?: string;
-};
+import type { MediaProps, MediaRatio, MediaSize, Responsive } from '@/types/shapes';
 
 const DEFAULT_RATIO: MediaRatio = '16by10';
 const DEFAULT_CROP = '50% 0%';

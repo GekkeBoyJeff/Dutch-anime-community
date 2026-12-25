@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { animateListRows } from '@/lib/animateListRows';
 import { uncapitalize } from '@/lib/capitalize';
 import { countDaysAgo, formatDate, formatDateTitle } from '@/lib/formatDates';
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Card from '@/materials/components/Card/Card';
 import TimelineItem from '@/materials/components/TimelineItem/TimelineItem';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import type { Dossier, DossierNote, DossierWarn } from '@/modules/members/data/dossier';
 import { LINK_KIND_LABELS } from '@/modules/members/lib/linkKinds';
+import type { IconMarkTone, IconName } from '@/types/shapes';
 
 // What happened to a member, newest first: warns, bans, notes, links and when they joined.
 type HistoryKind = 'yellow' | 'red' | 'ban' | 'note' | 'link' | 'joined';

@@ -1,11 +1,9 @@
 import { fn } from 'storybook/test';
 
 import { buildViewerMap } from '@/lib/dashboardModules';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
-import type { MediaProps } from '@/materials/basics/Media/Media';
-import type { MenuFeaturedProps } from '@/materials/components/MenuFeatured/MenuFeatured';
 import type { NextConCardProps } from '@/materials/contentBlocks/Hero/NextConCard/NextConCard';
 import type { DashboardMenuProps } from '@/materials/dashboard/DashboardMenu/DashboardMenu';
+import type { AvatarProps, MediaProps, MenuFeaturedProps } from '@/types/shapes';
 
 // The dashboard as the Oyabun sees it, with edit access to every module and no internal role, worked out as the
 // dashboard does for a real member.

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { EventSignUpFacts } from '@/modules/events/data/siteEvents';
 import type { WhoGoes } from '@/modules/events/data/whoGoes';
 
 import { buildEventSignUp } from './buildEventSignUp';
-import type { EventSignUpFacts } from './buildEventSignUp';
 
 const MEETUP: EventSignUpFacts = {
 	kind: 'meetup',

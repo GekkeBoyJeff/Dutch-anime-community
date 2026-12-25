@@ -4,9 +4,9 @@ import { classNames } from '@/lib/classNames';
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_HOUR } from '@/lib/durations';
 import { formatDate } from '@/lib/formatDates';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Checkbox from '@/materials/forms/Checkbox/Checkbox';
+import type { AvatarProps } from '@/types/shapes';
 
 // How an item looks: plain, yours (dark), over (faded), new (green), people were asked for it (yellow), someone who
 // asked to leave (purple), an open place (a dashed red edge), a place that may stay empty (a dashed grey edge) or full (faded, nothing to tick).

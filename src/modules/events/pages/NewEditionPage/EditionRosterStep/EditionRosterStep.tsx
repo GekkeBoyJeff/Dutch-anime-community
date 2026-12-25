@@ -10,9 +10,8 @@ import FieldRow from '@/materials/forms/FieldRow/FieldRow';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
 import Select from '@/materials/forms/Select/Select';
-import type { ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
+import type { ConDayTimes, ConDraft, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { buildTimeChoices } from '@/modules/events/lib/buildTimeChoices';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
 import { formatMoment } from '@/modules/events/pages/NewEditionPage/describeEdition';
 
 export type EditionRosterStepProps = {

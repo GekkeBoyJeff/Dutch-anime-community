@@ -6,9 +6,8 @@
 // formatEventPlace(event.kind, event.place) → "Online · Discord #bioscoop";
 // <PhotoPlaceholder name={getEventPlaceholder(event.kind)} />
 
-import type { IconName } from '@/materials/basics/Icon/Icon';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { Enums } from '@/types/database.types';
+import type { IconName, PhotoPlaceholderName } from '@/types/shapes';
 
 export const EVENT_KIND_LABELS: Record<Enums<'event_kind'>, string> = {
 	online: 'Online',

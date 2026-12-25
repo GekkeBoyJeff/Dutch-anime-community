@@ -5,11 +5,9 @@ import { getDutchDay, getDutchTime, parseDutchDateTime } from '@/lib/formatDates
 import { demoImage } from '@/materials/materialsStoryData';
 import type { ConEditionDay, ConEditionStaff, LoadedConEdition, ShiftAsk } from '@/modules/events/data/conEdition';
 import { EMPTY_CON_DRAFT } from '@/modules/events/data/editionDraft';
-import type { EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
+import type { ConDayTimes, EditionDraft, NewEditionStart } from '@/modules/events/data/editionDraft';
 import { EMPTY_EVENT_DRAFT } from '@/modules/events/data/eventDraft';
-import type { LoadedEvent, SignUpPerson } from '@/modules/events/data/events';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
+import type { LoadedEvent, OwnShift, SignUpPerson } from '@/modules/events/data/events';
 import type { Tables } from '@/types/database.types';
 
 export const NOW = Date.now();

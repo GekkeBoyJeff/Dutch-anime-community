@@ -7,8 +7,8 @@ import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Spinner from '@/materials/basics/Spinner/Spinner';
+import type { IconName } from '@/types/shapes';
 
 // The colours the frame's corners take: 'yellow' while looking, 'good' when what it read worked, 'red' when not.
 export type ViewfinderTone = 'yellow' | 'good' | 'red';

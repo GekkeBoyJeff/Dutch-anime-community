@@ -9,11 +9,10 @@ import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import Select from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
-import type { IncomeRow } from '@/modules/money/data/incomes';
+import type { IncomeKind, IncomeRow } from '@/modules/money/data/incomes';
 import { useRemoveIncome, useSaveIncome } from '@/modules/money/data/incomes';
 import type { MoneyEvent } from '@/modules/money/data/moneyEvents';
 import { GENERAL, GENERAL_LABEL } from '@/modules/money/lib/describeCost';
-import type { IncomeKind } from '@/modules/money/lib/incomeKinds';
 import { INCOME_KINDS } from '@/modules/money/lib/incomeKinds';
 
 export type IncomeDialogProps = {

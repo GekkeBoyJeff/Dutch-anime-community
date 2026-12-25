@@ -6,10 +6,8 @@ import { formatFileSize } from '@/lib/formatFileSize';
 import { getFirstName } from '@/lib/getFirstName';
 import { matchesSearch } from '@/lib/matchesSearch';
 import Stack from '@/materials/basics/Stack/Stack';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Modal from '@/materials/components/Modal/Modal';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import type { FileListItem } from '@/materials/dashboard/FileList/FileList';
@@ -18,7 +16,6 @@ import Hint from '@/materials/dashboard/Hint/Hint';
 import Field from '@/materials/forms/Field/Field';
 import FileUpload from '@/materials/forms/FileUpload/FileUpload';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import type { ConventionEdition, LoadedConvention } from '@/modules/cons/data/conventions';
 import type { ConventionDocument } from '@/modules/cons/data/documents';
@@ -33,6 +30,7 @@ import {
 	useSetDocumentForStaff,
 	useUploadConventionDocuments,
 } from '@/modules/cons/data/documents';
+import type { MenuItem, SelectOption, TagProps } from '@/types/shapes';
 
 export type ConventionDocumentsProps = {
 	// The convention with its editions and their documents, as its page loaded it.

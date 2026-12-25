@@ -1,19 +1,7 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import type { InteractiveProps } from '@/materials/basics/Interactive/Interactive';
-
-// A Link takes everything a clickable thing takes (target, disabled, onClick, …), but its text is required.
-export type LinkProps = InteractiveProps & {
-	// The visible text.
-	value: string;
-	// An icon beside the text: an arrow after a link that leads on to more ("Hele agenda →"), or a calendar before
-	// "In je agenda".
-	icon?: IconName;
-	// Where the icon goes: start (before the text) or end. Defaults to end.
-	iconPosition?: 'start' | 'end';
-};
+import type { LinkProps } from '@/types/shapes';
 
 /**
  * Link is a text link in medium weight, with no line until you hover or focus it. Inside a sentence it takes the size

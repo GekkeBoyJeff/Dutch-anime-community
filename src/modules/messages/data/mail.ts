@@ -8,14 +8,21 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
-import type { ComposerMailbox } from '@/modules/messages/components/MessageComposer/MessageComposer';
+import type { MessageTopic } from '@/modules/messages/data/forms';
 import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, sortConversationMails, toConversationItem } from '@/modules/messages/data/messages';
 import type { ConversationItem, ConversationMailRow, ConversationMember, MessageDraft } from '@/modules/messages/data/messages';
 import { removeTopicMarker } from '@/modules/messages/lib/messageTopics';
-import type { MessageTopic } from '@/modules/messages/lib/messageTopics';
+import type { IconName } from '@/types/shapes';
+
+// A mailbox a new mail can go from, with the names of the others who hold it ("Jij en Bram").
+export type ComposerMailbox = {
+	id: number;
+	address: string;
+	// Empty when only the member holds it.
+	otherHolders: string[];
+};
 
 // A conversation as the page shows it.
 export type MailConversation = {

@@ -9,16 +9,67 @@ import { queryOptions } from '@tanstack/react-query';
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
 import { SAVE_FAILURE, useSave } from '@/data/useSave';
-import type { Fact } from '@/materials/components/FactList/FactList';
-import type { PracticalPlace } from '@/modules/cons/components/ConventionPractical/ConventionPractical';
-import type { PracticalDraft } from '@/modules/cons/components/ConventionPracticalEditor/ConventionPracticalEditor';
-import type { PracticalDraftPart } from '@/modules/cons/components/ConventionPracticalEditor/PracticalPartFields';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
 import type { ConventionDocument } from '@/modules/cons/data/documents';
 import { loadConventionDocuments } from '@/modules/cons/data/documents';
-import type { EditionPart } from '@/modules/cons/lib/mergeEditionParts';
 import { mergeEditionParts } from '@/modules/cons/lib/mergeEditionParts';
 import type { Enums, Json } from '@/types/database.types';
+import type { Fact } from '@/types/shapes';
+
+// Where the con is, for the row "Waar".
+export type PracticalPlace = {
+	// The place, in bold: "Jaarbeurs Utrecht".
+	name: string;
+	// The address under it, with "Route" to it: "Jaarbeursplein 6, Utrecht". Defaults to none, and no route.
+	address?: string;
+};
+
+// "Informatie" of a convention or of one of its editions while its form (ConventionPracticalEditor) changes it: the
+// address and the parts in their order. useSaveConventionPractical saves a convention's, useSaveEditionPractical
+// an edition's parts.
+export type PracticalDraft = {
+	// The address under the place in the row "Waar": "Jaarbeursplein 6, Utrecht"; empty for none.
+	address: string;
+	// The parts, in their order.
+	parts: PracticalDraftPart[];
+};
+
+// One part of "Informatie", such as "Parkeren en ov", while a form changes it: of the convention, or of an edition,
+// whose parts mergeEditionParts makes from the convention's and the edition's own.
+export type PracticalDraftPart = {
+	// Tells the parts apart, so the red of a part without a title moves along with it.
+	key: string;
+	// Its row. Defaults to none: a part added here.
+	id?: number;
+	// "Parkeren en ov".
+	title: string;
+	// The icon before its title: "car" for "Parkeren en ov".
+	icon: Enums<'practical_part_icon'>;
+	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig".
+	facts: Fact[];
+	// In an edition's form: the part of the convention this row stands for, as the convention has it, which "Terug naar
+	// die van de con" puts back. Defaults to none: a part of the convention's own form, or one of the edition's own.
+	conventionPart?: LoadedPracticalPart;
+	// For a part of the convention in an edition: hidden there ("Tonen" off). Defaults to false.
+	isHidden?: boolean;
+	// For a part of the convention in an edition: changed for the edition only. Defaults to false: it reads as the
+	// convention has it.
+	isChanged?: boolean;
+};
+
+// One row of what an edition holds of its own: a part of the convention hidden or changed, or a part of its own.
+export type EditionPart = {
+	// Its row.
+	id: number;
+	// The part of the convention it stands for. Defaults to none: a part of the edition's own.
+	conventionPartId?: number;
+	// Whether that part of the convention is hidden for the edition.
+	isHidden: boolean;
+	// The name, icon and lines it shows instead. Defaults to none: a hidden part.
+	title?: string;
+	icon?: Enums<'practical_part_icon'>;
+	facts?: Fact[];
+};
 
 // One part of Informatie as it is stored: its title with its icon, its lines, and when and by whom it was changed last.
 export type LoadedPracticalPart = {

@@ -8,11 +8,11 @@ import { formatPrice } from '@/lib/formatEuros';
 import Button from '@/materials/basics/Button/Button';
 import Form from '@/materials/forms/Form/Form';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
-import type { SegmentedControlItem } from '@/materials/forms/SegmentedControl/SegmentedControl';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { getGivenCents, getGivenTier, MINIMUM_CENTS, START_CHOICE } from '@/modules/money/lib/readAmountChoice';
 import type { AmountChoice } from '@/modules/money/lib/readAmountChoice';
 import { KOFI_URL, SUPPORTER_TIERS } from '@/modules/money/lib/supporterTiers';
+import type { SegmentedControlItem } from '@/types/shapes';
 
 export type AmountPickerProps = {
 	// The current choice. The page keeps it, so the card and the rewards beside the picker can follow it.

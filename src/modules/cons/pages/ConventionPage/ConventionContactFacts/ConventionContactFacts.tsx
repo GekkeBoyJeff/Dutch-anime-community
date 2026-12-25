@@ -2,8 +2,8 @@ import { formatShortDay } from '@/lib/formatDates';
 import { getFirstName } from '@/lib/getFirstName';
 import { notify } from '@/lib/notify';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import type { ConventionContact } from '@/modules/cons/data/conventions';
+import type { Fact } from '@/types/shapes';
 
 export type ConventionContactFactsProps = {
 	// The person at the con, as the convention's page loaded them.

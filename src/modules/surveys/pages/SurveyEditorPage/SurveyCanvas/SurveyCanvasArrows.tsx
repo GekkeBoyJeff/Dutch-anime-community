@@ -1,11 +1,11 @@
 import { classNames } from '@/lib/classNames';
 import Tag from '@/materials/basics/Tag/Tag';
 import SurveyRuleLabel from '@/modules/surveys/components/SurveyRuleLabel/SurveyRuleLabel';
+import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyRuleFrom } from '@/modules/surveys/lib/describeSurveyCondition';
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { hasSurveyPageRule } from '@/modules/surveys/lib/surveyPages';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 
 // How far the line past a skipped page rises above the pages, how round its corners are, the gap an arrow keeps to the
 // card it points at, and how long and half as wide an arrow's head is, in pixels of the plane.

@@ -10,8 +10,8 @@
 import { CONTENT_BLOCKS } from '@/materials/contentBlocks/contentBlocks';
 import { footerEditor } from '@/materials/structures/Footer/Footer.editor';
 import { navigationEditor } from '@/materials/structures/Navigation/Navigation.editor';
+import type { PageBlock } from '@/modules/content/data/sitePages';
 import type { BlockEditor, BlockField, FieldSection } from '@/modules/content/lib/blockEditor';
-import type { PageBlock } from '@/modules/content/lib/pageVersion';
 
 // The parts around the blocks of every page: the menu bar and the footer, Home's or a page's own. They are no blocks of
 // the page: "Blok toevoegen" leaves them out, and they have no colour of their own.

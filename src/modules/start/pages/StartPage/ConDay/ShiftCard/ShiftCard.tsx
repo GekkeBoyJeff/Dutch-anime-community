@@ -5,7 +5,7 @@ import { formatTimeSpan } from '@/lib/formatDates';
 import Title from '@/materials/basics/Title/Title';
 import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
-import type { OwnShift } from '@/modules/events/lib/calculateRoster';
+import type { OwnShift } from '@/modules/events/data/events';
 import { findShiftCompany, formatShiftCompany } from '@/modules/events/lib/formatShiftCompany';
 
 export type ShiftCardProps = {

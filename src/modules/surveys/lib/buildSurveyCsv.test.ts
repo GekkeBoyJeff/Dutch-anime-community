@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/lib/surveyPages';
+import type { SurveyAnswer, SurveyAsked } from '@/modules/surveys/data/surveys';
 
 import { formatSurveyAnswer } from './buildSurveyCsv';
 

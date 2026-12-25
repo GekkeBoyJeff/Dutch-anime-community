@@ -1,8 +1,8 @@
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Link from '@/materials/basics/Link/Link';
 import Title from '@/materials/basics/Title/Title';
+import type { Action } from '@/types/shapes';
 
 export type NoteProps = {
 	// The short title: 'Rollen worden gevraagd, niet verdiend'.

@@ -2,20 +2,18 @@ import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Field from '@/materials/forms/Field/Field';
 import NumberField from '@/materials/forms/NumberField/NumberField';
 import SegmentedControl from '@/materials/forms/SegmentedControl/SegmentedControl';
 import Select from '@/materials/forms/Select/Select';
-import type { SelectOption } from '@/materials/forms/Select/Select';
 import Switch from '@/materials/forms/Switch/Switch';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
+import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/data/surveys';
 import type { SurveyAnswersMove } from '@/modules/surveys/lib/changeSurveyPages';
 import { toggleSurveyAnswer } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyAnswers } from '@/modules/surveys/lib/describeSurveyCondition';
 import { changeQuestionKind, getQuestionKind, QUESTION_KINDS, startFollowUp } from '@/modules/surveys/lib/questionKinds';
-import type { SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind, SurveyShowWhen } from '@/modules/surveys/lib/surveyPages';
 import {
 	DEFAULT_SCALE_MAX,
 	listSurveyAnswers,
@@ -25,6 +23,7 @@ import {
 	MAX_SURVEY_TITLE,
 	OTHER_ANSWER,
 } from '@/modules/surveys/lib/surveyPages';
+import type { MenuItem, SelectOption } from '@/types/shapes';
 
 // What the fields hand back on every change.
 export type SurveyQuestionChange = {

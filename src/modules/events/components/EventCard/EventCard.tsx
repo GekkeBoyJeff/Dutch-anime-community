@@ -3,55 +3,12 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import DateLine from '@/materials/basics/DateLine/DateLine';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
-import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
-
-// The looks a card can have (see EventCardProps).
-type EventCardVariant = 'full-bleed';
-
-export type EventCardProps = {
-	// The look. Leave it out for the standard card: the photo in 16:10 inside the card, with a margin and its own round
-	// corners, and how soon it is and the cost as see-through tags on it; 'full-bleed' runs the photo in 16:9 to the
-	// card's top and sides, with how soon it is as a round pill in the tag colour of the surface around the card.
-	variant?: EventCardVariant;
-	// The name of the event.
-	title: string;
-	// The date, written out, e.g. "21 november".
-	dateLabel?: string;
-	// The day of the week after the date, e.g. "zaterdag".
-	weekdayLabel?: string;
-	// What happens, in a sentence or two.
-	text?: string;
-	// When, e.g. "Za en zo, hele dag" or "19:30".
-	timeLabel?: string;
-	// Where, e.g. "Jaarbeurs Utrecht" or "Discord, #cinema".
-	placeLabel?: string;
-	// What it costs, shown as a tag on the photo, e.g. "Gratis" or "Eigen conticket".
-	tag?: string;
-	// How soon it is, shown as a tag on the photo before the cost, e.g. "Over 10 dagen".
-	countdown?: string;
-	// Who comes, as a round tag under the time and place: "Aangemeld" (good, with a check), "Wachtlijst · plek 3"
-	// (yellow, with a clock) or "23 aangemeld" with an icon.
-	status?: TagProps;
-	// The photo at the top.
-	media?: MediaProps;
-	// What shows at the top when there is no photo (see PhotoPlaceholder): Amelia on a soft colour, or a TV for
-	// something online. Defaults to the grey frame.
-	placeholder?: PhotoPlaceholderName;
-	// Who hosts it, e.g. "Het standteam" or "Name Surname organiseert".
-	hostLabel?: string;
-	// The host's photo beside that line, or the DAC logo for the team.
-	hostAvatarUrl?: string;
-	// Where the card leads. The whole card becomes the link.
-	url?: string;
-	// A link that adds the event to your calendar ("In je agenda").
-	calendarUrl?: string;
-};
+import type { EventCardProps } from '@/modules/events/data/events';
+import type { MediaSize } from '@/types/shapes';
 
 // The largest the photo is drawn: a card in a row of the agenda, measured on the site.
 const IMAGE_SIZE: MediaSize = {

@@ -4,7 +4,7 @@
 // same survey; one copy here keeps every test file on that survey.
 // Use: const pages = structuredClone(TEST_SURVEY_PAGES); findSurveyProblems(pages);
 
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
+import type { StoredSurveyPage } from '@/modules/surveys/data/surveys';
 
 // The survey of the pgTAP tests, on four pages:
 //   1  one choice with "Iets anders" (whose follow-up asks "Wat dan?"), and yes or no;

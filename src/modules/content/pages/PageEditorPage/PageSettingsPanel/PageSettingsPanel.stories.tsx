@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { http, HttpResponse } from 'msw/http';
 import { fn } from 'storybook/test';
 
-import type { NavLink } from '@/materials/structures/Navigation/Navigation';
 import { HOME_NAVIGATION, MEDIA, PAGE_SETTINGS } from '@/modules/content/contentStoryData';
+import type { NavLink } from '@/types/shapes';
 
 import PageSettingsPanel from './PageSettingsPanel';
 

@@ -9,11 +9,11 @@
 import { SITE_NAME } from '@/lib/buildSiteUrl';
 import { downloadFile } from '@/lib/downloadFile';
 import { makeAddressPart } from '@/lib/makeAddressPart';
-import type { Colorset } from '@/materials/basics/Section/Section';
-import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
+import type { EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import { getDrawingSize, renderDrawing } from '@/modules/pictionary/lib/renderDrawing';
-import type { DrawingSize, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { DrawingSize } from '@/modules/pictionary/lib/renderDrawing';
 import { formatRoundOutcome, getRoundDay } from '@/modules/pictionary/lib/savedRound';
+import type { Colorset } from '@/types/shapes';
 
 // The colour roles of the ground (GROUND_COLORSET) and of the white card, and the font.
 type PictureStyle = {

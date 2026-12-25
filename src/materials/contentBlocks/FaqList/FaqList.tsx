@@ -7,11 +7,11 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Accordion from '@/materials/components/Accordion/Accordion';
 import type { AccordionItem } from '@/materials/components/Accordion/Accordion';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset } from '@/types/shapes';
 
 export type FaqListProps = {
 	// The head (see SectionHeadProps): the word from the menu ('Vragen'), one sentence ('Vragen.', or 'Voor het eerst?'

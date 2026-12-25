@@ -3,13 +3,13 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
+import type { DashboardModule } from '@/data/viewer';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import type { ButtonDefaults } from '@/hooks/useButtonDefaults';
 import { useFrameScroll } from '@/hooks/useFrameScroll';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { TabBarSlotContext } from '@/hooks/useTabBarSlot';
 import { DASHBOARD_URL, findPlace } from '@/lib/dashboardModules';
-import type { DashboardModule } from '@/lib/dashboardModules';
 import Alert from '@/materials/basics/Alert/Alert';
 import Media from '@/materials/basics/Media/Media';
 import StatusBarFill from '@/materials/basics/StatusBarFill/StatusBarFill';

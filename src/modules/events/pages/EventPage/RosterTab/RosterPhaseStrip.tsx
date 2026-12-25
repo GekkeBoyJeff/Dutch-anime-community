@@ -1,11 +1,11 @@
 import { formatDate } from '@/lib/formatDates';
 import { formatHours } from '@/lib/formatHours';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
 import Tag from '@/materials/basics/Tag/Tag';
 import type { LoadedConEdition } from '@/modules/events/data/conEdition';
 import { buildRosterPhaseTag } from '@/modules/events/lib/buildRosterPhaseTag';
 import { formatSignUpDeadline } from '@/modules/events/lib/describeRoster';
+import type { ButtonProps } from '@/types/shapes';
 
 // The day after the closing date, from when the roster is fixed ("woensdag 19 nov").
 const formatFixedSince = (closesAt: string): string => {

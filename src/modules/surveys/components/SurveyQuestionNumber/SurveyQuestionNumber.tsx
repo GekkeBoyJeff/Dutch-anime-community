@@ -1,6 +1,6 @@
 import IconMark from '@/materials/basics/IconMark/IconMark';
+import type { SurveyQuestionKind } from '@/modules/surveys/data/surveys';
 import { getQuestionKind } from '@/modules/surveys/lib/questionKinds';
-import type { SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyQuestionNumberProps = {
 	// The question's number in the survey, from 1.

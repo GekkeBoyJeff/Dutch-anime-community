@@ -1,7 +1,7 @@
 // The next steps in the bar: "Ter goedkeuring" for an editor; "Publiceren" for the web developer's own change;
 // "Terugsturen" and "Goedkeuren en publiceren" for a version that waits for them.
 
-import type { ButtonProps } from '@/materials/basics/Button/Button';
+import type { ButtonProps } from '@/types/shapes';
 
 // What decides the next steps in the bar.
 type EditorActionsSource = {

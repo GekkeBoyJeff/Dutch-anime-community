@@ -8,11 +8,21 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
-import type { Rank } from '@/lib/ranksAndRoles';
+import type { Rank } from '@/data/viewer';
 import { getStanding, isCounting } from '@/modules/members/lib/getStanding';
-import type { Standing } from '@/modules/members/lib/getStanding';
-import type { LinkKind } from '@/modules/members/lib/linkKinds';
 import type { Enums } from '@/types/database.types';
+
+// Where a member stands: how many yellow and red warns count right now, and whether they are banned; getStanding
+// makes it from their warns and bans.
+export type Standing = {
+	yellow: number;
+	red: number;
+	isBanned: boolean;
+};
+
+// The kind of a link between two members, as the database keeps it (the enum link_kind); LINK_KIND_LABELS
+// (linkKinds.ts) gives its word.
+export type LinkKind = Enums<'link_kind'>;
 
 // A member as a name: the name they chose in the dashboard, or else their Discord name.
 type NamedRow = {

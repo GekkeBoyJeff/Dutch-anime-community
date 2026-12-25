@@ -2,10 +2,10 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import type { DashboardModule } from '@/data/viewer';
 import { PHONE_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import type { DashboardModule } from '@/lib/dashboardModules';
 import { filterModulesByKeys, isClosedToViewer } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_DAY } from '@/lib/durations';
 import { formatDate, formatDateTitle } from '@/lib/formatDates';
@@ -22,7 +22,6 @@ import type { HeaderAction } from '@/materials/dashboard/DashboardHeader/Dashboa
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import type { DashboardPageHeader } from '@/materials/dashboard/DashboardPage/DashboardPage';
 import QueryContent from '@/materials/dashboard/QueryContent/QueryContent';
-import type { QueryContentQuery } from '@/materials/dashboard/QueryContent/QueryContent';
 import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conEdition';
 import { toEventCard } from '@/modules/events/data/events';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -38,6 +37,7 @@ import { getCardSteps, getStepsLeft } from '@/modules/me/lib/cardSteps';
 import type { LeadersAccess, StartFrame } from '@/modules/start/data/start';
 import { useStartFrame } from '@/modules/start/data/start';
 import type { MembersWish } from '@/modules/surveys/data/surveyResults';
+import type { QueryContentQuery } from '@/types/shapes';
 
 import ConDay from './ConDay/ConDay';
 import ConDayNumbers from './ConDayNumbers/ConDayNumbers';

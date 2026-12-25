@@ -4,10 +4,10 @@ import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import Link from '@/materials/basics/Link/Link';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import SectionHead from '@/materials/components/SectionHead/SectionHead';
 import type { SectionHeadProps } from '@/materials/components/SectionHead/SectionHead';
+import type { Colorset } from '@/types/shapes';
 
 import StepPicture from './StepPicture/StepPicture';
 import type { StepPictureProps } from './StepPicture/StepPicture';

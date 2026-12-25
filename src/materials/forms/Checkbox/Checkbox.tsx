@@ -7,8 +7,8 @@ import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
 import { useHaptics } from '@/hooks/useHaptics';
 import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
-import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Icon from '@/materials/basics/Icon/Icon';
+import type { AvatarProps } from '@/types/shapes';
 
 // How a checkbox with a label looks:
 // default: the box with its label beside it, and an optional detail such as a count at the end, small and grey.

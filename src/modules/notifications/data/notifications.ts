@@ -9,8 +9,27 @@ import { useEffect, useEffectEvent } from 'react';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
-import type { NotificationListItem } from '@/modules/notifications/components/NotificationList/NotificationList';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
+import type { IconName } from '@/types/shapes';
+
+// One unread notification as a row of NotificationList, under the bell and on "Meldingen". loadNotifications makes it
+// from a row of the table notifications.
+export type NotificationListItem = {
+	// Unique in the list.
+	id: number;
+	// What happened ("Je declaratie is betaald").
+	title: string;
+	// One line under it with the details ("Treinkaartje · € 18,40").
+	text?: string;
+	// The icon in the small square before it, after what the notification is about.
+	icon: IconName;
+	// When it came, as the list writes it ("10 min", "Gisteren", "17 nov").
+	when: string;
+	// It came today: it stands under "Vandaag", the others under "Eerder".
+	isToday: boolean;
+	// Where it leads, in the dashboard or on the site. Without it, pressing the row only marks it as read.
+	url?: string;
+};
 
 // How many of the newest notifications the list shows.
 const NOTIFICATION_LIMIT = 50;

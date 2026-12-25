@@ -7,10 +7,10 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
+import type { NotificationItem } from '@/data/useSave';
 import { isInstalledApp } from '@/lib/isInstalledApp';
 import { isIos } from '@/lib/isIos';
 import { notify } from '@/lib/notify';
-import type { NotificationItem } from '@/lib/notify';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
 import type { Enums } from '@/types/database.types';
 

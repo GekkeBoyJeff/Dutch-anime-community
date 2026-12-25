@@ -2,7 +2,7 @@
 
 import { formatDateTitle, formatWeekdaysWithMonth } from '@/lib/formatDates';
 import type { ConEditionDay } from '@/modules/events/data/conEdition';
-import type { ConDayTimes } from '@/modules/events/lib/calculateConDay';
+import type { ConDayTimes } from '@/modules/events/data/editionDraft';
 
 // The days of a con in words: "za 11 – zo 12 december". Undefined while there are none. The steps of a con name its
 // days in their list, and the preview beside them as the agenda will.

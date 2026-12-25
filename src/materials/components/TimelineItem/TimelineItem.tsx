@@ -2,14 +2,10 @@ import type { ReactNode } from 'react';
 
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Link from '@/materials/basics/Link/Link';
-import type { LinkProps } from '@/materials/basics/Link/Link';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { ButtonProps, IconMarkTone, IconName, LinkProps, MenuItem } from '@/types/shapes';
 
 export type TimelineItemProps = {
 	// What happened or happens: 'Ingediend', 'Gele warn · spoilers zonder spoilertag'.

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
-import type { MemberCardProps, MemberCardRank } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps, MemberCardRank } from '@/modules/members/data/team';
 
 export type CardStageProps = {
 	// The member card to show. Its rank also decides the colour of the surface around it.

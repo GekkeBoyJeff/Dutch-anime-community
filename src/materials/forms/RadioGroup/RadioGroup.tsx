@@ -12,13 +12,10 @@ import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import LetterMark from '@/materials/basics/LetterMark/LetterMark';
-import type { LetterMarkProps } from '@/materials/basics/LetterMark/LetterMark';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaProps } from '@/materials/basics/Media/Media';
-import type { SelectOption } from '@/materials/forms/Select/Select';
+import type { RadioGroupOption } from '@/types/shapes';
 
 // How the choices look:
 // default: a dot with its label beside it.
@@ -35,27 +32,6 @@ import type { SelectOption } from '@/materials/forms/Select/Select';
 // check: whose face or which drawing it is. Their groups stand side by side, and all shrink together with little room.
 // tile: an icon over its word, four in a row, the chosen one in a dark ring: which icon stands before something.
 export type RadioGroupVariant = 'default' | 'card' | 'box' | 'list' | 'face' | 'tile';
-
-// One choice in the group.
-export type RadioGroupOption = SelectOption & {
-	// The text beside the dot (may contain HTML).
-	label: string;
-	// A line under the label.
-	description?: string;
-	// The icon of a tile, or above the title of a card, for a choice between kinds (online, meetup, con); beside cards
-	// with a picture it stands in the place of one, for a picture still to choose.
-	icon?: IconName;
-	// A picture before the text of a card, such as the one an event gets, or the picture of a face.
-	media?: MediaProps;
-	// A small heading above a face where a new group starts ("Discord", "Amelia"); a line parts it from the group before
-	// it.
-	heading?: string;
-	// The logo or the letters of a con before the text of a card.
-	letterMark?: LetterMarkProps;
-	// What is wrong with the choice, in red in the place of its description, such as a file that is no photo. Defaults to
-	// none.
-	error?: string;
-};
 
 export type RadioGroupProps = {
 	// The choices to show.

@@ -10,10 +10,9 @@ import ListItem from '@/materials/components/ListItem/ListItem';
 import Modal from '@/materials/components/Modal/Modal';
 import CopyLink from '@/materials/dashboard/CopyLink/CopyLink';
 import RadioGroup from '@/materials/forms/RadioGroup/RadioGroup';
-import type { SendSurveyAudience } from '@/modules/surveys/data/surveys';
+import type { SendSurveyAudience, StoredSurveyPage } from '@/modules/surveys/data/surveys';
 import { useSendSurvey } from '@/modules/surveys/data/surveys';
 import { describeFillModes } from '@/modules/surveys/lib/fillModes';
-import type { StoredSurveyPage } from '@/modules/surveys/lib/surveyPages';
 import { describeSurveySize } from '@/modules/surveys/lib/surveyPages';
 import type { Enums, Tables } from '@/types/database.types';
 

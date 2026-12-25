@@ -1,10 +1,10 @@
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import type { CatalogAnime } from '@/modules/pictionary/data/animeCatalog';
 import { getGenreLabels } from '@/modules/pictionary/lib/animeFilters';
 import { getAnimeFacts, getDisplayTitle } from '@/modules/pictionary/lib/readAnimeCatalog';
+import type { MediaSize } from '@/types/shapes';
 
 export type AnimeCardProps = {
 	// The anime the card shows.

@@ -6,20 +6,8 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import type { TextInputSize } from '@/materials/forms/TextInput/TextInput';
-
-// One choice in a Select's list. Other form components reuse this shape.
-export type SelectOption = {
-	// The value that is submitted when this option is chosen.
-	value: string;
-	// The text shown for the option. Defaults to the value.
-	label?: string;
-	// An icon before the text, in the list and in the field once it is chosen.
-	icon?: IconName;
-	// Makes this option impossible to choose. Defaults to false.
-	disabled?: boolean;
-};
+import type { IconName, SelectOption } from '@/types/shapes';
 
 // A heading with its choices listed under it.
 export type SelectOptionGroup = {

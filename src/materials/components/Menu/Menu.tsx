@@ -10,41 +10,11 @@ import type { MouseEvent, MouseEventHandler, ReactElement } from 'react';
 import { classNames } from '@/lib/classNames';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
 import VisuallyHidden from '@/materials/basics/VisuallyHidden/VisuallyHidden';
-
-// One line in the menu.
-export type MenuItem = {
-	// The visible text ("Aanpassen"). In a choice it is also the value that is picked.
-	label: string;
-	// An icon before the text; on a tile when the item has a description.
-	icon?: IconName;
-	// A colour (#rrggbb), shown as a round swatch in place of the icon and the text, for a choice of colours: a menu
-	// whose items have one lays them out as a grid of swatches. The text is then only read out by screen readers. Leave
-	// it out for anything else.
-	color?: string;
-	// A line under the text on what the item does ("Bij Informatie van Zomer 2027").
-	description?: string;
-	// How many things wait behind the item, beside its name ("Concepten 1"). Leave it out when nothing waits.
-	count?: number;
-	// Makes the item a setting that is on or off, with a switch at its end that shows which; choosing it calls
-	// onClick, which flips the setting. The menu stays open, so the switch is seen to move. Defaults to none: an action.
-	checked?: boolean;
-	// Shows the item in red, for the last item when it removes something ("Verwijderen").
-	isDanger?: boolean;
-	// Shows the item greyed out and not clickable, such as "Omlaag" on the last row. Defaults to false.
-	disabled?: boolean;
-	// The key that does the same, shown in grey on the right ("⌘D"). Leave it out when there is none.
-	shortcut?: string;
-	// Where the item goes: it is then a link, so a middle click opens it in a new tab and hovering shows its address.
-	// Defaults to none: an action with onClick.
-	url?: string;
-	// Called when the item is chosen.
-	onClick?: MouseEventHandler<HTMLElement>;
-};
+import type { MenuItem } from '@/types/shapes';
 
 export type MenuProps = {
 	// The items, top to bottom.

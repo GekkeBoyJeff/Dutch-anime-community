@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
+import type { InternalRole } from '@/data/viewer';
 import { INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
-import type { InternalRole } from '@/lib/ranksAndRoles';
 import Alert from '@/materials/basics/Alert/Alert';
 import Modal from '@/materials/components/Modal/Modal';
 import SearchChoice from '@/materials/dashboard/SearchChoice/SearchChoice';

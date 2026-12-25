@@ -13,11 +13,11 @@ import Button from '@/materials/basics/Button/Button';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
-import type { MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import { STAGE_COLORSETS } from '@/modules/members/components/CardStage/CardStage';
 import MemberCard, { hasOwnName } from '@/modules/members/components/MemberCard/MemberCard';
-import type { MemberCardProps, MemberCardSize } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps, MemberCardSize } from '@/modules/members/data/team';
+import type { MediaSize } from '@/types/shapes';
 
 // One card the viewer shows, with what stands beside it. Only the card is needed.
 export type CardViewerItem = {

@@ -10,44 +10,7 @@ import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Title from '@/materials/basics/Title/Title';
 import Category from '@/materials/dashboard/Category/Category';
-import type { CategoryColor } from '@/materials/dashboard/Category/Category';
-
-// One cost, claim or income in the list.
-export type MoneyListRow = {
-	// Unique in the list, also between a cost and a claim with the same id: 'cost-12', 'claim-4', 'income-3'.
-	key: string;
-	// The day it was paid or came in; it also decides the month it stands under.
-	date: Date;
-	// What it was ("Busje huren") or who it came from ("Name Surname").
-	title: string;
-	// The line under it: the event and who paid ("Dutch Comic Con winter · DAC-rekening").
-	sub: string;
-	// A coloured word at the end of that line: a claim that was paid (good) or is still on its way (waiting), after a
-	// comma; or a Ko-fi name still to link (action), after a dot.
-	note?: {
-		// The words themselves ("declaratie betaald", "Koppelen").
-		text: string;
-		// How it looks: green for good, yellow for waiting, heavier text for something to do.
-		tone: 'good' | 'waiting' | 'action';
-	};
-	// The category, as a Category: its name and the colour of its square.
-	category: {
-		// The name ("Standhuur").
-		value: string;
-		// The colour of its square (see CategoryColor).
-		color: CategoryColor;
-	};
-	// The amount in cents, so sums stay exact.
-	amountCents: number;
-	// A claim that is not paid yet: it shows in the list, but counts in no total, because a claim becomes a cost only
-	// when it is paid. Defaults to false.
-	isPending?: boolean;
-	// The row's own page, such as a claim's, opened as a link.
-	url?: string;
-	// Opens the row to change it, such as a cost in a panel. Without it and without url the row is only read (no button,
-	// no arrow), as for the event team, who cannot change a cost.
-	onSelect?: () => void;
-};
+import type { MoneyListRow } from '@/modules/money/data/claims';
 
 export type MoneyListProps = {
 	// The rows, newest first.

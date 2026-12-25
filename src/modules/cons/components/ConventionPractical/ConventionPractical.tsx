@@ -1,13 +1,12 @@
 import type { Person } from '@/data/loadPeople';
 import Button from '@/materials/basics/Button/Button';
-import type { ButtonProps } from '@/materials/basics/Button/Button';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import ListItem from '@/materials/components/ListItem/ListItem';
 import FileList from '@/materials/dashboard/FileList/FileList';
 import type { FileListItem } from '@/materials/dashboard/FileList/FileList';
+import type { PracticalPlace } from '@/modules/cons/data/practicalParts';
+import type { ButtonProps, Fact, IconName } from '@/types/shapes';
 
 import ConventionPracticalRow from './ConventionPracticalRow';
 
@@ -21,14 +20,6 @@ export type PracticalPart = {
 	icon: IconName;
 	// Its lines: "Auto" with "P1 Jaarbeurs; parkeerkaart nodig"; a line without a label stands across both columns.
 	facts: Fact[];
-};
-
-// Where the con is, for the row "Waar".
-export type PracticalPlace = {
-	// The place, in bold: "Jaarbeurs Utrecht".
-	name: string;
-	// The address under it, with "Route" to it: "Jaarbeursplein 6, Utrecht". Defaults to none, and no route.
-	address?: string;
 };
 
 export type ConventionPracticalProps = {

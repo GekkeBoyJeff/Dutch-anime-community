@@ -3,7 +3,7 @@
 // Why: the menu and the pages of Beheer link to the same places, so each address is written once.
 // Use: <Button url={INTERNAL_ROLES_URL} />; buildRoleUrl('yakuza')
 
-import type { RoleKey } from '@/lib/ranksAndRoles';
+import type { RoleKey } from '@/data/viewer';
 
 // "Beheer › Rollen": every rank and internal role, with what each may do. Beheer opens on it.
 export const ROLES_URL = '/dashboard/beheer/';

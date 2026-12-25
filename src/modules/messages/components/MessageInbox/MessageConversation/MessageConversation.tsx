@@ -10,16 +10,12 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import Button from '@/materials/basics/Button/Button';
 import Content from '@/materials/basics/Content/Content';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Tag from '@/materials/basics/Tag/Tag';
-import type { TagProps } from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import FactList from '@/materials/components/FactList/FactList';
-import type { Fact } from '@/materials/components/FactList/FactList';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
 import Popover from '@/materials/components/Popover/Popover';
 import type { SectionHeadLink } from '@/materials/components/SectionHead/SectionHead';
 import FileTiles from '@/materials/dashboard/FileTiles/FileTiles';
@@ -29,6 +25,7 @@ import type { AddressFieldSection } from '@/modules/messages/data/mail';
 import { useResendAnswer } from '@/modules/messages/data/messages';
 import type { ConversationAnswerState, ConversationForm, ConversationItem, ConversationMember, MessageChange, MessageTarget } from '@/modules/messages/data/messages';
 import { formatMailboxName } from '@/modules/messages/lib/describeMailbox';
+import type { Fact, IconName, MenuItem, TagProps } from '@/types/shapes';
 
 import MailHtml from './MailHtml/MailHtml';
 

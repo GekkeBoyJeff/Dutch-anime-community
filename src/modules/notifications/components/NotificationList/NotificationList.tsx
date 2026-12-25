@@ -1,25 +1,7 @@
 import { animateListRows } from '@/lib/animateListRows';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import EmptyState from '@/materials/components/EmptyState/EmptyState';
 import ListItem from '@/materials/components/ListItem/ListItem';
-
-// One notification in the list.
-export type NotificationListItem = {
-	// Unique in the list.
-	id: number;
-	// What happened ("Je declaratie is betaald").
-	title: string;
-	// One line under it with the details ("Treinkaartje · € 18,40").
-	text?: string;
-	// The icon in the small square before it, after what the notification is about.
-	icon: IconName;
-	// When it came, as the list writes it ("10 min", "Gisteren", "17 nov").
-	when: string;
-	// It came today: it stands under "Vandaag", the others under "Eerder".
-	isToday: boolean;
-	// Where it leads, in the dashboard or on the site. Without it, pressing the row only marks it as read.
-	url?: string;
-};
+import type { NotificationListItem } from '@/modules/notifications/data/notifications';
 
 export type NotificationListProps = {
 	// The notifications, newest first.

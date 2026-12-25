@@ -1,16 +1,15 @@
 import { classNames } from '@/lib/classNames';
 import Actions from '@/materials/basics/Actions/Actions';
-import type { Action } from '@/materials/basics/Actions/Actions';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import Content from '@/materials/basics/Content/Content';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Section from '@/materials/basics/Section/Section';
-import type { Colorset } from '@/materials/basics/Section/Section';
 import Title from '@/materials/basics/Title/Title';
 import MemberCard from '@/modules/members/components/MemberCard/MemberCard';
-import type { MemberCardProps } from '@/modules/members/components/MemberCard/MemberCard';
+import type { MemberCardProps } from '@/modules/members/data/team';
+import type { Action, Colorset } from '@/types/shapes';
 
 export type MemberCardFanProps = {
 	// The section's colour: Paper ('light') on Home and Word lid, White ('white') where the section above is Paper.

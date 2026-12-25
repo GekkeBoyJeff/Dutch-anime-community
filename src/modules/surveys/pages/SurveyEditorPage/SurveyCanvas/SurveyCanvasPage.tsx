@@ -9,11 +9,11 @@ import Menu from '@/materials/components/Menu/Menu';
 import SurveyPageHead from '@/modules/surveys/components/SurveyPageHead/SurveyPageHead';
 import SurveyQuestionFields from '@/modules/surveys/components/SurveyQuestionFields/SurveyQuestionFields';
 import SurveyQuestionNumber from '@/modules/surveys/components/SurveyQuestionNumber/SurveyQuestionNumber';
+import type { StoredSurveyPage, SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/data/surveys';
 import { buildQuestionMenuItems, changeSurveyQuestion } from '@/modules/surveys/lib/changeSurveyPages';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyCondition } from '@/modules/surveys/lib/describeSurveyCondition';
 import { buildKindMenuItems, getQuestionKind } from '@/modules/surveys/lib/questionKinds';
-import type { StoredSurveyPage, SurveyAsked, SurveyFollowUp, SurveyQuestion, SurveyQuestionKind } from '@/modules/surveys/lib/surveyPages';
 import { getSurveyQuestionTitle, listSurveyAnswers } from '@/modules/surveys/lib/surveyPages';
 
 // How many answers a closed card shows; with more, one fewer and "nog 9".

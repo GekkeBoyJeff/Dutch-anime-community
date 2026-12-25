@@ -6,63 +6,13 @@ import { classNames } from '@/lib/classNames';
 import { formatDate, formatDateTitle, formatDaySpan, formatShortDay, formatTimeSpan, getDutchDay, getLastDay } from '@/lib/formatDates';
 import Button from '@/materials/basics/Button/Button';
 import Icon from '@/materials/basics/Icon/Icon';
-import type { IconName } from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Progress from '@/materials/basics/Progress/Progress';
-import type { ProgressProps } from '@/materials/basics/Progress/Progress';
 import Title from '@/materials/basics/Title/Title';
 import Menu from '@/materials/components/Menu/Menu';
-import type { MenuItem } from '@/materials/components/Menu/Menu';
+import type { EventListItem, EventListStatus } from '@/modules/events/data/events';
 import { EVENT_KIND_ICONS, EVENT_KIND_LABELS, formatEventPlace } from '@/modules/events/lib/eventKinds';
-import type { Enums } from '@/types/database.types';
-
-// How a status reads: plain, good news (green, "Je bent aangemeld"), something to watch (warm yellow, "Vol"), or not
-// there yet (muted, "Concept").
-export type EventListTone = 'default' | 'good' | 'warning' | 'muted';
-
-// How an event stands, in two short lines; on a phone one line joined by a dot ("Vol · 3 op de wachtlijst").
-export type EventListStatus = {
-	// The first line: "23 aangemeld", "Je bent aangemeld".
-	value: string;
-	// The line under it: "Geen limiet", "Nog 6 plekken". Defaults to none: a weekly event then says "Elke donderdag"
-	// there, from a tablet up.
-	detail?: string;
-	// How it reads (see EventListTone). Defaults to 'default'.
-	tone?: EventListTone;
-	// An icon, so a colour never stands alone: before the second line, or without one before the first; not on a phone.
-	icon?: IconName;
-	// How full the event is, as a thin bar beside the first line ("14 van 20"); not on a phone.
-	progress?: ProgressProps;
-};
-
-// One event in the list.
-export type EventListItem = {
-	// A unique key for the row, such as the event's id.
-	id: string;
-	// The name of the event.
-	title: string;
-	// The kind: online (in Discord), a meetup (somewhere in the country) or a con (the DAC stand).
-	kind: Enums<'event_kind'>;
-	// When it starts, as an ISO date and time. For a weekly event: the next time it happens. Leave it out for a draft
-	// whose days are not chosen yet: it stands under "Nog geen datum".
-	startsAt?: string;
-	// When it ends, as an ISO date and time; on another day for a con. Leave it out when unknown.
-	endsAt?: string;
-	// Whether it happens every week on this weekday ("Elke donderdag"). Defaults to false.
-	isWeekly?: boolean;
-	// Where it is, as everyone may see it ("Den Haag", "Discord #bioscoop").
-	place?: string;
-	// The photo. Without one the row has a cream tile with the icon of its kind.
-	photoUrl?: string;
-	// How it stands (see EventListStatus).
-	status?: EventListStatus;
-	// Where the row leads: the event's page.
-	url: string;
-	// The ⋯ menu ("Aanpassen", "Dupliceren", "Verwijderen"), for those who may change events; not on a phone. Defaults
-	// to none: the row then ends with an arrow.
-	actions?: MenuItem[];
-};
 
 export type EventListProps = {
 	// The events, in the order they are shown.

@@ -3,18 +3,12 @@ import Button from '@/materials/basics/Button/Button';
 import Menu from '@/materials/components/Menu/Menu';
 import Select from '@/materials/forms/Select/Select';
 import type { SelectOptionGroup } from '@/materials/forms/Select/Select';
+import type { StoredSurveyPage, SurveyAsked, SurveyCondition, SurveyConditionOperator, SurveyPageRule } from '@/modules/surveys/data/surveys';
 import { changeSurveyPageRule, startSurveyCondition, toggleSurveyAnswer } from '@/modules/surveys/lib/changeSurveyPages';
 import type { SurveyPagesChange } from '@/modules/surveys/lib/changeSurveyPages';
 import { describeSurveyAnswers, listSurveyQuestionChoices } from '@/modules/surveys/lib/describeSurveyCondition';
 import type { SurveyProblem } from '@/modules/surveys/lib/findSurveyProblems';
 import { listSurveyAnswers, listSurveyQuestions, SURVEY_CONDITION_OPERATORS } from '@/modules/surveys/lib/surveyPages';
-import type {
-	StoredSurveyPage,
-	SurveyAsked,
-	SurveyCondition,
-	SurveyConditionOperator,
-	SurveyPageRule,
-} from '@/modules/surveys/lib/surveyPages';
 
 export type SurveyConditionFieldsProps = {
 	// The page whose rule it is. A page without a rule gets one from "Alleen bij een antwoord" in its ⋯ menu first.

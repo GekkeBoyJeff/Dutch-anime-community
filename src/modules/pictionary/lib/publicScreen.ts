@@ -9,8 +9,7 @@
 import { PICTIONARY_SCREEN_URL } from '@/lib/urls/buildPictionaryUrls';
 import type { PublicScreenStatus } from '@/modules/pictionary/components/PictionaryBar/PictionaryBar';
 import type { AnimeHint } from '@/modules/pictionary/data/animeHints';
-import type { EndedRound } from '@/modules/pictionary/data/todayRounds';
-import type { DrawingStroke, PictionaryDrawing } from '@/modules/pictionary/lib/renderDrawing';
+import type { DrawingStroke, EndedRound, PictionaryDrawing } from '@/modules/pictionary/data/todayRounds';
 import type { PictionaryRound } from '@/modules/pictionary/lib/savedRound';
 
 export const PUBLIC_SCREEN_CHANNEL = 'dac-pictionary-screen';

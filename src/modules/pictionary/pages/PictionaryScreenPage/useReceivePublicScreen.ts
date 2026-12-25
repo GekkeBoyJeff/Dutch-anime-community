@@ -8,9 +8,9 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import type { DrawingStroke } from '@/modules/pictionary/data/todayRounds';
 import { HEARTBEAT_MS, PUBLIC_SCREEN_CHANNEL, SILENCE_MS } from '@/modules/pictionary/lib/publicScreen';
 import type { PublicScreenMessage, PublicScreenState } from '@/modules/pictionary/lib/publicScreen';
-import type { DrawingStroke } from '@/modules/pictionary/lib/renderDrawing';
 
 export const useReceivePublicScreen = (onRoundsChange: () => void) => {
 	// Until the game says otherwise, the audience waits for the next round.
