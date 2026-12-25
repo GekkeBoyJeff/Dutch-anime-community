@@ -2,6 +2,7 @@
 // (sign_up), so two people can never take the last one together; a spot that frees up is offered to the first who
 // waits, for 24 hours.
 
+import { hasErrorCode } from '@/data/hasErrorCode';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import type { LoadedEvent } from '@/modules/events/data/events';
@@ -59,7 +60,7 @@ const takeOfferedSpot = async (eventId: number): Promise<void> => {
 export const useTakeOfferedSpot = () => useSave({
 	save: takeOfferedSpot,
 	// 23514 is Postgres's check_violation, which take_offered_spot raises when the 24 hours have passed.
-	failure: (error) => ('code' in error && error.code === '23514'
+	failure: (error) => (hasErrorCode(error, '23514')
 		? 'De 24 uur zijn voorbij. De plek ging naar de volgende op de wachtlijst.'
 		: 'De plek nemen lukte niet. Probeer het opnieuw.'),
 	refresh: [['events']],

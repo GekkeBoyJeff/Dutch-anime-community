@@ -31,8 +31,7 @@ export type YearOverviewProps = {
 	events: Map<number, MoneyEvent>;
 	// Whether the page asked to print: the print sheet opens the browser's print dialog with just the overview.
 	isPrinting: boolean;
-	// Called when printing is done or cancelled. Keep it the same between renders (useCallback): the print sheet
-	// listens for the end of printing in an effect that depends on it.
+	// Called when printing is done or cancelled.
 	onPrinted: () => void;
 };
 

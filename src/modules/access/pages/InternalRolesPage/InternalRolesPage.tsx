@@ -14,7 +14,6 @@ import type { InternalRole } from '@/lib/ranksAndRoles';
 import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
-import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -29,13 +28,6 @@ import type { LoadedInternalRoles, RoleGrant, RoleHolder } from '@/modules/acces
 import { getHighestAccess } from '@/modules/access/lib/getHighestAccess';
 
 import GiveRoleDialog from './GiveRoleDialog/GiveRoleDialog';
-
-// The colour of a role's tile under "Wat een interne rol geeft"; a role without one keeps the purple tile.
-const ROLE_TONES: Record<InternalRole, IconMarkTone> = {
-	editor: 'purple',
-	treasurer: 'yellow',
-	web_developer: 'muted',
-};
 
 // What taking a role away does, in words: "Name ziet Inhoud en Cons dan niet meer en kan Evenementen alleen nog lezen.
 // Wat Name maakte blijft staan." It compares, per module the role gives, the role's access with what the member keeps
@@ -153,7 +145,7 @@ const RoleOverviewCard = ({ onOpen }: RoleOverviewCardProps) => (
 					key={entry.key}
 					mark={{
 						icon: entry.icon,
-						tone: ROLE_TONES[entry.key],
+						tone: entry.tone,
 					}}
 					title={entry.label}
 					sub={entry.description}

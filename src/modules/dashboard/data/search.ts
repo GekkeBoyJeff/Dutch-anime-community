@@ -11,6 +11,7 @@ import { cleanSearch, MIN_SEARCH_LENGTH } from '@/lib/cleanSearch';
 import type { ViewerMap } from '@/lib/dashboardModules';
 import { MILLISECONDS_PER_MINUTE } from '@/lib/durations';
 import { formatDate, formatWhen } from '@/lib/formatDates';
+import { getFirstName } from '@/lib/getFirstName';
 import { RANK_LABELS } from '@/lib/ranksAndRoles';
 import { buildConventionContactUrl, buildConventionUrl } from '@/lib/urls/buildConsUrls';
 import { buildEventPageUrl, buildNewEditionUrl, PLAN_EVENT_URL } from '@/lib/urls/buildEventUrls';
@@ -22,8 +23,8 @@ import { selectConventions, toListedConvention } from '@/modules/cons/data/conve
 import { formatConventionActivities } from '@/modules/cons/lib/conventionActivities';
 import { formatEditionCount, getEditionName } from '@/modules/cons/lib/describeConventionEditions';
 import type { SearchResult } from '@/modules/dashboard/components/DashboardSearch/DashboardSearch';
-import { buildMemberNameFilter } from '@/modules/members/data/buildMemberNameFilter';
 import { MEMBER_ROW_COLUMNS } from '@/modules/members/data/members';
+import { buildMemberNameFilter } from '@/modules/members/data/memberSearches';
 import { STANDING_COLUMNS, getStanding, getStandingTag } from '@/modules/members/lib/getStanding';
 import type { Enums } from '@/types/database.types';
 
@@ -323,7 +324,7 @@ const loadSearchResults = async (query: string, map: ViewerMap, signal: AbortSig
 		actions.push({
 			id: `warn-${firstMember.id}`,
 			kind: 'action',
-			title: `Warn geven aan ${firstMember.title.split(' ')[0]}`,
+			title: `Warn geven aan ${getFirstName(firstMember.title)}`,
 			detail: `Leden › ${firstMember.title}`,
 			url: warnAction.url,
 			icon: 'flag',

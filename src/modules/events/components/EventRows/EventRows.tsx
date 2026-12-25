@@ -2,7 +2,6 @@ import { classNames } from '@/lib/classNames';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -149,19 +148,12 @@ const EventRowsRow = ({
 
 				{(event.media || event.placeholder) && (
 					<span className="event-rows-print">
-						{event.media?.src ? (
-							<Media
-								{...event.media}
-								size={IMAGE_SIZE}
-								ratio="16by10"
-							/>
-						) : (
-							<PhotoPlaceholder
-								name={event.placeholder}
-								size={IMAGE_SIZE}
-								ratio="16by10"
-							/>
-						)}
+						<PhotoPlaceholder
+							media={event.media}
+							name={event.placeholder}
+							size={IMAGE_SIZE}
+							ratio="16by10"
+						/>
 					</span>
 				)}
 			</article>

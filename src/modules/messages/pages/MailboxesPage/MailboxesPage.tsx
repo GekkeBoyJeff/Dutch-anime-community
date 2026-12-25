@@ -140,9 +140,6 @@ const describeHolders = (holders: PossibleMailboxHolder[]) => {
 	};
 };
 
-// How many members are ticked, at the bottom of the list of holders.
-const formatChosenCount = (count: number): string => (count === 1 ? '1 gekozen' : `${count} gekozen`);
-
 type MailboxRowProps = {
 	// The mailbox, with who holds it, how mail-sync last did and what is in its inbox.
 	mailbox: ManagedMailbox;
@@ -197,7 +194,7 @@ const MailboxRow = ({
 						onOpenChange={onOpenChange}
 						variant="list"
 						title="Kies een of meer · yakuza en hoger"
-						note={formatChosenCount(chosenIds?.length ?? 0)}
+						note={`${chosenIds?.length ?? 0} gekozen`}
 						confirmLabel="Klaar"
 						cancelLabel=""
 						isConfirmPending={isSaving}

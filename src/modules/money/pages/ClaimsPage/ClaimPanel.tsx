@@ -8,7 +8,7 @@ import ClaimReceipt from '@/modules/money/components/ClaimReceipt/ClaimReceipt';
 import type { MoneyClaim } from '@/modules/money/data/claims';
 import type { MoneyPerson } from '@/modules/money/data/moneyPeople';
 import { buildClaimSteps } from '@/modules/money/lib/buildClaimSteps';
-import { CLAIM_STATUSES, maskIban } from '@/modules/money/lib/describeClaim';
+import { CLAIM_STATUSES, formatClaimAccount, OWN_CLAIM_HINT } from '@/modules/money/lib/describeClaim';
 
 export type ClaimPanelProps = {
 	// The open claim chosen in the list.
@@ -78,7 +78,7 @@ const ClaimPanel = ({
 					},
 					{
 						label: 'Rekening',
-						value: claim.iban ? maskIban(claim.iban) : 'Niet opgegeven',
+						value: formatClaimAccount(claim.iban),
 					},
 				]}
 			/>
@@ -96,7 +96,7 @@ const ClaimPanel = ({
 			{isOwn && (
 				<Hint
 					icon="lock"
-					text="Dit is je eigen declaratie. Iemand anders van Geld keurt hem goed of af."
+					text={OWN_CLAIM_HINT}
 				/>
 			)}
 		</SidePanel>

@@ -7,6 +7,7 @@ import Field from '@/materials/forms/Field/Field';
 import Select from '@/materials/forms/Select/Select';
 import TextArea from '@/materials/forms/TextArea/TextArea';
 import type { MoneyClaim } from '@/modules/money/data/claims';
+import { useRejectClaim } from '@/modules/money/data/claims';
 
 // A claim to reject: which one, who claimed it (for the toast), why, and the word to the member.
 export type ClaimRejection = {
@@ -20,12 +21,8 @@ export type ClaimRejection = {
 export type RejectClaimDialogProps = {
 	// The claim to reject.
 	claim: MoneyClaim;
-	// Shows a spinner on the confirm button while the claim is rejected.
-	isPending: boolean;
-	// Closes the dialog and keeps the claim as it is.
+	// Closes the dialog: without rejecting, or once the claim is rejected.
 	onClose: () => void;
-	// Rejects the claim, with the reason and the word to the member.
-	onConfirm: (rejection: ClaimRejection) => void;
 };
 
 // The usual reasons, so the member sees at a glance what is wrong.
@@ -38,34 +35,40 @@ const REASONS = [
 ];
 
 /**
- * RejectClaimDialog is "Declaratie afkeuren": why, and a word to the member, who gets both as a push. This dialog only
- * asks; the page rejects the claim (useRejectClaim), and the database refuses a claim of your own.
+ * RejectClaimDialog is "Declaratie afkeuren": why, and a word to the member, who gets both as a push. The dialog rejects
+ * the claim itself (useRejectClaim) and closes once that is done; the database refuses a claim of your own.
  */
 const RejectClaimDialog = ({
 	claim,
-	isPending,
 	onClose,
-	onConfirm,
 }: RejectClaimDialogProps) => {
+	const rejectClaim = useRejectClaim();
+	// While its own save runs the dialog stays open: closed and opened again it would hold the values from before that
+	// save, and saving those would undo it.
+	const handleClose = () => {
+		if (!rejectClaim.isPending) {
+			onClose();
+		}
+	};
 	const [reason, setReason] = useState(REASONS[0] ?? 'Anders');
 	const [message, setMessage] = useState('');
 	const firstName = getFirstName(claim.claimantName);
 
-	const handleConfirm = () => onConfirm({
+	const handleConfirm = () => rejectClaim.mutate({
 		claimId: claim.id,
 		claimantName: claim.claimantName,
 		reason,
 		message: message.trim() || undefined,
-	});
+	}, { onSuccess: onClose });
 
 	return (
 		<Modal
 			open
-			onClose={onClose}
+			onClose={handleClose}
 			title="Declaratie afkeuren"
 			text={`${claim.description} · ${formatEuros(claim.amount_cents)} · ${claim.claimantName} · ${claim.eventName}`}
 			confirmLabel="Afkeuren"
-			isConfirmPending={isPending}
+			isConfirmPending={rejectClaim.isPending}
 			onConfirm={handleConfirm}
 		>
 			<Field label="Waarom">

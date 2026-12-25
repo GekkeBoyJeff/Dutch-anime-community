@@ -1,0 +1,132 @@
+@use 'tokens' as *;
+
+@mixin field-control {
+	padding: spacing(l);
+	border: 0;
+	border-radius: $rounded-field;
+	background-color: var(--field-control-background, #{$control});
+	box-shadow: var(--field-control-shadow, #{$control-shadow});
+	color: $color;
+	font: inherit;
+	@include type(body);
+	line-height: 1.25;
+	outline: none;
+	transition: box-shadow $speed-fast $ease;
+
+	&::placeholder {
+		color: $color-tertiary;
+	}
+
+	@media (hover: hover) {
+		&:hover:not(:disabled, [data-disabled], [readonly], [data-readonly], [data-invalid], :has(:disabled, [readonly], [data-invalid])) {
+			box-shadow: var(--field-control-shadow-hover, #{$control-shadow-hover});
+		}
+	}
+
+	&:focus-visible,
+	&[data-focused],
+	&[data-popup-open],
+	&:has(:focus-visible) {
+		box-shadow: var(--field-control-focus-shadow, inset 0 0 0 1.5px #{$focus}, 0 0 0 4px #{$focus-glow});
+	}
+
+	&[data-invalid],
+	&:has([data-invalid]) {
+		box-shadow: inset 0 0 0 1.5px $tint-red-text;
+	}
+
+	&[readonly],
+	&[data-readonly],
+	&:has([readonly]) {
+		background-color: transparent;
+		box-shadow: inset 0 0 0 1px $border;
+		color: $color-secondary;
+	}
+
+	&:disabled,
+	&[data-disabled],
+	&:has(:disabled) {
+		background-color: $border;
+		box-shadow: none;
+		color: $color-tertiary;
+		cursor: not-allowed;
+	}
+
+	&.is-small {
+		padding: spacing(m);
+		line-height: 1.375;
+
+		&:focus-visible,
+		&[data-focused],
+		&[data-popup-open],
+		&:has(:focus-visible) {
+			box-shadow: var(--field-control-focus-shadow, inset 0 0 0 2px #{$focus});
+		}
+
+		&[data-invalid],
+		&:has([data-invalid]) {
+			box-shadow: inset 0 0 0 2px $tint-red-text;
+		}
+	}
+
+	&.is-compact {
+		padding: spacing(s) spacing(m);
+		border-radius: $rounded-xs;
+		box-shadow: var(--field-control-shadow, inset 0 0 0 #{$line} #{$border-strong});
+		@include type(small);
+
+		@media (hover: hover) {
+			&:hover:not(:disabled, [data-disabled], [readonly], [data-readonly], [data-invalid], :has(:disabled, [readonly], [data-invalid])) {
+				box-shadow: inset 0 0 0 $line color-mix(in srgb, $border-strong, $color 12%);
+			}
+		}
+
+		&:focus-visible,
+		&[data-focused],
+		&[data-popup-open],
+		&:has(:focus-visible) {
+			box-shadow: inset 0 0 0 $line color-mix(in srgb, $border-strong, $color 12%);
+		}
+
+		&[data-invalid],
+		&:has([data-invalid]) {
+			box-shadow: inset 0 0 0 $line $tint-red-text;
+		}
+
+		&[readonly],
+		&[data-readonly],
+		&:has([readonly]) {
+			box-shadow: inset 0 0 0 $line $border;
+		}
+
+		&:disabled,
+		&[data-disabled],
+		&:has(:disabled) {
+			box-shadow: none;
+		}
+	}
+}
+
+@mixin typed-search($input) {
+	@include field-control;
+	display: flex;
+	align-items: center;
+	gap: spacing(s);
+	inline-size: 100%;
+	min-inline-size: 0;
+
+	#{$input} {
+		flex: 1;
+		min-inline-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		letter-spacing: inherit;
+		outline: none;
+		appearance: none;
+
+		&::placeholder {
+			color: $color-tertiary;
+		}
+	}
+}

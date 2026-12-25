@@ -214,7 +214,7 @@ const SearchResultMark = ({
 	return (
 		<IconMark
 			icon={result.icon ?? 'file'}
-			size="s"
+			size={32}
 			tone={result.kind === 'event' ? 'purple' : 'muted'}
 			shape="square"
 		/>

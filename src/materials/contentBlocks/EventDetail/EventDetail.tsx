@@ -6,7 +6,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Container from '@/materials/basics/Container/Container';
 import type { IconName } from '@/materials/basics/Icon/Icon';
 import Link from '@/materials/basics/Link/Link';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaRatio, MediaSize } from '@/materials/basics/Media/Media';
 import Section from '@/materials/basics/Section/Section';
 import type { Colorset } from '@/materials/basics/Section/Section';
@@ -235,19 +234,12 @@ const EventDetail = ({
 
 				<Columns>
 					<Column span={{ desktop: 5 }}>
-						{media?.src ? (
-							<Media
-								{...media}
-								size={IMAGE_SIZE}
-								ratio={IMAGE_RATIO}
-							/>
-						) : (
-							<PhotoPlaceholder
-								name={placeholder}
-								size={IMAGE_SIZE}
-								ratio={IMAGE_RATIO}
-							/>
-						)}
+						<PhotoPlaceholder
+							media={media}
+							name={placeholder}
+							size={IMAGE_SIZE}
+							ratio={IMAGE_RATIO}
+						/>
 
 						{host && (
 							<div className="event-detail-host">

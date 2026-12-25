@@ -7,7 +7,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { PickedImage } from '@/data/uploadImage';
-import { useSave } from '@/data/useSave';
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 import { getDutchMoment, parseDutchDateTime } from '@/lib/formatDates';
 import { getConventionLogoUrl } from '@/modules/cons/data/conventionLogos';
 import { getEditionName } from '@/modules/cons/lib/describeConventionEditions';
@@ -541,6 +541,6 @@ const REFUSALS = [
 export const useSaveEdition = () => useSave({
 	save: saveEdition,
 	success: ({ status, saved }) => getSavedText(status, saved?.event.status),
-	failure: (error) => REFUSALS.find((refusal) => error.message.startsWith(refusal.error))?.text ?? 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: (error) => REFUSALS.find((refusal) => error.message.startsWith(refusal.error))?.text ?? SAVE_FAILURE,
 	refresh: [['events'], ['money'], ['cons']],
 });

@@ -10,7 +10,7 @@ import { MODULES } from '@/lib/dashboardModules';
 import type { ModuleKey } from '@/lib/dashboardModules';
 import { formatList } from '@/lib/formatList';
 import { formatPeople } from '@/lib/formatPeople';
-import { getRoleLabel, INTERNAL_ROLES, RANK_LABELS } from '@/lib/ranksAndRoles';
+import { getRoleLabel, INTERNAL_ROLES, isRank, RANK_LABELS } from '@/lib/ranksAndRoles';
 import type { InternalRole, Rank, RoleKey } from '@/lib/ranksAndRoles';
 import { buildRoleUrl } from '@/lib/urls/buildAccessUrls';
 import type { KeyedListItem } from '@/materials/components/ListItem/ListItem';
@@ -25,8 +25,6 @@ const RANKS = Object.keys(RANK_LABELS) as Rank[];
 
 // How many people "Wie" on a role's page shows.
 const PEOPLE_SHOWN = 4;
-
-const isRank = (key: string): key is Rank => RANKS.some((rank) => rank === key);
 
 const isInternalRole = (key: string): key is InternalRole => INTERNAL_ROLES.some((entry) => entry.key === key);
 

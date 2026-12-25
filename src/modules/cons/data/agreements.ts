@@ -4,23 +4,17 @@
 // Whoever writes it down is noted by the column's default.
 
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
-
-// A line to write down, and the convention it was agreed with.
-type NewConventionAgreement = {
-	conventionId: number;
-	text: string;
-};
+import { SAVE_FAILURE, useSave } from '@/data/useSave';
 
 // "Opslaan" under "Wat er is afgesproken". No toast when it worked: the line appears at the top of the list.
 export const useWriteConventionAgreement = () => useSave({
-	save: ({ conventionId, text }: NewConventionAgreement) => getSupabase()
+	save: ({ conventionId, text }: { conventionId: number; text: string }) => getSupabase()
 		.from('convention_agreements')
 		.insert({
 			convention_id: conventionId,
 			text: text.trim(),
 		})
 		.throwOnError(),
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });

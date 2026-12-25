@@ -11,7 +11,6 @@ import Columns from '@/materials/basics/Columns/Columns';
 import Icon from '@/materials/basics/Icon/Icon';
 import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import Tag from '@/materials/basics/Tag/Tag';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
@@ -113,7 +112,7 @@ const RoundStart = ({
 	<div className="round-drawing-start">
 		<IconMark
 			icon={idea ? 'edit' : 'eye'}
-			size="xl"
+			size={64}
 			tone={idea ? 'yellow' : 'muted'}
 		/>
 		<Title
@@ -185,19 +184,11 @@ const RoundAnime = ({
 	onSkip,
 }: RoundAnimeProps) => (
 	<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
-		{anime.picture ? (
-			<Media
-				src={anime.picture}
-				alt=""
-				ratio="2by3"
-				size={COVER_SIZE}
-			/>
-		) : (
-			<PhotoPlaceholder
-				ratio="2by3"
-				size={COVER_SIZE}
-			/>
-		)}
+		<PhotoPlaceholder
+			media={anime.picture ? { src: anime.picture } : undefined}
+			ratio="2by3"
+			size={COVER_SIZE}
+		/>
 		<div className="round-drawing-head-text">
 			<p className="body is-caption round-drawing-head-label">Jij tekent</p>
 			<Title
@@ -249,7 +240,7 @@ const RoundOwnIdea = ({
 		<div className={classNames('round-drawing-head', isStarted && 'is-hidden')}>
 			<IconMark
 				icon="edit"
-				size="l"
+				size={48}
 				shape="square"
 			/>
 			<div className="round-drawing-head-text">
@@ -339,120 +330,6 @@ const RoundHints = ({
 				</Interactive>
 			)}
 		</>
-	);
-};
-
-type RoundPanelProps = {
-	// The anime the player draws, or null in a round without a card while they named none.
-	anime: CatalogAnime | null;
-	// Every anime, to name the one drawn in a round without a card; null while they load.
-	catalog: AnimeCatalog | null;
-	// Its hints, each a kind and its words.
-	hints: AnimeHint[];
-	// The round: the hints opened, whether it is one without a card, and whether its time runs.
-	round: PictionaryRound;
-	// The seconds per round from the settings, on the start button of a phone.
-	roundSeconds: number;
-	// Whether the time can start, for the start button of a phone.
-	canStart: boolean;
-	// Opens a hint.
-	onOpen: (hintIndex: number) => void;
-	// Names the anime of a round without a card, or lets it go.
-	onAnimeChange: (anime: CatalogAnime | null) => void;
-	// Leaves the card for an idea of the player's own ("Liever iets van jezelf tekenen").
-	onOwnIdea: () => void;
-	// Starts the time.
-	onStart: () => void;
-	// Takes another anime.
-	onSkip: () => void;
-	// Ends the round as not guessed.
-	onNotGuessed: () => void;
-	// Ends the round as guessed.
-	onGuessed: () => void;
-};
-
-// The panel beside the sheet, which only the drawer sees: the anime and its hints, or in a round without a card the
-// player's own idea with the field to name its anime, and at its foot "Niet geraden" and "Geraden!" while the time
-// runs. Before that it offers to draw an idea of one's own instead of the card, and on a phone it holds "Start de tijd".
-const RoundPanel = ({
-	anime,
-	catalog,
-	hints,
-	round,
-	roundSeconds,
-	canStart,
-	onOpen,
-	onAnimeChange,
-	onOwnIdea,
-	onStart,
-	onSkip,
-	onNotGuessed,
-	onGuessed,
-}: RoundPanelProps) => {
-	const isStarted = round.startedAt !== null;
-
-	return (
-		<Card className="round-drawing-panel">
-			{round.isOwnIdea && (
-				<RoundOwnIdea
-					catalog={catalog}
-					anime={anime}
-					isStarted={isStarted}
-					onAnimeChange={onAnimeChange}
-				/>
-			)}
-			{!round.isOwnIdea && anime && (
-				<RoundAnime
-					anime={anime}
-					isStarted={isStarted}
-					onSkip={onSkip}
-				/>
-			)}
-			{!round.isOwnIdea && (
-				<RoundHints
-					hints={hints}
-					round={round}
-					onOpen={onOpen}
-				/>
-			)}
-			{isStarted ? (
-				<div className="round-drawing-actions">
-					<Button
-						variant="outline"
-						value="Niet geraden"
-						onClick={onNotGuessed}
-					/>
-					<Button
-						value="Geraden!"
-						icon="check"
-						iconPosition="start"
-						className="round-drawing-guessed"
-						onClick={onGuessed}
-					/>
-				</div>
-			) : (
-				<div className="round-drawing-foot">
-					<Button
-						value={`Start de tijd · ${formatRoundTime(roundSeconds)}`}
-						icon="play"
-						iconPosition="start"
-						isWide
-						disabled={!canStart}
-						className="is-hidden"
-						onClick={onStart}
-					/>
-					{!round.isOwnIdea && (
-						<Button
-							variant="text"
-							value="Liever iets van jezelf tekenen"
-							icon="edit"
-							iconPosition="start"
-							onClick={onOwnIdea}
-						/>
-					)}
-				</div>
-			)}
-		</Card>
 	);
 };
 
@@ -623,21 +500,67 @@ const RoundDrawing = ({
 					)}
 				</Column>
 				<Column span={{ desktop: 4 }}>
-					<RoundPanel
-						anime={anime}
-						catalog={catalog}
-						hints={hints}
-						round={round}
-						roundSeconds={roundSeconds}
-						canStart={canStart}
-						onOpen={handleOpen}
-						onAnimeChange={handleAnimeChange}
-						onOwnIdea={onOwnIdea}
-						onStart={onStart}
-						onSkip={onSkip}
-						onNotGuessed={handleNotGuessed}
-						onGuessed={handleGuessed}
-					/>
+					<Card className="round-drawing-panel">
+						{round.isOwnIdea && (
+							<RoundOwnIdea
+								catalog={catalog}
+								anime={anime}
+								isStarted={isStarted}
+								onAnimeChange={handleAnimeChange}
+							/>
+						)}
+						{!round.isOwnIdea && anime && (
+							<RoundAnime
+								anime={anime}
+								isStarted={isStarted}
+								onSkip={onSkip}
+							/>
+						)}
+						{!round.isOwnIdea && (
+							<RoundHints
+								hints={hints}
+								round={round}
+								onOpen={handleOpen}
+							/>
+						)}
+						{isStarted ? (
+							<div className="round-drawing-actions">
+								<Button
+									variant="outline"
+									value="Niet geraden"
+									onClick={handleNotGuessed}
+								/>
+								<Button
+									value="Geraden!"
+									icon="check"
+									iconPosition="start"
+									className="round-drawing-guessed"
+									onClick={handleGuessed}
+								/>
+							</div>
+						) : (
+							<div className="round-drawing-foot">
+								<Button
+									value={`Start de tijd · ${formatRoundTime(roundSeconds)}`}
+									icon="play"
+									iconPosition="start"
+									isWide
+									disabled={!canStart}
+									className="is-hidden"
+									onClick={onStart}
+								/>
+								{!round.isOwnIdea && (
+									<Button
+										variant="text"
+										value="Liever iets van jezelf tekenen"
+										icon="edit"
+										iconPosition="start"
+										onClick={onOwnIdea}
+									/>
+								)}
+							</div>
+						)}
+					</Card>
 				</Column>
 			</Columns>
 			<TimeUpDialog

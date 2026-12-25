@@ -1,9 +1,9 @@
-import Avatar from '@/materials/basics/Avatar/Avatar';
 import type { AvatarProps } from '@/materials/basics/Avatar/Avatar';
 import Link from '@/materials/basics/Link/Link';
 import type { LinkProps } from '@/materials/basics/Link/Link';
 import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
+import AvatarStack from '@/materials/components/AvatarStack/AvatarStack';
 
 export type MenuFeaturedProps = {
 	// A small picture at the top, e.g. Amelia. Decorative, so it has no alt text.
@@ -44,19 +44,10 @@ const MenuFeatured = ({
 				/>
 			)}
 			{faces && (
-				<span
-					className="menu-featured-faces"
-					aria-hidden="true"
-				>
-					{faces.map((face, index) => (
-						<Avatar
-							// The faces have no id of their own and never change order.
-							key={index}
-							src={face.src}
-							size={40}
-						/>
-					))}
-				</span>
+				<AvatarStack
+					items={faces}
+					size={40}
+				/>
 			)}
 			<div className="menu-featured-text">
 				<p className="body is-caption menu-featured-caption">{caption}</p>

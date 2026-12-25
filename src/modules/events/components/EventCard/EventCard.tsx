@@ -3,7 +3,6 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 import DateLine from '@/materials/basics/DateLine/DateLine';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
 import type { MetaItem } from '@/materials/basics/Meta/Meta';
@@ -106,19 +105,12 @@ const EventCard = ({
 	return (
 		<article className={classNames('event-card', variant && `is-${variant}`, url && 'is-linked')}>
 			<div className="event-card-photo">
-				{media?.src ? (
-					<Media
-						{...media}
-						size={IMAGE_SIZE}
-						ratio={ratio}
-					/>
-				) : (
-					<PhotoPlaceholder
-						name={placeholder}
-						size={IMAGE_SIZE}
-						ratio={ratio}
-					/>
-				)}
+				<PhotoPlaceholder
+					media={media}
+					name={placeholder}
+					size={IMAGE_SIZE}
+					ratio={ratio}
+				/>
 				{(countdown || tag) && (
 					<div className="event-card-tags">
 						{countdown && (

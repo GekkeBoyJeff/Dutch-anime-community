@@ -4,6 +4,7 @@
 // Use: RANK_LABELS[member.rank]; getRoleName('head_yakuza') → "Hoofd yakuza"; ACCESS_LABELS[access] → "Bewerken"
 
 import type { IconName } from '@/materials/basics/Icon/Icon';
+import type { IconMarkTone } from '@/materials/basics/IconMark/IconMark';
 import type { Database } from '@/types/database.types';
 
 // A rank from Discord ('head_yakuza' for hoofd yakuza).
@@ -34,6 +35,8 @@ type InternalRoleEntry = {
 	// Its name, as a title ("Penningmeester").
 	label: string;
 	icon: IconName;
+	// The colour of its tile under "Wat een interne rol geeft".
+	tone: IconMarkTone;
 	// What it gives, in a sentence, under "Wat een interne rol geeft".
 	description: string;
 	// What it gives, in a word or two, on its choice in "Interne rol geven".
@@ -46,6 +49,7 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 		key: 'editor',
 		label: 'Redacteur',
 		icon: 'layers',
+		tone: 'purple',
 		description: 'Inhoud, Evenementen en Cons bewerken; pagina’s ter goedkeuring',
 		short: 'Inhoud, Evenementen, Cons',
 	},
@@ -53,6 +57,7 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 		key: 'treasurer',
 		label: 'Penningmeester',
 		icon: 'euro',
+		tone: 'yellow',
 		description: 'Geld bewerken',
 		short: 'Geld',
 	},
@@ -60,6 +65,7 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 		key: 'web_developer',
 		label: 'Web-developer',
 		icon: 'file',
+		tone: 'muted',
 		description: 'Pagina’s toevoegen, verwijderen en goedkeuren · alleen de oyabun geeft deze',
 		short: 'Pagina’s',
 	},
@@ -68,8 +74,8 @@ export const INTERNAL_ROLES: InternalRoleEntry[] = [
 // The name of one internal role ("Redacteur").
 export const getRoleLabel = (role: InternalRole): string => INTERNAL_ROLES.find((entry) => entry.key === role)?.label ?? role;
 
-// Whether a role is a rank rather than an internal role.
-const isRank = (role: RoleKey): role is Rank => role in RANK_LABELS;
+// Whether a role, or any text such as the ?id= of a role's page, is a rank rather than an internal role.
+export const isRank = (key: string): key is Rank => Object.hasOwn(RANK_LABELS, key);
 
 // The name of any role, a rank ("Hoofd yakuza") or an internal role ("Redacteur").
 export const getRoleName = (role: RoleKey): string => (isRank(role) ? RANK_LABELS[role] : getRoleLabel(role));

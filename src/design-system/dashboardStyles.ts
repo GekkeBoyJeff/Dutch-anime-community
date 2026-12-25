@@ -94,7 +94,6 @@ import '@/modules/me/pages/NewClaimPage/ReceiptCamera/ReceiptCamera.scss';
 import '@/modules/me/pages/OwnOverviewPage/OwnOverviewPage.scss';
 import '@/modules/me/pages/OwnDetailsPage/OwnDetailsPage.scss';
 import '@/modules/me/pages/OwnSupportPage/OwnSupportPage.scss';
-import '@/modules/me/pages/OwnClaimsPage/OwnClaimsPage.scss';
 import '@/modules/me/pages/OwnClaimPage/OwnClaimPage.scss';
 import '@/modules/me/pages/NewClaimPage/NewClaimPage.scss';
 import '@/modules/me/pages/OwnBadgesPage/OwnBadgesPage.scss';
@@ -167,7 +166,6 @@ import '@/modules/content/pages/PageEditorPage/BlockContextMenu/BlockContextMenu
 import '@/modules/content/pages/PageEditorPage/PageSettingsPanel/PageSettingsPanel.scss';
 import '@/modules/content/pages/PageEditorPage/PageEditorBar/PageEditorBar.scss';
 import '@/modules/content/pages/PageEditorPage/AddBlockDialog/AddBlockDialog.scss';
-import '@/modules/content/pages/PageEditorPage/SendPageDialog/SendPageDialog.scss';
 import '@/modules/content/pages/PostPage/PostBodyEditor/PostBodyEditor.scss';
 import '@/modules/content/pages/PostPage/PostSettings/PostSettings.scss';
 import '@/modules/content/pages/PageEditorPage/PageEditorPage.scss';
@@ -195,7 +193,7 @@ import '@/modules/pictionary/pages/PictionaryPage/RoundDrawing/RoundDrawing.scss
 import '@/modules/pictionary/components/RoundStamp/RoundStamp.scss';
 import '@/modules/pictionary/pages/PictionaryPage/RoundResult/RoundResult.scss';
 import '@/modules/pictionary/pages/PictionaryScreenPage/PictionaryPublicScreen/PictionaryPublicScreen.scss';
-import '@/modules/pictionary/components/pictionary.scss';
+import '@/modules/pictionary/components/PictionaryFrame/PictionaryFrame.scss';
 import '@/modules/pictionary/pages/PictionaryPage/PictionaryPage.scss';
 import '@/modules/pictionary/pages/AnimeLibraryPage/AnimeLibraryPage.scss';
 import '@/modules/pictionary/pages/AnimeHintsPage/AnimeHintsPage.scss';

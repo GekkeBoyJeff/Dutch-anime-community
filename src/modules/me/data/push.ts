@@ -11,27 +11,14 @@ import { isInstalledApp } from '@/lib/isInstalledApp';
 import { isIos } from '@/lib/isIos';
 import { notify } from '@/lib/notify';
 import type { NotificationItem } from '@/lib/notify';
+import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
 import type { Enums } from '@/types/database.types';
 
 const loadPushChoices = async () => {
 	const { data } = await getSupabase().from('notification_preferences').select('kind, push').throwOnError();
 
-	const choices: Record<Enums<'notification_kind'>, boolean> = {
-		events: true,
-		reminders: true,
-		waitlist: true,
-		surveys: true,
-		mail: true,
-		forms: true,
-		// Your own expense claims (rejected, paid) have no switch here: they answer something you did yourself.
-		expense_claims: true,
-		// A warn has no switch either: it is something the member must hear about.
-		moderation: true,
-		// Nor a new internal role from "Beheer": it changes what you may do in the dashboard.
-		internal_roles: true,
-		// Nor a page sent for approval, approved or sent back: it answers something you sent or must decide.
-		content: true,
-	};
+	// A kind without a switch stays on.
+	const choices = Object.fromEntries(Object.keys(NOTIFICATION_KINDS).map((kind) => [kind, true])) as Record<Enums<'notification_kind'>, boolean>;
 
 	for (const preference of data) {
 		choices[preference.kind] = preference.push;

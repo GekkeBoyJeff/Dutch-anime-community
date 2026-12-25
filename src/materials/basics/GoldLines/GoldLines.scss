@@ -39,15 +39,15 @@
 			fill-opacity: 0.55;
 
 			&.is-yellow {
-				color: var(--primary);
+				color: $primary;
 			}
 
 			&.is-pink {
-				color: var(--pink);
+				color: $pink;
 			}
 
 			&.is-purple {
-				color: var(--tint-purple-text);
+				color: $tint-purple-text;
 			}
 		}
 	}

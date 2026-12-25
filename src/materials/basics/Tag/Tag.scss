@@ -32,7 +32,7 @@
 
 	&.is-glass {
 		background-color: $glass;
-		color: var(--color-on-light);
+		color: $color-on-light;
 		backdrop-filter: blur($glass-blur);
 	}
 

@@ -1,7 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps, MediaSize } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PhotoPlaceholderName } from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -57,19 +56,12 @@ const PhotoCard = ({
 				className,
 			)}
 		>
-			{media?.src ? (
-				<Media
-					{...media}
-					size={IMAGE_SIZE}
-					ratio="4by5"
-				/>
-			) : (
-				<PhotoPlaceholder
-					name={placeholder}
-					size={IMAGE_SIZE}
-					ratio="4by5"
-				/>
-			)}
+			<PhotoPlaceholder
+				media={media}
+				name={placeholder}
+				size={IMAGE_SIZE}
+				ratio="4by5"
+			/>
 			<div className="photo-card-text">
 				{line && (
 					<p className={classNames('body', isTextOnTop ? 'is-large' : 'is-caption', 'photo-card-line')}>{line}</p>

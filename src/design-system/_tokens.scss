@@ -1,8 +1,16 @@
 @use "sass:list";
 @use "sass:map";
 @use "sass:selector";
-@forward "breakpoints";
-@use "breakpoints" as *;
+
+$breakpoints: () !default;
+
+$primary: var(--primary);
+$primary-text-on-light: var(--primary-text-on-light);
+$secondary: var(--secondary);
+$background-white: var(--background-white);
+$color-on-light: var(--color-on-light);
+$color-on-dark: var(--color-on-dark);
+$pink: var(--pink);
 
 $discord: var(--discord);
 $discord-hover: var(--discord-hover);
@@ -43,14 +51,14 @@ $overlay: var(--overlay);
 $splash-background: var(--splash-background);
 
 $categories: (
-	purple: var(--tint-purple-text),
-	blue: var(--tint-blue-text),
-	yellow: var(--tint-yellow-text),
-	teal: var(--tint-teal-text),
-	pink: var(--pink),
-	green: var(--tint-green-text),
-	grey: var(--color-secondary-on-light),
-	light-grey: var(--color-tertiary-on-dark),
+	'purple': var(--tint-purple-text),
+	'blue': var(--tint-blue-text),
+	'yellow': var(--tint-yellow-text),
+	'teal': var(--tint-teal-text),
+	'pink': var(--pink),
+	'green': var(--tint-green-text),
+	'grey': var(--color-secondary-on-light),
+	'light-grey': var(--color-tertiary-on-dark),
 );
 
 $background: var(--background);
@@ -127,7 +135,11 @@ $rounded-full: 62.5rem;
 $rounded-field: 0.875rem;
 $card-radius: var(--card-radius);
 $section-radius: var(--section-radius);
+$panel-radius: var(--panel-radius);
 
+$page-margin: var(--page-margin);
+$page-size: var(--page-size);
+$section-gap: var(--section-gap);
 $section-padding-inline: var(--section-padding-inline);
 $section-padding-s: var(--section-padding-s);
 $section-padding-m: var(--section-padding-m);
@@ -206,12 +218,6 @@ $spacing: (
 @function page-margin($side) {
 	@return max(var(--page-margin), env(safe-area-inset-#{$side}));
 }
-
-$tab-bar-height: 3.5rem;
-$tab-bar-inset: spacing(m);
-$tab-bar-clearance: calc(max($tab-bar-inset, env(safe-area-inset-bottom)) + $tab-bar-height);
-$tab-bar-actions-height: 3.6rem + spacing(s);
-$tab-bar-max-width: 30rem;
 
 @mixin type($step) {
 	@if not map.has-key($type-steps, $step) {

@@ -108,7 +108,6 @@ const SendPageDialog = ({
 				confirmLabel="Terug naar bewerken"
 				cancelLabel=""
 				onConfirm={onClose}
-				className="send-page-dialog"
 			>
 				<PageProblemList
 					items={problems}
@@ -127,7 +126,6 @@ const SendPageDialog = ({
 				text={`Daarna staat het live op ${pageAddress}.`}
 				confirmLabel="Publiceren"
 				onConfirm={onSend}
-				className="send-page-dialog"
 			>
 				<PageDiff items={changes} />
 			</Modal>
@@ -143,7 +141,6 @@ const SendPageDialog = ({
 			confirmLabel="Versturen"
 			confirmIcon="send"
 			onConfirm={onSend}
-			className="send-page-dialog"
 		>
 			<Title
 				text="Wat er verandert"

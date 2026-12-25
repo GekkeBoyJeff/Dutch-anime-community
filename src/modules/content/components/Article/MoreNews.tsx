@@ -1,6 +1,5 @@
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Link from '@/materials/basics/Link/Link';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaSize } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 import type { PostCardProps } from '@/modules/content/components/PostCard/PostCard';
@@ -31,18 +30,11 @@ const MoreNews = ({ items }: MoreNewsProps) => {
 					<li key={post.title}>
 						<article className="more-news-post">
 							<div className="more-news-photo">
-								{post.media?.src ? (
-									<Media
-										{...post.media}
-										size={IMAGE_SIZE}
-										ratio="4by3"
-									/>
-								) : (
-									<PhotoPlaceholder
-										size={IMAGE_SIZE}
-										ratio="4by3"
-									/>
-								)}
+								<PhotoPlaceholder
+									media={post.media}
+									size={IMAGE_SIZE}
+									ratio="4by3"
+								/>
 							</div>
 							<div className="more-news-text">
 								<p className="more-news-line">

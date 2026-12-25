@@ -1,7 +1,6 @@
 import { formatDate, formatDateTitle, parseDutchDateTime } from '@/lib/formatDates';
 import Icon from '@/materials/basics/Icon/Icon';
 import type { IconName } from '@/materials/basics/Icon/Icon';
-import Media from '@/materials/basics/Media/Media';
 import Title from '@/materials/basics/Title/Title';
 import Card from '@/materials/components/Card/Card';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
@@ -90,18 +89,11 @@ const EventPreview = ({
 			<p className="body is-caption event-preview-caption">{conDraft ? 'Zo staat het in de agenda' : 'Zo staat het op de site'}</p>
 
 			<article className="event-preview-card">
-				{draft.photo?.previewUrl ? (
-					<Media
-						src={draft.photo.previewUrl}
-						alt=""
-						ratio="16by10"
-					/>
-				) : (
-					<PhotoPlaceholder
-						name={getEventPlaceholder(kind)}
-						ratio="16by10"
-					/>
-				)}
+				<PhotoPlaceholder
+					media={draft.photo?.previewUrl ? { src: draft.photo.previewUrl } : undefined}
+					name={getEventPlaceholder(kind)}
+					ratio="16by10"
+				/>
 
 				<div className="event-preview-head">
 					{when && <p className="body is-caption event-preview-when">{when}</p>}

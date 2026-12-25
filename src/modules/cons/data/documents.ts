@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import type { Person } from '@/data/loadPeople';
 import { getSupabase } from '@/data/supabase';
-import { useSave, useSaveSwitch } from '@/data/useSave';
+import { SAVE_FAILURE, useSave, useSaveSwitch } from '@/data/useSave';
 import { downloadFile } from '@/lib/downloadFile';
 import { notify } from '@/lib/notify';
 import { loadConsPeople } from '@/modules/cons/data/consPeople';
@@ -133,12 +133,6 @@ export const openConventionDocument = async (document: ConventionDocument): Prom
 	}
 };
 
-// The files dropped or chosen, and the edition they go to.
-type NewConventionDocuments = {
-	edition: ConventionEdition;
-	files: File[];
-};
-
 // Uploads one file into the folder of its edition under a random name, as it is (a floor plan must stay sharp), and
 // writes its document; when the document is refused, the file it just uploaded goes again.
 const uploadConventionDocument = async (eventId: number, file: File): Promise<void> => {
@@ -168,7 +162,7 @@ const uploadConventionDocument = async (eventId: number, file: File): Promise<vo
 // The drop area under "Documenten": each file becomes a document of the edition, one after the other. Loads again after
 // a failure too, because the files before it are saved. No toast when it works: the files appear in the list.
 export const useUploadConventionDocuments = () => useSave({
-	save: async ({ edition, files }: NewConventionDocuments) => {
+	save: async ({ edition, files }: { edition: ConventionEdition; files: File[] }) => {
 		for (const file of files) {
 			await uploadConventionDocument(edition.eventId, file);
 		}
@@ -178,34 +172,22 @@ export const useUploadConventionDocuments = () => useSave({
 	refreshAfterFailure: true,
 });
 
-// The document and the name typed for it in "Naam wijzigen".
-type ConventionDocumentRename = {
-	document: ConventionDocument;
-	name: string;
-};
-
 // "Naam wijzigen" in a document's ⋯ menu: only the name the list shows, never the file.
 export const useRenameConventionDocument = () => useSave({
-	save: ({ document, name }: ConventionDocumentRename) => getSupabase()
+	save: ({ document, name }: { document: ConventionDocument; name: string }) => getSupabase()
 		.from('convention_documents')
 		.update({ name: name.trim() })
 		.eq('id', document.id)
 		.throwOnError(),
 	success: 'Opgeslagen.',
-	failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+	failure: SAVE_FAILURE,
 	refresh: [['cons']],
 });
-
-// The document and the edition it moves to.
-type ConventionDocumentMove = {
-	document: ConventionDocument;
-	edition: ConventionEdition;
-};
 
 // "Naar een andere editie" in a document's ⋯ menu: the document belongs to that edition from then on, also for its
 // staff; its file stays where it is.
 export const useMoveConventionDocument = () => useSave({
-	save: ({ document, edition }: ConventionDocumentMove) => getSupabase()
+	save: ({ document, edition }: { document: ConventionDocument; edition: ConventionEdition }) => getSupabase()
 		.from('convention_documents')
 		.update({ event_id: edition.eventId })
 		.eq('id', document.id)
@@ -247,7 +229,7 @@ export const useSetDocumentForStaff = (conventionId: number) => {
 		mutationKey: [...queryKey, 'documents-for-staff'],
 		save: setDocumentForStaff,
 		show: ({ documentId, isForStaff }: ConventionDocumentForStaff, isBack) => showForStaff(documentId, isBack ? !isForStaff : isForStaff),
-		failure: 'Opslaan lukte niet. Probeer het opnieuw.',
+		failure: SAVE_FAILURE,
 		refresh: ['cons'],
 	});
 };

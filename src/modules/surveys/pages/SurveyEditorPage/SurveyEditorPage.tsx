@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
+import { loadForDialog } from '@/data/loadForDialog';
 import { BELOW_DESKTOP_QUERY } from '@/design-system/breakpoints.mjs';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useEditHistory } from '@/hooks/useEditHistory';
@@ -188,7 +189,7 @@ const SurveyEditorBegin = ({
 	>
 		<IconMark
 			icon="users"
-			size="s"
+			size={32}
 			shape="square"
 		/>
 		<span className="survey-editor-begin-text">
@@ -278,7 +279,7 @@ const SurveyEditor = ({
 	const canEdit = access.content === 'edit';
 	const history = useEditHistory<StoredSurveyPage[]>(openedPages);
 	const pages = history.value;
-	const autosave = useSurveyPagesAutosave(survey.id, openedPages, pages);
+	const autosave = useSurveyPagesAutosave(survey.id, pages);
 	const saveState = getSaveState(autosave.isSaved, autosave.hasSaveFailed);
 	const isBelowDesktop = useMediaQuery(BELOW_DESKTOP_QUERY);
 	const [isWalkingThrough, setIsWalkingThrough] = useState(false);
@@ -321,14 +322,7 @@ const SurveyEditor = ({
 			return;
 		}
 
-		try {
-			setAudiences(await loadSurveyAudiences(survey.event_id));
-		} catch {
-			notify({
-				title: 'De groepen voor de push zijn niet geladen. Probeer het opnieuw.',
-				type: 'error',
-			});
-		}
+		await loadForDialog(() => loadSurveyAudiences(survey.event_id), setAudiences, 'De groepen voor de push zijn niet geladen. Probeer het opnieuw.');
 	};
 
 	return (
@@ -396,7 +390,7 @@ const SurveyEditor = ({
 					items={audiences}
 					isSaving={saveState === 'saving'}
 					onClose={() => setAudiences(undefined)}
-					onFlush={autosave.flushPages}
+					onFlush={autosave.flush}
 				/>
 			)}
 

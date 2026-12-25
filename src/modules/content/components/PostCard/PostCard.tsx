@@ -4,7 +4,6 @@ import { classNames } from '@/lib/classNames';
 import Avatar from '@/materials/basics/Avatar/Avatar';
 import GoldLines from '@/materials/basics/GoldLines/GoldLines';
 import Interactive from '@/materials/basics/Interactive/Interactive';
-import Media from '@/materials/basics/Media/Media';
 import type { MediaProps } from '@/materials/basics/Media/Media';
 import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlaceholder';
 
@@ -110,18 +109,11 @@ const PostCard = ({
 				style={printStyle}
 			>
 				<GoldLines variant="print" />
-				{media?.src ? (
-					<Media
-						{...media}
-						size={IMAGE_SIZE}
-						ratio="4by3"
-					/>
-				) : (
-					<PhotoPlaceholder
-						size={IMAGE_SIZE}
-						ratio="4by3"
-					/>
-				)}
+				<PhotoPlaceholder
+					media={media}
+					size={IMAGE_SIZE}
+					ratio="4by3"
+				/>
 			</div>
 		</article>
 	);
