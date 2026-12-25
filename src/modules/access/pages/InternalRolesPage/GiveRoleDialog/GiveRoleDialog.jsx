@@ -24,13 +24,6 @@ const GiveRoleDialog = ({
 	onClose,
 }) => {
 	const giveRole = useGiveRole();
-	// While the role is being given the dialog stays open: closed and opened again, a second press would send "Rol
-	// geven" a second time.
-	const handleClose = () => {
-		if (!giveRole.isPending) {
-			onClose();
-		}
-	};
 	const search = useMemberSearch(memberWithAccountSearchQuery, (person) => ({
 		value: String(person.id),
 		label: person.name,
@@ -43,7 +36,7 @@ const GiveRoleDialog = ({
 			return;
 		}
 
-		giveRole.mutate({
+		return giveRole.mutateAsync({
 			member: search.chosen,
 			role,
 		}, { onSuccess: onClose });
@@ -52,7 +45,7 @@ const GiveRoleDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Interne rol geven"
 			text="Je geeft een rol hier, niet in Discord. Het gaat meteen in."
 			confirmLabel="Rol geven"

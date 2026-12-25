@@ -129,7 +129,7 @@ const SentSurveyScreen = ({
 				text={`Er komen geen antwoorden meer bij. De ${formatCount(survey.response_count)} antwoorden blijven staan, en wie de link nog opent ziet dat hij gesloten is.`}
 				confirmLabel="Sluiten"
 				isConfirmPending={close.isPending}
-				onConfirm={() => close.mutate(survey.id, { onSuccess: () => onDialogChange(undefined) })}
+				onConfirm={() => close.mutateAsync(survey.id, { onSuccess: () => onDialogChange(undefined) })}
 			/>
 
 			{canEdit && (

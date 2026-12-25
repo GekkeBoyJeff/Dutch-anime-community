@@ -25,7 +25,8 @@ const AddStaffDialog = ({
 	isPending,
 	// Called when it closes.
 	onClose,
-	// Called with the person picked under "Toevoegen"; whoever opened the dialog adds them and closes it.
+	// Called with the person picked under "Toevoegen"; whoever opened the dialog adds them and closes it. It returns the
+	// save, which keeps the dialog open while it runs.
 	onConfirm,
 }) => {
 	const search = useMemberSearch(hostSearchQuery, (person) => ({
@@ -72,12 +73,11 @@ const AddStaffDialog = ({
 
 	const handleConfirm = () => {
 		if (isNameChosen && typedName) {
-			onConfirm({ name: typedName });
-			return;
+			return onConfirm({ name: typedName });
 		}
 
 		if (search.chosen) {
-			onConfirm(search.chosen);
+			return onConfirm(search.chosen);
 		}
 	};
 

@@ -1,13 +1,13 @@
 // The routes that may never break without anyone noticing: signing in and finishing your card, saving a page and
 // publishing it, saving a post's paid partnership, opening a post again and seeing what was saved, handing in a claim,
 // adding a cost on an event's "Kosten" tab and changing it, signing up for an event, planning one with a private
-// address and sending a survey.
+// address, sending a survey, and three kinds of dialog that stay open while their save runs.
 // Each starts as its own member, and looks at the end at what the database holds, not only at what the screen says.
 
 import { expect, test } from 'playwright/test';
 
 import { queryDatabase } from './localSupabase';
-import { makeMeetup, makeMember, makePage, makePost, makeSurvey, signIn } from './makeRows';
+import { makeClaim, makeMeetup, makeMember, makePage, makePost, makeSurvey, signIn } from './makeRows';
 
 test('a new member signs in, finishes their card and sees Start', async ({ page }) => {
 	const member = await makeMember('visitor');
@@ -293,4 +293,154 @@ test('an editor sends a survey, and its results open', async ({ page }) => {
 			audience: 'everyone',
 		},
 	]);
+});
+
+// Holds every request to this address until the test lets it go, as a save that is still on its way. It gives the
+// function that lets them go: with true they fail, as when the connection drops.
+const holdRequests = async (page, url) => {
+	let release;
+	const released = new Promise((resolve) => {
+		release = resolve;
+	});
+
+	await page.route(url, async (route) => {
+		const isFailing = await released;
+
+		await (isFailing ? route.abort() : route.continue());
+	});
+
+	return release;
+};
+
+// Presses the main button of the open dialog and, in the same task, Escape: before the save's isPending reaches the
+// dialog, which happens only after the browser's next task.
+const pressThenEscape = (page, label) => page.evaluate((buttonLabel) => {
+	const buttons = [...document.querySelectorAll('[role="dialog"] button')];
+
+	buttons.find((button) => button.textContent.trim() === buttonLabel).click();
+	document.dispatchEvent(new KeyboardEvent('keydown', {
+		key: 'Escape',
+		bubbles: true,
+	}));
+}, label);
+
+// Every other way to close: the cross or the cancel button when it has one, Escape, and a click beside it.
+const tryToClose = async (page, dialog) => {
+	for (const name of ['Sluiten', 'Annuleren']) {
+		const button = dialog.getByRole('button', {
+			name,
+			exact: true,
+		});
+
+		if (await button.isVisible()) {
+			await button.click();
+		}
+	}
+
+	await page.keyboard.press('Escape');
+	await page.mouse.click(4, 4);
+};
+
+test('the cost drawer stays open while its save runs, and after a save that fails', async ({ page }) => {
+	const member = await makeMember('cost-holder', {
+		rank: 'event_manager',
+		roles: ['treasurer'],
+	});
+	const meetup = makeMeetup('Meetup met een kostenla die wacht');
+	const panel = page.getByRole('dialog', { name: 'Kosten toevoegen' });
+	const readCosts = () => queryDatabase(`select description from public.costs where event_id = ${meetup.id}`);
+
+	await signIn(page, member);
+	await page.goto(`/dashboard/evenementen/evenement/?id=${meetup.id}&deel=kosten`);
+	await page.getByRole('button', { name: 'Kosten toevoegen', exact: true }).click();
+	await panel.getByLabel('Bedrag').fill('12,50');
+	await panel.getByLabel('Wat', { exact: true }).fill('Zaalhuur die wacht');
+	await panel.getByRole('button', { name: 'Standhuur', exact: true }).click();
+
+	const failSave = await holdRequests(page, '**/rest/v1/costs*');
+
+	await pressThenEscape(page, 'Toevoegen');
+	await expect(panel).toBeVisible();
+	await tryToClose(page, panel);
+	await expect(panel).toBeVisible();
+	failSave(true);
+	await expect(page.getByText('Niet opgeslagen. Probeer het opnieuw.')).toBeVisible();
+	await expect(panel.getByLabel('Wat', { exact: true })).toHaveValue('Zaalhuur die wacht');
+	expect(readCosts()).toEqual([]);
+
+	await page.unroute('**/rest/v1/costs*');
+	const letSave = await holdRequests(page, '**/rest/v1/costs*');
+
+	await pressThenEscape(page, 'Toevoegen');
+	await tryToClose(page, panel);
+	await expect(panel).toBeVisible();
+	letSave(false);
+	await expect(panel).toHaveCount(0);
+	expect(readCosts()).toEqual([{ description: 'Zaalhuur die wacht' }]);
+});
+
+test('signing up in the sheet on a phone stays open while it saves', async ({ page }) => {
+	const member = await makeMember('phone-guest');
+	const meetup = makeMeetup('Meetup om op een telefoon voor aan te melden');
+	const sheet = page.getByRole('dialog', { name: 'Aanmelden voor Meetup om op een telefoon voor aan te melden' });
+
+	await page.setViewportSize({
+		width: 390,
+		height: 844,
+	});
+	await signIn(page, member);
+	await page.goto(`/dashboard/evenementen/evenement/?id=${meetup.id}`);
+	await page.getByRole('button', { name: 'Aanmelden' }).first().click();
+
+	const letSave = await holdRequests(page, '**/rest/v1/rpc/sign_up*');
+
+	await pressThenEscape(page, 'Aanmelden');
+	await expect(sheet).toBeVisible();
+	await tryToClose(page, sheet);
+
+	// A swipe down, with the mouse: Base UI's sheet takes it as a finger.
+	const box = await sheet.boundingBox();
+
+	await page.mouse.move(box.x + box.width / 2, box.y + 8);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height, { steps: 8 });
+	await page.mouse.up();
+	await expect(sheet).toBeVisible();
+	letSave(false);
+	await expect(sheet).toHaveCount(0);
+	await expect(page.getByRole('dialog', { name: 'Je staat erop!' })).toBeVisible();
+	expect(queryDatabase(`select status from public.signups where event_id = ${meetup.id} and member_id = ${member.id}`))
+		.toEqual([{ status: 'signed_up' }]);
+});
+
+test('approving a claim in the panel over the list stays open while it saves', async ({ page }) => {
+	const treasurer = await makeMember('claim-approver', {
+		rank: 'event_manager',
+		roles: ['treasurer'],
+	});
+	const claimantName = `claimant${Date.now()}`;
+	const claimant = await makeMember(claimantName, { rank: 'stand_staff' });
+	const meetup = makeMeetup('Meetup met een declaratie');
+	const claim = await makeClaim(claimant.id, meetup.id);
+	const panel = page.getByRole('dialog', { name: /18,40/ });
+
+	// Below the desktop width the panel is a dialog over the list.
+	await page.setViewportSize({
+		width: 834,
+		height: 1112,
+	});
+	await signIn(page, treasurer);
+	await page.goto('/dashboard/geld/declaraties/');
+	await page.getByRole('button').filter({ hasText: `Name ${claimantName}` }).click();
+	await expect(panel).toBeVisible();
+
+	const letSave = await holdRequests(page, '**/rest/v1/rpc/approve_expense_claim*');
+
+	await pressThenEscape(page, 'Goedkeuren');
+	await expect(panel).toBeVisible();
+	await tryToClose(page, panel);
+	await expect(panel).toBeVisible();
+	letSave(false);
+	await expect(panel).toHaveCount(0);
+	expect(queryDatabase(`select status from public.expense_claims where id = ${claim.id}`)).toEqual([{ status: 'approved' }]);
 });

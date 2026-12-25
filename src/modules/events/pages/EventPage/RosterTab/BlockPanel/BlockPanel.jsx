@@ -139,6 +139,8 @@ const BlockPanel = ({
 	// Called by the × of someone who stands in the block. Defaults to none: no ×, because the roster is out and leaving a
 	// block takes a request.
 	onRemove,
+	// Whether someone is being taken out of the block, which keeps the sheet on a phone open.
+	isRemoving = false,
 	// Called when the sheet closes on a phone.
 	onClose,
 }) => {
@@ -186,6 +188,7 @@ const BlockPanel = ({
 			confirmLabel={confirmLabel}
 			isConfirmDisabled={chosen.length === 0}
 			isConfirmPending={isPending}
+			isSaving={isRemoving}
 			onConfirm={() => onConfirm(chosen)}
 			action={onWayChange && {
 				value: isAsking ? 'Zelf iemand inplannen' : 'Iemand vragen',

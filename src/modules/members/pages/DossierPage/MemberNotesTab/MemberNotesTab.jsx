@@ -61,7 +61,7 @@ const MemberNotesTab = ({
 			return;
 		}
 
-		removeNote.mutate(noteToRemove.id, {
+		return removeNote.mutateAsync(noteToRemove.id, {
 			onSuccess: () => setNoteToRemove(undefined),
 		});
 	};

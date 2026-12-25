@@ -48,7 +48,7 @@ export const popoverSchema = {
 			type: 'boolean',
 		},
 		onConfirm: {
-			description: 'Called when the main button is pressed. The panel stays open until the parent closes it.',
+			description: 'Called when the main button is pressed. One that saves returns its save, as in Modal: on a phone the sheet stays open until that save is done. The panel stays open until the parent closes it.',
 			kind: 'function',
 		},
 		cancelLabel: {

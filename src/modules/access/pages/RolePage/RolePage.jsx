@@ -290,7 +290,7 @@ const RolePage = () => {
 			return;
 		}
 
-		saveAccess.mutate(pendingChanges, {
+		return saveAccess.mutateAsync(pendingChanges, {
 			onSuccess: () => {
 				setPendingChanges(undefined);
 				setDraft({});

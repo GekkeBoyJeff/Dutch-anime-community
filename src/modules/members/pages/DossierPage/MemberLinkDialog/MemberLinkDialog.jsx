@@ -28,12 +28,6 @@ const MemberLinkDialog = ({
 	onClose,
 }) => {
 	const addLink = useAddLink();
-	// While the link is being added the dialog stays open: closed and opened again, "Toevoegen" would add a second one.
-	const handleClose = () => {
-		if (!addLink.isPending) {
-			onClose();
-		}
-	};
 	const search = useMemberSearch((text) => linkedMemberSearchQuery(text, member.id), (result) => ({
 		value: String(result.id),
 		label: result.name,
@@ -50,7 +44,7 @@ const MemberLinkDialog = ({
 			return;
 		}
 
-		addLink.mutate({
+		return addLink.mutateAsync({
 			member,
 			other,
 			kind,
@@ -62,7 +56,7 @@ const MemberLinkDialog = ({
 	return (
 		<Modal
 			open
-			onClose={handleClose}
+			onClose={onClose}
 			title="Koppeling toevoegen"
 			confirmLabel="Toevoegen"
 			isConfirmDisabled={!other || note.trim() === '' || isMessageUrlWrong}

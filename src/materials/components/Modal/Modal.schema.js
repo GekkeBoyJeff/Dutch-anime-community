@@ -56,20 +56,24 @@ export const modalSchema = {
 			description: 'Shows a spinner on the main button while its save runs, so it cannot be pressed twice. Defaults to false.',
 			type: 'boolean',
 		},
+		isSaving: {
+			description: 'A save runs that started from what the dialog holds, such as "Kosten weghalen" in the form of a drawer, or a button on a row of a dialog without buttons of its own: while it is true every way to close does nothing; it does not change the main button. It is the save\'s `isPending`, which arrives a moment after the press. A promise the main button or the action returns keeps the dialog open by itself. Defaults to false.',
+			type: 'boolean',
+		},
 		cancelLabel: {
 			description: 'The text of the button that closes the dialog without doing anything. Defaults to \'Annuleren\'. Empty for a dialog whose main button is the only way on, such as "Terug naar bewerken". On a phone it stands at the bottom.',
 			type: 'string',
 		},
 		action: {
 			...buttonSchema,
-			description: 'One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and "Opslaan", in the look it names (\'outline-danger\' for one that throws something away).',
+			description: 'One more way out, between the cancel button and the main one, such as "Niet opslaan" beside "Verder bewerken" and "Opslaan", in the look it names (\'outline-danger\' for one that throws something away). A promise its `onClick` returns keeps the dialog open until it settles, as one `onConfirm` returns does.',
 		},
 		onConfirm: {
-			description: 'Called when the main button is pressed. The dialog stays open until the parent closes it.',
+			description: 'Called when the main button is pressed. A promise it returns keeps every way to close from doing anything, from the press until it settles, also before `isConfirmPending` arrives a moment later; one that saves returns its save, the promise `mutateAsync` gives. After a failed save what was typed is still there. The dialog stays open until the parent closes it.',
 			kind: 'function',
 		},
 		onClose: {
-			description: 'Called when it closes: the cross, the cancel button, Escape, a click beside it or, on a phone, a swipe down.',
+			description: 'Called when it closes: the cross, the cancel button, Escape, a click beside it or, on a phone, a swipe down. Not while `onConfirm`, `action` or `isSaving` keeps it open.',
 			kind: 'function',
 		},
 		className: {

@@ -241,7 +241,7 @@ const ConventionDocumentGroups = ({
 					document={request.document}
 					isPending={rename.isPending}
 					onClose={() => setRequest(undefined)}
-					onConfirm={(name) => rename.mutate({
+					onConfirm={(name) => rename.mutateAsync({
 						document: request.document,
 						name,
 					}, close)}
@@ -254,7 +254,7 @@ const ConventionDocumentGroups = ({
 					editions={convention.editions.toReversed().filter((edition) => edition.eventId !== request.document.eventId)}
 					isPending={move.isPending}
 					onClose={() => setRequest(undefined)}
-					onConfirm={(edition) => move.mutate({
+					onConfirm={(edition) => move.mutateAsync({
 						document: request.document,
 						edition,
 					}, close)}

@@ -33,21 +33,14 @@ const NewPostDialog = ({
 		}
 	}
 
-	// While the post is being made the dialog stays open: closed and opened again, "Verder" would make a second one.
-	const handleClose = () => {
-		if (!addPost.isPending) {
-			onClose();
-		}
-	};
-
-	const handleAddPost = () => addPost.mutate(kind, {
+	const handleAddPost = () => addPost.mutateAsync(kind, {
 		onSuccess: (postId) => router.push(buildPostUrl(postId)),
 	});
 
 	return (
 		<Modal
 			open={open}
-			onClose={handleClose}
+			onClose={onClose}
 			title="Nieuwe post"
 			confirmLabel="Verder"
 			isConfirmPending={addPost.isPending}

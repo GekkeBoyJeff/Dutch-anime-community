@@ -591,7 +591,8 @@ const PlanEventPage = () => {
 		}
 	}, [publishedUrl, setMenuPath]);
 
-	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page.
+	// Saves the form as a draft or published, then goes to "Concepten" or to the event's page. Returns the save, which
+	// keeps "Publiceren?" open while it runs.
 	const handleSave = (status) => {
 		const problem = findDraftProblem(draft, status);
 
@@ -605,7 +606,7 @@ const PlanEventPage = () => {
 
 		const { startsAt, endsAt } = buildDraftTimes(draft);
 
-		save.mutate({
+		return save.mutateAsync({
 			status,
 			draft,
 			startsAt,
@@ -620,13 +621,17 @@ const PlanEventPage = () => {
 		});
 	};
 
+	// Nothing waits for the save of a button in the header, so its failure is dropped here: the save says so in its own
+	// toast.
+	const handleHeaderSave = (status) => handleSave(status)?.catch(() => undefined);
+
 	// The delete dialog opens only for an event that exists; once it is gone, the form goes to "Overzicht".
 	const handleDelete = (message) => {
 		if (!existing) {
 			return;
 		}
 
-		deleteEvent.mutate({
+		return deleteEvent.mutateAsync({
 			event: toEventToDelete(existing),
 			message,
 		}, { onSuccess: () => router.push(EVENTS_URL) });
@@ -636,7 +641,7 @@ const PlanEventPage = () => {
 		<DashboardPage
 			className="plan-event"
 			{...getPlanHeader(existing)}
-			actions={start && buildPlanActions(existing, savingStatus, missing.whenAndWhere || missing.photo, handleSave, () => setIsPublishOpen(true))}
+			actions={start && buildPlanActions(existing, savingStatus, missing.whenAndWhere || missing.photo, handleHeaderSave, () => setIsPublishOpen(true))}
 			query={plan}
 			failedText="Het evenement is niet geladen."
 			missing={{

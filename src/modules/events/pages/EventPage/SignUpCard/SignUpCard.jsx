@@ -116,17 +116,17 @@ const SignUpSheets = ({
 	const handleClose = () => onSheetChange(undefined);
 
 	// A spot opens "Je staat erop!"; the waiting list says so in a toast.
-	const handleSignUp = () => signUp.mutate(event.id, {
+	const handleSignUp = () => signUp.mutateAsync(event.id, {
 		onSuccess: (status) => onSheetChange(status === 'signed_up' ? 'signed-up' : undefined),
 	});
 
 	// When taking the spot fails, the offer may have run out, so the sheet that offers it closes.
-	const handleTakeSpot = () => takeSpot.mutate(event.id, {
+	const handleTakeSpot = () => takeSpot.mutateAsync(event.id, {
 		onSuccess: () => onSheetChange('signed-up'),
 		onError: handleClose,
 	});
 
-	const handleCancel = () => cancelSignUp.mutate(loadedEvent, {
+	const handleCancel = () => cancelSignUp.mutateAsync(loadedEvent, {
 		onSuccess: handleClose,
 	});
 

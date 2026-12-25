@@ -93,26 +93,18 @@ const DeleteSitePageDialog = ({
 }) => {
 	const removePage = useRemoveSitePage();
 
-	// While the page is being removed the dialog stays open: closed, it could be opened for another page, which would
-	// show this removal as busy and close when it ends.
-	const handleClose = () => {
-		if (!removePage.isPending) {
-			onClose();
-		}
-	};
-
 	const handleDelete = () => {
 		if (!page) {
 			return;
 		}
 
-		removePage.mutate(page, { onSuccess: onClose });
+		return removePage.mutateAsync(page, { onSuccess: onClose });
 	};
 
 	return (
 		<Modal
 			open={page !== undefined}
-			onClose={handleClose}
+			onClose={onClose}
 			variant="danger"
 			title={`${page?.title ?? ''} verwijderen?`}
 			text={`${getSiteHost()}${page?.path ?? ''} gaat offline. Links ernaar gaan naar Home.${isLinked ? ' Een menubalk of footer linkt ernaar: haal die link daar weg.' : ''}`}

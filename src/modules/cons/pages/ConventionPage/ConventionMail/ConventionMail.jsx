@@ -39,7 +39,7 @@ const ConventionMail = ({
 	const handleSave = (typed) => {
 		const lines = splitLines(typed).map((line) => line.toLowerCase());
 
-		changeAddresses.mutate({
+		return changeAddresses.mutateAsync({
 			conventionId: id,
 			addresses: [...new Set(lines)],
 		}, {

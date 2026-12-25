@@ -41,17 +41,10 @@ const PublishPostDialog = ({
 	const publish = usePublishPost();
 	const slug = post.slug ?? makeAddressPart(post.title);
 
-	// While the post is being published the dialog stays open: closed and opened again, "Publiceren" would publish it a
-	// second time.
-	const handleClose = () => {
-		if (!publish.isPending) {
-			onClose();
-		}
-	};
-
 	const handlePublish = async () => {
 		await flush();
-		publish.mutate({
+
+		return publish.mutateAsync({
 			postId: post.id,
 			slug,
 		}, {
@@ -62,7 +55,7 @@ const PublishPostDialog = ({
 	return (
 		<Modal
 			open={open}
-			onClose={handleClose}
+			onClose={onClose}
 			title={`${post.title} publiceren?`}
 			text={formatPostPublishText(post, partnership)}
 			confirmLabel="Publiceren"

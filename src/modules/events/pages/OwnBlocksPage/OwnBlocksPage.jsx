@@ -149,7 +149,7 @@ const WithdrawalDialog = ({
 	const [reason, setReason] = useState('');
 	const asked = stretches.filter((stretch) => askedKeys.includes(stretch.key));
 
-	const handleAsk = () => requestWithdrawal.mutate({
+	const handleAsk = () => requestWithdrawal.mutateAsync({
 		blockIds: asked.flatMap((stretch) => stretch.blockIds),
 		reason: reason.trim() || undefined,
 		contactName,

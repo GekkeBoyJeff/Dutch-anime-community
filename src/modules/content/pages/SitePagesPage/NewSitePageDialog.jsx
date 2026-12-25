@@ -55,16 +55,8 @@ const NewSitePageDialog = ({
 		}
 	}
 
-	// While the page is being made the dialog stays open: closed and opened again, it would show "Maken" as busy and
-	// leave for the editor once that page is made.
-	const handleClose = () => {
-		if (!addPage.isPending) {
-			onClose();
-		}
-	};
-
 	// Once the page is added, the editor opens it.
-	const handleCreate = () => addPage.mutate({
+	const handleCreate = () => addPage.mutateAsync({
 		title: title.trim(),
 		path,
 	}, {
@@ -92,7 +84,7 @@ const NewSitePageDialog = ({
 	return (
 		<Modal
 			open={open}
-			onClose={handleClose}
+			onClose={onClose}
 			title="Nieuwe pagina"
 			confirmLabel="Maken"
 			isConfirmDisabled={!title.trim() || !address || pathProblem !== undefined}

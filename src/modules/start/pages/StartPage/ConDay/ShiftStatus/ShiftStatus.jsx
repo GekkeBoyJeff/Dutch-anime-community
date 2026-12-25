@@ -76,14 +76,14 @@ const ShiftStatus = ({
 					isLate={late !== undefined}
 					contactName={contactName}
 					isPending={reportLate.isPending || requestWithdrawal.isPending}
-					onReport={(arrivesAt, note) => reportLate.mutate({
+					onReport={(arrivesAt, note) => reportLate.mutateAsync({
 						eventId: edition.loaded.event.id,
 						shiftStartsAt: shift.startsAt,
 						arrivesAt,
 						note: note.trim() || undefined,
 						contactName,
 					}, { onSuccess: handleSent })}
-					onAskOut={(reason) => requestWithdrawal.mutate({
+					onAskOut={(reason) => requestWithdrawal.mutateAsync({
 						blockIds: blocksToAskOut.map((block) => block.id),
 						reason: reason.trim() || undefined,
 						contactName,

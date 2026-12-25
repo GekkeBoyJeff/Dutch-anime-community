@@ -35,13 +35,17 @@ export const sidePanelSchema = {
 			description: 'Shows a spinner on the main button while its save runs.',
 			type: 'boolean',
 		},
+		isSaving: {
+			description: 'A save runs that started from what the panel holds, such as the × that takes someone out of a block: as a sheet it cannot be closed while it is true, as in Modal. Defaults to false.',
+			type: 'boolean',
+		},
 		onConfirm: {
-			description: 'Called when the main button is pressed.',
+			description: 'Called when the main button is pressed. One that saves returns its save, as in Modal: as a sheet it stays open until that save is done.',
 			kind: 'function',
 		},
 		action: {
 			...buttonSchema,
-			description: 'The other way to decide, beside the main button ("Laten staan").',
+			description: 'The other way to decide, beside the main button ("Laten staan"). An `onClick` that saves returns its save, as `onConfirm` does.',
 		},
 		isSheet: {
 			description: 'Shows it as a sheet instead of a card: the page passes whether its screen has no room for the panel beside its list.',

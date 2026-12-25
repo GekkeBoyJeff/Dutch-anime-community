@@ -242,10 +242,16 @@ const MailboxesPage = () => {
 	const [choice, setChoice] = useState();
 	const possibleHolders = mailboxes.data?.possibleHolders ?? [];
 
-	// Opening the list ticks who holds the mailbox now; closing it without "Klaar" leaves the holders as they are.
+	// Opening the list ticks who holds the mailbox now; closing it without "Klaar" leaves the holders as they are. On a
+	// computer the list is a popover, which Modal does not draw: while the holders are saved it stays open by this check,
+	// from the moment isPending arrives just after "Klaar", or opened again it would tick the holders from before that
+	// save, and "Klaar" would put them back.
 	const handleOpenChange = (mailbox, isOpen) => {
 		if (!isOpen) {
-			setChoice(undefined);
+			if (!setMailboxHolders.isPending) {
+				setChoice(undefined);
+			}
+
 			return;
 		}
 
@@ -271,7 +277,7 @@ const MailboxesPage = () => {
 			return;
 		}
 
-		setMailboxHolders.mutate({
+		return setMailboxHolders.mutateAsync({
 			mailbox: choice.mailbox,
 			holders: possibleHolders.filter((possibleHolder) => choice.chosenIds.includes(String(possibleHolder.id))),
 		}, {

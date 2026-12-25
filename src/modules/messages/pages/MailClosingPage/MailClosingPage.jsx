@@ -460,7 +460,8 @@ const MailClosingPage = () => {
 	const hasEmptyClosing = draft !== undefined && (draft.everyone === '' || draft.ownBody === '');
 
 	// Saves what changed against the loaded closings; the member's own is made only once they chose it. Then the page it
-	// was leaving for opens, when saving was asked on the way out.
+	// was leaving for opens, when saving was asked on the way out. Returns the save, which keeps the question on the way
+	// out open while it runs.
 	const handleSave = (loadedClosings, onSaved) => {
 		if (!draft) {
 			return;
@@ -471,7 +472,7 @@ const MailClosingPage = () => {
 			? draft.ownBody !== storedOwn.body || draft.isOwnUsed !== storedOwn.is_used
 			: draft.isOwnUsed;
 
-		save.mutate({
+		return save.mutateAsync({
 			ownMemberId: own.id,
 			everyone: draft.everyone === loadedClosings.everyone ? undefined : draft.everyone,
 			own: hasOwnChange
@@ -489,6 +490,10 @@ const MailClosingPage = () => {
 		});
 	};
 
+	// Nothing waits for the save of "Opslaan" in the header, so its failure is dropped here: the save says so in its own
+	// toast.
+	const handleHeaderSave = (loadedClosings) => handleSave(loadedClosings)?.catch(() => undefined);
+
 	return (
 		<>
 			<DashboardPage
@@ -505,7 +510,7 @@ const MailClosingPage = () => {
 							value: 'Opslaan',
 							disabled: !draft || hasEmptyClosing,
 							isPending: save.isPending,
-							onClick: () => handleSave(loaded),
+							onClick: () => handleHeaderSave(loaded),
 						},
 					]
 					: undefined}

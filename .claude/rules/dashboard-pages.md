@@ -73,13 +73,16 @@ not columns (a date and two times that become `starts_at` and `ends_at`) has a d
 `toEventDraft` and `buildEventRow`).
 
 A dialog that saves calls the save of its data file itself and closes once it is done; its page only says when it is open and
-what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). While its own save or removal runs it ignores a close: its
-`onClose` on `Modal` is a `handleClose`, with a comment that says what would go wrong in that dialog if it closed then. A new
-dialog is built this way; some older ones still get `isPending` and `onConfirm` from their page.
+what it is about (`IncomeDialog`, `CostDrawer`, `WarnDialog`). A new dialog is built this way; some older ones still get
+`isPending` and `onConfirm` from their page. `Modal` keeps a dialog open while its save runs, so it cannot be opened again
+with the values from before that save and write them back. The handler of its main button or its `action` returns that save
+(`mutateAsync`, which takes the same callbacks as `mutate`): Modal waits for any promise it returns. A save started inside
+the dialog, such as a removal in its form, passes its `isPending` as `isSaving`. A handler that also sits on a button outside
+a dialog catches the failure there, as nothing waits for it and the save's toast already says it (`PlanEventPage`).
 
-What must happen after a save is a callback given to `mutate()`, which runs only while the part that called it is drawn. When
-the refresh after the save takes that part off the screen (`SendSurveyDialog`: a sent survey closes its editor), await
-`mutateAsync` and act after it.
+What must happen after a save is a callback given to `mutate()` or `mutateAsync()`, which runs only while the part that
+called it is drawn. When the refresh after the save takes that part off the screen (`SendSurveyDialog`: a sent survey closes
+its editor), await `mutateAsync` and act after it.
 
 ## The cache on the device
 
