@@ -1655,7 +1655,6 @@ export type Database = {
           rank: Database["public"]["Enums"]["member_rank"]
           rank_synced_at: string | null
           show_on_thank_you_wall: boolean
-          shows_in_who_goes: boolean
         }
         Insert: {
           about?: string | null
@@ -1679,7 +1678,6 @@ export type Database = {
           rank?: Database["public"]["Enums"]["member_rank"]
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
-          shows_in_who_goes?: boolean
         }
         Update: {
           about?: string | null
@@ -1703,7 +1701,6 @@ export type Database = {
           rank?: Database["public"]["Enums"]["member_rank"]
           rank_synced_at?: string | null
           show_on_thank_you_wall?: boolean
-          shows_in_who_goes?: boolean
         }
         Relationships: []
       }
@@ -3572,7 +3569,6 @@ export type Database = {
       who_goes: {
         Args: { target_slugs: string[] }
         Returns: {
-          face_names: string[]
           face_photos: string[]
           going: number
           has_waitlist: boolean

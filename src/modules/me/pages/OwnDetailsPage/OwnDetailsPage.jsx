@@ -11,7 +11,6 @@ import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import FieldSet from '@/materials/forms/FieldSet/FieldSet';
 import Form from '@/materials/forms/Form/Form';
-import Switch from '@/materials/forms/Switch/Switch';
 import CardAboutField from '@/modules/me/components/CardAboutField/CardAboutField';
 import CardAnimeField from '@/modules/me/components/CardAnimeField/CardAnimeField';
 import CardNameField from '@/modules/me/components/CardNameField/CardNameField';
@@ -22,8 +21,8 @@ import { getMeHeader } from '@/modules/me/lib/getMeHeader';
 
 import DeleteAccount from './DeleteAccount/DeleteAccount';
 
-// The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words for someone in the team, the
-// photo on your card, and whether the site shows that you go to an event.
+// The form of "Jij › Gegevens": the name on your card, your favourite anime, a few words for someone in the team, and
+// the photo on your card.
 const OwnDetailsForm = ({
 	// What the form shows: what the member typed, over the details as they loaded.
 	profile,
@@ -64,12 +63,6 @@ const OwnDetailsForm = ({
 					onValueChange={(cardPhoto) => onChange({ cardPhoto })}
 				/>
 			</FieldSet>
-			<Switch
-				label="Laat zien dat je gaat"
-				description="Je voornaam en foto op de site, bij events waar je je voor aanmeldt"
-				checked={profile.isShownInWhoGoes}
-				onCheckedChange={(isShownInWhoGoes) => onChange({ isShownInWhoGoes })}
-			/>
 			<Hint
 				icon="discord"
 				text="Naam, Discord-naam en rang komen uit Discord."
@@ -80,11 +73,11 @@ const OwnDetailsForm = ({
 
 /**
  * OwnDetailsPage is "Jij › Gegevens", at /dashboard/jij/gegevens/: what you can change about yourself (the name on your
- * card, your favourite anime, the photo on your card, whether the site shows you at the events you go to, and in the
- * team a few words for the back of your card on Het team), downloading everything DAC keeps about you, and deleting
- * your account. "Opslaan" is in the header once your details have loaded, which below the desktop width makes it the
- * button in the tab bar; Enter in a field saves too. The database decides what may change: a column grant lets a member
- * update only these fields of their own members row (RLS), never their rank or Discord ID.
+ * card, your favourite anime, the photo on your card, and in the team a few words for the back of your card on Het
+ * team), downloading everything DAC keeps about you, and deleting your account. "Opslaan" is in the header once your
+ * details have loaded, which below the desktop width makes it the button in the tab bar; Enter in a field saves too.
+ * The database decides what may change: a column grant lets a member update only these fields of their own members row
+ * (RLS), never their rank or Discord ID.
  */
 const OwnDetailsPage = () => {
 	const { own } = useDashboard();

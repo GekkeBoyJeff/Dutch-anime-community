@@ -170,6 +170,7 @@
 							display: flex;
 							align-items: center;
 							gap: spacing(s);
+							min-block-size: 1.5rem;
 							margin-block-start: spacing(m);
 							color: $color-secondary;
 

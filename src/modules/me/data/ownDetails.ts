@@ -1,6 +1,6 @@
-// The signed-in member's own row as "Jij › Gegevens" and "Kaart afmaken" show and change it: their name, card and
-// choices, and which steps of their card they answered. RLS lets a member change only their own row and only these
-// columns. Their name on the Thank you wall is switched on "Jij › Supporter" (ownCard.ts).
+// The signed-in member's own row as "Jij › Gegevens" and "Kaart afmaken" show and change it: their name and card, and
+// which steps of their card they answered. RLS lets a member change only their own row and only these columns. Their
+// name on the Thank you wall is switched on "Jij › Supporter" (ownCard.ts).
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -13,8 +13,6 @@ export type OwnProfile = {
 	displayName: string;
 	favouriteAnime: string;
 	cardPhoto: Enums<'card_photo'>;
-	// Whether the site shows their first name and card photo at the events they signed up for.
-	isShownInWhoGoes: boolean;
 	about: string;
 };
 
@@ -29,7 +27,7 @@ export type OwnDetails = {
 const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 	const { data } = await getSupabase()
 		.from('members')
-		.select('discord_name, discord_avatar_url, display_name, favourite_anime, card_photo, shows_in_who_goes, about')
+		.select('discord_name, discord_avatar_url, display_name, favourite_anime, card_photo, about')
 		// Filtered on the member's own id: with access to "Leden" the same select would return every member.
 		.eq('id', ownMemberId)
 		.single()
@@ -42,7 +40,6 @@ const loadOwnDetails = async (ownMemberId: number): Promise<OwnDetails> => {
 			displayName: data.display_name ?? '',
 			favouriteAnime: data.favourite_anime ?? '',
 			cardPhoto: data.card_photo,
-			isShownInWhoGoes: data.shows_in_who_goes,
 			about: data.about ?? '',
 		},
 	};
@@ -74,7 +71,6 @@ const saveOwnDetails = async ({ memberId, profile, answeredSteps }: OwnDetailsSa
 			display_name: toStoredText(profile.displayName),
 			favourite_anime: toStoredText(profile.favouriteAnime),
 			card_photo: profile.cardPhoto,
-			shows_in_who_goes: profile.isShownInWhoGoes,
 			about: toStoredText(profile.about),
 			answered_card_steps: answeredSteps,
 		})

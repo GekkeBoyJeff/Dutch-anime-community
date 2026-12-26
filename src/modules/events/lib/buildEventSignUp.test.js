@@ -20,8 +20,8 @@ const LIVE = {
 	hasWaitlist: true,
 	startsAt: new Date('2099-01-17T12:00:00Z'),
 	faces: [
-		{ name: 'Noor' },
-		{ name: 'Daan' },
+		{ src: '/media/demo-avatar.jpg' },
+		{},
 	],
 };
 
@@ -45,7 +45,7 @@ describe('buildEventSignUp', () => {
 		expect(signUp.ticket.tone).toBe('gold');
 		expect(signUp.ticket.line?.places).toBe('Nog 8 plekken');
 		expect(signUp.ticket.line?.value).toBe('16 gaan er al');
-		expect(signUp.going?.value).toBe('Noor, Daan en 14 anderen gaan');
+		expect(signUp.going?.value).toBe('16 mensen gaan');
 	});
 
 	it('counts the waiting list once it is full', () => {

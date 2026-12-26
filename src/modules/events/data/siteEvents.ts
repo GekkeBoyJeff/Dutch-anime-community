@@ -4,8 +4,8 @@
 // Why: the event pages and the blocks that show events (EventTimeline, EventDetail, EventListBlock, EventGrid,
 // WeeklyEventTabs) read one list, shaped in one place. Who goes and the places left change with every signup, so the
 // lists here do not hold them: the agenda's loader adds the places left as they are at the build (loadEventTimeline),
-// the page of an event that took place reads who went (loadPublishedWhoGoes), and the browser brings them up to date
-// (useWhoGoes).
+// the page of an event that took place reads how many went (loadPublishedWhoGoes), and the browser brings them up to
+// date (useWhoGoes).
 // Use: const events = await loadSiteEvents(supabase); (the build's client, or the signed-in client in the preview)
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -77,8 +77,8 @@ export type EventDetailProps = {
 	placeNote?: string;
 	// The sign-up as it stands.
 	ticket: EventTicket;
-	// Who is going: a few faces and a sentence that names the first ones and counts the rest, under the card. A phone
-	// shows only the faces, before the ticket's line.
+	// Who is going: a few faces and a sentence that counts them, without a name, under the card. A phone shows only the
+	// faces, before the ticket's line.
 	going?: AvatarStackProps;
 	// Who organises it.
 	host?: EventHost;
@@ -731,5 +731,6 @@ export const loadSiteEvents = cache(async (supabase: SupabaseClient<Database>): 
 // The published events as the build reads them, signed out: what the event pages of the site are made from.
 export const loadPublishedEvents = () => loadSiteEvents(getBuildSupabase());
 
-// Who went to these events as the build reads them, for the page of an event that took place.
+// How many went to these events as the build reads them, for the page of an event that took place. The build is signed
+// out, so who_goes() gives it no photos.
 export const loadPublishedWhoGoes = (slugs: string[]) => loadWhoGoes(getBuildSupabase(), slugs);

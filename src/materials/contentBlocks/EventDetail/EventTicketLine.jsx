@@ -13,7 +13,7 @@ import EventTicketButton from './EventTicketButton';
 const EventTicketLine = ({
 	// The sign-up.
 	ticket,
-	// Who goes: only their faces show, before the line.
+	// Who goes: only their faces show, before the line, when there are any.
 	going,
 	// What the button without a url does.
 	onAction,
@@ -41,7 +41,7 @@ const EventTicketLine = ({
 							size={24}
 						/>
 					)}
-					{!ticket.icon && going && (
+					{!ticket.icon && going?.items?.length > 0 && (
 						<AvatarStack
 							items={going.items}
 							size={24}

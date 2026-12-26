@@ -6,7 +6,7 @@
 // Use: buildEventSignUp(facts) at the build; buildEventSignUp(facts, live, address) in the browser.
 
 import { formatPeople } from '@/lib/formatPeople';
-import { formatFull, formatGoingSentence } from '@/modules/events/lib/describeEvent';
+import { formatFull } from '@/modules/events/lib/describeEvent';
 
 const DISCORD_URL = 'https://discord.gg/dutchanimecommunity';
 
@@ -177,10 +177,7 @@ export const buildEventSignUp = (facts, live, address) => {
 	const going = live && live.going > 0
 		? {
 			items: live.faces,
-			value: formatGoingSentence(live, {
-				one: 'gaat',
-				many: 'gaan',
-			}),
+			value: `${formatPeople(live.going)} ${live.going === 1 ? 'gaat' : 'gaan'}`,
 		}
 		: undefined;
 
