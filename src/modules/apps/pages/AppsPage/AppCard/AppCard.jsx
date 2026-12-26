@@ -1,5 +1,6 @@
 import { classNames } from '@/lib/classNames';
 import Icon from '@/materials/basics/Icon/Icon';
+import IconMark from '@/materials/basics/IconMark/IconMark';
 import Interactive from '@/materials/basics/Interactive/Interactive';
 import Media from '@/materials/basics/Media/Media';
 import Meta from '@/materials/basics/Meta/Meta';
@@ -19,16 +20,18 @@ const SCREEN_SIZES = {
 };
 
 /**
- * AppCard is one app on "Apps": a small picture of its own screen, its name, what it does in one line, and where it
- * runs. Its name is the link to the app, stretched over the whole tile, as on every card; an app that is not there yet
- * says so and links nowhere.
+ * AppCard is one app on "Apps": a small picture of its own screen or an icon in its place, its name, what it does in
+ * one line, and where it runs. Its name is the link to the app, stretched over the whole tile, as on every card; an app
+ * that is not there yet says so and links nowhere.
  */
 const AppCard = ({
-	// A picture of the app's own screen.
+	// A picture of the app's own screen, with screen. Defaults to none: then the tile shows icon.
 	media,
 	// Which screen the picture shows, and so its shape in the tile: a laptop's (1440 × 900) or a phone's (390 × 844).
-	// One of 'laptop', 'phone'.
+	// One of 'laptop', 'phone'. Only with media.
 	screen,
+	// The name of the icon the tile shows in the place of media ('bell'). Defaults to none: then the tile shows media.
+	icon,
 	// The app's name.
 	title,
 	// What the app does, in one line.
@@ -41,12 +44,20 @@ const AppCard = ({
 	tag,
 }) => (
 	<article className={classNames('app-card', url && 'is-linked')}>
-		<div className={classNames('app-card-picture', `is-${screen}`)}>
-			<Media
-				{...media}
-				variant="plain"
-				size={SCREEN_SIZES[screen]}
-			/>
+		<div className={classNames('app-card-picture', screen && `is-${screen}`)}>
+			{icon ? (
+				<IconMark
+					icon={icon}
+					size={64}
+					shape="square"
+				/>
+			) : (
+				<Media
+					{...media}
+					variant="plain"
+					size={SCREEN_SIZES[screen]}
+				/>
+			)}
 		</div>
 		<div className="app-card-body">
 			<div className="app-card-head">

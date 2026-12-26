@@ -45,6 +45,11 @@
 				$card-shadow-hover;
 		}
 
+		.icon-mark {
+			--icon-mark-background: #{$background};
+			box-shadow: $card-shadow-hover;
+		}
+
 		&.is-laptop .media {
 			inline-size: 5.75rem;
 			block-size: 3.59375rem;
