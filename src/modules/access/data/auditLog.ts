@@ -1,7 +1,8 @@
 // The audit log: every step of every module as "Beheer › Logboek" lists it, the one loader both log pages read
 // ("Leden › Logboek" asks loadLogSteps for its own module), and the newest change of a role's access for its page. The
-// database writes the log itself (triggers), names each step's module, and nobody can change it; RLS shows the whole
-// log to anyone with access to "Beheer", and the steps of its own module to "Leden".
+// database writes the log itself (its triggers, and the send of "Melding versturen"), names each step's module, and
+// nobody can change it; RLS shows the whole log to anyone with access to "Beheer", and the steps of its own module to
+// "Leden".
 
 import { queryOptions } from '@tanstack/react-query';
 
@@ -9,6 +10,7 @@ import { getSupabase } from '@/data/supabase';
 import type { Access, InternalRole, ModuleKey, Rank, RoleKey } from '@/data/viewer';
 import { getModuleLabel } from '@/lib/dashboardModules';
 import { formatEuros } from '@/lib/formatEuros';
+import { formatPeople } from '@/lib/formatPeople';
 import { ACCESS_LABELS, getRoleLabel, RANK_LABELS } from '@/lib/ranksAndRoles';
 import { getDetailText } from '@/modules/access/lib/getDetailText';
 import type { LinkKind } from '@/modules/members/data/dossier';
@@ -191,6 +193,8 @@ const describeLogStep = (step: Tables<'audit_log'>, people: Map<number, LogPerso
 			return `Keurde ${getDetailText(details, 'title')} goed`;
 		case 'survey_sent':
 			return `Verstuurde de enquête ${getDetailText(details, 'title')}`;
+		case 'announcement_sent':
+			return `Verstuurde de melding ${getDetailText(details, 'title')} naar ${formatPeople(Number(getDetailText(details, 'reached')))}`;
 		default:
 			return action;
 	}

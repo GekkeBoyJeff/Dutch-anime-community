@@ -28,6 +28,10 @@ const buildReasons = (isInTeam) => [
 		text: 'Een enquête voor jou',
 		icon: 'clipboard',
 	},
+	{
+		text: 'Nieuws van het team',
+		icon: 'volume',
+	},
 ];
 
 // decline: The button that goes on without notifications.

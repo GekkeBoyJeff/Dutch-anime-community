@@ -28,13 +28,13 @@ select results_eq(
 				('warn_given'), ('warn_revoked'), ('ban_given'), ('ban_lifted'), ('note_added'), ('note_removed'),
 				('link_added'), ('link_removed'), ('module_access_changed'), ('internal_role_granted'),
 				('internal_role_revoked'), ('expense_claim_paid'), ('event_published'), ('post_published'),
-				('page_version_approved'), ('survey_sent')
+				('page_version_approved'), ('survey_sent'), ('announcement_sent')
 		) as step (action)
 		order by action
 	$$,
 	$$
 		values
-			('ban_given', 'members'), ('ban_lifted', 'members'), ('event_published', 'events'),
+			('announcement_sent', 'apps'), ('ban_given', 'members'), ('ban_lifted', 'members'), ('event_published', 'events'),
 			('expense_claim_paid', 'money'), ('internal_role_granted', 'manage'), ('internal_role_revoked', 'manage'),
 			('link_added', 'members'), ('link_removed', 'members'), ('module_access_changed', 'manage'),
 			('note_added', 'members'), ('note_removed', 'members'), ('page_version_approved', 'content'),

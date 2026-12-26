@@ -1,6 +1,9 @@
 'use client';
 
+import { useDashboard } from '@/hooks/useDashboard';
+import { isClosedToViewer } from '@/lib/dashboardModules';
 import { SCANNER_URL } from '@/lib/urls/buildEventUrls';
+import { SEND_ANNOUNCEMENT_URL } from '@/lib/urls/buildNotificationUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
@@ -45,6 +48,22 @@ const APPS = [
 	},
 	{
 		media: {
+			src: '/media/app-send-announcement.webp',
+			alt: 'Melding versturen: Iedereen gekozen, een titel en een tekst ingevuld',
+		},
+		screen: 'phone',
+		title: 'Melding versturen',
+		text: 'Stuur iedereen of een paar rollen een push met je eigen woorden.',
+		facts: [
+			{
+				icon: 'smartphone',
+				text: 'Telefoon, tablet of laptop',
+			},
+		],
+		url: SEND_ANNOUNCEMENT_URL,
+	},
+	{
+		media: {
 			src: '/media/app-photo-booth.webp',
 			alt: 'Fotobooth: de foto met de rand van DAC en een QR-code naar Discord',
 		},
@@ -69,45 +88,51 @@ const TILE_SPAN = {
 
 /**
  * AppsPage is "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, the same calm tile for
- * every app with a small picture of its screen, for stand-staff and higher (`module_access`). A new app is a tile more:
- * an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
+ * every app with a small picture of its screen, for stand-staff and higher (`module_access`). "Melding versturen" is for
+ * the Oyabun alone. An app whose address the viewer may not open (the menu's map says which) has no tile. A new app is a
+ * tile more: an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
  */
-const AppsPage = () => (
-	<DashboardPage
-		className="apps"
-		facts={[
-			{
-				icon: 'layout-grid',
-				text: `${APPS.length} apps voor op de stand en het podium`,
-			},
-		]}
-	>
-		<Columns>
-			{APPS.map((app) => (
-				<Column
-					key={app.title}
-					span={TILE_SPAN}
-				>
-					<AppCard {...app} />
-				</Column>
-			))}
-			<Column span={TILE_SPAN}>
-				<div className="apps-more">
-					<span className="apps-more-icon">
-						<Icon name="plus" />
-					</span>
-					<div className="apps-more-body">
-						<Title
-							value="Meer apps volgen"
-							size={4}
-							element="h2"
-						/>
-						<p className="body is-small apps-more-text">Een idee voor de stand of het podium? Vraag het aan Beheer.</p>
+const AppsPage = () => {
+	const dashboard = useDashboard();
+	const apps = APPS.filter((app) => !app.url || !isClosedToViewer(dashboard, app.url));
+
+	return (
+		<DashboardPage
+			className="apps"
+			facts={[
+				{
+					icon: 'layout-grid',
+					text: `${apps.length} apps voor op de stand en het podium`,
+				},
+			]}
+		>
+			<Columns>
+				{apps.map((app) => (
+					<Column
+						key={app.title}
+						span={TILE_SPAN}
+					>
+						<AppCard {...app} />
+					</Column>
+				))}
+				<Column span={TILE_SPAN}>
+					<div className="apps-more">
+						<span className="apps-more-icon">
+							<Icon name="plus" />
+						</span>
+						<div className="apps-more-body">
+							<Title
+								value="Meer apps volgen"
+								size={4}
+								element="h2"
+							/>
+							<p className="body is-small apps-more-text">Een idee voor de stand of het podium? Vraag het aan Beheer.</p>
+						</div>
 					</div>
-				</div>
-			</Column>
-		</Columns>
-	</DashboardPage>
-);
+				</Column>
+			</Columns>
+		</DashboardPage>
+	);
+};
 
 export default AppsPage;

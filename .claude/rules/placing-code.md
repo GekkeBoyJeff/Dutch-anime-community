@@ -78,7 +78,7 @@ word, unless the table gives another.
 | `members` | | `/dashboard/leden/` | Leden | `src/lib/urls/buildMemberUrls.js` |
 | `messages` | | `/dashboard/berichten/` | Berichten | `src/lib/urls/buildMessageUrls.js` |
 | `money` | | `/dashboard/geld/` | Geld | `src/lib/urls/buildMoneyUrls.js` |
-| `notifications` | none | `/dashboard/meldingen/` | the bell | `src/lib/urls/buildNotificationUrls.js` |
+| `notifications` | none ("Melding versturen" is under `apps`) | `/dashboard/meldingen/`, `/dashboard/apps/melding-versturen/` | the bell, a card in Apps | `src/lib/urls/buildNotificationUrls.js` |
 | `pictionary` | `apps` | `/dashboard/apps/pictionary/` | a card in Apps | `src/lib/urls/buildPictionaryUrls.js` |
 | `start` | | `/dashboard/` | Start | `DASHBOARD_URL` in `src/lib/dashboardModules.js` |
 | `surveys` | `content` | `/dashboard/inhoud/enquetes/` | Inhoud › Enquêtes | `src/lib/urls/buildSurveyUrls.js` |
