@@ -47,11 +47,7 @@ const APPS = [
 		url: SCANNER_URL,
 	},
 	{
-		media: {
-			src: '/media/app-send-announcement.webp',
-			alt: 'Melding versturen: Iedereen gekozen, een titel en een tekst ingevuld',
-		},
-		screen: 'phone',
+		icon: 'bell',
 		title: 'Melding versturen',
 		text: 'Stuur iedereen of een paar rollen een push met je eigen woorden.',
 		facts: [
@@ -88,9 +84,10 @@ const TILE_SPAN = {
 
 /**
  * AppsPage is "Apps", at /dashboard/apps/: the tools DAC uses at the stand and on the podium, the same calm tile for
- * every app with a small picture of its screen, for stand-staff and higher (`module_access`). "Melding versturen" is for
- * the Oyabun alone. An app whose address the viewer may not open (the menu's map says which) has no tile. A new app is a
- * tile more: an entry below, with a picture of its screen in public/media; the last tile says how to ask for one.
+ * every app with a small picture of its screen or an icon in its place, for stand-staff and higher (`module_access`).
+ * "Melding versturen" is for the Oyabun alone. An app whose address the viewer may not open (the menu's map says which)
+ * has no tile. A new app is a tile more: an entry below, with a picture of its screen in public/media or the name of an
+ * icon; the last tile says how to ask for one.
  */
 const AppsPage = () => {
 	const dashboard = useDashboard();

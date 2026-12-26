@@ -14,15 +14,14 @@ import PhotoPlaceholder from '@/materials/components/PhotoPlaceholder/PhotoPlace
 import EventTicketCard from './EventTicketCard';
 import EventTicketLine from './EventTicketLine';
 
-// The photo beside the details: square on a computer, wide on a tablet, where it spans the page, and a low strip on a
-// phone, so the title, the date and the button fit on the first screen.
+// The photo beside the details: square on a computer, and wide where it spans the page, on a tablet and on a phone.
 const IMAGE_SIZE = {
 	default: 704,
 	tablet: 1168,
 	desktop: 506,
 };
 const IMAGE_RATIO = {
-	default: '9by4',
+	default: '16by9',
 	tablet: '16by10',
 	desktop: '1by1',
 };
