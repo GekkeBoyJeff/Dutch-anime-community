@@ -1,6 +1,6 @@
 -- pgTAP tests for the mailboxes and their conversations: who reads a mailbox and its mail, how a mail that comes in
 -- finds its conversation and who hears of it, an answer in the same thread, answers to forms, and who reads the files
--- of a mail.
+-- of a mail. The migration this file names is in git under the tag migrations-before-squash.
 
 begin;
 \ir test_people.psql

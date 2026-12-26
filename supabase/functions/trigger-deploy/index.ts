@@ -1,8 +1,9 @@
 // Edge Function trigger-deploy: starts the GitHub Actions workflow that builds the static site and copies it to the
 // web host (.github/workflows/deploy-directadmin.yml): a published page or post only reaches the site through a new
-// build. The database calls it after publishing, through private.request_deploy() (migration create_content), with the
-// secret key; each project builds its own site (DEPLOY_SITE). The workflow runs one build per site at a time and never
-// cuts off a running one; of the builds that wait behind it, GitHub keeps the newest, which builds everything so far.
+// build. The database calls it after publishing, through private.request_deploy() (migration create_content, in the tag
+// migrations-before-squash), with the secret key; each project builds its own site (DEPLOY_SITE). The workflow runs one
+// build per site at a time and never cuts off a running one; of the builds that wait behind it, GitHub keeps the
+// newest, which builds everything so far.
 //
 // Answers, as JSON { status }: started (GitHub accepted the request), not_configured (the secrets are missing, as on a
 // local stack), or error (GitHub refused; also gives its HTTP status).

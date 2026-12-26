@@ -43,8 +43,8 @@ const readPayment = async (req: Request): Promise<Partial<KofiPayment> | undefin
 
 export default {
 	// auth: 'none' because Ko-fi cannot send a Supabase key; the verification token below is the check. Storing uses
-	// ctx.supabaseAdmin (the secret key), whose grants in migration create_money allow adding Ko-fi incomes and nothing
-	// else on that table.
+	// ctx.supabaseAdmin (the secret key), whose grants in migration create_money (in the tag migrations-before-squash)
+	// allow adding Ko-fi incomes and nothing else on that table.
 	fetch: withSupabase({ auth: 'none' }, async (req, ctx) => {
 		const expectedToken = Deno.env.get('KOFI_VERIFICATION_TOKEN');
 

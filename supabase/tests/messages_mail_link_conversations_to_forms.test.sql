@@ -17,8 +17,8 @@ select pg_temp.make_member('fc_member');
 select pg_temp.make_member('fc_both', 'oyabun');
 
 -- fc_holder holds contact@, the mailbox every answer to a form goes out from, and so does fc_both, an Oyabun too; fc_oyabun
--- holds no mailbox, fc_member nothing at all. mail-sync
--- finds the replies in its inbox (which migration sync_mail_both_ways made), and keeps the answers it sent in Sent.
+-- holds no mailbox, fc_member nothing at all. mail-sync finds the replies in its inbox (which the migration
+-- add_the_rows_a_new_database_needs makes), and keeps the answers it sent in Sent.
 insert into public.mailbox_holders (mailbox_id, member_id)
 select mailbox.id, member.id
 from public.mailboxes as mailbox, public.members as member

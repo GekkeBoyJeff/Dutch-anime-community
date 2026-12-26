@@ -1,6 +1,6 @@
 -- pgTAP tests for the base of the dashboard: RLS and grants on every table, the access per module for every rank and
 -- internal role, who gives internal roles, the audit log, what a member changes about themselves, the Discord sign-in
--- and the notifications.
+-- and the notifications. The migrations this file names are in git under the tag migrations-before-squash.
 
 begin;
 \ir test_people.psql

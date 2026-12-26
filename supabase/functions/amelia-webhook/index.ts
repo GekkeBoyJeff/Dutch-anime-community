@@ -52,7 +52,7 @@ const isDiscordId = (value: string): boolean => /^[0-9]{17,20}$/.test(value);
 export default {
 	// auth: 'secret': only a caller with the project's secret key gets in. That is Amelia, who already needs the key to
 	// read the Discord queue; the browser never has it. ctx.supabaseAdmin writes with that key (role service_role),
-	// which skips RLS but only has the grants in migration create_moderation.
+	// which skips RLS but only has the grants in migration create_moderation (in the tag migrations-before-squash).
 	fetch: withSupabase({ auth: 'secret' }, async (req, ctx) => {
 		const received: unknown = await req.json().catch(() => undefined);
 

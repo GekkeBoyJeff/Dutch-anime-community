@@ -365,8 +365,8 @@ select is(
 );
 
 select pg_temp.sign_in('mo_yakuza');
--- Since 22 November whoever may edit Evenementen reads the costs of events (migration event_team_books_event_costs);
--- Algemeen and the year's totals stay Geld's.
+-- Since 22 November whoever may edit Evenementen reads the costs of events (migration event_team_books_event_costs,
+-- in the tag migrations-before-squash); Algemeen and the year's totals stay Geld's.
 select ok(
 	(select count(*)::int from public.costs where event_id = pg_temp.event_id()) > 0,
 	'a yakuza without Geld reads the costs of an event, through edit access to Evenementen'
