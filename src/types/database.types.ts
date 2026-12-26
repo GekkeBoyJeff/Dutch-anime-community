@@ -2991,7 +2991,7 @@ export type Database = {
         }
         Returns: number
       }
-      cancel_signup: { Args: { target_event: number }; Returns: string }
+      cancel_signup: { Args: { target_event: number }; Returns: boolean }
       choose_blocks: {
         Args: { can_come: boolean; chosen_blocks: number[]; target_day: number }
         Returns: undefined
@@ -3187,6 +3187,17 @@ export type Database = {
           address: string
           id: number
           other_holders: string[]
+        }[]
+      }
+      list_signups: {
+        Args: never
+        Returns: {
+          created_at: string
+          event_id: number
+          id: number
+          member_id: number
+          offer_expires_at: string
+          status: Database["public"]["Enums"]["signup_status"]
         }[]
       }
       mark_expense_claims_paid: {

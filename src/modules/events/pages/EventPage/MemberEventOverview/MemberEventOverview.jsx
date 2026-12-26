@@ -10,9 +10,6 @@ import { getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import ProgrammeCard from '@/modules/events/pages/EventPage/ProgrammeCard/ProgrammeCard';
 import SignUpCard from '@/modules/events/pages/EventPage/SignUpCard/SignUpCard';
 
-// How many faces show beside "en 9 anderen".
-const FACE_COUNT = 5;
-
 // "Goed om te weten" for a member: the contribution, what to bring and for which ages, as far as they are filled in.
 const buildGoodToKnow = (event) => {
 	const facts = [];
@@ -41,19 +38,16 @@ const buildGoodToKnow = (event) => {
 	return facts;
 };
 
-// "Wie komt" (no limit) or "Plekken": how full it is, and the first faces of who signed up.
+// "Wie komt" (no limit) or "Plekken": how full it is, and the faces of the first who signed up, never a name. Without
+// faces (outside the Discord server) it says how many signed up.
 const WhoComesCard = ({
 	// The event, with its limit and how many signed up.
 	loaded,
-	// Everyone on its list.
-	people,
+	// The faces of the first who signed up (EventDetails.faces).
+	faces,
 }) => {
-	const { event } = loaded;
-	const signedUp = people.filter((person) => person.status === 'signed_up');
-	const faces = signedUp.slice(0, FACE_COUNT).map((person) => ({
-		src: person.avatarUrl,
-	}));
-	const others = signedUp.length - faces.length;
+	const { event, signedUp } = loaded;
+	const others = faces.length > 0 ? signedUp - faces.length : 0;
 
 	return (
 		<Card
@@ -69,14 +63,14 @@ const WhoComesCard = ({
 					ariaLabel={`${loaded.signedUp} van ${event.signup_limit} plekken bezet`}
 				/>
 			)}
-			{signedUp.length === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
-			{signedUp.length > 0 && (
+			{signedUp === 0 && <p className="body is-small">Nog niemand aangemeld.</p>}
+			{signedUp > 0 && (
 				<AvatarStack
 					items={faces}
 					value={[
 						others > 0 && `en ${others} ${others === 1 ? 'ander' : 'anderen'}`,
-						event.signup_limit === null && `${signedUp.length} aangemeld`,
-					].filter(Boolean).join(' · ') || `${signedUp.length} aangemeld`}
+						event.signup_limit === null && `${signedUp} aangemeld`,
+					].filter(Boolean).join(' · ') || `${signedUp} aangemeld`}
 				/>
 			)}
 		</Card>
@@ -89,14 +83,14 @@ const WhoComesCard = ({
  * the team's own overview instead (EventTeamOverview, or ConOverview for a con).
  */
 const MemberEventOverview = ({
-	// The event with its programme, its list, the names and the address.
+	// The event with its programme, the faces of who comes, the names of its hosts and the address.
 	details,
 	// The sign-up sheet that is open, a sheet of SignUpCard.
 	signUpSheet,
 	// Called with the sign-up sheet to open, or undefined to close it.
 	onSignUpSheetChange,
 }) => {
-	const { loaded, programme, people, names, address, edition } = details;
+	const { loaded, programme, faces, names, address, edition } = details;
 	const { event } = loaded;
 	const goodToKnow = buildGoodToKnow(event);
 
@@ -130,7 +124,7 @@ const MemberEventOverview = ({
 
 				<WhoComesCard
 					loaded={loaded}
-					people={people}
+					faces={faces}
 				/>
 
 				{goodToKnow.length > 0 && (

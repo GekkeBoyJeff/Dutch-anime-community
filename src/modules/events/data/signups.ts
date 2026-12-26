@@ -25,27 +25,28 @@ export const useSignUp = () => useSave({
 	refresh: [['events']],
 });
 
-// Takes the member off the list; answers the name of who is offered the spot, or nothing when nobody waits.
-const cancelSignUp = async (loadedEvent: LoadedEvent): Promise<string> => {
+// Takes the member off the list; answers whether the spot went to the next on the waiting list. Never to whom: who goes
+// is for the event team, and anyone with a Discord account can cancel.
+const cancelSignUp = async (loadedEvent: LoadedEvent): Promise<boolean> => {
 	const { data } = await getSupabase().rpc('cancel_signup', { target_event: loadedEvent.event.id }).throwOnError();
 
 	return data;
 };
 
 // Takes the member off the list: "Afmelden", or leaving the waiting list or an offered spot. What the toast says
-// follows where they stood, and who the spot goes to next (what cancel_signup returns).
+// follows where they stood, and whether the spot went to the next on the waiting list (what cancel_signup returns).
 export const useCancelSignUp = () => useSave({
 	save: cancelSignUp,
-	success: ({ ownStatus }, nextInLine) => {
+	success: ({ ownStatus }, isPassedOn) => {
 		if (ownStatus === 'waitlist') {
 			return 'Je staat niet meer op de wachtlijst.';
 		}
 
 		if (ownStatus === 'offered') {
-			return nextInLine ? `De plek gaat naar ${nextInLine}.` : 'Je hebt de plek laten gaan.';
+			return isPassedOn ? 'De plek gaat naar de volgende op de wachtlijst.' : 'Je hebt de plek laten gaan.';
 		}
 
-		return nextInLine ? `Je bent afgemeld. ${nextInLine} krijgt 24 uur om je plek te nemen.` : 'Je bent afgemeld.';
+		return isPassedOn ? 'Je bent afgemeld. Wie bovenaan de wachtlijst staat, krijgt 24 uur om je plek te nemen.' : 'Je bent afgemeld.';
 	},
 	failure: 'Afmelden lukte niet. Probeer het opnieuw.',
 	refresh: [['events']],

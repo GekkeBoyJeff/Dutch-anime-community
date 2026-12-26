@@ -7,10 +7,10 @@ begin;
 select plan(21);
 
 select pg_temp.make_member('offer_member_1');
-select pg_temp.make_member('offer_member_2', name => 'Name Surname 2');
-select pg_temp.make_member('offer_member_3', name => 'Name Surname 3');
+select pg_temp.make_member('offer_member_2');
+select pg_temp.make_member('offer_member_3');
 select pg_temp.make_member('offer_member_4');
-select pg_temp.make_member('offer_member_5', name => 'Name Surname 5');
+select pg_temp.make_member('offer_member_5');
 
 insert into public.events (slug, kind, status, name, starts_at, place, signup_limit)
 values ('pgtap-offer', 'meetup', 'published', 'Samen naar de bios', now() + interval '10 days', 'Leiden', 1);
@@ -96,7 +96,7 @@ select throws_ok(
 );
 
 select pg_temp.sign_in('offer_member_1');
-select is(public.cancel_signup(pg_temp.event_id()), 'Name Surname 2', 'cancelling says who got the offer');
+select is(public.cancel_signup(pg_temp.event_id()), true, 'cancelling says the spot went to the next on the waiting list');
 select pg_temp.sign_out();
 
 select is(pg_temp.status_of('offer_member_2'), 'offered', 'the first who waits gets the spot offered');
@@ -118,7 +118,7 @@ select is(public.sign_up(pg_temp.event_id())::text, 'waitlist', 'an offered spot
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('offer_member_2');
-select is(public.cancel_signup(pg_temp.event_id()), 'Name Surname 3', 'turning the offer down passes it on');
+select is(public.cancel_signup(pg_temp.event_id()), true, 'turning the offer down passes it on');
 select pg_temp.sign_out();
 select is(pg_temp.status_of('offer_member_3'), 'offered', 'the next who waits gets the offer');
 
@@ -162,8 +162,8 @@ select private.pass_expired_offers();
 select is(pg_temp.status_of('offer_member_4'), null, 'who let the offer run out leaves the list');
 select is(
 	pg_temp.last_waitlist_notification('offer_member_4'),
-	'Je 24 uur voor Samen naar de bios zijn om | Je nam de plek niet op tijd. Je plek ging naar Name Surname 5.',
-	'and is told where the spot went'
+	'Je 24 uur voor Samen naar de bios zijn om | Je nam de plek niet op tijd. Je plek ging naar de volgende op de wachtlijst.',
+	'and is told the spot went to the next on the waiting list, not to whom'
 );
 select is(pg_temp.status_of('offer_member_5'), 'offered', 'the next who waits gets the offer');
 

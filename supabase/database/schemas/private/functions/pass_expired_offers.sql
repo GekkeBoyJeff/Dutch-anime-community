@@ -7,7 +7,7 @@ CREATE FUNCTION private.pass_expired_offers()
 declare
 	expired public.signups;
 	event_name text;
-	next_name text;
+	is_passed_on boolean;
 begin
 	for expired in
 		select * from public.signups
@@ -18,7 +18,7 @@ begin
 
 		delete from public.signups where id = expired.id;
 
-		next_name := private.fill_open_spots(expired.event_id);
+		is_passed_on := private.fill_open_spots(expired.event_id);
 
 		insert into public.notifications (member_id, kind, title, body, href, event_id)
 		values (
@@ -26,8 +26,8 @@ begin
 			'waitlist',
 			'Je 24 uur voor ' || event_name || ' zijn om',
 			case
-				when next_name is null then 'Je nam de plek niet op tijd. Hij is weer vrij; meld je gerust opnieuw aan.'
-				else 'Je nam de plek niet op tijd. Je plek ging naar ' || next_name || '.'
+				when is_passed_on then 'Je nam de plek niet op tijd. Je plek ging naar de volgende op de wachtlijst.'
+				else 'Je nam de plek niet op tijd. Hij is weer vrij; meld je gerust opnieuw aan.'
 			end,
 			private.event_page_url(expired.event_id),
 			expired.event_id
@@ -35,3 +35,5 @@ begin
 	end loop;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.pass_expired_offers() IS 'Every offer whose 24 hours have passed: the member leaves the list and the next on the waiting list gets the offer. The member is told the spot went to the next on the waiting list, never to whom: who goes is for the event team. Run every 5 minutes by pg_cron; nobody else may call it.';

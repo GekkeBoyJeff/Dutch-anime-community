@@ -19,14 +19,18 @@ CREATE TRIGGER notify_event_full
   FOR EACH ROW
   EXECUTE FUNCTION private.notify_event_full();
 
-CREATE POLICY "Members read the signups of the events they see" ON public.signups
+CREATE POLICY "Members read their own signups; the event team reads every one" ON public.signups
   FOR SELECT
   TO authenticated
-  USING ((EXISTS ( SELECT 1
+  USING
+    (((( SELECT private.access_level('events'::public.dashboard_module) AS access_level) = 'edit'::public.access) OR ((member_id = ( SELECT private.current_member_id() AS
+    current_member_id)) AND (EXISTS ( SELECT 1
    FROM public.events EVENT
-  WHERE (event.id = signups.event_id))));
+  WHERE (event.id = signups.event_id))))));
 
-COMMENT ON TABLE public.signups IS 'Who signed up for which event: with a spot, with an offer, or on the waiting list. Whoever is signed in and sees the event reads who comes, as on its page, so a row never holds the event''s exact address. There is no write grant: sign_up(), cancel_signup() and the functions that move the list write here, with the event locked while they count the spots so the last spot can only go to one member, and forgetting a member or the clean-up a year after the event is over takes rows away or takes their member out.';
+COMMENT ON TABLE public.signups IS 'Who signed up for which event: with a spot, with an offer, or on the waiting list. A member reads their own sign-ups and the event team every one (the select policy); anyone else who sees the event counts the list through list_signups(), which leaves out whose sign-up it is. A row never holds the event''s exact address. There is no write grant: sign_up(), cancel_signup() and the functions that move the list write here, with the event locked while they count the spots so the last spot can only go to one member, and forgetting a member or the clean-up a year after the event is over takes rows away or takes their member out.';
+
+COMMENT ON POLICY "Members read their own signups; the event team reads every one" ON public.signups IS 'Who goes is for the event team, whose Aanmeldingen lists it: anyone with a Discord account can sign in, and a member id on another member''s sign-up names them wherever that member hosts or made an event. A member reads only their own sign-ups, of an event they see; everyone counts the list through list_signups().';
 
 ALTER TABLE public.signups
   ENABLE ROW LEVEL SECURITY;

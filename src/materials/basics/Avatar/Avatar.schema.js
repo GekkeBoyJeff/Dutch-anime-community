@@ -4,7 +4,7 @@ export const avatarSchema = {
 	additionalProperties: false,
 	properties: {
 		src: {
-			description: 'The member\'s photo: in the dashboard their Discord photo, on the site the photo on their card. Defaults to none: the letters of the name show, or Amelia without a name.',
+			description: 'The member\'s photo: the photo on their card on the site, and in the dashboard in the faces of who comes that a member sees and in "Kaart scannen"; their Discord photo elsewhere in the dashboard, the event team\'s list included. Defaults to none: the letters of the name show, or Amelia without a name.',
 			type: 'string',
 		},
 		name: {
