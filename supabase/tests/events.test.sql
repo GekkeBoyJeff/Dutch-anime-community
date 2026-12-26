@@ -1,10 +1,10 @@
 -- pgTAP tests for Evenementen: who reads and writes events, programmes and addresses, signing up and the waiting list,
--- what happens when an event is full, and the amount of a contribution.
+-- what happens when an event is full, the amount of a contribution, and who is told who goes.
 
 begin;
 \ir test_people.psql
 
-select plan(109);
+select plan(135);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Test people and helpers, made as the database owner
@@ -12,7 +12,7 @@ select plan(109);
 
 select pg_temp.make_member('ev_member_1');
 select pg_temp.make_member('ev_member_2');
-select pg_temp.make_member('ev_member_3', name => 'Name Surname 3');
+select pg_temp.make_member('ev_member_3');
 select pg_temp.make_member('ev_member_4');
 select pg_temp.make_member('ev_stand_staff', 'stand_staff');
 select pg_temp.make_member('ev_event_manager', 'event_manager');
@@ -253,8 +253,14 @@ select is((select count(*)::int from public.event_addresses where event_id = pg_
 select pg_temp.sign_in('ev_stand_staff');
 select is(
 	(select count(*)::int from public.event_people(pg_temp.event_id('pgtap-meetup'))),
+	0,
+	'who is not on the event team gets nobody who comes to an event that has no host or maker'
+);
+select pg_temp.sign_in('ev_event_manager');
+select is(
+	(select count(*)::int from public.event_people(pg_temp.event_id('pgtap-meetup'))),
 	4,
-	'everyone signed in sees who comes to a published event'
+	'the event team gets everyone on the list'
 );
 select pg_temp.sign_out();
 
@@ -263,7 +269,7 @@ select pg_temp.sign_out();
 -- ---------------------------------------------------------------------------------------------------
 
 select pg_temp.sign_in('ev_member_1');
-select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), 'Name Surname 3', 'cancelling says who got the offer');
+select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), true, 'cancelling says the spot went to the next on the waiting list');
 select pg_temp.sign_out();
 select is(pg_temp.status_of('ev_member_3', 'pgtap-meetup'), 'offered', 'the first on the waiting list got the spot offered');
 select is(pg_temp.status_of('ev_member_4', 'pgtap-meetup'), 'waitlist', 'the second still waits');
@@ -271,7 +277,7 @@ select is(pg_temp.status_of('ev_member_1', 'pgtap-meetup'), null, 'who cancelled
 select is(pg_temp.notifications_of('ev_member_3', 'waitlist'), 1, 'who got the offer gets a notification');
 
 select pg_temp.sign_in('ev_member_4');
-select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), null, 'leaving the waiting list gives nobody a spot');
+select is(public.cancel_signup(pg_temp.event_id('pgtap-meetup')), false, 'leaving the waiting list gives nobody a spot');
 select pg_temp.sign_in('ev_member_1');
 select is(public.sign_up(pg_temp.event_id('pgtap-meetup'))::text, 'waitlist', 'who cancelled and signs up again joins the back of the list');
 select pg_temp.sign_out();
@@ -661,6 +667,302 @@ select pg_temp.sign_out();
 select ok(
 	pg_temp.notifications_of('ev_member_1', 'events') = 1 and pg_temp.notifications_of('ev_member_2', 'events') = 1,
 	'another address tells everyone on the list'
+);
+
+rollback to savepoint shared_setup;
+
+-- ===================================================================================================
+-- Who is told who goes: a visitor, an account outside the Discord server, a member in it and the event team, with
+-- someone who has a spot, someone offered one, someone waiting, a host and the maker. Only the event team gets a name or
+-- a member id of who goes; everyone signed in counts the list; the host and the maker keep their names; and cancelling
+-- tells nobody, the event team included, who got the spot.
+-- ===================================================================================================
+
+select pg_temp.make_member('who_team', 'event_manager', name => 'Pgtap Team');
+select pg_temp.make_member('who_plain', name => 'Pgtap Gewoon');
+select pg_temp.make_member('who_outside', name => 'Pgtap Buiten');
+select pg_temp.make_member('who_going', name => 'Pgtap Gaat');
+select pg_temp.make_member('who_offered', name => 'Pgtap Aanbod');
+select pg_temp.make_member('who_waiting', name => 'Pgtap Wacht');
+select pg_temp.make_member('who_host', name => 'Pgtap Host');
+select pg_temp.make_member('who_maker', 'event_manager', name => 'Pgtap Maker');
+
+update public.members
+set in_server = discord_handle <> 'who_outside', discord_avatar_url = 'https://cdn.example/' || discord_handle || '.png'
+where discord_handle like 'who\_%';
+
+-- A meetup with one spot: who_going has it, who_offered was offered the one it freed, who_waiting and then who_plain
+-- wait. Its maker made it and who_host hosts a part. On another meetup who_host has a spot, and a concept has one sign-up.
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit, created_by)
+values
+	('pgtap-who', 'meetup', 'published', 'Spelletjesavond', now() + interval '10 days', 'Den Haag', 1, pg_temp.member_id('who_maker')),
+	('pgtap-who-other', 'meetup', 'published', 'Bordspellen', now() + interval '12 days', 'Leiden', null, pg_temp.member_id('who_team')),
+	('pgtap-who-concept', 'meetup', 'concept', 'Nog geheim', now() + interval '20 days', null, null, pg_temp.member_id('who_team'));
+
+insert into public.programme_items (event_id, starts_at, title, host_member_id)
+values (pg_temp.event_id('pgtap-who'), '20:00', 'Weerwolven', pg_temp.member_id('who_host'));
+
+insert into public.signups (event_id, member_id, status, created_at, offer_expires_at)
+values
+	(pg_temp.event_id('pgtap-who'), pg_temp.member_id('who_going'), 'signed_up', now() - interval '4 hours', null),
+	(pg_temp.event_id('pgtap-who'), pg_temp.member_id('who_offered'), 'offered', now() - interval '3 hours', now() + interval '1 day'),
+	(pg_temp.event_id('pgtap-who'), pg_temp.member_id('who_waiting'), 'waitlist', now() - interval '2 hours', null),
+	(pg_temp.event_id('pgtap-who'), pg_temp.member_id('who_plain'), 'waitlist', now() - interval '1 hour', null),
+	(pg_temp.event_id('pgtap-who-other'), pg_temp.member_id('who_host'), 'signed_up', now() - interval '1 hour', null),
+	(pg_temp.event_id('pgtap-who-concept'), pg_temp.member_id('who_going'), 'signed_up', now() - interval '1 hour', null);
+
+-- The id of a test event, whoever asks: pg_temp.event_id() reads as the caller, who does not see a concept.
+create function pg_temp.any_event_id(event_slug text)
+returns bigint
+language sql
+security definer
+as $$
+	select id from public.events where slug = event_slug;
+$$;
+
+-- Every answer whoever runs it may get about who goes, as one text: the tables signups and members (the columns a
+-- member may read: a select of every column is refused), and every function that counts the list or names or shows
+-- people of an event, on the site or in the dashboard. What the caller may not read or call adds nothing.
+create function pg_temp.who_answers()
+returns text
+language plpgsql
+as $$
+declare
+	question text;
+	answer text;
+	answers text := '';
+begin
+	foreach question in array array[
+		'select json_agg(answer) from public.signups as answer',
+		'select json_agg(answer) from (select id, discord_name, display_name, discord_avatar_url, card_photo_url from public.members) as answer',
+		'select json_agg(answer) from public.list_signups() as answer',
+		format('select json_agg(answer) from public.event_people(%s) as answer', pg_temp.any_event_id('pgtap-who')),
+		format('select json_agg(answer) from public.event_people(%s) as answer', pg_temp.any_event_id('pgtap-who-other')),
+		$question$ select json_agg(answer) from public.who_goes(array['pgtap-who', 'pgtap-who-other']) as answer $question$,
+		'select json_agg(answer) from public.event_hosts() as answer',
+		'select json_agg(answer) from public.team_members() as answer'
+	] loop
+		begin
+			execute question into answer;
+			answers := answers || coalesce(answer, '') || E'\n';
+		exception when insufficient_privilege then
+			null;
+		end;
+	end loop;
+
+	return answers;
+end;
+$$;
+
+-- The names of who goes that the answers hold, in order; the host and the maker may be named.
+create function pg_temp.names_who_goes(answers text)
+returns text[]
+language sql
+as $$
+	select coalesce(array_agg(goes.name order by goes.name), '{}')
+	from unnest(array['Pgtap Aanbod', 'Pgtap Gaat', 'Pgtap Gewoon', 'Pgtap Wacht']) as goes (name)
+	where strpos(answers, goes.name) > 0;
+$$;
+
+-- A visitor
+select pg_temp.as_anon();
+select ok(
+	not has_function_privilege('anon', 'public.event_people(bigint)', 'execute')
+		and not has_function_privilege('anon', 'public.list_signups()', 'execute'),
+	'a visitor may not ask for the people of an event or the list'
+);
+select ok(
+	pg_temp.names_who_goes(pg_temp.who_answers()) = '{}' and pg_temp.who_answers() ~ 'Pgtap Maker',
+	'a visitor gets the name of the maker and no name of anyone who goes, from any table or function'
+);
+
+-- An account outside the server
+select pg_temp.sign_in('who_outside');
+select is(
+	(select array_agg(person.name order by person.name) from public.event_people(pg_temp.event_id('pgtap-who')) as person),
+	array['Pgtap Host', 'Pgtap Maker'],
+	'an account outside the server gets the host and the maker by name, and nobody on the list'
+);
+select is(
+	(select count(*)::int from public.signups where event_id = pg_temp.event_id('pgtap-who')),
+	0,
+	'an account outside the server reads nobody''s sign-up'
+);
+select is(
+	(select array[count(*), count(signup.member_id)]::int[] from public.list_signups() as signup where signup.event_id = pg_temp.event_id('pgtap-who')),
+	array[4, 0],
+	'an account outside the server counts the four on the list, without a member id'
+);
+select is(
+	pg_temp.names_who_goes(pg_temp.who_answers()),
+	'{}'::text[],
+	'an account outside the server gets no name of anyone who goes, from any table or function'
+);
+
+-- A member in the server, second on the waiting list
+select pg_temp.sign_in('who_plain');
+select is(
+	(select array_agg(person.name order by person.name) from public.event_people(pg_temp.event_id('pgtap-who')) as person),
+	array['Pgtap Host', 'Pgtap Maker'],
+	'a member gets the host and the maker by name, and nobody on the list'
+);
+select ok(
+	(select bool_and(person.avatar_url is null and person.rank is null) from public.event_people(pg_temp.event_id('pgtap-who')) as person),
+	'a member gets no photo or rank of the host and the maker: a Discord photo''s address would tie a host to their face among who goes'
+);
+select is(
+	(select array_agg(signup.member_id) from public.signups as signup),
+	array[pg_temp.member_id('who_plain')],
+	'a member reads only their own sign-up'
+);
+select is(
+	(
+		select array[count(*), count(signup.member_id), count(signup.offer_expires_at)]::int[]
+		from public.list_signups() as signup
+		where signup.event_id = pg_temp.event_id('pgtap-who')
+	),
+	array[4, 1, 0],
+	'a member counts the four on the list, with a member id only on their own sign-up and no end of someone else''s offer'
+);
+select is(
+	(
+		select own.place
+		from (
+			select signup.member_id, row_number() over (order by signup.created_at, signup.id)::int as place
+			from public.list_signups() as signup
+			where signup.event_id = pg_temp.event_id('pgtap-who') and signup.status = 'waitlist'
+		) as own
+		where own.member_id = pg_temp.member_id('who_plain')
+	),
+	2,
+	'a member finds their own place on the waiting list'
+);
+select is(
+	(select count(*)::int from public.list_signups() as signup where signup.member_id = pg_temp.member_id('who_host')),
+	0,
+	'the member id of the host, who has a spot elsewhere, is on no list a member reads'
+);
+select is(
+	(select count(*)::int from public.list_signups() as signup where signup.event_id = pg_temp.any_event_id('pgtap-who-concept')),
+	0,
+	'a member counts no sign-up of a concept'
+);
+select is(
+	pg_temp.names_who_goes(pg_temp.who_answers()),
+	array['Pgtap Gewoon'],
+	'a member gets their own name and no name of anyone else who goes, from any table or function'
+);
+
+-- A member with a spot, also signed up for the concept
+select pg_temp.sign_in('who_going');
+select is(
+	(select array_agg(signup.event_id) from public.signups as signup),
+	array[pg_temp.event_id('pgtap-who')],
+	'a member reads their own sign-up of an event they see, and not of a concept'
+);
+
+-- The event team
+select pg_temp.sign_in('who_team');
+select is(
+	(
+		select array_agg(person.name order by person.name)
+		from public.event_people(pg_temp.event_id('pgtap-who')) as person
+		where person.avatar_url is not null and person.rank is not null
+	),
+	array['Pgtap Aanbod', 'Pgtap Gaat', 'Pgtap Gewoon', 'Pgtap Host', 'Pgtap Maker', 'Pgtap Wacht'],
+	'the event team gets everyone on the list, the host and the maker, with their photo and rank'
+);
+select is(
+	(select count(*)::int from public.signups where event_id = pg_temp.event_id('pgtap-who')),
+	4,
+	'the event team reads every sign-up'
+);
+select is(
+	(
+		select array[count(*), count(signup.member_id), count(signup.offer_expires_at)]::int[]
+		from public.list_signups() as signup
+		where signup.event_id = pg_temp.event_id('pgtap-who')
+	),
+	array[4, 4, 1],
+	'the event team counts the list with every member id and the end of the offer'
+);
+select is(
+	(select count(*)::int from public.list_signups() as signup where signup.event_id = pg_temp.any_event_id('pgtap-who-concept')),
+	1,
+	'the event team counts the sign-ups of a concept'
+);
+select is(
+	pg_temp.names_who_goes(pg_temp.who_answers()),
+	array['Pgtap Aanbod', 'Pgtap Gaat', 'Pgtap Gewoon', 'Pgtap Wacht'],
+	'the event team gets the name of everyone who goes, so the search above finds a name where there is one'
+);
+select pg_temp.sign_out();
+
+-- Cancelling while two wait: a meetup with one spot for each caller, who has the spot or, outside the server, the offer
+-- of it; and one where nobody waits. Each answer, read as text, must be the word true or false and nothing else.
+insert into public.events (slug, kind, status, name, starts_at, place, signup_limit, created_by)
+values
+	('pgtap-who-cancel-plain', 'meetup', 'published', 'Afmelden', now() + interval '10 days', 'Den Haag', 1, pg_temp.member_id('who_maker')),
+	('pgtap-who-cancel-outside', 'meetup', 'published', 'Afmelden', now() + interval '10 days', 'Den Haag', 1, pg_temp.member_id('who_maker')),
+	('pgtap-who-cancel-team', 'meetup', 'published', 'Afmelden', now() + interval '10 days', 'Den Haag', 1, pg_temp.member_id('who_maker')),
+	('pgtap-who-cancel-alone', 'meetup', 'published', 'Afmelden', now() + interval '10 days', 'Den Haag', 1, pg_temp.member_id('who_maker'));
+
+insert into public.signups (event_id, member_id, status, created_at, offer_expires_at)
+values
+	(pg_temp.event_id('pgtap-who-cancel-plain'), pg_temp.member_id('who_plain'), 'signed_up', now() - interval '3 hours', null),
+	(pg_temp.event_id('pgtap-who-cancel-plain'), pg_temp.member_id('who_waiting'), 'waitlist', now() - interval '2 hours', null),
+	(pg_temp.event_id('pgtap-who-cancel-plain'), pg_temp.member_id('who_going'), 'waitlist', now() - interval '1 hour', null),
+	(pg_temp.event_id('pgtap-who-cancel-outside'), pg_temp.member_id('who_outside'), 'offered', now() - interval '3 hours', now() + interval '1 day'),
+	(pg_temp.event_id('pgtap-who-cancel-outside'), pg_temp.member_id('who_offered'), 'waitlist', now() - interval '2 hours', null),
+	(pg_temp.event_id('pgtap-who-cancel-outside'), pg_temp.member_id('who_waiting'), 'waitlist', now() - interval '1 hour', null),
+	(pg_temp.event_id('pgtap-who-cancel-team'), pg_temp.member_id('who_team'), 'signed_up', now() - interval '3 hours', null),
+	(pg_temp.event_id('pgtap-who-cancel-team'), pg_temp.member_id('who_going'), 'waitlist', now() - interval '2 hours', null),
+	(pg_temp.event_id('pgtap-who-cancel-team'), pg_temp.member_id('who_offered'), 'waitlist', now() - interval '1 hour', null),
+	(pg_temp.event_id('pgtap-who-cancel-alone'), pg_temp.member_id('who_plain'), 'signed_up', now() - interval '3 hours', null);
+
+select pg_temp.sign_in('who_plain');
+select is(
+	public.cancel_signup(pg_temp.event_id('pgtap-who-cancel-plain'))::text,
+	'true',
+	'a member who cancels a spot while two wait is told only that it went on, and no name'
+);
+select pg_temp.sign_in('who_outside');
+select is(
+	public.cancel_signup(pg_temp.event_id('pgtap-who-cancel-outside'))::text,
+	'true',
+	'an account outside the server who turns an offer down while two wait is told only that it went on, and no name'
+);
+select pg_temp.sign_in('who_team');
+select is(
+	public.cancel_signup(pg_temp.event_id('pgtap-who-cancel-team'))::text,
+	'true',
+	'the event team who cancels a spot while two wait is told only that it went on, and no name: Aanmeldingen shows who got it'
+);
+select pg_temp.sign_in('who_plain');
+select is(
+	public.cancel_signup(pg_temp.event_id('pgtap-who-cancel-alone'))::text,
+	'false',
+	'a member who cancels a spot while nobody waits is told it went to nobody'
+);
+select pg_temp.sign_out();
+
+select is(
+	(
+		select array_agg(event.slug || ': ' || member.discord_handle || ' ' || signup.status order by event.slug, signup.created_at)
+		from public.signups as signup
+		join public.events as event on event.id = signup.event_id
+		join public.members as member on member.id = signup.member_id
+		where event.slug like 'pgtap-who-cancel-%'
+	),
+	array[
+		'pgtap-who-cancel-outside: who_offered offered',
+		'pgtap-who-cancel-outside: who_waiting waitlist',
+		'pgtap-who-cancel-plain: who_waiting offered',
+		'pgtap-who-cancel-plain: who_going waitlist',
+		'pgtap-who-cancel-team: who_going offered',
+		'pgtap-who-cancel-team: who_offered waitlist'
+	],
+	'on each, the first who waits gets the offer and the second still waits'
 );
 
 select * from finish();

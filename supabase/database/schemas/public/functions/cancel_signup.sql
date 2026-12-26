@@ -1,7 +1,7 @@
 CREATE FUNCTION public.cancel_signup (
   target_event bigint
 )
-  RETURNS text
+  RETURNS boolean
   LANGUAGE plpgsql
   SECURITY DEFINER
   SET search_path TO ''
@@ -21,11 +21,13 @@ begin
 	returning status into left_status;
 
 	if left_status is null or left_status = 'waitlist' then
-		return null;
+		return false;
 	end if;
 
 	return private.fill_open_spots(target_event);
 end;
 $function$;
+
+COMMENT ON FUNCTION public.cancel_signup(bigint) IS 'Takes the signed-in member off the list of an event (a spot, an offer or the waiting list) and offers a spot that frees up to the waiting list. Answers only whether the spot went to the next on the waiting list, so the toast can say so, never to whom: anyone with a Discord account can sign in, and who goes is for the event team. Security definer because nobody writes signups directly; it locks the event while the list moves.';
 
 GRANT ALL ON FUNCTION public.cancel_signup(bigint) TO authenticated;

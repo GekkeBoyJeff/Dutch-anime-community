@@ -1,9 +1,9 @@
-// Who goes to an event and how many places are left, by the event's slug, for the site: written into a page by the
-// build, and brought up to date in the browser when the page opens, because it changes with every signup. Anyone may
-// read the counts. who_goes() returns no names, a member's own place on the list only to that member when signed in,
-// and the card photos of the first five who go (card_photo_url) only to a signed-in member who is in the Discord
-// server: the build is signed out, so no page is built with a face, and a visitor or an account outside the server
-// gets none.
+// Who goes to an event and how many places are left, by the event's slug, for the site and "Wie komt" in the dashboard:
+// on the site written into a page by the build, and brought up to date in the browser when the page opens, because it
+// changes with every signup. Anyone may read the counts. who_goes() returns no names, a member's own place on the list
+// only to that member when signed in, and the card photos of the first five who go (card_photo_url) only to a signed-in
+// member who is in the Discord server: the build is signed out, so no page is built with a face, and a visitor or an
+// account outside the server gets none.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 

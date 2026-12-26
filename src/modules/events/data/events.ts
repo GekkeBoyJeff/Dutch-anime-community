@@ -1,10 +1,10 @@
 // The events as the dashboard shows them: every event the signed-in member may see, with their own place on its list
 // and, for a con, how many staff it has and how many blocks are short, as an item of EventList or a card of Start; and
 // one event as its page shows it, publishing it and deleting it. Which events come back is decided by RLS on events (a
-// draft only for the event team); the people on an event's list come through event_people(), because a member may not
-// read the members table, and the exact address only for those with a spot and the event team (RLS). The event team
-// publishes and deletes; every save about events loads everything under 'events' again. A draft of a con whose days are
-// not chosen yet has no date and is not among them (undatedDrafts.ts).
+// draft only for the event team); who is on an event's list is told only to the event team (list_signups(),
+// event_people()), and the exact address only to those with a spot and the event team (RLS). The event team publishes
+// and deletes; every save about events loads everything under 'events' again. A draft of a con whose days are not
+// chosen yet has no date and is not among them (undatedDrafts.ts).
 
 import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -21,12 +21,13 @@ import type { ConEditionDay, LoadedConEdition } from '@/modules/events/data/conE
 import { conEditionQuery } from '@/modules/events/data/conEdition';
 import { EVENT_PHOTO_BUCKET, getEventPhotoUrl } from '@/modules/events/data/eventPhotos';
 import { loadProgramme } from '@/modules/events/data/programme';
+import { loadWhoGoes } from '@/modules/events/data/whoGoes';
 import { isRosterHidden } from '@/modules/events/lib/calculateRoster';
 import { formatEventDateLine, formatFull } from '@/modules/events/lib/describeEvent';
 import { formatEventPlace, getEventPlaceholder } from '@/modules/events/lib/eventKinds';
 import type { Enums, Tables } from '@/types/database.types';
 import type { IconName, PhotoPlaceholderName } from '@/types/shapeNames';
-import type { MediaProps, MenuProps, ProgressProps, TagProps } from '@/types/shapes';
+import type { AvatarProps, MediaProps, MenuProps, ProgressProps, TagProps } from '@/types/shapes';
 
 type MenuItem = NonNullable<MenuProps['items']>[number];
 
@@ -243,16 +244,13 @@ const loadConStaffing = async (eventIds: number[], ownMemberId: number) => {
 	};
 };
 
-// One row of signups as the events read it: who has a spot, is offered one or waits, and since when.
-type SignUpRow = Pick<Tables<'signups'>, 'event_id' | 'member_id' | 'status' | 'created_at' | 'offer_expires_at'>;
+// One sign-up as the events count it: who has a spot, is offered one or waits, and since when. Its member and the end
+// of its offer are only there on the viewer's own sign-ups, and on every one for the event team (list_signups()).
+type SignUpRow = Pick<Tables<'signups'>, 'id' | 'event_id' | 'member_id' | 'status' | 'created_at' | 'offer_expires_at'>;
 
 // The sign-ups of every event, or of one with `eventId`, in the order they came.
 export const loadSignUps = async (eventId?: number): Promise<SignUpRow[]> => {
-	const request = getSupabase()
-		.from('signups')
-		.select('event_id, member_id, status, created_at, offer_expires_at')
-		.order('created_at')
-		.order('id');
+	const request = getSupabase().rpc('list_signups', undefined, { get: true }).order('created_at').order('id');
 	const { data } = await (eventId === undefined ? request : request.eq('event_id', eventId)).throwOnError();
 
 	return data;
@@ -710,8 +708,13 @@ export type SignUpPerson = {
 export type EventDetails = {
 	loaded: LoadedEvent;
 	programme: Tables<'programme_items'>[];
+	// Everyone on the list, for the event team's "Aanmeldingen". Only the event team is told whose sign-up it is: anyone
+	// else finds at most their own name in it, and no screen of theirs draws this list.
 	people: SignUpPerson[];
-	// The names of the people on the event (hosts, the maker, who signed up), by member id.
+	// The first five with a spot, in the order they signed up, by the photo on their card, as the site shows them
+	// (who_goes()): empty for whoever is not a member in the Discord server. "Wie komt" draws them, without a name.
+	faces: AvatarProps[];
+	// The names of the hosts and the maker, and for the event team also of everyone on the list, by member id.
 	names: Map<number, string>;
 	// The exact address, only for those with a spot and the event team.
 	address?: string;
@@ -724,11 +727,11 @@ export type EventDetails = {
 // read on its own.
 const loadEventDetails = async (eventId: number, ownMemberId: number, client: QueryClient): Promise<EventDetails | null> => {
 	const supabase = getSupabase();
-	const [eventResult, peopleResult, signupsResult, addressResult] = await Promise.all([
+	const [eventResult, peopleResult, signUps, addressResult] = await Promise.all([
 		// Only a draft of a con can be without a date, and it is made in its steps, not shown here.
 		supabase.from('events').select('*').eq('id', eventId).not('starts_at', 'is', null).maybeSingle().throwOnError(),
 		supabase.rpc('event_people', { target_event: eventId }, { get: true }).throwOnError(),
-		supabase.from('signups').select('id, event_id, member_id, status, created_at, offer_expires_at').eq('event_id', eventId).order('created_at').order('id').throwOnError(),
+		loadSignUps(eventId),
 		supabase.from('event_addresses').select('address').eq('event_id', eventId).maybeSingle().throwOnError(),
 	]);
 	const event = eventResult.data;
@@ -737,8 +740,12 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 		return null;
 	}
 
-	const edition = event.kind === 'con' ? await client.query(conEditionQuery(eventId, ownMemberId)) : null;
-	const [loaded] = edition ? [edition.loaded] : await loadEventsFromRows([event], signupsResult.data, ownMemberId);
+	// who_goes() asks by slug, so it waits for the event.
+	const [edition, whoGoes] = await Promise.all([
+		event.kind === 'con' ? client.query(conEditionQuery(eventId, ownMemberId)) : null,
+		loadWhoGoes(supabase, [event.slug]),
+	]);
+	const [loaded] = edition ? [edition.loaded] : await loadEventsFromRows([event], signUps, ownMemberId);
 	const programme = edition ? edition.programme : await loadProgramme(eventId);
 
 	if (!loaded) {
@@ -746,15 +753,16 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 	}
 
 	const peopleById = new Map(peopleResult.data.map((person) => [person.member_id, person]));
-	const people: SignUpPerson[] = signupsResult.data.map((signup) => {
-		// A sign-up of an event long over can have lost its member: it still counts, as "Verwijderd lid".
+	const people: SignUpPerson[] = signUps.map((signup) => {
+		// A sign-up of an event long over can have lost its member, and for anyone not on the event team someone else's
+		// has none (list_signups()): it still counts, as "Verwijderd lid".
 		const person = signup.member_id === null ? undefined : peopleById.get(signup.member_id);
 
 		return {
 			id: signup.id,
 			name: person?.name ?? 'Verwijderd lid',
 			avatarUrl: person?.avatar_url ?? undefined,
-			rank: person?.rank,
+			rank: person?.rank ?? undefined,
 			status: signup.status,
 			since: signup.created_at,
 		};
@@ -764,6 +772,7 @@ const loadEventDetails = async (eventId: number, ownMemberId: number, client: Qu
 		loaded,
 		programme,
 		people,
+		faces: whoGoes.get(event.slug)?.faces ?? [],
 		names: new Map(peopleResult.data.map((person) => [person.member_id, person.name])),
 		address: addressResult.data?.address,
 		edition,

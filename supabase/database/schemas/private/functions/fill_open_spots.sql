@@ -1,7 +1,7 @@
 CREATE FUNCTION private.fill_open_spots (
   target_event bigint
 )
-  RETURNS text
+  RETURNS boolean
   LANGUAGE plpgsql
   SECURITY DEFINER
   SET search_path TO ''
@@ -10,12 +10,12 @@ declare
 	event public.events;
 	taken integer;
 	next_signup public.signups;
-	first_name text;
+	has_offered_spot boolean := false;
 begin
 	select * into event from public.events where id = target_event;
 
 	if not event.is_weekly and coalesce(event.ends_at, event.starts_at) < now() then
-		return null;
+		return false;
 	end if;
 
 	loop
@@ -47,15 +47,12 @@ begin
 			target_event
 		);
 
-		if first_name is null then
-			select coalesce(member.display_name, member.discord_name) into first_name
-			from public.members as member
-			where member.id = next_signup.member_id;
-		end if;
-
+		has_offered_spot := true;
 		next_signup := null;
 	end loop;
 
-	return first_name;
+	return has_offered_spot;
 end;
 $function$;
+
+COMMENT ON FUNCTION private.fill_open_spots(bigint) IS 'Offers the free spots of an event to its waiting list: as long as it has room, the one who waits longest gets 24 hours to take a spot, with a notification; a spot that is offered counts as taken, and nothing is offered once the event is over. The caller holds the event''s row lock, so no sign-up slips in between. Answers only whether it offered a spot, never to whom: cancel_signup() hands the answer to whoever cancels, and who goes is for the event team, whose Aanmeldingen shows who got it. Security definer because nobody writes signups or notifications directly.';
