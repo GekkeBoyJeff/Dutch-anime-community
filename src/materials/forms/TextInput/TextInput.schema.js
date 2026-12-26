@@ -24,7 +24,7 @@ export const textInputSchema = {
 			kind: 'function',
 		},
 		size: {
-			description: 'How tall a field is: default 52 (the site and the dashboard), small 46 (a smaller form, such as the sign-in), compact 36 with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor\'s).',
+			description: 'How tall a field is: default 52 (the site and the dashboard), small 46 (a smaller form, such as the sign-in), compact 36 with small type, square corners and no shadow (a narrow panel full of fields, such as the page editor\'s); on a screen without a mouse the text of compact has the body size and the field is 39 high, because an iPhone zooms the page in on a field with smaller text.',
 			enum: ['default', 'small', 'compact'],
 		},
 		variant: {

@@ -53,6 +53,7 @@ const NotificationSettingsPage = () => {
 
 	return (
 		<DashboardPage
+			className="notification-settings"
 			{...getMeHeader(dashboard.own)}
 			query={choices}
 			failedText="Je meldingen zijn niet geladen."
@@ -71,40 +72,48 @@ const NotificationSettingsPage = () => {
 								/>
 							))}
 						</Card>
-						<Hint
-							icon="bell"
-							text="Meldingen komen als push, als je het dashboard als app op je telefoon hebt gezet."
-						/>
-						<QueryContent
-							query={device}
-							failedText="Of dit apparaat meldingen krijgt, is niet geladen."
-						>
-							{(state) => (
-								<>
-									{state === 'registered' && (
-										<Hint
-											icon="check"
-											text="Dit apparaat krijgt meldingen."
-										/>
-									)}
-									{(state === 'unsupported' || state === 'home_screen') && (
-										<Hint
-											icon="smartphone"
-											text={UNSUPPORTED_PUSH_TEXT}
-										/>
-									)}
-									{state === 'unregistered' && (
-										<Button
-											variant="outline"
-											icon="bell"
-											value="Meldingen aanzetten op dit apparaat"
-											isPending={subscribe.isPending}
-											onClick={() => subscribe.mutate()}
-										/>
-									)}
-								</>
-							)}
-						</QueryContent>
+						<div className="notification-settings-foot">
+							<Hint
+								icon="bell"
+								text="Meldingen komen als push, als je het dashboard als app op je telefoon hebt gezet."
+							/>
+							<QueryContent
+								query={device}
+								failedText="Of dit apparaat meldingen krijgt, is niet geladen."
+							>
+								{(state) => (
+									<>
+										{state === 'registered' && (
+											<Hint
+												icon="check"
+												text="Dit apparaat krijgt meldingen."
+											/>
+										)}
+										{state === 'denied' && (
+											<Hint
+												icon="bell-off"
+												text="Dit apparaat houdt meldingen tegen. Op een iPhone zet je ze aan in Instellingen › Meldingen › DAC, in een browser via het slotje naast het webadres."
+											/>
+										)}
+										{(state === 'unsupported' || state === 'home_screen') && (
+											<Hint
+												icon="smartphone"
+												text={UNSUPPORTED_PUSH_TEXT}
+											/>
+										)}
+										{state === 'unregistered' && (
+											<Button
+												variant="outline"
+												icon="bell"
+												value="Meldingen aanzetten op dit apparaat"
+												isPending={subscribe.isPending}
+												onClick={() => subscribe.mutate()}
+											/>
+										)}
+									</>
+								)}
+							</QueryContent>
+						</div>
 					</Column>
 				</Columns>
 			)}

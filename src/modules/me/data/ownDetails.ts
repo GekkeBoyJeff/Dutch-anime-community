@@ -6,6 +6,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
+import { isCardFinished } from '@/modules/me/lib/cardSteps';
 import type { Enums } from '@/types/database.types';
 
 // The fields a member may change, as the form holds them.
@@ -95,9 +96,8 @@ export const useAnswerCardStep = () => useSave({
 	refresh: [['me']],
 });
 
-// Whether the member who just signed in never came to the end of finishing their card, so "Inloggen" opens that first:
-// every way through the steps ends with the one about notifications. When this cannot be read, signing in goes on as
-// usual, and Start shows what is left.
+// Whether the member who just signed in never came to the end of finishing their card (isCardFinished), so "Inloggen"
+// opens that first. When this cannot be read, signing in goes on as usual, and Start shows what is left.
 export const isCardUnfinished = async (authUserId: string): Promise<boolean> => {
 	const { data } = await getSupabase()
 		.from('members')
@@ -106,5 +106,5 @@ export const isCardUnfinished = async (authUserId: string): Promise<boolean> => 
 		.eq('auth_user_id', authUserId)
 		.maybeSingle();
 
-	return data !== null && !data.answered_card_steps.includes('notifications');
+	return data !== null && !isCardFinished(data.answered_card_steps);
 };

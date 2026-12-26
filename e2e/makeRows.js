@@ -189,8 +189,10 @@ export const makeSurvey = (title, questionKey, status, conId) => {
 };
 
 // Signs in through the form the login page has in `next dev`, and waits for the dashboard, which opens on finishing their
-// card: none of these members did that yet.
+// card: none of these members did that yet. The browser counts as having answered the question about notifications
+// (PushQuestion), so every test reaches the page it opens, whatever its member's card says.
 export const signIn = async (page, member) => {
+	await page.addInitScript(() => localStorage.setItem('dac-push:answered', 'true'));
 	await page.goto('/login/');
 	await page.getByLabel('E-mail').fill(member.email);
 	await page.getByLabel('Wachtwoord').fill(PASSWORD);

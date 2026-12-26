@@ -1,16 +1,22 @@
-// Push notifications for the signed-in member, on "Jij › Meldingen" and in "Kaart afmaken": a switch per kind of
-// notification, whether this device gets pushes, and turning push on for it. RLS lets a member read and change only their
-// own choices and subscriptions, so no select filters on the member. The Edge Function send-push sends to every stored
-// subscription; the service worker (src/sw.js) shows the pushes.
+// Push notifications for the signed-in member, on "Jij › Meldingen", in "Kaart afmaken" and in the question the
+// dashboard opens with: a switch per kind of notification, whether this device gets pushes, turning push on for it, and
+// whether to ask about it on this device. RLS lets a member read and change only their own choices and subscriptions,
+// so no select filters on the member. The Edge Function send-push sends to every stored subscription; the service
+// worker (src/sw.js) shows the pushes.
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import { useSaveSwitch } from '@/data/useSave';
 import type { NotificationItem } from '@/data/useSave';
+import type { OwnMember } from '@/data/viewer';
 import { isInstalledApp } from '@/lib/isInstalledApp';
 import { isIos } from '@/lib/isIos';
 import { notify } from '@/lib/notify';
+import { ownCardQuery } from '@/modules/me/data/ownCard';
+import { isCardFinished } from '@/modules/me/lib/cardSteps';
+import type { MemberCardProps } from '@/modules/members/data/team';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
 import type { Enums } from '@/types/database.types';
 
@@ -100,22 +106,52 @@ const findWorkerRegistration = async () => {
 	return registration && navigator.serviceWorker.ready;
 };
 
+// The VAPID public key is base64url text; the push manager wants the bytes.
+const decodeKey = (base64Url: string): Uint8Array<ArrayBuffer> => {
+	const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+	const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+
+	return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+};
+
+// Whether a subscription was made with the VAPID public key of this build. One made with another key (from before the
+// key pair changed) gets no push again: its push service refuses every push send-push signs. Every browser gives the
+// key back, Safari on an iPhone too: WebKit returns the key it stored when the subscription was made.
+const isMadeWithBuildKey = (subscription: PushSubscription) => {
+	const usedKey = subscription.options.applicationServerKey;
+	const buildKey = decodeKey(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '');
+
+	if (!usedKey || usedKey.byteLength !== buildKey.length) {
+		return false;
+	}
+
+	const usedBytes = new Uint8Array(usedKey);
+
+	return buildKey.every((byte, index) => byte === usedBytes[index]);
+};
+
 // Whether this phone or browser gets the signed-in member's pushes:
-//   registered    it has a push subscription, and that subscription is stored for the member
-//   unregistered  it can get pushes, but nothing is stored for the member yet (or it has no service worker)
+//   registered    it has a push subscription made with this build's key, and it is stored for the member
+//   unregistered  it can get pushes, but nothing is stored for the member yet, its subscription was made with another
+//                 key (turning push on replaces it), or it has no service worker
+//   denied        notifications are blocked for this site, so turning push on asks nothing and changes nothing
 //   home_screen   an iPhone or iPad in the browser: only the app on the home screen gets pushes there
 //   unsupported   it has no Web Push
-export type PushDevice = 'registered' | 'unregistered' | 'home_screen' | 'unsupported';
+export type PushDevice = 'registered' | 'unregistered' | 'denied' | 'home_screen' | 'unsupported';
 
 const loadPushDevice = async (): Promise<PushDevice> => {
 	if (!hasPush()) {
 		return isIos() && !isInstalledApp() ? 'home_screen' : 'unsupported';
 	}
 
+	if (Notification.permission === 'denied') {
+		return 'denied';
+	}
+
 	const registration = await findWorkerRegistration();
 	const subscription = await registration?.pushManager.getSubscription();
 
-	if (!subscription) {
+	if (!subscription || !isMadeWithBuildKey(subscription)) {
 		return 'unregistered';
 	}
 
@@ -134,6 +170,63 @@ const loadPushDevice = async (): Promise<PushDevice> => {
 export const pushDeviceQuery = () => queryOptions({
 	queryKey: ['me', 'push-device'],
 	queryFn: loadPushDevice,
+});
+
+// Where this device keeps that the question about notifications was answered on it (by turning them on, by "Nee", or
+// by going on from a view that only explains), in localStorage as "Inloggen" keeps where to go back to, so the
+// dashboard does not ask it here again by itself. It stays when someone signs out: the question is about this device,
+// so whoever signs in here next is not asked again, and turns push on under "Jij › Meldingen".
+const PUSH_ANSWER_KEY = 'dac-push:answered';
+
+// Keeps on this device that the question about notifications was answered.
+export const rememberPushAnswer = () => localStorage.setItem(PUSH_ANSWER_KEY, 'true');
+
+// The question the dashboard opens with, with what it shows.
+// device: Whether this device gets notifications, never 'registered'.
+// card: The member's card, beside the question.
+type PushQuestion = {
+	device: PushDevice;
+	card: MemberCardProps;
+};
+
+// Whether the dashboard asks about notifications on this device: not once it was answered here, not while the member's
+// card is not finished ("Kaart afmaken" asks it as its last step), not when the device gets them, and not when it never
+// can (a browser without Web Push that cannot be made an app: the screen would only stand in the way). The card comes
+// first: it is usually in the copy on the device, and a member whose card is not finished then never waits for the
+// device, which on a first visit waits for the service worker. The question, or null for the page.
+// client: The dashboard's cache, which may hold the card and the device already.
+// own: The signed-in member.
+const findPushQuestion = async (client: QueryClient, own: OwnMember): Promise<PushQuestion | null> => {
+	if (localStorage.getItem(PUSH_ANSWER_KEY) !== null) {
+		return null;
+	}
+
+	const ownCard = await client.ensureQueryData(ownCardQuery(own));
+
+	if (!isCardFinished(ownCard.answeredSteps)) {
+		return null;
+	}
+
+	const device = await client.ensureQueryData(pushDeviceQuery());
+
+	if (device === 'registered' || device === 'unsupported') {
+		return null;
+	}
+
+	return {
+		device,
+		card: ownCard.card,
+	};
+};
+
+// The question about notifications that the dashboard opens with on this device, or null for the page; decided once
+// per opening (staleTime 'static'), from what the cache holds. The card or the device loading again behind the page
+// (on focus, on reconnect, after a save) never puts the question over a page that is open, and when one of them does
+// not load, the page shows for the rest of the opening.
+export const pushQuestionQuery = (own: OwnMember) => queryOptions({
+	queryKey: ['me', 'push-question'],
+	queryFn: ({ client }) => findPushQuestion(client, own).catch(() => null),
+	staleTime: 'static',
 });
 
 // What the page and the toast say on a device without Web Push.
@@ -166,16 +259,11 @@ const PUSH_RESULT_TOASTS: Record<PushSubscribeResult, NotificationItem> = {
 // Says in a toast how turning push on for this device ended.
 export const tellPushResult = (result: PushSubscribeResult) => notify(PUSH_RESULT_TOASTS[result]);
 
-// The VAPID public key is base64url text; the push manager wants the bytes.
-const decodeKey = (base64Url: string): Uint8Array<ArrayBuffer> => {
-	const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-	const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-
-	return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
-};
-
-// RLS lets a member add only their own subscription. Throws when the database refuses.
-const subscribeToPush = async (): Promise<PushSubscribeResult> => {
+// Turns push on for this browser or phone and stores its subscription. A subscription it holds that was made with
+// another key is replaced, and its stored row removed; RLS lets a member add and remove only their own rows, so the
+// row of someone else who signed in here stays until send-push gets a 404 or 410 for it. Throws when the database
+// refuses.
+export const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 	if (!hasPush()) {
 		return 'unsupported';
 	}
@@ -186,6 +274,7 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 		return 'not_configured';
 	}
 
+	// Asks nothing when notifications are already allowed.
 	if ((await Notification.requestPermission()) !== 'granted') {
 		return 'denied';
 	}
@@ -196,12 +285,19 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 		return 'unsupported';
 	}
 
-	const subscription =
-		(await registration.pushManager.getSubscription()) ??
-		(await registration.pushManager.subscribe({
-			userVisibleOnly: true,
-			applicationServerKey: decodeKey(publicKey),
-		}));
+	let subscription = await registration.pushManager.getSubscription();
+
+	// A browser holds one subscription per site, and makes a new one only after the old one is gone.
+	if (subscription && !isMadeWithBuildKey(subscription)) {
+		await getSupabase().from('push_subscriptions').delete().eq('endpoint', subscription.endpoint).throwOnError();
+		await subscription.unsubscribe();
+		subscription = null;
+	}
+
+	subscription ??= await registration.pushManager.subscribe({
+		userVisibleOnly: true,
+		applicationServerKey: decodeKey(publicKey),
+	});
 
 	const { endpoint, keys } = subscription.toJSON();
 
@@ -230,8 +326,9 @@ const subscribeToPush = async (): Promise<PushSubscribeResult> => {
 
 // Turns push on for this browser or phone: "Meldingen aanzetten", or turning a kind on while the device gets no pushes
 // yet. Call it from a click: browsers only ask for permission after the user did something. onResult is called with how
-// it ended: a toast (tellPushResult), or the next step of "Kaart afmaken". That differs per screen, so it is written with
-// useMutation itself; it stays pending until whether the device gets pushes has loaded again.
+// it ended: a toast (tellPushResult), or the answer of NotificationsStep (the next step of "Kaart afmaken", or the end of
+// the dashboard's question). That differs per screen, so it is written with useMutation itself; it stays pending until
+// whether the device gets pushes has loaded again.
 export const useSubscribeToPush = (onResult: (result: PushSubscribeResult) => void) => {
 	const queryClient = useQueryClient();
 
