@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE private.form_submissions_by_ip (
   ip_hash    text                     NOT NULL,
   created_at timestamp with time zone DEFAULT now() NOT NULL

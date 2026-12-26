@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.clear_bank_details_of_deleted_account()
   RETURNS TRIGGER
   LANGUAGE plpgsql

@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.find_survey_question_problem (
   question     jsonb,
   is_follow_up boolean

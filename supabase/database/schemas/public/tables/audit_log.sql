@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.audit_log (
   id                bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
   created_at        timestamp with time zone DEFAULT now() NOT NULL,

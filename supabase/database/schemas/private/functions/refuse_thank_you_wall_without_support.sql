@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.refuse_thank_you_wall_without_support()
   RETURNS TRIGGER
   LANGUAGE plpgsql

@@ -9,7 +9,8 @@ paths:
 The site is a static export: every read and write happens in the browser, straight to Supabase. So the database itself
 decides who may do what, and a mistake there leaks data or loses it. There are two hosted projects, **test** (test data,
 try anything) and **live** (the real site). They never share data: each keeps its own pages, members and events.
-Writing a migration, a data migration or deploying an Edge Function, step by step: the skill write-migration.
+What each part of `supabase/` is, and a change to a function, a table or a column step by step: `supabase/README.md`.
+A data migration, the hosted projects and deploying an Edge Function: the skill write-migration.
 
 ## Critical rules
 
@@ -31,7 +32,7 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 | --- | --- |
 | Discord login, sessions, token refresh, the `auth.users` table | Decide which tables exist |
 | A REST API for every table: `getSupabase().from('x').select()` | RLS policies on every table |
-| A typed client generated from the schema | Nothing: GitHub writes the types (`npm run db:types` if you need them sooner) |
+| A typed client generated from the schema | Nothing: the types are written for us (`supabase/README.md`) |
 | File storage with policies; scheduled jobs (`pg_cron`); realtime | A pgTAP test for every policy and SQL function |
 | The Edge Functions runtime | Edge Functions only for secrets and outside APIs (a Discord bot, Ko-fi) |
 
@@ -45,20 +46,18 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
 - In an Edge Function, check `error` where you call Supabase (`const { data, error } = await …; if (error) throw
   error;`); in `src`, a query ends in `.throwOnError()` (`dashboard-pages.md`, "A data file"). No
   helper layers around the client.
-- One migration per change, named after what it does (`20261201000000_create_events.sql`), with a header comment that
-  says what it changes and why. The reason for a security rule (who may read, write or call it, why a right is not
-  given, why a function runs as its owner) goes on the object itself with `comment on`, so `supabase/database/` shows
-  it beside the definition, and a migration that drops and makes the object again writes it again; a rule on the files
-  cannot carry one (Supabase owns `storage.objects`), so its reason goes on the column that holds the file's path.
-- **How the database is now** stands in `supabase/database/`: a file per table, function and type, `storage.sql` for who may do
-  what with the files, `jobs.sql` for what runs by itself. Read there, not in the migrations.
-- That folder and `src/types/database.types.ts` follow from the migrations: the workflow "Database files" adds them to the pull
-  request. Never edit them by hand.
+- One migration per change, named and headed as `supabase/README.md` says ("Three recipes"). The reason for a security
+  rule (who may read, write or call it, why a right is not given, why a function runs as its owner) goes on the object
+  itself with `comment on`, so `supabase/database/` shows it beside the definition, and a migration that drops and makes
+  the object again writes it again; a rule on the files cannot carry one (Supabase owns `storage.objects`), so its
+  reason goes on the column that holds the file's path.
+- **How the database is now** stands in `supabase/database/` (`supabase/README.md`, "Reading `database/`"). Read there,
+  not in the migrations. That folder and `src/types/database.types.ts` are written for us: never edit them by hand.
 
 ## Tests
 
-- pgTAP, locally: `colima start`, `supabase db start` (only the database), `supabase test db`. pgTAP cannot run against
-  a hosted project: its runner sits in a Docker container that cannot reach the pooler.
+- pgTAP runs on the local database (`supabase/README.md`, "The local database"), never against a hosted project: its
+  runner sits in a Docker container that cannot reach the pooler.
 - Docker, and the Supabase CLI with it, needs the socket of the colima profile whose `colima status -p <profile>`
   prints a "docker socket" line (`colima list` may show more than one as running): set `DOCKER_HOST` to that value.
 - `supabase test db` from a folder the virtual machine cannot see (colima shares the home folder, not `/tmp`) finds 0
@@ -94,8 +93,7 @@ Writing a migration, a data migration or deploying an Edge Function, step by ste
   that row, its save adds it only when it is missing (`upsert` with `ignoreDuplicates`), then updates the columns a
   member may change with `.select(…).single()`, so a row removed in between fails the save (`saveAddress` in
   `eventDraft.ts`, `savePartnership` in `posts.ts`).
-- **A column**: the migration with its pgTAP test, the column in the `select` and in the save of its data file, and the
-  field on the screen.
+- **A column**, and a table step by step: `supabase/README.md`, "Three recipes".
 - **An Edge Function**: `supabase/functions/<name>/index.ts`, its `verify_jwt` with the reason in `supabase/config.toml`,
   and, when the browser calls it, the call in a data file. A message from outside (a webhook) is laid beside a JSON
   Schema in its folder, in the words of `scripts/schemaWords.mjs` (`kofiPayment.schema.js`), after the check of who

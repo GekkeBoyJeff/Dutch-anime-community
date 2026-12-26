@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.incomes (
   id                  bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
   kind                public.income_kind       NOT NULL,
@@ -75,7 +77,7 @@ ALTER TABLE public.incomes
 
 GRANT DELETE, SELECT ON public.incomes TO authenticated;
 
-GRANT INSERT, UPDATE (amount_cents, description, event_id, kind, received_on, source) ON public.incomes TO authenticated;
+GRANT INSERT (amount_cents, description, event_id, kind, received_on, source), UPDATE (amount_cents, description, event_id, kind, received_on, source) ON public.incomes TO authenticated;
 
 GRANT INSERT (amount_cents, description, kind, kofi_transaction_id, received_on, source) ON public.incomes TO service_role;
 

@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.discord_rank_roles (
   discord_role_id   text               NOT NULL,
   rank              public.member_rank NOT NULL,

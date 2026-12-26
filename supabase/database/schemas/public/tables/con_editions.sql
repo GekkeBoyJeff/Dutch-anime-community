@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.con_editions (
   event_id          bigint                   NOT NULL,
   block_minutes     integer                  DEFAULT 120 NOT NULL,

@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.pictionary_anime (
   mal_id     integer NOT NULL,
   hints_from integer,
@@ -37,6 +39,6 @@ ALTER TABLE public.pictionary_anime
 ALTER TABLE public.pictionary_anime
   ADD CONSTRAINT pictionary_anime_hints_from_fkey FOREIGN KEY (hints_from) REFERENCES public.pictionary_anime(mal_id);
 
-GRANT INSERT, UPDATE (hints, mal_id) ON public.pictionary_anime TO authenticated;
+GRANT INSERT (hints, mal_id), UPDATE (hints, mal_id) ON public.pictionary_anime TO authenticated;
 
 GRANT SELECT ON public.pictionary_anime TO authenticated;

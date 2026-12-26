@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.mailbox_holders (
   mailbox_id bigint NOT NULL,
   member_id  bigint NOT NULL

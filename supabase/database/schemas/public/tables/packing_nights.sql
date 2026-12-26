@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.packing_nights (
   item_id  bigint NOT NULL,
   day_id   bigint NOT NULL,

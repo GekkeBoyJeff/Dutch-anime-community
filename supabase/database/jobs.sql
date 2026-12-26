@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 -- What the database does by itself. The five fields are minute, hour, day, month and weekday, in UTC.
 
 SELECT cron.schedule('build-every-night', '0 * * * *', $$select private.build_at_night()$$);

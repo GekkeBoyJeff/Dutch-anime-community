@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.has_unsafe_link (
   target jsonb,
   key    text  DEFAULT NULL::text

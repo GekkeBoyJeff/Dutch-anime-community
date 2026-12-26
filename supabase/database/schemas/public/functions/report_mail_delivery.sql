@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.report_mail_delivery (
   target_mailbox_id   bigint,
   original_message_id text,
