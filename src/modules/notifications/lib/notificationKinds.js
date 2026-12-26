@@ -25,6 +25,11 @@ export const NOTIFICATION_KINDS = {
 		icon: 'list',
 		setting: { label: 'Enquêtes', description: 'Als er een is voor jou' },
 	},
+	// What the Oyabun sends from "Melding versturen", to everyone or to chosen roles.
+	announcements: {
+		icon: 'volume',
+		setting: { label: 'Mededelingen', description: 'Nieuws van het team' },
+	},
 	forms: {
 		icon: 'clipboard',
 		setting: { label: 'Formulieren', description: 'Een nieuw formulier van de site', url: FORMS_URL },

@@ -19,6 +19,7 @@ export const OYABUN_VIEWER_MAP = buildViewerMap({
 	},
 	rank: 'oyabun',
 	hasInternalRole: false,
+	isOyabun: true,
 	isWebDeveloper: false,
 });
 

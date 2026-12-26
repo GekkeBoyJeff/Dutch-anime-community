@@ -1,7 +1,9 @@
 // The signed-in member's notifications: the bell's panel (NotificationsPanel) and the "Meldingen" page
 // (NotificationsPage) both show them and mark them read, so they share one query and its cache: what one loaded, the
-// other shows at once. A member has no bell: the event a notification is about reads it when it opens. The other
-// modules write notifications from the database; RLS lets a member read only their own, and change only their read_at.
+// other shows at once. A member has no bell: the event a notification is about reads it when it opens, and a push
+// without a link opens "Meldingen" (src/sw.js). The other modules write notifications from the database, and so does
+// "Melding versturen" below, through send_announcement(); RLS lets a member read only their own, and change only their
+// read_at.
 
 import { queryOptions } from '@tanstack/react-query';
 import { useEffect, useEffectEvent } from 'react';
@@ -9,7 +11,9 @@ import { useEffect, useEffectEvent } from 'react';
 import { getSupabase } from '@/data/supabase';
 import { useSave } from '@/data/useSave';
 import { countDaysAgo, formatWhen } from '@/lib/formatDates';
+import { formatPeople } from '@/lib/formatPeople';
 import { NOTIFICATION_KINDS } from '@/modules/notifications/lib/notificationKinds';
+import type { Enums } from '@/types/database.types';
 import type { IconName } from '@/types/shapeNames';
 
 // One unread notification as a row of NotificationList, under the bell and on "Meldingen". loadNotifications makes it
@@ -132,3 +136,56 @@ export const useMarkShownNotificationsRead = (items: NotificationListItem[] | un
 		}
 	}, [shownKey]);
 };
+
+// Who a notification from "Melding versturen" goes to: the members of these ranks and of these internal roles, in the
+// Discord server and with an account. "Iedereen" is all seven ranks.
+export type AnnouncementAudience = {
+	ranks: Enums<'member_rank'>[];
+	internalRoles: Enums<'internal_role'>[];
+};
+
+// A notification from "Melding versturen", and who it goes to.
+export type Announcement = AnnouncementAudience & {
+	// The title, as a push and the bell show it.
+	title: string;
+	// The text under it.
+	text: string;
+	// The page a tap opens, a path of this site ('/regels/'); '' for none, and then a tap opens "Meldingen".
+	url: string;
+};
+
+// How many members a notification to this audience reaches, for the dialog before it is sent. The database answers the
+// Oyabun alone, and counts with the rule the send uses, so the number is the number of members the send reaches. Loaded
+// by the click on "Versturen", so the dialog does not change while it is open.
+export const loadAnnouncementReach = async ({ ranks, internalRoles }: AnnouncementAudience): Promise<number> => {
+	const { data } = await getSupabase()
+		.rpc('count_announcement_audience', {
+			ranks,
+			internal_roles: internalRoles,
+		}, { get: true })
+		.throwOnError();
+
+	return data;
+};
+
+// Sends a notification from "Melding versturen", and says in a toast how many members it reached. The database checks
+// again who sends it (the Oyabun alone), the words and the link, and writes it to each member, as a push for whoever
+// has its kind switched on; the sender's own list loads again, as they may be among them.
+export const useSendAnnouncement = () => useSave({
+	save: async ({ title, text, url, ranks, internalRoles }: Announcement) => {
+		const { data } = await getSupabase()
+			.rpc('send_announcement', {
+				title,
+				body: text,
+				href: url,
+				ranks,
+				internal_roles: internalRoles,
+			})
+			.throwOnError();
+
+		return data;
+	},
+	success: (_announcement, reached) => `Verstuurd naar ${formatPeople(reached)}.`,
+	failure: 'De melding is niet verstuurd. Probeer het opnieuw.',
+	refresh: [notificationsQuery().queryKey],
+});

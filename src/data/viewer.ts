@@ -83,6 +83,9 @@ export type ViewerMap = {
 	// notifications are about their own events, and each one's push opens that event. The menu gives them the button to
 	// their own card in its place, and a red dot on "Evenementen" until they open the event a notification is about.
 	hasNotificationList: boolean;
+	// The addresses the viewer may not open although they have their module: "Melding versturen" in Apps for everyone
+	// but the Oyabun. isClosedToViewer closes each of them and every address under it.
+	closedUrls: string[];
 };
 
 // What the signed-in member may do in a module: change things (edit), only look (read), or nothing (none). It comes
@@ -169,6 +172,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 	const rankLabel = RANK_LABELS[row.rank];
 	const avatarUrl = row.discord_avatar_url ?? undefined;
 	const roles = rolesResult.data.map((held) => held.internal_role);
+	const isOyabun = row.rank === 'oyabun';
 	const isWebDeveloper = roles.includes('web_developer');
 	// After the rank under the member's name, in lower case: "Yakuza · penningmeester".
 	const roleLabels = roles.map((role) => getRoleLabel(role).toLowerCase());
@@ -188,7 +192,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			rank: row.rank,
 			joinedAt: row.created_at,
 			roles,
-			isOyabun: row.rank === 'oyabun',
+			isOyabun,
 			isWebDeveloper,
 			teamGroup: getTeamGroup(row.rank, roles) as TeamGroup | undefined,
 			avatarUrl,
@@ -197,6 +201,7 @@ const loadViewer = async (): Promise<LoadedViewer | null> => {
 			access,
 			rank: row.rank,
 			hasInternalRole: roles.length > 0,
+			isOyabun,
 			isWebDeveloper,
 		}) as ViewerMap,
 	};

@@ -8,5 +8,6 @@ CREATE TYPE public.notification_kind AS ENUM (
   'internal_roles',
   'content',
   'mail',
-  'forms'
+  'forms',
+  'announcements'
 );

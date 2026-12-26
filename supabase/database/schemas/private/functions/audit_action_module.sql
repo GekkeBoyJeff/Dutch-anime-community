@@ -23,5 +23,6 @@ CREATE FUNCTION private.audit_action_module (
 		when 'post_published' then 'content'
 		when 'page_version_approved' then 'content'
 		when 'survey_sent' then 'content'
+		when 'announcement_sent' then 'apps'
 	end)::public.dashboard_module;
 $function$;

@@ -14,6 +14,7 @@ import { DRAFT_EVENTS_URL, EVENTS_URL, NEW_EDITION_URL, OWN_SIGNUPS_URL, PLAN_EV
 import { BANS_URL, MEMBER_LOG_URL, MEMBERS_URL } from '@/lib/urls/buildMemberUrls';
 import { CLOSING_URL, FORMS_URL, MAIL_URL, MAILBOXES_URL } from '@/lib/urls/buildMessageUrls';
 import { CLAIMS_URL, COSTS_URL, INCOMES_URL, YEAR_OVERVIEW_URL } from '@/lib/urls/buildMoneyUrls';
+import { SEND_ANNOUNCEMENT_URL } from '@/lib/urls/buildNotificationUrls';
 import { FINISH_CARD_URL, NOTIFICATION_SETTINGS_URL, OWN_CARD_URL, OWN_CLAIMS_URL, OWN_DETAILS_URL } from '@/lib/urls/buildOwnUrls';
 import { PICTIONARY_URL } from '@/lib/urls/buildPictionaryUrls';
 import { SURVEYS_URL } from '@/lib/urls/buildSurveyUrls';
@@ -78,10 +79,6 @@ export const isFullScreenPage = (path) => {
 
 	return [...MODULES, OWN_MODULE].some((entry) => entry.fullScreenUrls?.some((url) => pagePath.startsWith(url)));
 };
-
-// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of Berichten
-// opens for more people.
-const canUseForms = (viewer) => viewer.rank === 'oyabun';
 
 // The modules in menu order. Start, Cons and Apps have no pages. A module opens on its first page, so that page has the
 // module's url. Details (one event, one member) come later as ?id= on a page's url, because the site is a static
@@ -249,7 +246,9 @@ export const MODULES = [
 				label: 'Formulieren',
 				icon: 'chat',
 				url: FORMS_URL,
-				shows: canUseForms,
+				// The site's forms are the Oyabun's alone, as private.can_use_forms() decides in the database; the rest of
+				// Berichten opens for more people.
+				shows: (viewer) => viewer.isOyabun,
 			},
 			{
 				label: 'Mail',
@@ -389,9 +388,9 @@ const toDashboardModule = (entry, viewer, hasAllPages) => {
 
 // The dashboard as this viewer sees it. The modules keep their access, also 'none', so the header and the
 // no-access check can still find where a path belongs; the menu leaves those out itself.
-// viewer: Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank,
-//   Formulieren too), whether they hold at least one internal role (editor, treasurer, web developer), which gives
-//   access on top of the rank, and whether they are a web developer.
+// viewer: Who looks at the dashboard: what they may do per module, their rank (a few pages depend on the rank),
+//   whether they hold at least one internal role (editor, treasurer, web developer), which gives access on top of the
+//   rank, whether they are the Oyabun (OwnMember.isOyabun) and whether they are a web developer.
 export const buildViewerMap = (viewer) => ({
 	modules: MODULES.map((entry) => toDashboardModule(entry, viewer, false)),
 	ownModule: toDashboardModule(OWN_MODULE, viewer, false),
@@ -400,6 +399,9 @@ export const buildViewerMap = (viewer) => ({
 	allModules: [...MODULES, OWN_MODULE].map((entry) => toDashboardModule(entry, viewer, true)),
 	access: viewer.access,
 	hasNotificationList: viewer.rank !== 'member' || viewer.hasInternalRole,
+	// "Melding versturen" is the Oyabun's alone, as private.can_send_announcements() decides in the database; the rest of
+	// Apps opens for more people.
+	closedUrls: viewer.isOyabun ? [] : [SEND_ANNOUNCEMENT_URL],
 });
 
 // The viewer's modules with these keys (as my_access() and the database name them), in menu order. A key the viewer
@@ -407,8 +409,8 @@ export const buildViewerMap = (viewer) => ({
 export const filterModulesByKeys = (map, keys) => map.modules.filter((module) => keys.includes(module.key));
 
 // Whether the page at `path` is closed to the viewer. A path in a module without access is closed, and so is a page
-// that the viewer's map leaves out ("Concepten" without edit access). A path outside the modules ("Help",
-// "Handboek") is open.
+// that the viewer's map leaves out ("Concepten" without edit access) or one of its closedUrls ("Melding versturen" in
+// Apps). A path outside the modules ("Help", "Handboek") is open.
 export const isClosedToViewer = (map, path) => {
 	const { module, page } = findPlace(map.allModules, path);
 
@@ -416,7 +418,7 @@ export const isClosedToViewer = (map, path) => {
 		return false;
 	}
 
-	if (module.access === 'none') {
+	if (module.access === 'none' || map.closedUrls.some((url) => getPagePath(path).startsWith(url))) {
 		return true;
 	}
 

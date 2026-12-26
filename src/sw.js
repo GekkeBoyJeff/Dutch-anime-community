@@ -1,5 +1,7 @@
 import { ExpirationPlugin, NetworkFirst, Serwist } from 'serwist';
 
+import { NOTIFICATIONS_URL } from '@/lib/urls/buildNotificationUrls';
+
 // The service worker: a script the browser runs beside the site, which can answer requests from a cache and show push
 // notifications. It is what makes the site and the dashboard one installable app. `npm run build` bundles this file into
 // `out/sw.js` (`serwist.config.mjs`), and the root layout registers it.
@@ -17,8 +19,9 @@ const PICTIONARY_CACHE = 'dac-pictionary';
 const PAGES_CACHE = 'dac-pages';
 const OWN_CACHES = [PRECACHE_NAME, PICTIONARY_CACHE, PAGES_CACHE];
 
-// Where a notification without its own link leads.
-const DEFAULT_HREF = '/dashboard/';
+// Where a notification without its own link leads: "Meldingen", where its whole text stands, also for a member without
+// the bell.
+const DEFAULT_HREF = NOTIFICATIONS_URL;
 
 // Where Anime Pictionary's data files are served.
 const PICTIONARY_PATH = '/apps/pictionary/';

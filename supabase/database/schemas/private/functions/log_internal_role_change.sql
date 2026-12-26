@@ -17,4 +17,4 @@ begin
 end;
 $function$;
 
-COMMENT ON FUNCTION private.log_internal_role_change() IS 'Trigger that writes a step in the audit log when an internal role is given or taken away. Security definer because nobody may insert into audit_log directly; the log triggers are the only way in.';
+COMMENT ON FUNCTION private.log_internal_role_change() IS 'Trigger that writes a step in the audit log when an internal role is given or taken away. Security definer because nobody may insert into audit_log directly: only functions of this database write it, as their owner.';

@@ -3048,6 +3048,13 @@ export type Database = {
           subject: string
         }[]
       }
+      count_announcement_audience: {
+        Args: {
+          internal_roles: Database["public"]["Enums"]["internal_role"][]
+          ranks: Database["public"]["Enums"]["member_rank"][]
+        }
+        Returns: number
+      }
       count_staff: { Args: { target_event?: number }; Returns: number }
       decide_withdrawal: {
         Args: { answer?: string; remove: boolean; target_withdrawal: number }
@@ -3449,6 +3456,16 @@ export type Database = {
           photo_url: string
         }[]
       }
+      send_announcement: {
+        Args: {
+          body: string
+          href: string
+          internal_roles: Database["public"]["Enums"]["internal_role"][]
+          ranks: Database["public"]["Enums"]["member_rank"][]
+          title: string
+        }
+        Returns: number
+      }
       send_new_mail: {
         Args: {
           bcc_addresses?: string[]
@@ -3673,6 +3690,7 @@ export type Database = {
         | "content"
         | "mail"
         | "forms"
+        | "announcements"
       page_version_status:
         | "draft"
         | "waiting"
@@ -3917,6 +3935,7 @@ export const Constants = {
         "content",
         "mail",
         "forms",
+        "announcements",
       ],
       page_version_status: ["draft", "waiting", "returned", "live", "replaced"],
       post_kind: ["news", "thank_you"],
