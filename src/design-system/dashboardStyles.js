@@ -76,6 +76,7 @@ import '@/modules/messages/pages/MailboxesPage/MailboxesPage.scss';
 import '@/modules/apps/pages/AppsPage/AppCard/AppCard.scss';
 import '@/modules/apps/pages/AppsPage/AppsPage.scss';
 import '@/modules/notifications/components/NotificationsPanel/NotificationsPanel.scss';
+import '@/modules/notifications/pages/SendAnnouncementPage/SendAnnouncementPage.scss';
 import '@/modules/money/components/ClaimReceipt/ClaimReceipt.scss';
 import '@/modules/money/pages/ClaimsPage/ClaimsPrint/ClaimsPrint.scss';
 import '@/modules/money/pages/CostsPage/CostsOfYear/CostsOfYear.scss';
