@@ -47,6 +47,23 @@ export const Phone = {
 	},
 };
 
+export const WithIcon = {
+	args: {
+		media: undefined,
+		screen: undefined,
+		icon: 'bell',
+		title: 'Melding versturen',
+		text: 'Stuur iedereen of een paar rollen een push met je eigen woorden.',
+		facts: [
+			{
+				icon: 'smartphone',
+				text: 'Telefoon, tablet of laptop',
+			},
+		],
+		url: '/dashboard/apps/melding-versturen/',
+	},
+};
+
 export const ComingSoon = {
 	args: {
 		media: {
