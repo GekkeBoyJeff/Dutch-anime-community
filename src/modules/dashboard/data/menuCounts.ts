@@ -6,7 +6,7 @@
 // are counted, and each is a count without rows, so RLS still decides what is counted.
 
 import { queryOptions } from '@tanstack/react-query';
-import type { UseQueryResult } from '@tanstack/react-query';
+import type { QueryClient, QueryKey, UseQueryResult } from '@tanstack/react-query';
 
 import { getSupabase } from '@/data/supabase';
 import type { ViewerMap } from '@/data/viewer';
@@ -141,6 +141,19 @@ export const menuCountQueries = (map: ViewerMap) => {
 		},
 	}));
 };
+
+// Moves the count of one page in the cache at once, before the save that changes what it counts is answered, so its
+// number and dot in the menu go with the list on screen; the save loads the count again after the answer. Never below
+// 0, which the menu does not show. A count that has not loaded stays as it is.
+// queryKey: the key of the data the count counts (['messages', 'mail']).
+// by: what to add: -1 for one read, 1 to put it back after a save that failed.
+export const changeMenuCount = (queryClient: QueryClient, queryKey: QueryKey, by: number) => queryClient.setQueryData<MenuCount>(
+	[...queryKey, MENU_COUNT],
+	(menuCount) => menuCount && {
+		...menuCount,
+		count: Math.max(menuCount.count + by, 0),
+	},
+);
 
 // The counts as the menu takes them. A count that is still loading, failed or is 0 is left out, so no number or dot
 // shows for its page. Outside the layout, so useQueries keeps the same object while no count changes.
