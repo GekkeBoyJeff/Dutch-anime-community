@@ -5,8 +5,10 @@ import { useState } from 'react';
 import { loadForDialog } from '@/data/loadForDialog';
 import { formatList } from '@/lib/formatList';
 import { getRoleName, INTERNAL_ROLES, isRank, RANK_LABELS } from '@/lib/ranksAndRoles';
+import Button from '@/materials/basics/Button/Button';
 import Column from '@/materials/basics/Column/Column';
 import Columns from '@/materials/basics/Columns/Columns';
+import Card from '@/materials/components/Card/Card';
 import DashboardPage from '@/materials/dashboard/DashboardPage/DashboardPage';
 import Hint from '@/materials/dashboard/Hint/Hint';
 import CheckboxGroup from '@/materials/forms/CheckboxGroup/CheckboxGroup';
@@ -18,6 +20,7 @@ import TextArea from '@/materials/forms/TextArea/TextArea';
 import TextInput from '@/materials/forms/TextInput/TextInput';
 import { loadAnnouncementReach } from '@/modules/notifications/data/notifications';
 
+import AnnouncementPreview from './AnnouncementPreview/AnnouncementPreview';
 import SendAnnouncementDialog from './SendAnnouncementDialog/SendAnnouncementDialog';
 
 // The most characters send_announcement() takes, which checks them again for whoever calls it without this page: a
@@ -110,11 +113,22 @@ const toAudience = (draft) => {
 	};
 };
 
+// Who the page sends to, in words: for "Iedereen" the words on its card, for chosen roles their names in one sentence;
+// '' before a choice or while no role is ticked.
+const describeRecipients = (draft) => {
+	if (draft.audience === 'everyone') {
+		return AUDIENCES.find((choice) => choice.value === 'everyone').description;
+	}
+
+	return formatList(draft.roles.map(getRoleName));
+};
+
 /**
  * SendAnnouncementPage is "Melding versturen", at /dashboard/apps/melding-versturen/: an app of Apps with which the
  * Oyabun sends a notification of their own words to everyone or to chosen roles, optionally with a page a tap opens.
- * A dialog says how many members it reaches, shows it as "Meldingen" will, and where a tap leads, before it goes. Only
- * the Oyabun sees the app, and the database refuses anyone else (private.can_send_announcements()).
+ * On a computer the notification stands beside the form as it is typed, with who it goes to, where a tap leads and
+ * "Versturen" under it. A dialog says how many members it reaches and shows it once more before it goes. Only the
+ * Oyabun sees the app, and the database refuses anyone else (private.can_send_announcements()).
  */
 const SendAnnouncementPage = () => {
 	const [draft, setDraft] = useState(EMPTY_ANNOUNCEMENT);
@@ -124,6 +138,7 @@ const SendAnnouncementPage = () => {
 	const linkPath = toLinkPath(draft.link);
 	const linkProblem = findLinkProblem(linkPath);
 	const audience = toAudience(draft);
+	const recipients = describeRecipients(draft);
 	const isComplete = draft.audience !== ''
 		&& audience.ranks.length + audience.internalRoles.length > 0
 		&& draft.title.trim() !== ''
@@ -135,7 +150,7 @@ const SendAnnouncementPage = () => {
 		...change,
 	});
 
-	// Opens the dialog before sending: "Versturen" in the header, or Enter in a field.
+	// Opens the dialog before sending: "Versturen", or Enter in a field.
 	const handleOpen = () => {
 		if (!isComplete) {
 			return;
@@ -147,24 +162,31 @@ const SendAnnouncementPage = () => {
 			text: draft.text.trim(),
 			url: linkPath,
 		};
-		const roleNames = draft.audience === 'roles' ? formatList(draft.roles.map(getRoleName)) : undefined;
 
 		return loadForDialog(() => loadAnnouncementReach(audience), (reach) => setSending({
 			announcement,
-			roleNames,
+			recipients,
 			reach,
 		}), 'Niet geladen hoeveel mensen hij bereikt. Probeer het opnieuw.');
+	};
+
+	// "Versturen", written once: below the desktop width the header puts it in the tab bar, from that width up the card
+	// beside the form holds it, under what it sends.
+	const sendAction = {
+		value: 'Versturen',
+		icon: 'send',
+		disabled: !isComplete,
+		onClick: handleOpen,
 	};
 
 	return (
 		<DashboardPage
 			title="Melding versturen"
+			className="send-announcement"
 			actions={[
 				{
-					value: 'Versturen',
-					icon: 'send',
-					disabled: !isComplete,
-					onClick: handleOpen,
+					...sendAction,
+					isMobileOnly: true,
 				},
 			]}
 		>
@@ -240,12 +262,30 @@ const SendAnnouncementPage = () => {
 						/>
 					</Form>
 				</Column>
+				<Column
+					span={{ desktop: 5 }}
+					className="send-announcement-side"
+				>
+					<Card variant="filled">
+						<p className="body is-caption send-announcement-side-caption">Zo staat hij in Meldingen</p>
+						<AnnouncementPreview
+							title={draft.title}
+							text={draft.text}
+							recipients={recipients}
+							url={linkPath}
+						/>
+						<Button
+							{...sendAction}
+							isWide
+						/>
+					</Card>
+				</Column>
 			</Columns>
 
 			{sending && (
 				<SendAnnouncementDialog
 					announcement={sending.announcement}
-					roleNames={sending.roleNames}
+					recipients={sending.recipients}
 					reach={sending.reach}
 					onClose={() => setSending(undefined)}
 					onSent={() => {

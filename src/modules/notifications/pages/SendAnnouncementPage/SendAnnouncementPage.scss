@@ -1,0 +1,26 @@
+.send-announcement {
+	.send-announcement-side {
+		--card-content-gap: #{spacing(m)};
+		overflow-wrap: anywhere;
+
+		@include bp(desktop, true) {
+			display: none;
+		}
+
+		@include bp(desktop) {
+			position: sticky;
+			inset-block-start: spacing(l);
+			align-self: start;
+		}
+
+		.send-announcement-side-caption {
+			color: $color-secondary;
+		}
+
+		.announcement-preview-row {
+			padding: spacing(l);
+			border-radius: $rounded-s;
+			background-color: $background;
+		}
+	}
+}
