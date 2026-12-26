@@ -25,8 +25,9 @@
 --   met je naam: je toestemming, die je altijd weer kunt intrekken.";
 -- - in "Wie het ziet", the sentence "Op de site staan je voornaam en foto bij events waar je heen gaat, en je naam op de
 --   supporterslijst, alleen als je dat zelf aanzet." becomes "Op de site zien leden die zijn ingelogd bij een event
---   waarvoor je je aanmeldt je kaartfoto, zonder je naam; wie niet is ingelogd ziet alleen hoeveel mensen er gaan. Je
---   naam staat op de supporterslijst alleen als je dat zelf aanzet."
+--   waarvoor je je aanmeldt je kaartfoto, zonder je naam; wie niet is ingelogd ziet alleen hoeveel mensen er gaan. Is
+--   je kaartfoto je Discord-foto, dan kunnen leden je daaraan herkennen; onder Jij kies je een andere. Je naam staat
+--   op de supporterslijst alleen als je dat zelf aanzet."
 -- Every other word stays, as does whatever else an editor wrote, and a version without those exact texts is left alone.
 -- It is in this migration so the statement changes in the same step as what it describes. As in
 -- turn_pictionary_hints_into_text, the words go straight onto the site, because a statement that is wrong about the
@@ -172,7 +173,7 @@ as $$
 			'Pushmeldingen, de supporterslijst en een enquête met je naam: je toestemming, die je altijd weer kunt intrekken.'
 		),
 		'Op de site staan je voornaam en foto bij events waar je heen gaat, en je naam op de supporterslijst, alleen als je dat zelf aanzet.',
-		'Op de site zien leden die zijn ingelogd bij een event waarvoor je je aanmeldt je kaartfoto, zonder je naam; wie niet is ingelogd ziet alleen hoeveel mensen er gaan. Je naam staat op de supporterslijst alleen als je dat zelf aanzet.'
+		'Op de site zien leden die zijn ingelogd bij een event waarvoor je je aanmeldt je kaartfoto, zonder je naam; wie niet is ingelogd ziet alleen hoeveel mensen er gaan. Is je kaartfoto je Discord-foto, dan kunnen leden je daaraan herkennen; onder Jij kies je een andere. Je naam staat op de supporterslijst alleen als je dat zelf aanzet.'
 	)::jsonb;
 $$;
 
