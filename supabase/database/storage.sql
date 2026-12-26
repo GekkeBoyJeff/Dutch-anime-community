@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 -- The folders that hold files, and who may read, add, change or remove a file in them.
 
 -- card-banners: anyone with the address may read it

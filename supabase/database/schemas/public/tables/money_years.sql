@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.money_years (
   year                integer                  NOT NULL,
   start_balance_cents integer                  NOT NULL,

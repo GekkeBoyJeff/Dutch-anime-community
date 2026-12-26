@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.my_role_access()
   RETURNS TABLE (
     internal_role public.internal_role,

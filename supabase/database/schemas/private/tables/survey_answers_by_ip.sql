@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE private.survey_answers_by_ip (
   survey_id  bigint                   NOT NULL,
   ip_hash    text                     NOT NULL,

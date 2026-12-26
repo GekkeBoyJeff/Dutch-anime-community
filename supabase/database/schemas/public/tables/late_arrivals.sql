@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.late_arrivals (
   staff_id        bigint                   NOT NULL,
   shift_starts_at timestamp with time zone NOT NULL,

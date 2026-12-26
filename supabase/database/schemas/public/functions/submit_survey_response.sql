@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.submit_survey_response (
   target_survey bigint,
   fill_mode     public.survey_fill_mode,

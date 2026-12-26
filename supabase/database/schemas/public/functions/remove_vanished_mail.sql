@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.remove_vanished_mail (
   target_folder_id bigint,
   kept_uids        bigint[],

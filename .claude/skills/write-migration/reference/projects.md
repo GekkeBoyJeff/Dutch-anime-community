@@ -32,9 +32,8 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 
 - **Discord sign-in** is switched on by hand in the test project (see the `config push` trap in
   `.claude/rules/database.md`).
-- **Edge Functions** with their secrets (the list of secrets is in `supabase/functions/.env.example`): every folder of
-  `supabase/functions/` except `_shared`. What each one does, who calls it and what it answers stands at the top of its
-  `index.ts`. Besides that:
+- **Edge Functions** with their secrets: every folder of `supabase/functions/` except `_shared` (what each one is and
+  where its secrets are named: `supabase/README.md`). Besides that:
   - The nightly build also goes through `trigger-deploy`.
   - `mail-sync` writes to the mailboxes, so the test project's secrets must name a mailbox kept for testing only before
     mail-sync is deployed there; mail-attachment, mail-sync and mail-image are deployed together, after the migration.
@@ -51,9 +50,8 @@ These are the parts that are set by hand, outside the migrations. Check them wit
 GitHub deploys them after the merge (README, "Checks and deploy"); which names, see the recipe "An Edge Function" in
 `.claude/rules/database.md`.
 
-- Whether the platform checks a JWT follows `[functions.<name>] verify_jwt` in `supabase/config.toml`. Functions called
-  by the database or by an outside service (with the secret key, or Ko-fi's token) have it off and check the caller
-  themselves.
+- Functions called by the database or by an outside service (with the secret key, or Ko-fi's token) have `verify_jwt`
+  off in `supabase/config.toml` and check the caller themselves.
 - Nothing deletes a function on a project. When one goes from the repository, its name goes from `FUNCTIONS` too; it
   keeps running on the project, the run's summary names it, and it is deleted with
   `supabase functions delete <name> --project-ref <ref>`.

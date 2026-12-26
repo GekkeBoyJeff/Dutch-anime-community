@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.log_expense_claim_paid()
   RETURNS TRIGGER
   LANGUAGE plpgsql

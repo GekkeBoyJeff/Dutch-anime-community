@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.conventions (
   id                bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
   name              text                     NOT NULL,
@@ -83,5 +85,5 @@ ALTER TABLE public.conventions
 
 GRANT DELETE, SELECT ON public.conventions TO authenticated;
 
-GRANT INSERT,
+GRANT INSERT (address, colour, contact_member_id, editions_per_year, has_events, has_stand, logo_path, name, place, short_name, website),
   UPDATE (address, colour, contact_member_id, editions_per_year, has_events, has_stand, logo_path, name, place, short_name, website) ON public.conventions TO authenticated;

@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION private.fixed_access (
   cell_rank          public.member_rank,
   cell_internal_role public.internal_role,

@@ -10,6 +10,9 @@ import { join } from 'node:path';
 
 const FOLDER = 'supabase/database';
 
+// The first line of every file here, so whoever opens one knows where a change goes instead.
+const MARKER = '-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).';
+
 const runSupabase = (args) => execFileSync('supabase', args, {
 	encoding: 'utf8',
 	stdio: ['ignore', 'pipe', 'pipe'],
@@ -35,11 +38,20 @@ const sortIndexes = (sql) => {
 	return parts.map((part) => (isIndex(part) ? indexes.shift() : part)).join('\n\n');
 };
 
-for (const file of readdirSync(FOLDER, { recursive: true })) {
-	if (/\/tables\/[^/]+\.sql$/.test(file)) {
-		const path = join(FOLDER, file);
+// When a role has several rights on the same columns, the CLI writes `GRANT INSERT, UPDATE (a, b)`, which in SQL gives
+// the INSERT on the whole table. The database gives each on those columns only: `GRANT INSERT (a, b), UPDATE (a, b)`.
+const giveEachRightItsColumns = (sql) => sql.replace(
+	/^GRANT ((?:[A-Z]+,\s+)+[A-Z]+)\s+(\([^)]*\))/gm,
+	(grant, rights, columns) => `GRANT ${rights.replace(/[A-Z]+/g, (right) => `${right} ${columns}`)}`,
+);
 
-		writeFileSync(path, sortIndexes(readFileSync(path, 'utf8')));
+for (const file of readdirSync(FOLDER, { recursive: true })) {
+	if (file.endsWith('.sql')) {
+		const path = join(FOLDER, file);
+		const sql = readFileSync(path, 'utf8');
+		const isTable = /\/tables\/[^/]+\.sql$/.test(file);
+
+		writeFileSync(path, `${MARKER}\n\n${isTable ? giveEachRightItsColumns(sortIndexes(sql)) : sql}`);
 	}
 }
 
@@ -74,6 +86,7 @@ const policies = readRows(`
 });
 
 const storageParts = [
+	MARKER,
 	'-- The folders that hold files, and who may read, add, change or remove a file in them.',
 	...buckets,
 	...policies,
@@ -85,6 +98,7 @@ const jobs = readRows('select jobname, schedule, command from cron.job order by 
 	.map(({ jobname, schedule, command }) => `SELECT cron.schedule('${jobname}', '${schedule}', $$${command.trim()}$$);`);
 
 const jobParts = [
+	MARKER,
 	'-- What the database does by itself. The five fields are minute, hour, day, month and weekday, in UTC.',
 	...jobs,
 ];

@@ -153,22 +153,9 @@ To try things signed in as any rank, use the form "Inloggen als testaccount" on 
 `LOCAL_DEV=true`: there is one test account per rank, the password is `TEST_ACCOUNT_PASSWORD` in your `.env.local`, and
 the addresses are in the test project under Authentication › Users.
 
-**The local database** is for the database tests, the generated types and the route tests (`npm run test:routes`); the test
-data lives in the test project.
-It runs in Docker, here through [Colima](https://github.com/abiosoft/colima), with the
-[Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) in the version of
-`supabase/cli-version`, the one GitHub uses:
-
-```bash
-colima start                 # Docker, once after starting the computer
-supabase db start            # the database only, built from supabase/migrations
-supabase test db             # the pgTAP tests in supabase/tests
-npm run db:types             # src/types/database.types.ts from the local database
-npm run db:files             # supabase/database/, the database as it is now, from the local database
-```
-
-A local database built before the 185 migrations were folded into the first two files still lists those 185 as the
-migrations it ran, so `supabase migration up` refuses a new migration there: rebuild it once with `supabase db reset`.
+**The local database** is for the database tests and the generated types (`supabase/README.md`, "The local
+database"), and the whole local Supabase (`supabase start`) for the route tests (`npm run test:routes`); the test data
+lives in the test project.
 
 ### Scripts
 
@@ -213,10 +200,7 @@ migrations it ran, so `supabase migration up` refuses a new migration there: reb
 | `e2e/` | the routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.js`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.js`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
-| `supabase/migrations/` | the database, in date order: the first file holds every change up to `20261228140000` at once and the second the rows a new database needs (the 185 files they replaced are in git under the tag `migrations-before-squash`: `git show migrations-before-squash:supabase/migrations/<file>`); from the third on, one change per file |
-| `supabase/database/` | how the database is now, to read: a file per table (with who may see and change it), function and type, the rules on stored files (`storage.sql`) and what runs by itself (`jobs.sql`). Made by `npm run db:files`, never by hand |
-| `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
-| `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push, starting a deploy) |
+| `supabase/` | the database: every change to it (`migrations/`), how it is now (`database/`, written for you), its tests, and the Edge Functions. What each part is, and how to change the database: `supabase/README.md` |
 | `.claude/` | the working rules: rules, skills, the reviewer agent and the hooks (see "Rules" below) |
 | `.github/` | the workflows (checks and deploys) and the pictures of this README |
 
@@ -235,7 +219,8 @@ small part of one screen is one `.jsx` beside it. A shape in `src/materials` als
 | a shape, or a picture | `.claude/rules/components.md`, "Adding a shape" |
 | a content block | `.claude/rules/content-blocks.md`, "Adding a block" |
 | a page in the dashboard | `.claude/rules/dashboard-pages.md`, "Adding a page" |
-| a table, a column or an Edge Function | `.claude/rules/database.md`, "Adding a table, a column or an Edge Function" |
+| a table or a column, or a change to an SQL function | `supabase/README.md`, "Three recipes" |
+| an Edge Function | `.claude/rules/database.md`, "Adding a table, a column or an Edge Function" |
 | a subject | `.claude/rules/placing-code.md`, "Adding a subject" |
 
 ## How we work

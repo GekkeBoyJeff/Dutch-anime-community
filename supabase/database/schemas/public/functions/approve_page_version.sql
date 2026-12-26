@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.approve_page_version (
   target_version bigint,
   seen_at        timestamp with time zone DEFAULT NULL::timestamp WITH time zone

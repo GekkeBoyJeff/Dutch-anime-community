@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE private.rate_limit_key (
   id  boolean DEFAULT true NOT NULL,
   key bytea   DEFAULT extensions.gen_random_bytes(32) NOT NULL

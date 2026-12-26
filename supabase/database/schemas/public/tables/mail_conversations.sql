@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.mail_conversations (
   id              bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
   mailbox_id      bigint                   NOT NULL,

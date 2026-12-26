@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.reset_mail_folder (
   target_folder_id bigint,
   new_uid_validity text

@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE FUNCTION public.reply_to_message (
   form_message_id bigint DEFAULT NULL::bigint,
   conversation_id bigint DEFAULT NULL::bigint,

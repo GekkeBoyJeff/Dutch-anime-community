@@ -5,21 +5,14 @@ description: Writes a Supabase migration for this project step by step — a tab
 
 # Writing a migration
 
-The rules for the database (migrations never pushed by hand, RLS, naming, tests, the CLI traps) are in
+The rules for the database (migrations never pushed by hand, RLS, tests, the CLI traps) are in
 `.claude/rules/database.md`; read it first if it is not loaded yet. This skill is the order of work.
 
 ## A new table, or a change to one
 
-1. **The migration:** one file in `supabase/migrations/`, dated after the newest file there, named and headed as
-   `database.md` says. A table comes with its RLS policies in the same file.
-2. **The tests:** a pgTAP test for every policy and SQL function, run locally (`database.md`, "Tests").
-3. **The files that follow from it**, while the local database runs: `npm run db:types` and `npm run db:files`, then
-   `npm run check`.
-4. **Merge it** with `/commit-and-merge`. When step 3 was forgotten, GitHub adds the files itself. The pull request's
-   "database" check builds every migration in a fresh database and runs the tests; the merge into `develop` brings it
-   to the test project, and the merge into `main` to live after the owner approves. If `develop` got a newer migration
-   while yours waited, give yours a later date first: `db push` refuses a migration dated before the newest one a
-   database already ran.
+Follow `supabase/README.md`, "Three recipes", step by step: the recipe that fits (a function, a table, a column), or
+for another change (a policy, a right) the file and its test that every recipe starts with, and "The pull request".
+Then merge it with `/commit-and-merge`.
 
 ## A change to stored pages
 

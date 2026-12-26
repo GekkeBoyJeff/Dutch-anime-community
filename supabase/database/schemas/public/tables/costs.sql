@@ -1,3 +1,5 @@
+-- Written for you from the database: a change goes in a new file in supabase/migrations/ (see supabase/README.md).
+
 CREATE TABLE public.costs (
   id               bigint                   GENERATED ALWAYS AS IDENTITY NOT NULL,
   event_id         bigint,
@@ -88,4 +90,4 @@ ALTER TABLE public.costs
 
 GRANT DELETE, SELECT ON public.costs TO authenticated;
 
-GRANT INSERT, UPDATE (amount_cents, category, description, event_id, paid_with, receipt_path, spent_on) ON public.costs TO authenticated;
+GRANT INSERT (amount_cents, category, description, event_id, paid_with, receipt_path, spent_on), UPDATE (amount_cents, category, description, event_id, paid_with, receipt_path, spent_on) ON public.costs TO authenticated;
