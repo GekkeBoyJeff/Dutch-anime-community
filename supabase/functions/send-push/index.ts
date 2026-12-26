@@ -1,12 +1,12 @@
 // Edge Function send-push: sends one notification as a Web Push to every browser or phone where its member installed
 // the app (public.push_subscriptions). The database calls it for each new row in public.notifications (the trigger in
-// migration send_push), with the notification's id. It calls only an https address at one of the push services in
-// PUSH_SERVICE_DOMAINS and follows no redirect, because the member's browser writes a subscription's address and the
-// database does not check it. Nothing is sent when the member switched this kind off in Jij › Meldingen
-// (notification_preferences.push = false; no row means on), and a subscription whose push service answers 404 or 410
-// (the app removed, permission taken back) is deleted, so the next push does not try it again. Every push a
-// push service did not accept gets one line in the function's log with that service's own reason, such as Apple's
-// VapidPkHashMismatch when this function signs with another key pair than the one the phone subscribed with.
+// migration send_push, in the tag migrations-before-squash), with the notification's id. It calls only an https address
+// at one of the push services in PUSH_SERVICE_DOMAINS and follows no redirect, because the member's browser writes a
+// subscription's address and the database does not check it. Nothing is sent when the member switched this kind off in
+// Jij › Meldingen (notification_preferences.push = false; no row means on), and a subscription whose push service
+// answers 404 or 410 (the app removed, permission taken back) is deleted, so the next push does not try it again. Every
+// push a push service did not accept gets one line in the function's log with that service's own reason, such as
+// Apple's VapidPkHashMismatch when this function signs with another key pair than the one the phone subscribed with.
 //
 // Answers, as JSON { status }: sent (with how many pushes were accepted, refused and removed), refused (the same
 // counts, with HTTP 502: pushes were refused and not one was accepted, so the call shows as failed in the function's

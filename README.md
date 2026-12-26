@@ -167,6 +167,9 @@ npm run db:types             # src/types/database.types.ts from the local databa
 npm run db:files             # supabase/database/, the database as it is now, from the local database
 ```
 
+A local database built before the 185 migrations were folded into the first two files still lists those 185 as the
+migrations it ran, so `supabase migration up` refuses a new migration there: rebuild it once with `supabase db reset`.
+
 ### Scripts
 
 | Script | What it does |
@@ -210,7 +213,7 @@ npm run db:files             # supabase/database/, the database as it is now, fr
 | `e2e/` | the routes a member walks through the real app, and every address of the dashboard opened once, tested on the local Supabase |
 | `src/design-system/` | colours (`theme.scss`), spacing and type tokens, breakpoints, the base styles, `globalStyles.js`: every stylesheet every page shares, in one fixed order, and `dashboardStyles.js`: those of the dashboard, in order |
 | `src/stories/` | the pages in Storybook (MDX): "Start here", "For designers" and, in `developers/`, three reference pages: Data and the cache, Movement, Styling |
-| `supabase/migrations/` | the database, one change per file, in date order |
+| `supabase/migrations/` | the database, in date order: the first file holds every change up to `20261228140000` at once and the second the rows a new database needs (the 185 files they replaced are in git under the tag `migrations-before-squash`: `git show migrations-before-squash:supabase/migrations/<file>`); from the third on, one change per file |
 | `supabase/database/` | how the database is now, to read: a file per table (with who may see and change it), function and type, the rules on stored files (`storage.sql`) and what runs by itself (`jobs.sql`). Made by `npm run db:files`, never by hand |
 | `supabase/tests/` | pgTAP tests: one per table policy or SQL function |
 | `supabase/functions/` | Edge Functions: the few things that need a secret or an outside API (Discord, Ko-fi, mail, push, starting a deploy) |

@@ -1,13 +1,14 @@
 // Edge Function mail-sync: keeps "Berichten › Mail" and DAC's mailboxes on DirectAdmin in step, both ways. pg_cron
 // calls it every minute and the database at once when an answer waits (migrations create_messages and
-// gather_mail_sync_work). A run asks the database once for what waits (start_mail_sync, which claims the mailboxes, so
-// two runs never work on one and an answer is never sent twice) and reports once (finish_mail_sync): the API gateway
-// logs every request, so a quiet minute costs two. Per mailbox, one after the other, it sends the answers (answers.ts),
-// asks the folders what changed (folders.ts), brings that in (serverChanges.ts), brings onto the server what the
-// dashboard changed (dashboardChanges.ts) and puts sent answers in Sent. A refused sign-in pauses the mailbox for 30
-// minutes, so DirectAdmin does not block the address. Answers, as JSON { status, mailboxes }: per mailbox synced (with
-// counts), busy, paused, login_failed or error. The run is synced, or error when a mailbox had one or the database
-// refused. Without MAIL_HOST or any MAIL_ADDRESS_n (as on a local stack) it is not_configured and does nothing.
+// gather_mail_sync_work, in the tag migrations-before-squash). A run asks the database once for what waits
+// (start_mail_sync, which claims the mailboxes, so two runs never work on one and an answer is never sent twice) and
+// reports once (finish_mail_sync): the API gateway logs every request, so a quiet minute costs two. Per mailbox, one
+// after the other, it sends the answers (answers.ts), asks the folders what changed (folders.ts), brings that in
+// (serverChanges.ts), brings onto the server what the dashboard changed (dashboardChanges.ts) and puts sent answers in
+// Sent. A refused sign-in pauses the mailbox for 30 minutes, so DirectAdmin does not block the address. Answers, as
+// JSON { status, mailboxes }: per mailbox synced (with counts), busy, paused, login_failed or error. The run is synced,
+// or error when a mailbox had one or the database refused. Without MAIL_HOST or any MAIL_ADDRESS_n (as on a local
+// stack) it is not_configured and does nothing.
 
 import { withSupabase } from 'npm:@supabase/server@1.9.2';
 import type { ImapFlow } from 'npm:imapflow@2.10.0';
