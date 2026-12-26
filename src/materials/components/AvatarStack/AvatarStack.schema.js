@@ -15,7 +15,7 @@ export const avatarStackSchema = {
 			type: 'number',
 		},
 		value: {
-			description: 'The sentence beside the faces, written out in full: \'Name Surname, Name Surname en 22 anderen gaan\'. Defaults to none: what it sits in says it.',
+			description: 'The sentence beside the faces, written out in full: \'24 mensen gaan\'. Defaults to none: what it sits in says it.',
 			type: 'string',
 		},
 		size: {

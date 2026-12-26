@@ -50,7 +50,7 @@ export const Default = {
 		},
 		going: {
 			items: FACES,
-			value: 'Name, Name en 14 anderen gaan',
+			value: '16 mensen gaan',
 		},
 		host: {
 			label: 'Georganiseerd door',
@@ -166,7 +166,7 @@ export const Con = {
 		},
 		going: {
 			items: THREE_FACES,
-			value: 'Name, Name en 118 anderen gaan',
+			value: '118 mensen gaan',
 		},
 		host: {
 			label: 'Georganiseerd door',
@@ -230,10 +230,6 @@ export const Past = {
 				icon: 'arrow-right',
 			},
 			line: { value: 'Geweest · 16 waren erbij' },
-		},
-		going: {
-			items: THREE_FACES,
-			value: 'Name, Name en 14 anderen waren er',
 		},
 		about: {
 			title: 'Wat we doen',

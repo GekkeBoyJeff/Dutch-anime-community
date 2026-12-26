@@ -425,7 +425,7 @@ select throws_ok(
 	'a member cannot change what comes from Discord'
 );
 select lives_ok(
-	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', shows_in_who_goes = true, about = 'Ik kijk vooral slice of life.' where discord_handle = 'member' $$,
+	$$ update public.members set display_name = 'Name S.', favourite_anime = 'Frieren', card_photo = 'amelia', about = 'Ik kijk vooral slice of life.' where discord_handle = 'member' $$,
 	'a member changes his own profile fields'
 );
 select throws_ok(

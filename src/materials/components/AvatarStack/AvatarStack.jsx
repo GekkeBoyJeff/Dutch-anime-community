@@ -3,8 +3,9 @@ import Avatar from '@/materials/basics/Avatar/Avatar';
 
 /**
  * AvatarStack is a few overlapping faces and a line about them: who else is going to an event (it shows a newcomer that
- * they will not be alone), or who was just counted at the stand; only the faces where the words beside it say who they
- * are. Each face lies over the one before it, and after them how many more there are, when the faces are not all.
+ * they will not be alone), or who was just counted at the stand. Screen readers skip the faces: the words beside them,
+ * or around the stack, say what they stand for. Each face lies over the one before it, and after them how many more
+ * there are, when the faces are not all.
  */
 const AvatarStack = ({
 	items = [],

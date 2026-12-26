@@ -1,11 +1,11 @@
 // What: the page of an event that took place: no sign-up and no address to sign up for, but "Geweest" with how many
 // were there and a link to its thank-you post when there is one. Without a photo of its own, the event shows the main
-// photo of that post.
+// photo of that post. No faces: the page is built signed out, and who_goes() shows them only to a signed-in member in
+// the Discord server.
 // Why: an event that is over cannot be gone to; its page then leads to how it was.
 // Use: <EventDetail {...buildPastEventPage(event.page, report, whoWent)} />
 
 import { formatPeople } from '@/lib/formatPeople';
-import { formatGoingSentence } from '@/modules/events/lib/describeEvent';
 
 export const buildPastEventPage = (page, report, whoWent) => {
 	const went = whoWent?.going ?? 0;
@@ -15,15 +15,6 @@ export const buildPastEventPage = (page, report, whoWent) => {
 		...page,
 		media: page.media ?? report?.media,
 		placeNote: undefined,
-		going: whoWent && went > 0
-			? {
-				items: whoWent.faces,
-				value: formatGoingSentence(whoWent, {
-					one: 'was er',
-					many: 'waren er',
-				}),
-			}
-			: undefined,
 		ticket: {
 			title: `Geweest · ${day}`,
 			note: [

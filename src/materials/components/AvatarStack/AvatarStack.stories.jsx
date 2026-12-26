@@ -12,7 +12,7 @@ export default meta;
 export const Default = {
 	args: {
 		items: FACES,
-		value: 'Name Surname, Name Surname en 22 anderen gaan',
+		value: '24 mensen gaan',
 	},
 };
 

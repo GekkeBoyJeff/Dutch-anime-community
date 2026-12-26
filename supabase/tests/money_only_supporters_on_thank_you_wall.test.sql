@@ -1,11 +1,10 @@
 -- pgTAP tests that only who gave is on the Thank you wall: switching your name on needs a Ko-fi donation, the wall
--- names and counts only who gave, my_support() tells a member about their own support, and who_goes() follows the
--- member's own choice to show they go, not the wall's.
+-- names and counts only who gave, and my_support() tells a member about their own support.
 
 begin;
 \ir test_people.psql
 
-select plan(25);
+select plan(21);
 
 -- The rows without a name before the test people go in, so the count below is about them alone.
 create temporary table wall_before as
@@ -15,26 +14,25 @@ grant select on wall_before to anon;
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data)
 select ('d7000000-0000-4000-8000-0000000000' || lpad(number::text, 2, '0'))::uuid, 'pgtap-support-' || number || '@test.invalid', '{"provider": "email"}', '{}'
-from generate_series(1, 10) as number;
+from generate_series(1, 9) as number;
 
 -- 1 gives € 5 in two donations, 2 gives € 13 and keeps their name off, 3 and 4 helped at a con and 3 had their name on
--- under the old rule, 5 neither gave nor helped, 6 gave € 13 under a Ko-fi name that is linked to 7 later on, 8 shows
--- that they go, 9 only has their name on for the wall and 10 gives € 2, less than the first tier. 11 gave but deleted
--- their account. Written out, not with make_member: the checks read their names and their choice for the wall, and an
--- update refuses that choice for someone who does not support DAC.
-insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, show_on_thank_you_wall, shows_in_who_goes)
+-- under the old rule, 5 neither gave nor helped, 6 gave € 13 under a Ko-fi name that is linked to 7 later on, 8 only
+-- has their name on for the wall and 9 gives € 2, less than the first tier. 10 gave but deleted their account. Written
+-- out, not with make_member: the checks read their names and their choice for the wall, and an update refuses that
+-- choice for someone who does not support DAC.
+insert into public.members (discord_id, auth_user_id, discord_name, discord_handle, rank, show_on_thank_you_wall)
 values
-	('67000000000000001', 'd7000000-0000-4000-8000-000000000001', 'Giver Shown', 'support_giver', 'member', false, false),
-	('67000000000000002', 'd7000000-0000-4000-8000-000000000002', 'Giver Hidden', 'support_hidden', 'member', false, false),
-	('67000000000000003', 'd7000000-0000-4000-8000-000000000003', 'Wall Helper', 'support_helper', 'stand_staff', true, false),
-	('67000000000000004', 'd7000000-0000-4000-8000-000000000004', 'Helper Off', 'support_helper_off', 'stand_staff', false, false),
-	('67000000000000005', 'd7000000-0000-4000-8000-000000000005', 'Nobody Yet', 'support_nobody', 'member', false, false),
-	('67000000000000006', 'd7000000-0000-4000-8000-000000000006', 'Relinked Giver', 'support_relinked', 'member', true, false),
-	('67000000000000007', 'd7000000-0000-4000-8000-000000000007', 'New Owner', 'support_new_owner', 'member', false, false),
-	('67000000000000008', 'd7000000-0000-4000-8000-000000000008', 'Goer Shown', 'support_goer', 'member', false, true),
-	('67000000000000009', 'd7000000-0000-4000-8000-000000000009', 'Waller Only', 'support_waller', 'member', true, false),
-	('67000000000000010', 'd7000000-0000-4000-8000-000000000010', 'Small Giver', 'support_small', 'member', false, false),
-	('67000000000000011', null, 'Verwijderd lid', 'support_deleted', 'member', false, false);
+	('67000000000000001', 'd7000000-0000-4000-8000-000000000001', 'Giver Shown', 'support_giver', 'member', false),
+	('67000000000000002', 'd7000000-0000-4000-8000-000000000002', 'Giver Hidden', 'support_hidden', 'member', false),
+	('67000000000000003', 'd7000000-0000-4000-8000-000000000003', 'Wall Helper', 'support_helper', 'stand_staff', true),
+	('67000000000000004', 'd7000000-0000-4000-8000-000000000004', 'Helper Off', 'support_helper_off', 'stand_staff', false),
+	('67000000000000005', 'd7000000-0000-4000-8000-000000000005', 'Nobody Yet', 'support_nobody', 'member', false),
+	('67000000000000006', 'd7000000-0000-4000-8000-000000000006', 'Relinked Giver', 'support_relinked', 'member', true),
+	('67000000000000007', 'd7000000-0000-4000-8000-000000000007', 'New Owner', 'support_new_owner', 'member', false),
+	('67000000000000008', 'd7000000-0000-4000-8000-000000000008', 'Waller Only', 'support_waller', 'member', true),
+	('67000000000000009', 'd7000000-0000-4000-8000-000000000009', 'Small Giver', 'support_small', 'member', false),
+	('67000000000000010', null, 'Verwijderd lid', 'support_deleted', 'member', false);
 
 insert into public.kofi_names (name, member_id)
 select kofi.name, member.id
@@ -83,16 +81,6 @@ join public.con_edition_days as day on day.event_id = staff.event_id
 join public.blocks as block on block.day_id = day.id
 join public.members as member on member.id = staff.member_id
 where member.discord_handle in ('support_helper', 'support_helper_off');
-
--- A meetup that Goer Shown and Waller Only signed up for.
-insert into public.events (slug, kind, status, name, starts_at, place)
-values ('pgtap-support-meetup', 'meetup', 'published', 'Spelletjesmiddag', now() + interval '7 days', 'Den Haag');
-
-insert into public.signups (event_id, member_id, status)
-select event.id, member.id, 'signed_up'
-from public.events as event
-cross join public.members as member
-where event.slug = 'pgtap-support-meetup' and member.discord_handle in ('support_goer', 'support_waller');
 
 
 -- ---------------------------------------------------------------------------------------------------
@@ -231,40 +219,6 @@ select ok(
 	not private.may_be_on_thank_you_wall((select id from public.members where discord_handle = 'support_waller')),
 	'without any donation the name is switched off'
 );
-
-
--- ---------------------------------------------------------------------------------------------------
--- Who goes, by its own choice
--- ---------------------------------------------------------------------------------------------------
-
-select pg_temp.sign_out();
-set local role anon;
-
-select is(
-	(select face_names from public.who_goes(array['pgtap-support-meetup'])),
-	array['Goer'],
-	'who goes shows whoever chose to show that they go, and not whoever only has their name on the wall'
-);
-select is(
-	(select going from public.who_goes(array['pgtap-support-meetup'])),
-	2,
-	'both are counted'
-);
-
-reset role;
-
-select pg_temp.sign_in('support_goer');
-select lives_ok(
-	$$ update public.members set shows_in_who_goes = false where discord_handle = 'support_goer' $$,
-	'a member changes their own choice for who goes'
-);
-select is(
-	(select shows_in_who_goes from public.members where discord_handle = 'support_goer'),
-	false,
-	'and reads it back'
-);
-
-select pg_temp.sign_out();
 
 select * from finish();
 rollback;

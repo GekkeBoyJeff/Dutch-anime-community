@@ -30,7 +30,6 @@ CASE card_photo
 END) STORED,
   about                  text,
   deleted_at             timestamp with time zone,
-  shows_in_who_goes      boolean                  DEFAULT false NOT NULL,
   answered_card_steps    public.card_step[]       DEFAULT '{}'::public.card_step[] NOT NULL
 );
 
@@ -82,8 +81,6 @@ COMMENT ON COLUMN public.members.card_token IS 'The random code behind the QR on
 
 COMMENT ON COLUMN public.members.about IS 'The member''s own words on their card, which the public site shows for team members (team_members()), so only they change them: the column grant lets a signed-in user change this column, and the update policy allows it only on their own row. Removing their site account wipes them.';
 
-COMMENT ON COLUMN public.members.shows_in_who_goes IS 'Whether who_goes() shows the member''s first name and card photo at the events they signed up for, on the public site. Off until the member turns it on, on their own row.';
-
 COMMENT ON POLICY "Beheer reads every member" ON public.members IS 'Beheer gives roles, so it sees who members are. Policies on one table add up, so this stands beside the policy that lets Leden read everyone; the column grants still keep card_token out of reach.';
 
 ALTER TABLE public.members
@@ -118,9 +115,9 @@ ALTER TABLE public.members
 
 GRANT SELECT
   (about, answered_card_steps, auth_user_id, card_photo, card_photo_url, created_at, deleted_at, discord_avatar_url, discord_handle, discord_id, discord_name, display_name,
-  favourite_anime, id, in_server, joined_at, last_seen_at, rank, rank_synced_at, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
+  favourite_anime, id, in_server, joined_at, last_seen_at, rank, rank_synced_at, show_on_thank_you_wall) ON public.members TO authenticated;
 
-GRANT UPDATE (about, answered_card_steps, card_photo, display_name, favourite_anime, show_on_thank_you_wall, shows_in_who_goes) ON public.members TO authenticated;
+GRANT UPDATE (about, answered_card_steps, card_photo, display_name, favourite_anime, show_on_thank_you_wall) ON public.members TO authenticated;
 
 GRANT SELECT (auth_user_id, discord_id, id) ON public.members TO service_role;
 

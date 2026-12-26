@@ -25,7 +25,6 @@ begin
 		about = null,
 		card_photo = 'discord',
 		show_on_thank_you_wall = false,
-		shows_in_who_goes = false,
 		answered_card_steps = '{}',
 		card_token = gen_random_uuid()
 	where id = target_member;
