@@ -21,6 +21,7 @@ const meta = {
 			ranks: ['member', 'stand_staff', 'event_manager', 'trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'],
 			internalRoles: [],
 		},
+		recipients: 'Elk lid in de Discord-server met een account',
 		reach: 214,
 		onClose: fn(),
 		onSent: fn(),
@@ -40,7 +41,7 @@ export const ToRoles = {
 			ranks: ['trial_yakuza', 'yakuza', 'head_yakuza', 'oyabun'],
 			internalRoles: [],
 		},
-		roleNames: 'Trial yakuza, Yakuza, Hoofd yakuza en Oyabun',
+		recipients: 'Trial yakuza, Yakuza, Hoofd yakuza en Oyabun',
 		reach: 12,
 	},
 };
