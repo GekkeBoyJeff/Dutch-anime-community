@@ -157,7 +157,7 @@ const MailPage = () => {
 	// "Nieuwe mail" offers only the mailboxes the member holds; the database lets whoever may use a mailbox send from
 	// it, so a web developer who holds none answers every mailbox but starts no new mail here.
 	const canWriteMail = (frame.data?.ownMailboxes.length ?? 0) > 0;
-	const { mutate: markMailRead } = useMarkMailRead();
+	const { mutate: markMailRead } = useMarkMailRead(own.id);
 	const deleteConversation = useDeleteConversation();
 	const [conversationToDelete, setConversationToDelete] = useState();
 	const [filterValue, setFilterValue] = useState([]);

@@ -3,13 +3,14 @@
 // Edge Function mail-sync keeps them in step with the mailboxes on the mail server every minute, both ways, and the
 // database puts each mail in its conversation. The conversation of a form lives in "Formulieren" (forms.ts), not here.
 
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { combineQueries } from '@/data/combineQueries';
 import { getSupabase } from '@/data/supabase';
-import { useSave } from '@/data/useSave';
+import { useSave, useSaveSwitch } from '@/data/useSave';
 import { mailOrganisationsQuery } from '@/modules/cons/data/contacts';
 import type { MailOrganisation } from '@/modules/cons/data/contacts';
+import { changeMenuCount } from '@/modules/dashboard/data/menuCounts';
 import type { MessageTopic } from '@/modules/messages/data/forms';
 import { buildMailArguments, CONVERSATION_MAIL_COLUMNS, findAnswerAuthor, loadAnswerWriters, loadContactMembers, sortConversationMails, toConversationItem } from '@/modules/messages/data/messages';
 import type { ConversationItem, ConversationMailRow, ConversationMember, MessageDraft } from '@/modules/messages/data/messages';
@@ -258,18 +259,57 @@ export const useSendNewMail = () => useSave({
 	refresh: [['messages']],
 });
 
-// Marks the mail that came in to a conversation read when it opens, so its dot and the count beside "Mail" go. mail-sync
-// marks it read in the mailbox too.
-export const useMarkMailRead = () => useSave({
-	save: (conversationId: number) => getSupabase()
+const markConversationRead = async (conversationId: number): Promise<void> => {
+	await getSupabase()
 		.from('mail_messages')
 		.update({ read_at: new Date().toISOString() })
 		.eq('conversation_id', conversationId)
 		.eq('direction', 'in')
 		.is('read_at', null)
-		.throwOnError(),
-	refresh: [['messages', 'mail']],
-});
+		.throwOnError();
+};
+
+// Marks the mail that came in to a conversation read when it opens, in the mail the signed-in member (ownMemberId) has
+// loaded. Its dot in the list, the count beside "Mail" and the dot beside "Berichten" go at once, before the database
+// answers, and come back with a toast when saving fails; both load again after the answer. mail-sync marks it read in
+// the mailbox too.
+export const useMarkMailRead = (ownMemberId: number) => {
+	const queryClient = useQueryClient();
+	const { queryKey } = mailQuery(ownMemberId);
+
+	// Shows one conversation read in the loaded mail, or unread again (isBack) when saving failed. The count beside
+	// "Mail" moves only when the dot does, and only for a conversation in the inbox, the only ones it counts.
+	const showRead = (conversationId: number, isBack: boolean) => {
+		const shown = queryClient.getQueryData(queryKey)?.conversations.find((conversation) => conversation.id === conversationId);
+
+		if (!shown || shown.isUnread === isBack) {
+			return;
+		}
+
+		queryClient.setQueryData(queryKey, (mail) => mail && {
+			...mail,
+			conversations: mail.conversations.map((conversation) => (conversation.id === conversationId
+				? {
+					...conversation,
+					isUnread: isBack,
+				}
+				: conversation)),
+		});
+
+		if (shown.archived_at === null) {
+			changeMenuCount(queryClient, queryKey, isBack ? 1 : -1);
+		}
+	};
+
+	return useSaveSwitch({
+		queryKey,
+		mutationKey: [...queryKey, 'read'],
+		save: markConversationRead,
+		show: showRead,
+		failure: 'Als gelezen markeren lukte niet. Probeer het opnieuw.',
+		refresh: queryKey,
+	});
+};
 
 // Removes a conversation with its mails and their files: "Verwijderen" in the ⋯ menu of an open conversation. The
 // database lists its mails for mail-sync, which moves them to the mailbox's Trash on the server, where they stay 30 days.
